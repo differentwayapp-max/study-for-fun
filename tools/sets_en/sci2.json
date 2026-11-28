@@ -113,9 +113,9 @@
    }
   },
   {
-   "he": "דרך מה אי אפשר לראות?",
+   "he": "דרך מה מהבאים אי אפשר לראות?",
    "a": "קרטון",
-   "h": "ff9a648c",
+   "h": "0c2f2e42",
    "q": "Which of these can't we see through?",
    "o": [
     "Cardboard",
@@ -483,15 +483,15 @@
    "x": "All the others are made of metal"
   },
   {
-   "he": "מסמר, מפתח, מטבע – מה משותף להם?",
-   "a": "עשויים ממתכת",
-   "h": "4a852d9f",
-   "q": "Nail, key, coin – what do they share?",
+   "he": "ממה עשויים מסמר, מפתח ומטבע?",
+   "a": "מתכת",
+   "h": "3c5a9ce4",
+   "q": "What are a nail, a key and a coin made of?",
    "o": [
-    "Made of metal",
-    "Made of wood",
-    "All are soft",
-    "All are transparent"
+    "Metal",
+    "Wood",
+    "Rubber",
+    "Glass"
    ],
    "x": "All three are made of metal"
   },

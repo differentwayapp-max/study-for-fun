@@ -1116,17 +1116,17 @@
    }
   },
   {
-   "he": "T is for… (נמר)",
+   "he": "T is for… (טיגריס)",
    "a": "tiger",
-   "h": "64b6a6a8",
-   "q": "T is for… (נמר)",
+   "h": "ac1857a2",
+   "q": "T is for… (טיגריס)",
    "o": [
     "tiger",
     "bird",
     "fly",
     "green"
    ],
-   "x": "tiger = נמר, starts with T",
+   "x": "tiger = טיגריס, starts with T",
    "sc": {
     "0": "T"
    }
@@ -1380,7 +1380,7 @@
   {
    "he": "What is this?",
    "a": "tiger",
-   "h": "dbc35b86",
+   "h": "da9aeee7",
    "q": "What is this?",
    "o": [
     "tiger",
@@ -1388,7 +1388,7 @@
     "cat",
     "giraffe"
    ],
-   "x": "נמר (טיגריס) = tiger"
+   "x": "טיגריס = tiger"
   },
   {
    "he": "It has feathers.",
@@ -1898,10 +1898,10 @@
    "x": "l-i-o-n = lion"
   },
   {
-   "he": "ti_er (נמר)",
+   "he": "ti_er (טיגריס)",
    "a": "g",
-   "h": "7dcf659b",
-   "q": "ti_er (נמר)",
+   "h": "1f231661",
+   "q": "ti_er (טיגריס)",
    "o": [
     "g",
     "j",

@@ -611,65 +611,6 @@
    ]
   },
   {
-   "id": "sci2",
-   "ver": "58e8b7ae2c",
-   "subject": "מדעים",
-   "grade": 1,
-   "title": "חומרים · יצורים חיים · שיניים · צמחים · טבע · טכנולוגיה",
-   "desc": "תכונות ומיון של חומרים, מוצק נוזל וגז, יצורים חיים וצורכיהם, השיניים ובריאותן, בעלי חיים ובתי גידול, מגוון צמחים, שמירה על הטבע וטכנולוגיה",
-   "desc_en": "Properties and sorting of materials, solid, liquid and gas, living things and their needs, teeth and dental health, animal groups and habitats, plant diversity, protecting nature and technology",
-   "tags": [
-    "תכונות חומרים",
-    "מיון חומרים",
-    "מוצק נוזל וגז",
-    "חי ודומם",
-    "צורכי היצורים",
-    "שיניים",
-    "בריאות השיניים",
-    "בתי גידול",
-    "מגוון צמחים",
-    "שמירה על הטבע",
-    "טכנולוגיה"
-   ],
-   "questions": 240,
-   "chapters": 23,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "איזה צעצוע עשוי מחומר רך?",
-     "e": "🧸🔨",
-     "q_en": "Which toy is made of a soft material?"
-    },
-    {
-     "q": "איך נקרא חומר שמתכופף ולא נשבר?",
-     "e": "🤸",
-     "q_en": "What do we call a material that bends without breaking?"
-    },
-    {
-     "q": "ממה עשוי המפתח?",
-     "e": "🔑",
-     "q_en": "What is a key made of?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Science – Grade 2",
-   "title_en": "Materials · Living things · Teeth · Plants · Nature · Technology",
-   "tags_en": [
-    "Properties of materials",
-    "Sorting materials",
-    "Solid, liquid and gas",
-    "Living and non-living",
-    "Needs of living things",
-    "Teeth",
-    "Dental health",
-    "Habitats",
-    "Plant diversity",
-    "Protecting nature",
-    "Technology"
-   ]
-  },
-  {
    "id": "sci3",
    "ver": "faffbee11a",
    "subject": "מדעים",
@@ -1515,55 +1456,6 @@
    ]
   },
   {
-   "id": "en4-nov26",
-   "ver": "bf225c005e",
-   "subject": "אנגלית",
-   "grade": 3,
-   "title": "ABC · Colors · Animals",
-   "desc": "אותיות, צבעים, חיות, מילות יחס (כולל between, over) ופעלים",
-   "desc_en": "Letters, colors, animals, prepositions and verbs",
-   "tags": [
-    "ABC",
-    "Colors",
-    "Animals",
-    "Prepositions",
-    "Verbs",
-    "Missing letter"
-   ],
-   "questions": 144,
-   "chapters": 13,
-   "reading": 0,
-   "words": 36,
-   "samples": [
-    {
-     "q": "האות הקטנה?",
-     "e": "A",
-     "q_en": "The small letter?"
-    },
-    {
-     "q": "האות הגדולה?",
-     "e": "n",
-     "q_en": "The capital letter?"
-    },
-    {
-     "q": "What comes next?",
-     "e": "AB",
-     "q_en": "What comes next?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "English – ABC, Colors, Animals",
-   "title_en": "ABC · Colors · Animals",
-   "tags_en": [
-    "ABC",
-    "Colors",
-    "Animals",
-    "Prepositions",
-    "Verbs",
-    "Missing letter"
-   ]
-  },
-  {
    "id": "en7-nov26",
    "ver": "7edcdd4d22",
    "subject": "אנגלית",
@@ -2100,6 +1992,114 @@
     "שם המספר",
     "פיסוק",
     "פ״א ול״א"
+   ]
+  },
+  {
+   "id": "en4-nov26",
+   "ver": "9c2d6c05ec",
+   "subject": "אנגלית",
+   "grade": 3,
+   "title": "ABC · Colors · Animals",
+   "desc": "אותיות, צבעים, חיות, מילות יחס (כולל between, over) ופעלים",
+   "desc_en": "Letters, colors, animals, prepositions and verbs",
+   "tags": [
+    "ABC",
+    "Colors",
+    "Animals",
+    "Prepositions",
+    "Verbs",
+    "Missing letter"
+   ],
+   "questions": 144,
+   "chapters": 13,
+   "reading": 0,
+   "words": 36,
+   "samples": [
+    {
+     "q": "האות הקטנה?",
+     "e": "A",
+     "q_en": "The small letter?"
+    },
+    {
+     "q": "האות הגדולה?",
+     "e": "n",
+     "q_en": "The capital letter?"
+    },
+    {
+     "q": "What comes next?",
+     "e": "AB",
+     "q_en": "What comes next?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "English – ABC, Colors, Animals",
+   "title_en": "ABC · Colors · Animals",
+   "tags_en": [
+    "ABC",
+    "Colors",
+    "Animals",
+    "Prepositions",
+    "Verbs",
+    "Missing letter"
+   ]
+  },
+  {
+   "id": "sci2",
+   "ver": "7232af4356",
+   "subject": "מדעים",
+   "grade": 1,
+   "title": "חומרים · יצורים חיים · שיניים · צמחים · טבע · טכנולוגיה",
+   "desc": "תכונות ומיון של חומרים, מוצק נוזל וגז, יצורים חיים וצורכיהם, השיניים ובריאותן, בעלי חיים ובתי גידול, מגוון צמחים, שמירה על הטבע וטכנולוגיה",
+   "desc_en": "Properties and sorting of materials, solid, liquid and gas, living things and their needs, teeth and dental health, animal groups and habitats, plant diversity, protecting nature and technology",
+   "tags": [
+    "תכונות חומרים",
+    "מיון חומרים",
+    "מוצק נוזל וגז",
+    "חי ודומם",
+    "צורכי היצורים",
+    "שיניים",
+    "בריאות השיניים",
+    "בתי גידול",
+    "מגוון צמחים",
+    "שמירה על הטבע",
+    "טכנולוגיה"
+   ],
+   "questions": 240,
+   "chapters": 23,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "איזה צעצוע עשוי מחומר רך?",
+     "e": "🧸🔨",
+     "q_en": "Which toy is made of a soft material?"
+    },
+    {
+     "q": "איך נקרא חומר שמתכופף ולא נשבר?",
+     "e": "🤸",
+     "q_en": "What do we call a material that bends without breaking?"
+    },
+    {
+     "q": "ממה עשוי המפתח?",
+     "e": "🔑",
+     "q_en": "What is a key made of?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Science – Grade 2",
+   "title_en": "Materials · Living things · Teeth · Plants · Nature · Technology",
+   "tags_en": [
+    "Properties of materials",
+    "Sorting materials",
+    "Solid, liquid and gas",
+    "Living and non-living",
+    "Needs of living things",
+    "Teeth",
+    "Dental health",
+    "Habitats",
+    "Plant diversity",
+    "Protecting nature",
+    "Technology"
    ]
   }
  ]

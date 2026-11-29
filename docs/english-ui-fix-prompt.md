@@ -2,7 +2,8 @@
 
 > For the owner: give this file to a session that may change the app. It fixes every area in `docs/english-ui-gaps.md`.
 > Names typed into the app (kids, students, families, groups, parents, topics a parent typed) are NOT translated – the owner's
-> decision (29.11). Hebrew mode must not change. Deploy only after the owner approves.
+> decision (29.11). The teachers' app is named "SFF Teachers"; the AI's verdict on a reported question is written in the
+> parent's language (both the owner's decisions, 29.11). Hebrew mode must not change. Deploy only after the owner approves.
 
 ---
 
@@ -152,12 +153,22 @@ the edge logic (emoji / numbers around the Hebrew core) if a test shows it neede
 | 2426–2434 (admin) | בדיקה · 👁 תצוגה לבדיקה בלבד · כותרת לקטלוג (למשל: שברים · כיתה ה) · ✓ נוסף לקטלוג | Review · 👁 Preview only · Catalog title (e.g. Fractions · Grade 5) · ✓ Added to the catalog |
 | 5373, 5430 `iFeat` (intro samples) | · מבחן ב-<date> · ההורה: <name> · חתם/ה | · Test on <date> · Parent: <name> · signed |
 | 2241–2244 `DEMO` (the demo set's explanations) | החתול למעלה, על הכיסא ← on / הכדור למטה, מתחת למיטה ← under / 3 ספרים = רבים ← are / כלב 1 = יחיד ← is | The cat is up, on the chair → on / The ball is down, under the bed → under / 3 books = plural → are / 1 dog = singular → is (in English mode only; give the demo questions `en`, like the catalog sets) |
-| 62 + `teach.webmanifest` | Study for fun · מורים / SFF מורים / the manifests' descriptions | The owner decides the teachers' app name (suggestion: "Study for fun · Teachers" / "SFF Teachers"); manifests have one language |
+| 62 + `public/teach.webmanifest` | Study for fun · מורים (page title) / name "Study for fun – מורים", short name "SFF מורים", Hebrew descriptions in both manifests | **The owner's decision (29.11): "SFF Teachers".** In English mode the page title `SFF Teachers`. A manifest has one language: set the teachers' manifest `name` and `short_name` to "SFF Teachers" (the installed app's name for everyone – the owner chose it), and write both manifests' `description` in English too (e.g. "Practice for tests through games – by D-WAY", "Tracking and practice for a class, a group and private students – by D-WAY") – or keep the Hebrew descriptions and ask the owner. |
 
-## 2. AI output (decision – default: leave as is)
-AI-built questions follow the set's language (Hebrew for a Hebrew-taught subject) – leave. Only the verdict on a reported question
-(`report` step, "feedback: Hebrew" in `functions/prompts.js`) is a message to the parent: if the owner agrees, pass the UI
-language in the call and ask for the feedback in it (needs a functions deploy).
+## 2. AI output – the verdict on a reported question in the parent's language (the owner's decision, 29.11)
+AI-built questions keep following the set's language (unchanged). The verdict on a reported question is a message to the parent,
+so it goes in the parent's language:
+- `public/index.html`, `sendReport` (line ~3120): `ask('report', {ctx:setAiCtx(set), question:qSend(q,0), note, lang: EN()?'en':'he'})`.
+  Also send what the parent saw when the question has English (`shown: qv(q)` – question, options, explanation), so the verdict
+  can refer to it; the check itself stays on the Hebrew source question.
+- `functions/prompts.js`, step `report`: read `d.lang` (allow only 'he' | 'en'; default 'he') and write
+  `"feedback": ${lang === 'en' ? 'English' : 'Hebrew'}, 1-3 sentences, addressed to the reporter…`. `corrected` stays as it is (the
+  question's own language rules) – it fixes the Hebrew source; that question's English view then falls back to Hebrew until it
+  is re-translated (`q.en.k` no longer matches – by design).
+- The fake AI (`functions/index.js` ~line 622, `step === 'report'`): return `feedback: d.lang === 'en' ? 'The question is correct' : 'השאלה תקינה'`.
+- The dialog around the verdict (`sendReport`: "תודה! זו אכן שגיאה." / "הדיווח הועבר למנהל המערכת.") – in §1b.
+- Needs a **functions deploy** as well as hosting (`firebase deploy --only functions` – `ask` only; build-core.js is not touched).
+- Test: report a question in English mode with the fake AI → the verdict text in English; in Hebrew mode → Hebrew.
 
 ## 3. Checks
 1. After each group of fixes, the code scan: every Hebrew string literal in `public/index.html`, `${…}` → a sample value, HTML
@@ -169,4 +180,4 @@ language in the call and ask for the feedback in it (needs a functions deploy).
 4. By hand, English mode: the builder (a build to the end with the fake AI), adding questions / a chapter from a photo, the sound check,
    a kid's map, each game's end, the WhatsApp links (open the wa.me text), the private tutor's screens, deleting an account (cancel
    at the last step), the competition card. Then Hebrew mode: nothing changed.
-5. Commit and push; deploy hosting (and functions only if §2 was done) **only after the owner approves**.
+5. Commit and push; deploy hosting **and** functions (for §2) **only after the owner approves**.

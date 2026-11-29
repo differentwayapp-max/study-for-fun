@@ -897,6 +897,20 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .rdst{flex:none;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-family:var(--display);font-weight:600;font-size:.8em;background:#fff}
 .rdst.ok{background:#E9E4FF;color:var(--ink)}.rdst.warn{background:#FFE9C2}
 .rdbar{position:relative}
+/* a listening set: the big 🔊, the word as a fallback, picture options */
+.lsnbtn{display:block;margin:6px auto 4px;width:112px;height:112px;border-radius:50%;border:var(--line);background:#fff;box-shadow:0 5px 0 var(--ink);font-size:3.2em;cursor:pointer}
+.lsnbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.lsword{text-align:center;font-family:var(--display);font-weight:700;font-size:2.2em;margin:0 0 4px}
+.lsnote{text-align:center;color:var(--ink2);font-size:.95em;margin:0 0 10px}
+.opts.pics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.opts.pics .opt{min-height:96px;padding:8px!important;display:flex;align-items:center;justify-content:center;container-type:inline-size}
+.opts.pics .opt .key{top:6px!important;transform:none!important;width:24px!important;height:24px!important;inset-inline-start:6px!important;font-size:.75em!important}
+.pic{display:block;margin:auto;line-height:1.1;text-align:center;white-space:nowrap}
+.pic.one{font-size:2.6em;font-size:min(2.6em,60cqi)}
+.pic.grp{display:grid;grid-template-columns:repeat(var(--r),auto);justify-content:center;font-size:1.4em;font-size:min(2em,calc(80cqi / var(--r)))}.pic.grp i{font-style:normal}
+.mitem.lsn{justify-content:center}.mitem.lsn .em{font-size:1.9em}.mitem.lsa{justify-content:center;container-type:inline-size;padding:6px}.mcard .f.lsn .em{font-size:2.4em}.mcard .f.lsa{container-type:inline-size;display:flex;align-items:center;justify-content:center}
+.enrtag{display:inline-block;margin-inline-start:8px;background:#E6F7EE;color:#0B6B4A;border-radius:99px;padding:2px 10px;font-size:.78em;font-weight:700;vertical-align:middle}
+@media (max-height:600px){ .lsnbtn{width:76px;height:76px;font-size:2.2em;margin-top:2px} .lsword{font-size:1.7em} .lsnote{margin-bottom:6px} .opts.pics .opt{min-height:70px} }
 #rdMap .st2{cursor:pointer} .rdlv2{text-align:center;margin:6px 0 0;font-size:.8em}
 #rdHdr{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px}
 .rmtag.sm{display:none;margin-inline-start:auto;align-self:center;white-space:nowrap;font-size:.72em;padding:3px 8px}.rmword{white-space:nowrap}.rmtop{display:flex;justify-content:space-between;align-items:center;gap:6px 8px;flex-wrap:wrap}#rdHdr>*{min-width:0;max-width:100%}.rmtop>b{font-family:var(--display);font-size:1.1em;white-space:nowrap}
@@ -2991,11 +3005,11 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
-  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
+  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
   $('shareCode').value='SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   const code=s.src?String(s.src).replace(/_/g,'-'):'';
   $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=`${location.origin}/?add=${encodeURIComponent(code)}`;
@@ -3027,9 +3041,9 @@ function applyImport(p, ik){
   const qs=p.qs, words=Array.isArray(p.words)?p.words.filter(w=>typeof w==='string').slice(0,500):[];
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
-  if(old){ Object.assign(old,{src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  if(old){ Object.assign(old,{src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,grade:ik.grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,grade:ik.grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3140,8 +3154,9 @@ function renderCatalog(){
     const P=catPick(x.id), cnt=t=>p.qs.filter(q=>q.topic===t).length, n=P.size?pickTopics(p,[...P]).qs.length:0;
     const has=k&&sets.find(s=>s.kidId===k.id&&s.src&&s.src.replace(/_/g,'-')===x.id);
     return `<div class="card catcard">
-      <div class="catttl"><b dir="auto" translate="no">${esc(catTitle(x))}</b></div>
-      <div class="pickhd"><span>✔️ סמנו את הנושאים שבמבחן</span><button class="linkbtn" onclick="catAll('${x.id}')">${P.size===p.topics.length?'ניקוי':'בחירת הכול'}</button></div>
+      <div class="catttl"><b dir="auto" translate="no">${esc(catTitle(x))}</b>${x.enrich?`<span class="enrtag">🌱 ${esc(sffTx('העשרה'))}</span>`:''}</div>
+      ${x.enrich?`<p class="hint" style="margin:2px 0 8px">${esc(sffTx('לא חומר מבחן – משחקי שמיעה: הילד שומע מילה באנגלית ולוחץ על התמונה'))}</p>`:''}
+      <div class="pickhd"><span>${x.enrich?'✔️ סמנו נושאים לתרגול':'✔️ סמנו את הנושאים שבמבחן'}</span><button class="linkbtn" onclick="catAll('${x.id}')">${P.size===p.topics.length?'ניקוי':'בחירת הכול'}</button></div>
       <div class="picklist" role="group" aria-label="נושאים">${p.topics.map(t=>`<label class="pick ${P.has(t)?'on':''}"><input type="checkbox" ${P.has(t)?'checked':''} onchange='catToggle("${x.id}",${esc(JSON.stringify(t))},this.checked)'><span class="box" aria-hidden="true">✓</span><span class="t" dir="auto" translate="no">${esc(lbl(t,p))}</span><span class="c">${cnt(t)} שאלות</span></label>`).join('')}</div>
       ${has?`<p class="hint" style="margin:10px 2px 0">✓ כבר אצל ${esc(k.name)}${Array.isArray(has.pick)?` · ${has.pick.length} נושאים`:''} – הוספה תעדכן את הנושאים</p>`:''}
       <button class="btn big pickgo" ${P.size?'':'disabled'} onclick="catAdd('${x.id}')">${P.size?`＋ ${k?'הוספה ל'+esc(k.name):'הוספה'} · ${n} שאלות`:'👆 סמנו לפחות נושא אחד'}</button>
@@ -3853,7 +3868,10 @@ function writingChapter(set){
     if(score>bestScore){ bestScore=score; best=i; } });
   return WRITE_CACHE[key]=best;
 }
-const gameOn=(set,m)=>m==='choice'||!(set&&Array.isArray(set.noGames)&&set.noGames.includes(m));
+// a listening set (listen: true – English enrichment for grades 1–2, the kid doesn't read): the question is heard, the options are
+// pictures; no riddles / spelling (letter tiles need reading)
+const isListen=s=>!!(s&&s.listen);
+const gameOn=(set,m)=>m==='choice'||!(isListen(set)&&(m==='riddle'||m==='spell'))&&!(set&&Array.isArray(set.noGames)&&set.noGames.includes(m));
 const GAME_OPTS=[['match','🔗 התאמה בקו'],['riddle','🧩 חידות'],['spell','🔤 סידור אותיות'],['memory','🎁 זיכרון (בונוס)']];
 function renderGames(set){ const box=$('rGames'); if(!box) return; if(set.demo){ box.classList.add('hidden'); return; } box.classList.remove('hidden');
   box.querySelector('.glist').innerHTML=`<label class="pick on" style="opacity:.7"><input type="checkbox" checked disabled><span class="box" aria-hidden="true">✓</span><span class="t">✅ בחירה מתשובות (תמיד)</span></label>`
@@ -4147,12 +4165,12 @@ function choiceRender(){
   const q0=curQ(), q=qv(q0);
   $('gCount').textContent=`❓ ${G.i+1}/${G.qs.length}`;
   $('gTop').innerHTML=trackHtml();
-  const txt=passageOf(G.set,q);
-  const top=txt?passageHtml(txt):picOf(q);
-  $('gPlay').innerHTML=`${top}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}<div class="qbox ${q.scene&&!txt?'short':''}" dir="auto">${esc(q.question)}</div>
-    <div class="opts ${!txt&&q.options.every(o=>String(o).length<=18)?'two':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${esc(o)}</button>`).join('')}</div>
+  const txt=passageOf(G.set,q), L=isListen(G.set);
+  const top=L?`<button class="lsnbtn" onclick="speakQ()" aria-label="${esc(sffTx('השמעה'))}">🔊</button><div class="lsword hidden" id="lsWord" dir="ltr" translate="no">${esc(q.question)}</div><div class="lsnote">👂 ${esc(sffTx('לחצו על מה ששמעתם'))}</div>`:txt?passageHtml(txt):picOf(q);
+  $('gPlay').innerHTML=`${top}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}${L?'':`<div class="qbox ${q.scene&&!txt?'short':''}" dir="auto">${esc(q.question)}</div>`}
+    <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):esc(o)}</button>`).join('')}</div>
     <div class="helpers">${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`:''}<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button></div>`;
-  if(track(G.set.grade).young) speakQ();
+  if(track(G.set.grade).young||L) speakQ();
 }
 function choicePick(k){
   const q=curQ(), ok=k===q.answer;
@@ -4177,7 +4195,9 @@ function memStart(){
   $('gTop').innerHTML='';
   memHud();
   $('gPlay').innerHTML=`<div class="mem ${cards.length<=6?'few':''}">${cards.map((c,i)=>{const q=qv(G.qs[c.p]);
-    const face = c.side==='q' ? `<div class="f qside" dir="auto">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<div class="em" style="font-size:3em">${esc(q.emoji)}</div>`:'')}${(cueTxt(q))?`<span style="font-size:.85em">${esc(q.question)}</span>`:''}</div>`
+    const face = c.side==='q' && isListen(G.set) ? `<div class="f qside lsn"><span class="em">🔊</span></div>`
+      : c.side==='a' && isListen(G.set) ? (a=>`<div class="f aside lsa">${picHtml(a)}</div>`)(String(q.options[q.answer]))
+      : c.side==='q' ? `<div class="f qside" dir="auto">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<div class="em" style="font-size:3em">${esc(q.emoji)}</div>`:'')}${(cueTxt(q))?`<span style="font-size:.85em">${esc(q.question)}</span>`:''}</div>`
                               : (a=>`<div class="f aside" dir="auto" style="font-size:${a.length>12?'.85em':a.length>8?'1em':a.length>6?'1.12em':'1.3em'}">${esc(a)}</div>`)(String(q.options[q.answer]));
     return `<button class="mcard" id="mc${i}" onclick="memFlip(${i})" aria-label="קלף ${i+1}"><div class="in"><div class="b"><span>?</span></div>${face}</div></button>`}).join('')}</div>`;
 }
@@ -4186,6 +4206,7 @@ function memFlip(i){
   const M=G.mem, el=$('mc'+i);
   if(M.lock||el.classList.contains('up')||el.classList.contains('got')) return;
   el.classList.add('up'); M.open.push(i);
+  if(isListen(G.set)&&M.cards[i].side==='q') listenSay(qv(G.qs[M.cards[i].p]).question);   // a listening set: the card says its word
   if(M.open.length<2) return;
   G.moves++; const [a,b]=M.open, A=M.cards[a], B=M.cards[b];
   if(A.side!==B.side && (A.p===B.p||ansKey(G.qs[A.p])===ansKey(G.qs[B.p]))){
@@ -4221,7 +4242,7 @@ const ansKey=q=>{ const a=String(qv(q).options[q.answer]).normalize('NFC').repla
 /* Cards that look the same must have the same answer: in memory / match a question card shows only its picture (and its text
    when short), so two questions whose cards look alike (the same picture, the same text), or whose answers are the same value in
    another form ("20 ₪" / "20"), could each take the other's answer card. A later one of such a pair stays out of this game. */
-const cardFace=(q0,mode)=>{ const q=qv(q0), pic=q.scene?q.scene.map(x=>x.e).sort().join(''):(q.emoji||''), t=String(q.question).trim().toLowerCase().replace(/\s+/g,' ');
+const cardFace=(q0,mode)=>{ if(G&&isListen(G.set)) return 'L:'+String(q0.question).toLowerCase(); const q=qv(q0), pic=q.scene?q.scene.map(x=>x.e).sort().join(''):(q.emoji||''), t=String(q.question).trim().toLowerCase().replace(/\s+/g,' ');
   return pic+'|'+(cueTxt(q,mode==='match'?14:undefined)?t:''); };
 const ansVal=q=>{ const a=String(qv(q).options[q.answer]).replace(/[\s⁦-⁩]/g,'').replace(/(₪|ש״ח|ס״מ|מ״מ|ק״מ|ק״ג|גרם|מטר|ליטר|מ״ל|%)$/,''); return /\d/.test(a)?a:null; };
 function noClash(qs, mode){ const out=[];
@@ -4237,8 +4258,8 @@ function matchRound(){
   $('gCount').textContent= rounds>1?`〰️ ${G.round+1}/${rounds}`:'';
   $('gPlay').innerHTML=`
     <div class="matchwrap" id="mw"><svg class="lines" id="mlines"></svg>
-      <div class="mcol q">${slice.map(qv).map((q,i)=>`<button class="mitem" id="mq${i}" dir="auto" onclick="matchSel(${i})">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<span class="em" style="font-size:2em">${esc(q.emoji)}</span>`:'')}${(cueTxt(q,14))?`<span>${esc(q.question)}</span>`:''}</button>`).join('')}</div>
-      <div class="mcol a">${G.m.ans.map((qi,j)=>`<button class="mitem" id="ma${qi}" dir="auto" onclick="matchTo(${qi})">${esc(qv(slice[qi]).options[slice[qi].answer])}</button>`).join('')}</div>
+      <div class="mcol q">${slice.map(qv).map((q,i)=>isListen(G.set)?`<button class="mitem lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="em">🔊</span></button>`:`<button class="mitem" id="mq${i}" dir="auto" onclick="matchSel(${i})">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<span class="em" style="font-size:2em">${esc(q.emoji)}</span>`:'')}${(cueTxt(q,14))?`<span>${esc(q.question)}</span>`:''}</button>`).join('')}</div>
+      <div class="mcol a">${G.m.ans.map((qi,j)=>(o=>`<button class="mitem ${isListen(G.set)?'lsa':''}" id="ma${qi}" dir="auto" onclick="matchTo(${qi})">${isListen(G.set)?picHtml(o):esc(o)}</button>`)(qv(slice[qi]).options[slice[qi].answer])).join('')}</div>
     </div>`;
 }
 function matchSel(i){ if(G.m.done[i]) return; document.querySelectorAll('.mcol.q .mitem').forEach(b=>b.classList.remove('sel')); $('mq'+i).classList.add('sel'); G.m.sel=i; }
@@ -4454,7 +4475,7 @@ const EN_SAY=t=>/[A-Za-z]/.test(t||'') && !/[\u0590-\u05FF]/.test(t||'');
 const isEnSet=s=>!!s && (/אנגלית/.test(s.subject||'') || /english/i.test(s.subject||''));
 function sayEn(text, force){
   if((MUTE&&!force) || !G || !isEnSet(G.set) || !EN_SAY(text)) return;
-  rdStop(); try{ const u=new SpeechSynthesisUtterance(String(text).replace(/_+/g,' ')); u.lang='en-US'; u.rate=.85; u.voice=bestVoice('en-US'); sayU(u); }catch(e){}
+  rdStop(); try{ const u=new SpeechSynthesisUtterance(String(text).replace(/_+/g,' ')); u.lang='en-US'; u.rate=.85; try{ u.voice=bestVoice('en-US'); }catch(e){} sayU(u); }catch(e){}
 }
 // grammar (sentence with a blank) → the whole sentence; vocabulary → the word
 function sayAnswer(q){ q=qv(q); const a=q.options[q.answer]; sayEn(/_{2,}/.test(q.question)&&EN_SAY(q.question) ? q.question.replace(/_{2,}/,a) : a); }
@@ -4463,11 +4484,29 @@ function speakQ(){
   if(mutedNote()) return;
   try{
     rdStop(); const q=qv(curQ());
+    if(isListen(G.set)) return listenSay(q.question);
     const u=new SpeechSynthesisUtterance(q.question);
     u.lang=/[a-zA-Z]{3}/.test(q.question)&&!/[֐-׿]/.test(q.question)?'en-US':'he-IL';
     u.rate=.9; u.voice=bestVoice(u.lang); sayU(u);
   }catch(e){}
 }
+function hasVoice(re){ try{ return speechSynthesis.getVoices().some(v=>re.test(String(v.lang))); }catch(e){ return false; } }
+function listenSay(word){
+  const show=()=>{ const w=$('lsWord'); if(w) w.classList.remove('hidden'); };
+  if(!window.speechSynthesis){ show(); return; }
+  let started=false; const en=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=.8; try{ u.voice=bestVoice('en-US'); }catch(e){}
+      u.onstart=()=>{ started=true; }; u.onerror=show; sayU(u); }catch(e){ show(); } setTimeout(()=>{ if(!started) show(); },1600); };
+  if(G&&G.i===0&&!G.saidHe&&hasVoice(/^(he|iw)/i)){ G.saidHe=true;   // the instruction in Hebrew, once a game, then the word
+    try{ const h=new SpeechSynthesisUtterance('לחצו על מה ששמעתם'); h.lang='he-IL'; h.rate=.95; try{ h.voice=bestVoice('he-IL'); }catch(e){} h.onend=en; h.onerror=en; sayU(h); return; }catch(e){} }
+  en();
+}
+// a listening set's picture option: one picture as big as its button; a group to count (🍎🍎🍎) in rows of up to 5 (like a ten-frame),
+// sized to the button's width (container units) – never a column of pictures that runs off the screen
+const PIC_EM=/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+function picHtml(o){ const s=String(o), em=s.match(PIC_EM)||[];
+  if(em.length>1&&em.join('')===s.replace(/\s/g,'')){ const n=em.length, r=n<=3?n:n===4?2:n<=6?3:n<=8?4:5;
+    return `<span class="pic grp" style="--r:${r}">${em.map(e=>`<i>${esc(e)}</i>`).join('')}</span>`; }
+  return `<span class="pic one">${esc(s)}</span>`; }
 function burst(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const b=$('burst'), cols=['#F2A63B','#2F6BFF','#24C78E','#FF5C8A','#B9A7FF'];
@@ -4690,7 +4729,7 @@ async function openServerLog(){
   $('moreDlg').classList.remove('hidden');
 }
 async function delBug(id,btn){ try{ await window.__sffRoot.del('bugReports',id); btn.closest('.errrow').remove(); }catch(e){ toast('⚠️'); } }
-function sayWord(t){ rdStop(); if(mutedNote()) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; u.voice=bestVoice('en-US'); sayU(u); }catch(e){} }
+function sayWord(t){ rdStop(); if(mutedNote()) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=.85; try{ u.voice=bestVoice('en-US'); }catch(e){} sayU(u); }catch(e){} }
 /* ---------- תרגול ממוקד: what to strengthen, built from the kid's own mistakes ----------
    focusOf(set) is the one place that says what is left to strengthen in a practice set – the progress screen, the kid's card at
    home (an adult's) and "חדש!" all use it, never the progress screen's state. The one button: mistakes on words / questions →
@@ -6356,7 +6395,7 @@ let ASG=null;
 async function asgOpen(baseId){ ASG={step:1, base:null, to:'all', pick:new Set(), one:'', due:isoDay(7), review:false};
   const b=baseId&&getSet(baseId); if(b){ ASG.base=b; ASG.step=2; } asgRender(); }
 function asgCopy(p){ return {subject:p.subject||'', title:p.title||'', grade:+((window.SFF_CLASS||{}).grade)||+p.grade||0, perRound:p.perRound||0, topics:p.topics||[],
-  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
+  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
   qa:p.qa?{...p.qa,log:[]}:{checked:(p.qs||p.questions||[]).length,passed:(p.qs||p.questions||[]).length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], compete:false}; }
 async function asgUsage(){ try{ const u=await window.__sffTeacherUsage?.(); return u; }catch(e){ return null; } }
 async function asgRender(){ const A=ASG; if(!A) return; const N=trStudents().length;

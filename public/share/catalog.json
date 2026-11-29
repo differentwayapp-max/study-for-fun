@@ -2101,6 +2101,102 @@
     "Protecting nature",
     "Technology"
    ]
+  },
+  {
+   "id": "en1",
+   "ver": "98d350b950",
+   "subject": "אנגלית",
+   "grade": 0,
+   "title": "אנגלית לקטנים – העשרה: צבעים, מספרים ואותיות",
+   "desc": "העשרה באנגלית לכיתה א' – לא חומר מבחן. הילד שומע מילה באנגלית ולוחץ על התמונה: צבעים, מספרים עד 10, ואותיות עם מילה (A – apple).",
+   "desc_en": "English enrichment for grade 1 – not test material. The kid hears an English word and taps the picture: colors, numbers to 10, letters with a word (A – apple).",
+   "tags": [
+    "Listening",
+    "Colors",
+    "Numbers 1–10",
+    "Letters"
+   ],
+   "questions": 84,
+   "chapters": 7,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "red",
+     "e": "",
+     "q_en": "red"
+    },
+    {
+     "q": "something red",
+     "e": "",
+     "q_en": "something red"
+    },
+    {
+     "q": "one",
+     "e": "",
+     "q_en": "one"
+    }
+   ],
+   "status": "ready",
+   "listen": true,
+   "enrich": true,
+   "name_en": "English grade 1 – enrichment",
+   "title_en": "English for little ones – enrichment: colors, numbers and letters",
+   "tags_en": [
+    "Listening",
+    "Colors",
+    "Numbers 1–10",
+    "Letters"
+   ]
+  },
+  {
+   "id": "en2",
+   "ver": "8b79a42e4a",
+   "subject": "אנגלית",
+   "grade": 1,
+   "title": "אנגלית לקטנים – העשרה: צבעים, מספרים עד 20 ואותיות",
+   "desc": "העשרה באנגלית לכיתה ב' – לא חומר מבחן. הילד שומע באנגלית ולוחץ על התמונה: צבע וצורה, מספרים עד 20, אות גדולה וקטנה, צירופים קצרים (three red apples).",
+   "desc_en": "English enrichment for grade 2 – not test material. The kid hears English and taps the picture: colors and shapes, numbers to 20, big and small letters, short phrases (three red apples).",
+   "tags": [
+    "Listening",
+    "Colors & shapes",
+    "Numbers 1–20",
+    "Big & small letters",
+    "Short phrases"
+   ],
+   "questions": 72,
+   "chapters": 7,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "a red circle",
+     "e": "",
+     "q_en": "a red circle"
+    },
+    {
+     "q": "the red book",
+     "e": "",
+     "q_en": "the red book"
+    },
+    {
+     "q": "the number one",
+     "e": "",
+     "q_en": "the number one"
+    }
+   ],
+   "status": "ready",
+   "listen": true,
+   "enrich": true,
+   "name_en": "English grade 2 – enrichment",
+   "title_en": "English for little ones – enrichment: colors, numbers to 20 and letters",
+   "tags_en": [
+    "Listening",
+    "Colors & shapes",
+    "Numbers 1–20",
+    "Big & small letters",
+    "Short phrases"
+   ]
   }
  ]
 }

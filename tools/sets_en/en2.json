@@ -1,0 +1,1613 @@
+{
+ "set": {
+  "name": "English grade 2 – enrichment",
+  "title": "English for little ones – enrichment: colors, numbers to 20 and letters",
+  "tags": [
+   "Listening",
+   "Colors & shapes",
+   "Numbers 1–20",
+   "Big & small letters",
+   "Short phrases"
+  ]
+ },
+ "labels": {
+  "Colors & shapes": "Colors & shapes",
+  "Numbers 1–20": "Numbers 1–20",
+  "Big & small letters": "Big & small letters",
+  "Short phrases": "Short phrases",
+  "צבע וצורה": "Color and shape",
+  "איזה צבע? ספרים ולבבות": "Which color? Books and hearts",
+  "מספרים 1 עד 10": "Numbers 1 to 10",
+  "מספרים 11 עד 20": "Numbers 11 to 20",
+  "אות גדולה ואות קטנה": "Big and small letters",
+  "כמה, איזה צבע ומה": "How many, what color, what",
+  "חזרה כללית": "Review"
+ },
+ "texts": {},
+ "questions": [
+  {
+   "he": "a red circle",
+   "a": "🔴",
+   "h": "548ed5bb",
+   "ho": [
+    "🔴",
+    "❤️",
+    "🔵",
+    "💙"
+   ],
+   "hx": "red circle = עיגול אדום",
+   "hsc": {},
+   "q": "a red circle",
+   "o": [
+    "🔴",
+    "❤️",
+    "🔵",
+    "💙"
+   ],
+   "x": "You heard: a red circle",
+   "sc": {}
+  },
+  {
+   "he": "a blue circle",
+   "a": "🔵",
+   "h": "6f31dd24",
+   "ho": [
+    "🔵",
+    "💙",
+    "🔴",
+    "❤️"
+   ],
+   "hx": "blue circle = עיגול כחול",
+   "hsc": {},
+   "q": "a blue circle",
+   "o": [
+    "🔵",
+    "💙",
+    "🔴",
+    "❤️"
+   ],
+   "x": "You heard: a blue circle",
+   "sc": {}
+  },
+  {
+   "he": "a yellow circle",
+   "a": "🟡",
+   "h": "b18aa5dd",
+   "ho": [
+    "🟡",
+    "💛",
+    "🟣",
+    "💜"
+   ],
+   "hx": "yellow circle = עיגול צהוב",
+   "hsc": {},
+   "q": "a yellow circle",
+   "o": [
+    "🟡",
+    "💛",
+    "🟣",
+    "💜"
+   ],
+   "x": "You heard: a yellow circle",
+   "sc": {}
+  },
+  {
+   "he": "a orange circle",
+   "a": "🟠",
+   "h": "1a437ee8",
+   "ho": [
+    "🟠",
+    "🧡",
+    "⚫",
+    "🖤"
+   ],
+   "hx": "orange circle = עיגול כתום",
+   "hsc": {},
+   "q": "a orange circle",
+   "o": [
+    "🟠",
+    "🧡",
+    "⚫",
+    "🖤"
+   ],
+   "x": "You heard: a orange circle",
+   "sc": {}
+  },
+  {
+   "he": "a purple circle",
+   "a": "🟣",
+   "h": "72e77b09",
+   "ho": [
+    "🟣",
+    "💜",
+    "🟡",
+    "💛"
+   ],
+   "hx": "purple circle = עיגול סגול",
+   "hsc": {},
+   "q": "a purple circle",
+   "o": [
+    "🟣",
+    "💜",
+    "🟡",
+    "💛"
+   ],
+   "x": "You heard: a purple circle",
+   "sc": {}
+  },
+  {
+   "he": "a brown circle",
+   "a": "🟤",
+   "h": "2fc0ebcc",
+   "ho": [
+    "🟤",
+    "🤎",
+    "⚪",
+    "🤍"
+   ],
+   "hx": "brown circle = עיגול חום",
+   "hsc": {},
+   "q": "a brown circle",
+   "o": [
+    "🟤",
+    "🤎",
+    "⚪",
+    "🤍"
+   ],
+   "x": "You heard: a brown circle",
+   "sc": {}
+  },
+  {
+   "he": "a black circle",
+   "a": "⚫",
+   "h": "24c4a349",
+   "ho": [
+    "⚫",
+    "🖤",
+    "🟠",
+    "🧡"
+   ],
+   "hx": "black circle = עיגול שחור",
+   "hsc": {},
+   "q": "a black circle",
+   "o": [
+    "⚫",
+    "🖤",
+    "🟠",
+    "🧡"
+   ],
+   "x": "You heard: a black circle",
+   "sc": {}
+  },
+  {
+   "he": "a white circle",
+   "a": "⚪",
+   "h": "39fe4c3f",
+   "ho": [
+    "⚪",
+    "🤍",
+    "🟤",
+    "🤎"
+   ],
+   "hx": "white circle = עיגול לבן",
+   "hsc": {},
+   "q": "a white circle",
+   "o": [
+    "⚪",
+    "🤍",
+    "🟤",
+    "🤎"
+   ],
+   "x": "You heard: a white circle",
+   "sc": {}
+  },
+  {
+   "he": "a red heart",
+   "a": "❤️",
+   "h": "03035b0d",
+   "ho": [
+    "❤️",
+    "🔴",
+    "💛",
+    "🟡"
+   ],
+   "hx": "red heart = לב אדום",
+   "hsc": {},
+   "q": "a red heart",
+   "o": [
+    "❤️",
+    "🔴",
+    "💛",
+    "🟡"
+   ],
+   "x": "You heard: a red heart",
+   "sc": {}
+  },
+  {
+   "he": "a blue heart",
+   "a": "💙",
+   "h": "984ed694",
+   "ho": [
+    "💙",
+    "🔵",
+    "🧡",
+    "🟠"
+   ],
+   "hx": "blue heart = לב כחול",
+   "hsc": {},
+   "q": "a blue heart",
+   "o": [
+    "💙",
+    "🔵",
+    "🧡",
+    "🟠"
+   ],
+   "x": "You heard: a blue heart",
+   "sc": {}
+  },
+  {
+   "he": "the red book",
+   "a": "📕",
+   "h": "3b164998",
+   "ho": [
+    "📕",
+    "📗",
+    "📘",
+    "📙"
+   ],
+   "hx": "red book = ספר אדום",
+   "hsc": {},
+   "q": "the red book",
+   "o": [
+    "📕",
+    "📗",
+    "📘",
+    "📙"
+   ],
+   "x": "You heard: the red book",
+   "sc": {}
+  },
+  {
+   "he": "the green book",
+   "a": "📗",
+   "h": "3062aa05",
+   "ho": [
+    "📗",
+    "📕",
+    "📘",
+    "📙"
+   ],
+   "hx": "green book = ספר ירוק",
+   "hsc": {},
+   "q": "the green book",
+   "o": [
+    "📗",
+    "📕",
+    "📘",
+    "📙"
+   ],
+   "x": "You heard: the green book",
+   "sc": {}
+  },
+  {
+   "he": "the blue book",
+   "a": "📘",
+   "h": "673131e9",
+   "ho": [
+    "📘",
+    "📕",
+    "📗",
+    "📙"
+   ],
+   "hx": "blue book = ספר כחול",
+   "hsc": {},
+   "q": "the blue book",
+   "o": [
+    "📘",
+    "📕",
+    "📗",
+    "📙"
+   ],
+   "x": "You heard: the blue book",
+   "sc": {}
+  },
+  {
+   "he": "the orange book",
+   "a": "📙",
+   "h": "acb15575",
+   "ho": [
+    "📙",
+    "📕",
+    "📗",
+    "📘"
+   ],
+   "hx": "orange book = ספר כתום",
+   "hsc": {},
+   "q": "the orange book",
+   "o": [
+    "📙",
+    "📕",
+    "📗",
+    "📘"
+   ],
+   "x": "You heard: the orange book",
+   "sc": {}
+  },
+  {
+   "he": "a pink heart",
+   "a": "💗",
+   "h": "3f691087",
+   "ho": [
+    "💗",
+    "💜",
+    "🤍",
+    "💛"
+   ],
+   "hx": "pink = ורוד",
+   "hsc": {},
+   "q": "a pink heart",
+   "o": [
+    "💗",
+    "💜",
+    "🤍",
+    "💛"
+   ],
+   "x": "You heard: a pink heart",
+   "sc": {}
+  },
+  {
+   "he": "a black heart",
+   "a": "🖤",
+   "h": "820b5a2e",
+   "ho": [
+    "🖤",
+    "🤎",
+    "💜",
+    "🤍"
+   ],
+   "hx": "black = שחור",
+   "hsc": {},
+   "q": "a black heart",
+   "o": [
+    "🖤",
+    "🤎",
+    "💜",
+    "🤍"
+   ],
+   "x": "You heard: a black heart",
+   "sc": {}
+  },
+  {
+   "he": "a white heart",
+   "a": "🤍",
+   "h": "5bdfbbaf",
+   "ho": [
+    "🤍",
+    "💗",
+    "🖤",
+    "💛"
+   ],
+   "hx": "white = לבן",
+   "hsc": {},
+   "q": "a white heart",
+   "o": [
+    "🤍",
+    "💗",
+    "🖤",
+    "💛"
+   ],
+   "x": "You heard: a white heart",
+   "sc": {}
+  },
+  {
+   "he": "a brown heart",
+   "a": "🤎",
+   "h": "7b16891c",
+   "ho": [
+    "🤎",
+    "🖤",
+    "💛",
+    "💗"
+   ],
+   "hx": "brown = חום",
+   "hsc": {},
+   "q": "a brown heart",
+   "o": [
+    "🤎",
+    "🖤",
+    "💛",
+    "💗"
+   ],
+   "x": "You heard: a brown heart",
+   "sc": {}
+  },
+  {
+   "he": "a purple heart",
+   "a": "💜",
+   "h": "b7b2b219",
+   "ho": [
+    "💜",
+    "💗",
+    "🤎",
+    "🖤"
+   ],
+   "hx": "purple = סגול",
+   "hsc": {},
+   "q": "a purple heart",
+   "o": [
+    "💜",
+    "💗",
+    "🤎",
+    "🖤"
+   ],
+   "x": "You heard: a purple heart",
+   "sc": {}
+  },
+  {
+   "he": "a yellow heart",
+   "a": "💛",
+   "h": "af0a2812",
+   "ho": [
+    "💛",
+    "🤍",
+    "🤎",
+    "💜"
+   ],
+   "hx": "yellow = צהוב",
+   "hsc": {},
+   "q": "a yellow heart",
+   "o": [
+    "💛",
+    "🤍",
+    "🤎",
+    "💜"
+   ],
+   "x": "You heard: a yellow heart",
+   "sc": {}
+  },
+  {
+   "he": "the number one",
+   "a": "1",
+   "h": "5d638309",
+   "ho": [
+    "1",
+    "7",
+    "4",
+    "10"
+   ],
+   "hx": "one = 1",
+   "hsc": {},
+   "q": "the number one",
+   "o": [
+    "1",
+    "7",
+    "4",
+    "10"
+   ],
+   "x": "You heard: the number one",
+   "sc": {}
+  },
+  {
+   "he": "the number two",
+   "a": "2",
+   "h": "7118c977",
+   "ho": [
+    "2",
+    "5",
+    "3",
+    "12"
+   ],
+   "hx": "two = 2",
+   "hsc": {},
+   "q": "the number two",
+   "o": [
+    "2",
+    "5",
+    "3",
+    "12"
+   ],
+   "x": "You heard: the number two",
+   "sc": {}
+  },
+  {
+   "he": "the number three",
+   "a": "3",
+   "h": "40977b29",
+   "ho": [
+    "3",
+    "8",
+    "13",
+    "6"
+   ],
+   "hx": "three = 3",
+   "hsc": {},
+   "q": "the number three",
+   "o": [
+    "3",
+    "8",
+    "13",
+    "6"
+   ],
+   "x": "You heard: the number three",
+   "sc": {}
+  },
+  {
+   "he": "the number four",
+   "a": "4",
+   "h": "67fba089",
+   "ho": [
+    "4",
+    "14",
+    "9",
+    "1"
+   ],
+   "hx": "four = 4",
+   "hsc": {},
+   "q": "the number four",
+   "o": [
+    "4",
+    "14",
+    "9",
+    "1"
+   ],
+   "x": "You heard: the number four",
+   "sc": {}
+  },
+  {
+   "he": "the number five",
+   "a": "5",
+   "h": "c222f8c8",
+   "ho": [
+    "5",
+    "2",
+    "15",
+    "8"
+   ],
+   "hx": "five = 5",
+   "hsc": {},
+   "q": "the number five",
+   "o": [
+    "5",
+    "2",
+    "15",
+    "8"
+   ],
+   "x": "You heard: the number five",
+   "sc": {}
+  },
+  {
+   "he": "the number six",
+   "a": "6",
+   "h": "3aa5413c",
+   "ho": [
+    "6",
+    "9",
+    "16",
+    "3"
+   ],
+   "hx": "six = 6",
+   "hsc": {},
+   "q": "the number six",
+   "o": [
+    "6",
+    "9",
+    "16",
+    "3"
+   ],
+   "x": "You heard: the number six",
+   "sc": {}
+  },
+  {
+   "he": "the number seven",
+   "a": "7",
+   "h": "73f02d94",
+   "ho": [
+    "7",
+    "1",
+    "17",
+    "4"
+   ],
+   "hx": "seven = 7",
+   "hsc": {},
+   "q": "the number seven",
+   "o": [
+    "7",
+    "1",
+    "17",
+    "4"
+   ],
+   "x": "You heard: the number seven",
+   "sc": {}
+  },
+  {
+   "he": "the number eight",
+   "a": "8",
+   "h": "4a4154d1",
+   "ho": [
+    "8",
+    "3",
+    "18",
+    "6"
+   ],
+   "hx": "eight = 8",
+   "hsc": {},
+   "q": "the number eight",
+   "o": [
+    "8",
+    "3",
+    "18",
+    "6"
+   ],
+   "x": "You heard: the number eight",
+   "sc": {}
+  },
+  {
+   "he": "the number nine",
+   "a": "9",
+   "h": "d611da1a",
+   "ho": [
+    "9",
+    "6",
+    "19",
+    "1"
+   ],
+   "hx": "nine = 9",
+   "hsc": {},
+   "q": "the number nine",
+   "o": [
+    "9",
+    "6",
+    "19",
+    "1"
+   ],
+   "x": "You heard: the number nine",
+   "sc": {}
+  },
+  {
+   "he": "the number ten",
+   "a": "10",
+   "h": "eda0352d",
+   "ho": [
+    "10",
+    "1",
+    "0",
+    "20"
+   ],
+   "hx": "ten = 10",
+   "hsc": {},
+   "q": "the number ten",
+   "o": [
+    "10",
+    "1",
+    "0",
+    "20"
+   ],
+   "x": "You heard: the number ten",
+   "sc": {}
+  },
+  {
+   "he": "eleven",
+   "a": "11",
+   "h": "41afe0c5",
+   "ho": [
+    "11",
+    "1",
+    "17",
+    "12"
+   ],
+   "hx": "eleven = 11",
+   "hsc": {},
+   "q": "eleven",
+   "o": [
+    "11",
+    "1",
+    "17",
+    "12"
+   ],
+   "x": "You heard: eleven",
+   "sc": {}
+  },
+  {
+   "he": "twelve",
+   "a": "12",
+   "h": "465a8f64",
+   "ho": [
+    "12",
+    "20",
+    "2",
+    "21"
+   ],
+   "hx": "twelve = 12",
+   "hsc": {},
+   "q": "twelve",
+   "o": [
+    "12",
+    "20",
+    "2",
+    "21"
+   ],
+   "x": "You heard: twelve",
+   "sc": {}
+  },
+  {
+   "he": "thirteen",
+   "a": "13",
+   "h": "9bab400e",
+   "ho": [
+    "13",
+    "30",
+    "3",
+    "31"
+   ],
+   "hx": "thirteen = 13",
+   "hsc": {},
+   "q": "thirteen",
+   "o": [
+    "13",
+    "30",
+    "3",
+    "31"
+   ],
+   "x": "You heard: thirteen",
+   "sc": {}
+  },
+  {
+   "he": "fourteen",
+   "a": "14",
+   "h": "50bc2e61",
+   "ho": [
+    "14",
+    "40",
+    "4",
+    "41"
+   ],
+   "hx": "fourteen = 14",
+   "hsc": {},
+   "q": "fourteen",
+   "o": [
+    "14",
+    "40",
+    "4",
+    "41"
+   ],
+   "x": "You heard: fourteen",
+   "sc": {}
+  },
+  {
+   "he": "fifteen",
+   "a": "15",
+   "h": "a85d3b85",
+   "ho": [
+    "15",
+    "50",
+    "5",
+    "51"
+   ],
+   "hx": "fifteen = 15",
+   "hsc": {},
+   "q": "fifteen",
+   "o": [
+    "15",
+    "50",
+    "5",
+    "51"
+   ],
+   "x": "You heard: fifteen",
+   "sc": {}
+  },
+  {
+   "he": "sixteen",
+   "a": "16",
+   "h": "e8a2082e",
+   "ho": [
+    "16",
+    "60",
+    "6",
+    "61"
+   ],
+   "hx": "sixteen = 16",
+   "hsc": {},
+   "q": "sixteen",
+   "o": [
+    "16",
+    "60",
+    "6",
+    "61"
+   ],
+   "x": "You heard: sixteen",
+   "sc": {}
+  },
+  {
+   "he": "seventeen",
+   "a": "17",
+   "h": "a2234116",
+   "ho": [
+    "17",
+    "70",
+    "7",
+    "71"
+   ],
+   "hx": "seventeen = 17",
+   "hsc": {},
+   "q": "seventeen",
+   "o": [
+    "17",
+    "70",
+    "7",
+    "71"
+   ],
+   "x": "You heard: seventeen",
+   "sc": {}
+  },
+  {
+   "he": "eighteen",
+   "a": "18",
+   "h": "6162f56e",
+   "ho": [
+    "18",
+    "80",
+    "8",
+    "81"
+   ],
+   "hx": "eighteen = 18",
+   "hsc": {},
+   "q": "eighteen",
+   "o": [
+    "18",
+    "80",
+    "8",
+    "81"
+   ],
+   "x": "You heard: eighteen",
+   "sc": {}
+  },
+  {
+   "he": "nineteen",
+   "a": "19",
+   "h": "e9020649",
+   "ho": [
+    "19",
+    "90",
+    "9",
+    "91"
+   ],
+   "hx": "nineteen = 19",
+   "hsc": {},
+   "q": "nineteen",
+   "o": [
+    "19",
+    "90",
+    "9",
+    "91"
+   ],
+   "x": "You heard: nineteen",
+   "sc": {}
+  },
+  {
+   "he": "twenty",
+   "a": "20",
+   "h": "326f9f18",
+   "ho": [
+    "20",
+    "12",
+    "2",
+    "10"
+   ],
+   "hx": "twenty = 20",
+   "hsc": {},
+   "q": "twenty",
+   "o": [
+    "20",
+    "12",
+    "2",
+    "10"
+   ],
+   "x": "You heard: twenty",
+   "sc": {}
+  },
+  {
+   "he": "big G",
+   "a": "G",
+   "h": "459af376",
+   "ho": [
+    "G",
+    "g",
+    "C",
+    "c"
+   ],
+   "hx": "big G = G גדולה",
+   "hsc": {},
+   "q": "big G",
+   "o": [
+    "G",
+    "g",
+    "C",
+    "c"
+   ],
+   "x": "You heard: big G",
+   "sc": {}
+  },
+  {
+   "he": "big R",
+   "a": "R",
+   "h": "a15d50c7",
+   "ho": [
+    "R",
+    "r",
+    "P",
+    "p"
+   ],
+   "hx": "big R = R גדולה",
+   "hsc": {},
+   "q": "big R",
+   "o": [
+    "R",
+    "r",
+    "P",
+    "p"
+   ],
+   "x": "You heard: big R",
+   "sc": {}
+  },
+  {
+   "he": "big N",
+   "a": "N",
+   "h": "64dce375",
+   "ho": [
+    "N",
+    "n",
+    "M",
+    "m"
+   ],
+   "hx": "big N = N גדולה",
+   "hsc": {},
+   "q": "big N",
+   "o": [
+    "N",
+    "n",
+    "M",
+    "m"
+   ],
+   "x": "You heard: big N",
+   "sc": {}
+  },
+  {
+   "he": "big H",
+   "a": "H",
+   "h": "8c57b09f",
+   "ho": [
+    "H",
+    "h",
+    "K",
+    "k"
+   ],
+   "hx": "big H = H גדולה",
+   "hsc": {},
+   "q": "big H",
+   "o": [
+    "H",
+    "h",
+    "K",
+    "k"
+   ],
+   "x": "You heard: big H",
+   "sc": {}
+  },
+  {
+   "he": "big E",
+   "a": "E",
+   "h": "c96508b8",
+   "ho": [
+    "E",
+    "e",
+    "F",
+    "f"
+   ],
+   "hx": "big E = E גדולה",
+   "hsc": {},
+   "q": "big E",
+   "o": [
+    "E",
+    "e",
+    "F",
+    "f"
+   ],
+   "x": "You heard: big E",
+   "sc": {}
+  },
+  {
+   "he": "big Y",
+   "a": "Y",
+   "h": "01b3956e",
+   "ho": [
+    "Y",
+    "y",
+    "V",
+    "v"
+   ],
+   "hx": "big Y = Y גדולה",
+   "hsc": {},
+   "q": "big Y",
+   "o": [
+    "Y",
+    "y",
+    "V",
+    "v"
+   ],
+   "x": "You heard: big Y",
+   "sc": {}
+  },
+  {
+   "he": "small b",
+   "a": "b",
+   "h": "3fa6b45c",
+   "ho": [
+    "b",
+    "B",
+    "d",
+    "D"
+   ],
+   "hx": "small b = b קטנה",
+   "hsc": {},
+   "q": "small b",
+   "o": [
+    "b",
+    "B",
+    "d",
+    "D"
+   ],
+   "x": "You heard: small b",
+   "sc": {}
+  },
+  {
+   "he": "small q",
+   "a": "q",
+   "h": "21068f87",
+   "ho": [
+    "q",
+    "Q",
+    "p",
+    "P"
+   ],
+   "hx": "small q = q קטנה",
+   "hsc": {},
+   "q": "small q",
+   "o": [
+    "q",
+    "Q",
+    "p",
+    "P"
+   ],
+   "x": "You heard: small q",
+   "sc": {}
+  },
+  {
+   "he": "small n",
+   "a": "n",
+   "h": "04aff8ae",
+   "ho": [
+    "n",
+    "N",
+    "h",
+    "H"
+   ],
+   "hx": "small n = n קטנה",
+   "hsc": {},
+   "q": "small n",
+   "o": [
+    "n",
+    "N",
+    "h",
+    "H"
+   ],
+   "x": "You heard: small n",
+   "sc": {}
+  },
+  {
+   "he": "small t",
+   "a": "t",
+   "h": "0b8f42ea",
+   "ho": [
+    "t",
+    "T",
+    "f",
+    "F"
+   ],
+   "hx": "small t = t קטנה",
+   "hsc": {},
+   "q": "small t",
+   "o": [
+    "t",
+    "T",
+    "f",
+    "F"
+   ],
+   "x": "You heard: small t",
+   "sc": {}
+  },
+  {
+   "he": "small g",
+   "a": "g",
+   "h": "36709f00",
+   "ho": [
+    "g",
+    "G",
+    "j",
+    "J"
+   ],
+   "hx": "small g = g קטנה",
+   "hsc": {},
+   "q": "small g",
+   "o": [
+    "g",
+    "G",
+    "j",
+    "J"
+   ],
+   "x": "You heard: small g",
+   "sc": {}
+  },
+  {
+   "he": "small w",
+   "a": "w",
+   "h": "5e3cfaf8",
+   "ho": [
+    "w",
+    "W",
+    "v",
+    "V"
+   ],
+   "hx": "small w = w קטנה",
+   "hsc": {},
+   "q": "small w",
+   "o": [
+    "w",
+    "W",
+    "v",
+    "V"
+   ],
+   "x": "You heard: small w",
+   "sc": {}
+  },
+  {
+   "he": "three red apples",
+   "a": "🍎🍎🍎",
+   "h": "a627c05f",
+   "ho": [
+    "🍎🍎🍎",
+    "🍏🍏🍏",
+    "🍎🍎",
+    "🍎🍎🍎🍎"
+   ],
+   "hx": "three = 3, red = אדום, apples = תפוחים",
+   "hsc": {},
+   "q": "three red apples",
+   "o": [
+    "🍎🍎🍎",
+    "🍏🍏🍏",
+    "🍎🍎",
+    "🍎🍎🍎🍎"
+   ],
+   "x": "You heard: three red apples",
+   "sc": {}
+  },
+  {
+   "he": "two yellow circles",
+   "a": "🟡🟡",
+   "h": "51fe049f",
+   "ho": [
+    "🟡🟡",
+    "🔵🔵",
+    "🟡🟡🟡",
+    "🟡"
+   ],
+   "hx": "two = 2, yellow = צהוב",
+   "hsc": {},
+   "q": "two yellow circles",
+   "o": [
+    "🟡🟡",
+    "🔵🔵",
+    "🟡🟡🟡",
+    "🟡"
+   ],
+   "x": "You heard: two yellow circles",
+   "sc": {}
+  },
+  {
+   "he": "four blue books",
+   "a": "📘📘📘📘",
+   "h": "8dc8f6ba",
+   "ho": [
+    "📘📘📘📘",
+    "📗📗📗📗",
+    "📘📘📘",
+    "📘📘📘📘📘"
+   ],
+   "hx": "four = 4, blue = כחול, books = ספרים",
+   "hsc": {},
+   "q": "four blue books",
+   "o": [
+    "📘📘📘📘",
+    "📗📗📗📗",
+    "📘📘📘",
+    "📘📘📘📘📘"
+   ],
+   "x": "You heard: four blue books",
+   "sc": {}
+  },
+  {
+   "he": "two brown bears",
+   "a": "🐻🐻",
+   "h": "c5cebd61",
+   "ho": [
+    "🐻🐻",
+    "🐼🐼",
+    "🐻",
+    "🐻🐻🐻"
+   ],
+   "hx": "two = 2, brown = חום, bears = דובים",
+   "hsc": {},
+   "q": "two brown bears",
+   "o": [
+    "🐻🐻",
+    "🐼🐼",
+    "🐻",
+    "🐻🐻🐻"
+   ],
+   "x": "You heard: two brown bears",
+   "sc": {}
+  },
+  {
+   "he": "five purple hearts",
+   "a": "💜💜💜💜💜",
+   "h": "f35fd607",
+   "ho": [
+    "💜💜💜💜💜",
+    "💛💛💛💛💛",
+    "💜💜💜💜",
+    "💜💜💜💜💜💜"
+   ],
+   "hx": "five = 5, purple = סגול",
+   "hsc": {},
+   "q": "five purple hearts",
+   "o": [
+    "💜💜💜💜💜",
+    "💛💛💛💛💛",
+    "💜💜💜💜",
+    "💜💜💜💜💜💜"
+   ],
+   "x": "You heard: five purple hearts",
+   "sc": {}
+  },
+  {
+   "he": "one orange fish",
+   "a": "🐠",
+   "h": "d18c7bbc",
+   "ho": [
+    "🐠",
+    "🐟",
+    "🐠🐠",
+    "🐟🐟"
+   ],
+   "hx": "one = 1, orange fish = דג כתום",
+   "hsc": {},
+   "q": "one orange fish",
+   "o": [
+    "🐠",
+    "🐟",
+    "🐠🐠",
+    "🐟🐟"
+   ],
+   "x": "You heard: one orange fish",
+   "sc": {}
+  },
+  {
+   "he": "six black squares",
+   "a": "⬛⬛⬛⬛⬛⬛",
+   "h": "d54da08c",
+   "ho": [
+    "⬛⬛⬛⬛⬛⬛",
+    "⬜⬜⬜⬜⬜⬜",
+    "⬛⬛⬛⬛⬛",
+    "⬛⬛⬛⬛⬛⬛⬛"
+   ],
+   "hx": "six = 6, black = שחור",
+   "hsc": {},
+   "q": "six black squares",
+   "o": [
+    "⬛⬛⬛⬛⬛⬛",
+    "⬜⬜⬜⬜⬜⬜",
+    "⬛⬛⬛⬛⬛",
+    "⬛⬛⬛⬛⬛⬛⬛"
+   ],
+   "x": "You heard: six black squares",
+   "sc": {}
+  },
+  {
+   "he": "three white clouds",
+   "a": "☁️☁️☁️",
+   "h": "88d9b3f3",
+   "ho": [
+    "☁️☁️☁️",
+    "☁️☁️",
+    "🌧️🌧️🌧️",
+    "☁️☁️☁️☁️"
+   ],
+   "hx": "three = 3, white clouds = עננים לבנים",
+   "hsc": {},
+   "q": "three white clouds",
+   "o": [
+    "☁️☁️☁️",
+    "☁️☁️",
+    "🌧️🌧️🌧️",
+    "☁️☁️☁️☁️"
+   ],
+   "x": "You heard: three white clouds",
+   "sc": {}
+  },
+  {
+   "he": "seven red hearts",
+   "a": "❤️❤️❤️❤️❤️❤️❤️",
+   "h": "d3c8b946",
+   "ho": [
+    "❤️❤️❤️❤️❤️❤️❤️",
+    "💙💙💙💙💙💙💙",
+    "❤️❤️❤️❤️❤️❤️",
+    "❤️❤️❤️❤️❤️❤️❤️❤️"
+   ],
+   "hx": "seven = 7, red = אדום",
+   "hsc": {},
+   "q": "seven red hearts",
+   "o": [
+    "❤️❤️❤️❤️❤️❤️❤️",
+    "💙💙💙💙💙💙💙",
+    "❤️❤️❤️❤️❤️❤️",
+    "❤️❤️❤️❤️❤️❤️❤️❤️"
+   ],
+   "x": "You heard: seven red hearts",
+   "sc": {}
+  },
+  {
+   "he": "four green books",
+   "a": "📗📗📗📗",
+   "h": "46be264f",
+   "ho": [
+    "📗📗📗📗",
+    "📕📕📕📕",
+    "📗📗📗",
+    "📗📗"
+   ],
+   "hx": "four = 4, green = ירוק",
+   "hsc": {},
+   "q": "four green books",
+   "o": [
+    "📗📗📗📗",
+    "📕📕📕📕",
+    "📗📗📗",
+    "📗📗"
+   ],
+   "x": "You heard: four green books",
+   "sc": {}
+  },
+  {
+   "he": "a green heart",
+   "a": "💚",
+   "h": "edc725f4",
+   "ho": [
+    "💚",
+    "💙",
+    "🧡",
+    "💛"
+   ],
+   "hx": "green = ירוק",
+   "hsc": {},
+   "q": "a green heart",
+   "o": [
+    "💚",
+    "💙",
+    "🧡",
+    "💛"
+   ],
+   "x": "You heard: a green heart",
+   "sc": {}
+  },
+  {
+   "he": "an orange heart",
+   "a": "🧡",
+   "h": "a424480a",
+   "ho": [
+    "🧡",
+    "🟠",
+    "💜",
+    "🟣"
+   ],
+   "hx": "orange heart = לב כתום",
+   "hsc": {},
+   "q": "an orange heart",
+   "o": [
+    "🧡",
+    "🟠",
+    "💜",
+    "🟣"
+   ],
+   "x": "You heard: an orange heart",
+   "sc": {}
+  },
+  {
+   "he": "a black square",
+   "a": "⬛",
+   "h": "e744e853",
+   "ho": [
+    "⬛",
+    "⬜",
+    "⚫",
+    "⚪"
+   ],
+   "hx": "black square = ריבוע שחור",
+   "hsc": {},
+   "q": "a black square",
+   "o": [
+    "⬛",
+    "⬜",
+    "⚫",
+    "⚪"
+   ],
+   "x": "You heard: a black square",
+   "sc": {}
+  },
+  {
+   "he": "number sixteen",
+   "a": "16",
+   "h": "6884e5d9",
+   "ho": [
+    "16",
+    "60",
+    "6",
+    "61"
+   ],
+   "hx": "sixteen = 16",
+   "hsc": {},
+   "q": "number sixteen",
+   "o": [
+    "16",
+    "60",
+    "6",
+    "61"
+   ],
+   "x": "You heard: number sixteen",
+   "sc": {}
+  },
+  {
+   "he": "number twelve",
+   "a": "12",
+   "h": "b477c0ba",
+   "ho": [
+    "12",
+    "20",
+    "2",
+    "11"
+   ],
+   "hx": "twelve = 12",
+   "hsc": {},
+   "q": "number twelve",
+   "o": [
+    "12",
+    "20",
+    "2",
+    "11"
+   ],
+   "x": "You heard: number twelve",
+   "sc": {}
+  },
+  {
+   "he": "number zero",
+   "a": "0",
+   "h": "2054ddae",
+   "ho": [
+    "0",
+    "10",
+    "8",
+    "6"
+   ],
+   "hx": "zero = 0",
+   "hsc": {},
+   "q": "number zero",
+   "o": [
+    "0",
+    "10",
+    "8",
+    "6"
+   ],
+   "x": "You heard: number zero",
+   "sc": {}
+  },
+  {
+   "he": "small d",
+   "a": "d",
+   "h": "466e90c0",
+   "ho": [
+    "d",
+    "D",
+    "b",
+    "B"
+   ],
+   "hx": "small d = d קטנה",
+   "hsc": {},
+   "q": "small d",
+   "o": [
+    "d",
+    "D",
+    "b",
+    "B"
+   ],
+   "x": "You heard: small d",
+   "sc": {}
+  },
+  {
+   "he": "big Q",
+   "a": "Q",
+   "h": "9340a419",
+   "ho": [
+    "Q",
+    "q",
+    "O",
+    "o"
+   ],
+   "hx": "big Q = Q גדולה",
+   "hsc": {},
+   "q": "big Q",
+   "o": [
+    "Q",
+    "q",
+    "O",
+    "o"
+   ],
+   "x": "You heard: big Q",
+   "sc": {}
+  },
+  {
+   "he": "two pink pigs",
+   "a": "🐷🐷",
+   "h": "6ab1f195",
+   "ho": [
+    "🐷🐷",
+    "🐷",
+    "🐷🐷🐷",
+    "🐻🐻"
+   ],
+   "hx": "two = 2, pigs = חזירים",
+   "hsc": {},
+   "q": "two pink pigs",
+   "o": [
+    "🐷🐷",
+    "🐷",
+    "🐷🐷🐷",
+    "🐻🐻"
+   ],
+   "x": "You heard: two pink pigs",
+   "sc": {}
+  },
+  {
+   "he": "five yellow stars",
+   "a": "⭐⭐⭐⭐⭐",
+   "h": "1bda48fd",
+   "ho": [
+    "⭐⭐⭐⭐⭐",
+    "⭐⭐⭐⭐",
+    "⭐⭐⭐⭐⭐⭐",
+    "⭐⭐⭐"
+   ],
+   "hx": "five = 5, stars = כוכבים",
+   "hsc": {},
+   "q": "five yellow stars",
+   "o": [
+    "⭐⭐⭐⭐⭐",
+    "⭐⭐⭐⭐",
+    "⭐⭐⭐⭐⭐⭐",
+    "⭐⭐⭐"
+   ],
+   "x": "You heard: five yellow stars",
+   "sc": {}
+  }
+ ]
+}

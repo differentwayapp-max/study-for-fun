@@ -62,6 +62,7 @@ def scene(s):
     return [{"e": e, "x": x, "y": y, "s": z} for e, x, y, z in s]
 
 errors, warns, qs, chapters = [], [], [], []
+LISTEN = bool(SET.get("listen"))   # the enrichment sets for grades 1–2: the question is heard, the options are pictures (index.html: isListen)
 SRC_OPTS = []   # each question's options in the source order (the English file lists them so)
 # core facts (tools/core_facts.json: set id → question texts): they come back in later stations as review questions, in another game
 _nq = lambda t: re.sub(r"[\s\u0591-\u05C7\u2066-\u2069]", "", str(t))
@@ -97,7 +98,7 @@ for ci, chap in enumerate(C):
         if any(words(o) > 3 for o in opts): errors.append(f"{tag}: option > 3 words")
         if words(expl) > 10: errors.append(f"{tag}: explanation > 10 words")
         if not ns.get("ANSWER_IN_Q_OK") and opts[ans].lower() in q.lower(): errors.append(f"{tag}: question gives the answer away")
-        for prob in pic_rules.check(q, opts[ans], sc): errors.append(f"{tag}: {prob}")
+        for prob in pic_rules.check(q, opts[ans], sc or []): errors.append(f"{tag}: {prob}")
         # the picture must not give the answer away: a picture of the right option alone (and none of the others)
         if not pic_rules.PIC_DEPENDENT.match(q.replace("⁦", "").replace("⁩", "").strip()):
             pe = {it[0] if not isinstance(it, str) else it for it in ([sc] if isinstance(sc, str) else (sc or []))}
@@ -106,7 +107,7 @@ for ci, chap in enumerate(C):
             if mine and any(e in pe for e in mine) and not any(e in pe for e in others):
                 errors.append(f"{tag}: the picture shows the answer – show all the options, or the question's data")
         src_opts = opts; right = opts[ans]; opts = opts[:]; rng.shuffle(opts); ans = opts.index(right)   # answer not always first
-        scn = scene(sc)
+        scn = scene(sc) if (sc or not LISTEN) else []   # a listening set (listen=True): the question is heard – no picture needed
         # the option pictures move (the source lists the answer first, so it was always the left picture): only a row made
         # by OPTS(...), or a row whose every picture is written in an option – never a story row, and never when the
         # question is about place or order (first / right / before …). The answer's picture takes the next place of a shuffled
@@ -157,7 +158,8 @@ for ci, chap in enumerate(C):
         if all(oem):
             shown = [i for i, e in enumerate(oem) if any(x in [it["e"] for it in scn] for x in e)]
             if len(shown) == 2 and opts.index(right) in shown: warns.append(f"{tag}: the picture shows only two options, one of them the answer")
-        if not 1 <= len(scn) <= 12 or any(len(it["e"]) > 4 and not is_text(it["e"]) for it in scn): errors.append(f"{tag}: bad scene")
+        if not (LISTEN and not scn) and (not 1 <= len(scn) <= 12 or any(len(it["e"]) > 4 and not is_text(it["e"]) for it in scn)): errors.append(f"{tag}: bad scene")
+        if LISTEN and not all(EMOJI_RE.search(o) or re.fullmatch(r"[A-Za-z0-9]{1,2}", o.strip()) for o in opts): errors.append(f"{tag}: a listening set's options are pictures (emoji), a letter or a number – never words to read")
         if len(scn) == 1 and scn[0]["e"] in GENERIC: errors.append(f"{tag}: the picture is decoration ({scn[0]['e']}) – show what the question is about, or the numbers as a card (TXT)")
         for it in scn:
             if is_text(it["e"]):
@@ -173,7 +175,7 @@ for ci, chap in enumerate(C):
         is_core = _nq(q) in CORE_Q
         SRC_OPTS.append(src_opts)
         qs.append({"topic": topic, "question": q, "options": opts, "answer": ans, **({"core": True} if is_core else {}),
-                   "explanation": expl, "emoji": scn[0]["e"], "scene": scn, "ch": ci, **({"lvl": 2} if lvl == 2 else {})})
+                   "explanation": expl, "emoji": scn[0]["e"] if scn else "", **({"scene": scn} if scn else {}), "ch": ci, **({"lvl": 2} if lvl == 2 else {})})
 
 # the answer's place among the option pictures must look random (it was always the left one)
 for (n_, slot_), c_ in answer_slot.items():
@@ -221,12 +223,12 @@ EN_SUBJECT = SET["subject"] == "אנגלית"        # an English set keeps the 
 HEB_SUBJECT = SET["subject"].startswith("עברית")   # a Hebrew set: only its name gets English
 def q_hash(q):    # what the translation was made from: the question, its options (source order), explanation and picture text
     i = qs.index(q)
-    return hashlib.sha1(json.dumps([q["question"], SRC_OPTS[i], q["explanation"], [it["e"] for it in q["scene"] if is_text(it["e"])]], ensure_ascii=False).encode()).hexdigest()[:8]
+    return hashlib.sha1(json.dumps([q["question"], SRC_OPTS[i], q["explanation"], [it["e"] for it in q.get("scene", []) if is_text(it["e"])]], ensure_ascii=False).encode()).hexdigest()[:8]
 import hashlib
 def en_entry(q):
     i = qs.index(q)
     return {"he": q["question"], "a": q["options"][q["answer"]], "h": q_hash(q), "ho": SRC_OPTS[i], "hx": q["explanation"],
-            "hsc": {str(k): it["e"] for k, it in enumerate(q["scene"]) if is_text(it["e"])}}
+            "hsc": {str(k): it["e"] for k, it in enumerate(q.get("scene", [])) if is_text(it["e"])}}
 def en_key(he, a): return he.strip() + "\u0001" + a.strip()
 EN = json.loads(EN_PATH.read_text(encoding="utf-8")) if EN_PATH.exists() else None
 OPTS_EN = re.compile(r"\bcorrect\b|\b(is|are) (correct|true|right|wrong|false)\b|^which (one|of these)\b|\bof these\b|odd one|doesn't belong|does not belong", re.I)
@@ -297,16 +299,16 @@ if EN is not None:
         # the picture's text cards: each Hebrew card needs its English; only text cards may be replaced
         sc = {str(a): noiso(b) for a, b in (e.get("sc") or {}).items() if noiso(b)}
         for a, b in sc.items():
-            if not a.isdigit() or int(a) >= len(q["scene"]) or not is_text(q["scene"][int(a)]["e"]): en_err(f"{tag}: sc {a} is not a text card of the picture"); continue
+            if not a.isdigit() or int(a) >= len(q.get("scene", [])) or not is_text(q.get("scene", [])[int(a)]["e"]): en_err(f"{tag}: sc {a} is not a text card of the picture"); continue
             if len(b) > 16: en_err(f"{tag}: English card too long \"{b}\"")
             if "←" in b and not has_he(b): en_err(f"{tag}: English card with ← \"{b}\" – write it with →")
             if not EN_SUBJECT and has_he(b): en_err(f"{tag}: Hebrew left on the card \"{b}\"")
         if not EN_SUBJECT:
-            for k2, it in enumerate(q["scene"]):
+            for k2, it in enumerate(q.get("scene", [])):
                 if is_text(it["e"]) and has_he(it["e"]) and str(k2) not in sc: en_err(f"{tag}: the card \"{it['e']}\" has no English")
-        cards = [sc.get(str(k2), it["e"]) for k2, it in enumerate(q["scene"]) if is_text(it["e"])]
+        cards = [sc.get(str(k2), it["e"]) for k2, it in enumerate(q.get("scene", [])) if is_text(it["e"])]
         same = lambda c, a: c == a if len(a) == 1 else c.lower() == a.lower()   # one letter keeps its case (B ≠ b)
-        if len(cards) == 1 and same(cards[0].strip(), ea) and ea.lower() not in eq.lower() and q["scene"] and len([x for x in q["scene"] if is_text(x["e"])]) == len(q["scene"]):
+        if len(cards) == 1 and same(cards[0].strip(), ea) and ea.lower() not in eq.lower() and q.get("scene", []) and len([x for x in q.get("scene", []) if is_text(x["e"])]) == len(q.get("scene", [])):
             en_err(f"{tag}: the English card \"{cards[0]}\" is the answer")
         # a question the app keeps in multiple choice in Hebrew must stay there in English (else, in match / memory, another
         # answer card of the chapter may also fit it) – the same test as needOpts in public/build-core.js
@@ -361,10 +363,10 @@ code_name = src.stem.replace("_", "-")
 samples, seen_ch = [], set()
 for q in qs:                                   # one sample from different chapters, pictures first
     if q.get("lvl") == 2 or q["ch"] in seen_ch or len(samples) >= 3 or ("text" in chapters[q["ch"]]): continue
-    seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q["scene"][:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
+    seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q.get("scene", [])[:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
 entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "title": SET.get("title", SET["name"]),
          "desc": SET.get("desc", ""), "desc_en": SET.get("desc_en", ""), "tags": SET.get("tags", SET["topics"]), "questions": sum(1 for q in qs if q.get("lvl") != 2), **({"questions2": sum(1 for q in qs if q.get("lvl") == 2)} if any(q.get("lvl") == 2 for q in qs) else {}), "chapters": len(chapters),
-         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready",
+         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
          **({"name_en": EN_OUT["name"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
 catalog["sets"] = [e for e in catalog["sets"] if e.get("id") != code_name] + [entry]
 cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -127,7 +127,7 @@ body:not(.kidside) #logoMark{display:none}
 #sffLoad{display:none;position:fixed;inset:0;z-index:60;place-items:center;background:rgba(244,247,255,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:ldIn .2s ease-out}
 html.soft #sffLoad{display:grid}html.soft #splash{display:none}
 html.booting #sffLoad{display:grid;background:#F4F7FF;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
-html.booting body:has(#fbLogin) #sffLoad,html.booting body:has(#intro) #sffLoad{display:none}
+html.booting body:has(#fbLogin) #sffLoad,html.booting body:has(#intro) #sffLoad,html.booting body:has(#splash:not(.out)) #sffLoad{display:none}   /* the splash IS the wait (one screen, not the splash and then "רגע…") */
 #sffLoad .ldc{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border:var(--line,3px solid #1B2A4A);border-radius:24px;box-shadow:0 5px 0 #1B2A4A;padding:22px 30px;font-family:var(--display);font-size:1.05em;color:#1B2A4A}
 #sffLoad .ring{width:46px;height:46px;border-radius:50%;border:5px solid #E3E8F5;border-top-color:#2F6BFF;border-right-color:#F2A63B;animation:ldSpin .8s linear infinite}
 @keyframes ldSpin{to{transform:rotate(360deg)}}@keyframes ldIn{from{opacity:0}}

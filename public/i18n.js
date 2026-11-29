@@ -117,6 +117,7 @@
     'לתרגל אותן עכשיו': 'Practise them now', 'אני יודע': 'I know', 'אין מה לתרגל שוב – כל הכבוד': 'Nothing to practise again – well done', 'עוד לא שיחקת – מתחילים': "You haven't played yet – let's start",
     'מוכנות': 'Readiness', 'השמעה': 'Listen', 'לחצו על מה ששמעתם': 'Tap what you heard', 'העשרה': 'Enrichment', 'לא חומר מבחן – משחקי שמיעה: הילד שומע מילה באנגלית ולוחץ על התמונה': 'Not test material – listening games: the kid hears an English word and taps the picture', '✔️ סמנו נושאים לתרגול': '✔️ Choose topics to practise', '· מוכנות למבחן': '· Test readiness', 'ממשיכים': 'Continue', 'לתרגל': 'Practise', 'לחזק:': 'Strengthen:', 'איך מחשבים?': 'How is it counted?', 'לכל פרק – כמה תשובות נכונות ב-10 האחרונות שלו. פרק שעוד לא תורגל נחשב 0. המוכנות היא הממוצע של כל הפרקים.': 'For each chapter – how many of its last 10 answers were right. A chapter not practised yet counts as 0. Readiness is the average of all the chapters.', 'המבחן מחר': 'Test tomorrow', 'המבחן עבר': 'Test passed', 'חידה': 'Riddle', 'שלב מבחן': 'Test stage', '⭐ שלב מבחן – שאלות ברמת מבחן': '⭐ Test stage – test-level questions', '⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת': '⭐ Test stage – test-level questions at a station you passed', '⭐ עברת את שלב המבחן!': '⭐ You passed the test stage!', '⭐ שלב המבחן – עוד קצת, ואפשר לנסות שוב': '⭐ Test stage – a little more, you can try again', 'לאפליקציה ›': 'To the app ›', 'ההצטרפות לקבוצות של מורים תיפתח בקרוב': 'Joining a teacher\'s group opens soon', 'בינתיים אפשר לתרגל עם המשפחה: הורה פותח את האפליקציה, מוסיף ילד/ה ושולח קישור לטלפון של הילד/ה.': 'Meanwhile, practise as a family: a parent opens the app, adds a kid and sends a link to the kid\'s phone.', 'כדאי להאיץ': 'Speed up a bit', 'מוכנים ✓': 'Ready ✓', 'מוכנות למבחן': 'Test readiness', 'מוכנות למבחן:': 'Test readiness:', 'יוצאים': "Let's go", '✓ היעד של היום הושלם': "✓ Today's goal done", '🌟 סיימת הכול!': '🌟 All done!', 'התקדמות': 'Progress', 'מוכנים': 'Ready', 'עוד עבודה': 'More work', 'איפה כדאי להיות היום': 'Where to be by today', 'המבחן היום': 'Test today', 'היעד של היום: פרק': "Today's goal: chapter", 'היעד של היום': "Today's goal", 'היעד של היום הושג': "Today's goal reached", 'ממשיכים קדימה': 'Keep going', 'סיימת הכול': 'All done', 'מקדים': 'Ahead', 'המבחן': 'Test', 'בזמן': 'On time', 'מילים': 'Words', 'קריאה': 'Reading', 'חזרה למבחן': 'Review', 'קדימה': "Let's go",
   'לוחצים על הרמקול, ואז על התמונה המתאימה': 'Tap the speaker, then the matching picture',
+  'בוחרים שאלה, ואז את התשובה שלה': 'Pick a question, then its answer', 'בוחרים מילה, ואז את התרגום שלה': 'Pick a word, then its translation', 'הכול נכון מהניסיון הראשון!': 'All right on the first try!', 'תשובה:': 'Answer:',
   'כותרת לקטלוג (למשל: שברים · כיתה ה)': 'Catalog title (e.g. Fractions · grade 5)', 'לדחות את הבקשה?': 'Refuse the request?', 'אישור': 'OK',
   'לחצו על הרמקול, ואז על התמונה המתאימה': 'Tap the speaker, then the matching picture',
     'חזרה על הטעויות': 'Mistakes review', 'יום המבחן': 'Test day', 'מחר': 'Tomorrow',
@@ -474,6 +475,7 @@
     [/^זוגות: (.+)$/, (m, v) => `Pairs: ${v}`], [/^מהלכים: (.+)$/, (m, v) => `Moves: ${v}`],
     [/^מצאת את כל (\d+) הזוגות ב-(\d+) מהלכים!$/, (m, a, b) => `You found all ${a} pairs in ${b} moves!`],
     [/^חיברת הכול! (\d+) מתוך (\d+) מהניסיון הראשון$/, (m, a, b) => `All connected! ${a} of ${b} on the first try`],
+    [/^התשובות · (\d+) נשארו$/, (m, n) => `Answers · ${n} left`],
     [/^(נוסף|עודכן): (.+)$/, (m, w, r) => `${w === 'נוסף' ? 'Added' : 'Updated'}: ${tr(r)}`],
     [/^(.*)— 🔗 לשלוח לילד$/, (m, a) => `${a}— 🔗 Send to kid`],
     [/^מבחן: (.+)$/, (m, r) => `Test: ${tr(r)}`],
@@ -537,7 +539,7 @@
   }
 
   // learning content – never translated
-  const SKIP = '.qbox,.opts .opt,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
+  const SKIP = '.qbox,.opts .opt,.mrow,.mtans,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
   const ALLOW = '.key,.expl>b:first-child';
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   const skipEl = el => !!el && !el.matches(ALLOW) && !!el.closest(SKIP) && !(el.closest('.expl') && el.matches('.expl>b:first-child'));

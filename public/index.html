@@ -111,7 +111,7 @@ h2{font-size:1.55em} h3{font-size:1.15em;margin-bottom:12px}
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 body{overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
 input,textarea,select,[contenteditable],[contenteditable] *,.selectable,.selectable *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-img,svg,button,a,.btn,.opt,.mitem,.mcard,.em,.pic{-webkit-touch-callout:none}
+img,svg,button,a,.btn,.opt,.mrow,.mtans,.mcard,.em,.pic{-webkit-touch-callout:none}
 
 /* top bar */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;
@@ -288,19 +288,37 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 .mcard.no .in{animation:shake .35s}
 
 /* match with lines */
-.matchwrap{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:56px}
-@media(max-width:560px){.matchwrap{gap:26px;grid-template-columns:1fr 1fr}.mitem{padding:8px 10px}}
-.matchwrap svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.mcol{display:flex;flex-direction:column;gap:10px}
-.mitem{position:relative;border:var(--line);border-radius:14px;background:#fff;padding:10px 12px;font-family:var(--display);font-weight:600;cursor:pointer;text-align:start;box-shadow:0 3px 0 var(--ink);unicode-bidi:plaintext;min-height:66px;font-size:1.15em;display:flex;align-items:center;gap:8px}
-.mitem .em{font-size:2.2em}
-.mitem::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:var(--line);background:#fff}
-.mcol.q .mitem::after{left:-9px}.mcol.a .mitem::after{right:-9px}
-.mitem.sel{background:var(--sun)}
-.mitem.done{background:var(--okbg);cursor:default;box-shadow:none}
-.mitem.done::after{background:var(--mint)}
-.mitem.no{animation:shake .35s;background:var(--badbg)}
-.mcol.a .mitem{background:#FFFBEA}
+/* the match game: a row per question with a place for its answer, the answers in a tray at the bottom (canvas MatchRows*) */
+#vGame .stage:has(#mrows){display:flex;flex-direction:column;height:var(--mstage,auto)}
+#vGame .stage:has(#mrows) .play{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 0!important}
+#vGame .stage:has(#mrows) #gTop{flex:none}
+.mrows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 2px 12px}
+.mrow{display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;min-height:58px;box-sizing:border-box;border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--ink);padding:8px 12px;cursor:pointer;font-family:var(--display);color:var(--ink);text-align:start;flex:none}
+.mrow.sel{border-color:#2F6BFF;box-shadow:0 0 0 4px #CFE0FF}
+.mrow.done{border-color:#24C78E;background:#E3F8EF;cursor:default}
+.mlead{font-size:13px;font-weight:700;color:var(--ink2)}
+.mline{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;line-height:1.35;min-width:0}
+.mline.mid{font-size:21px;font-weight:800}.mline.math{font-size:22px;font-weight:800}
+.mline .mtx{flex:1;min-width:0;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mline.in .mtx{unicode-bidi:isolate}
+.mline.math .mtx{unicode-bidi:isolate;direction:ltr}
+.mpic{font-size:30px;line-height:1;flex:none}.mpic.many{font-size:20px;max-width:42%;overflow-wrap:anywhere}
+.mcardtx{flex:none;font-size:17px;font-weight:800;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;background:#F4F7FC;unicode-bidi:isolate}
+.mslot{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:104px;min-height:44px;box-sizing:border-box;border-radius:12px;border:2.5px dashed #B8C3DA;padding:0 8px;vertical-align:middle;margin:2px 4px;font-size:18px;font-weight:800;white-space:nowrap}
+.mline.in .mslot{display:inline-flex}
+.mrow.sel .mslot{border:3px dashed #2F6BFF;background:#EAF0FF;color:#2F6BFF}.mrow.sel .mslot::after{content:"?";font-size:20px}
+.mslot.got{border:0;background:#24C78E;color:#0E2E22;white-space:normal;text-align:center}
+.mslot.no{animation:shake .35s;border-color:#E5484D!important;background:var(--badbg)!important}
+.mrow.below .mline.side{flex-wrap:wrap}.mrow.below .mline.side .mslot{flex:1 1 100%;margin:4px 0 0}
+.mrow.lsn .mline{justify-content:space-between}.mrow.lsn .em{font-size:30px}
+.mtray{flex:none;margin:0 -12px;background:#F4F7FC;border-top:2px solid var(--ink);border-radius:24px 24px 0 0;padding:10px 14px 12px}
+.mtrayh{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.mtgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mtgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mtans{width:100%;margin:0;min-height:48px;box-sizing:border-box;border-radius:14px;background:#FFF9E6;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:17px;color:var(--ink);padding:4px 8px;text-align:center;cursor:pointer;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mtans.wide{grid-column:1/-1}
+.mtans.used{background:none;border:2px dashed #D5DEF2;box-shadow:none;color:transparent;pointer-events:none}.mtans.used *{visibility:hidden}
+.mtans.no{animation:shake .35s;background:var(--badbg)}
+.mtans.lsa{container-type:inline-size;padding:4px}
 
 /* riddle */
 .slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 18px;direction:ltr;--s:var(--sz,48px)}
@@ -939,7 +957,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .pic{display:block;margin:auto;line-height:1.1;text-align:center;white-space:nowrap}
 .pic.one{font-size:2.6em;font-size:min(2.6em,60cqi)}
 .pic.grp{display:grid;grid-template-columns:repeat(var(--r),auto);justify-content:center;font-size:1.4em;font-size:min(2em,calc(80cqi / var(--r)))}.pic.grp i{font-style:normal}
-.mitem.lsn{justify-content:center}.mitem.lsn .em{font-size:1.9em}.mitem.lsa{justify-content:center;container-type:inline-size;padding:6px}.mcard .f.lsn .em{font-size:2.4em}.mcard .f.lsa{container-type:inline-size;display:flex;align-items:center;justify-content:center}
+.mcard .f.lsn .em{font-size:2.4em}.mcard .f.lsa{container-type:inline-size;display:flex;align-items:center;justify-content:center}
 .enrtag{display:inline-block;margin-inline-start:8px;background:#E6F7EE;color:#0B6B4A;border-radius:99px;padding:2px 10px;font-size:.78em;font-weight:700;vertical-align:middle}
 @media (max-height:600px){ .lsnbtn{width:76px;height:76px;font-size:2.2em;margin-top:2px} .lsword{font-size:1.7em} .lsnote{margin-bottom:6px} .opts.pics .opt{min-height:70px} }
 #rdMap .st2{cursor:pointer} .rdlv2{text-align:center;margin:6px 0 0;font-size:.8em}
@@ -1071,8 +1089,6 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .scene span.tx{font-family:var(--display);font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:.3em;padding:.08em .35em .12em;box-shadow:0 .08em 0 var(--ink)}
 .scene.mini{aspect-ratio:4/3;max-height:none;border-radius:12px;border-width:1.5px;margin:0 0 4px}
 .scene.mini .ground{height:14%}
-.mitem .scene.mini{width:96px;flex:none;margin:0}
-@media(max-width:560px){.mcol.q .mitem{flex-direction:column;justify-content:center;text-align:center;gap:4px;font-size:1em}.mcol.q .mitem .scene.mini{width:100%;max-width:130px}}
 .qbox.short{text-align:center;font-size:1.4em}
 
 /* topic picker */
@@ -4335,59 +4351,103 @@ const ansKey=q=>{ const a=String(qv(q).options[q.answer]).normalize('NFC').repla
    when short), so two questions whose cards look alike (the same picture, the same text), or whose answers are the same value in
    another form ("20 ₪" / "20"), could each take the other's answer card. A later one of such a pair stays out of this game. */
 const cardFace=(q0,mode)=>{ if(G&&isListen(G.set)) return 'L:'+String(q0.question).toLowerCase(); const q=qv(q0), pic=q.scene?q.scene.map(x=>x.e).sort().join(''):(q.emoji||''), t=String(q.question).trim().toLowerCase().replace(/\s+/g,' ');
+  if(mode==='match') return matchPic(q).sort().join('')+matchCards(q).join('·')+'|'+t;   // a match row shows its emoji (never a card of the exercise) and always its text
   return pic+'|'+(cueTxt(q,mode==='match'?14:undefined)?t:''); };
 const ansVal=q=>{ const a=String(qv(q).options[q.answer]).replace(/[\s⁦-⁩]/g,'').replace(/(₪|ש״ח|ס״מ|מ״מ|ק״מ|ק״ג|גרם|מטר|ליטר|מ״ל|%)$/,''); return /\d/.test(a)?a:null; };
 function noClash(qs, mode){ const out=[];
   qs.forEach(q=>{ const f=cardFace(q,mode), v=ansVal(q), k=ansKey(q);
     if(!out.some(o=>ansKey(o)!==k && (cardFace(o,mode)===f || (v!=null&&ansVal(o)===v)))) out.push(q); });
   return out; }
-function matchStart(){ G.round=0; matchRound(); }
+/* A row per question with a place for its answer; the answers wait in a tray at the bottom (canvas: MatchRows, MatchRowsWords,
+   MatchRowsLong – no lines). Tap a row, then its answer: right → it fills the place, green ✓; wrong → the place flashes red and
+   the answer stays in the tray. How many rows a round holds is measured (5, else 4, else 3 – evenly split), so nothing scrolls. */
+// the picture a row keeps: only emoji that are part of the question (a word to translate, things to count, "what is this?") –
+// never a card that repeats the exercise (numbers / the exercise as text: that is the row's own text)
+const mNorm=t=>String(t).replace(/[\s\u2066-\u2069\u200e\u200f]/g,'').replace(/[−–]/g,'-').replace(/[x×]/gi,'×').replace(/[?_]+/g,'?');
+function matchPic(q){ const items=Array.isArray(q.scene)&&q.scene.length?sceneItems(q.scene):(q.emoji?[{e:q.emoji}]:[]);
+  return items.map(it=>String(it.e)).filter(e=>PIC_CH.test(e)&&!/[\d֐-׿A-Za-z]/.test(e)); }
+// a text card of the picture that says what the question does not (its data: "5 + 3" for "כמה שווה?") stays, as a small tag;
+// one the question already says (the exercise again) goes
+const mToks=t=>(String(t).match(/[\p{L}\d]+/gu)||[]).map(x=>x.toLowerCase());
+function matchCards(q){ const T=new Set(mToks(q.question)), t=mNorm(q.question);
+  return (Array.isArray(q.scene)?q.scene:[]).map(it=>String(it.e)).filter(e=>{ if(PIC_CH.test(e)||!e.trim()||t.includes(mNorm(e))) return false;
+    const k=mToks(e); return !(k.length&&k.every(x=>T.has(x))); }); }   // every word / number of the card is in the question already → the same thing
+const MATH_RE=/^[\d\s.,:+\-−–×÷*\/=()?_%°₪<>≤≥·]+$/;
+// where the answer's place goes: "_" / "__", or a "?" standing alone in an exercise → in its place; an exercise ending with "=" →
+// after it; else beside the question (short) or under it (long). A lead line ("מה חסר?") only when the question has one.
+function matchParts(text){ const t=String(text).trim(); let lead='', body=t;
+  const m=t.match(/^(.*?[?:])\s+([\d(−\-–].*)$/); if(m&&MATH_RE.test(m[2])&&/\p{L}/u.test(m[1])){ lead=m[1]; body=m[2]; }
+  const math=MATH_RE.test(body)&&/\d/.test(body);
+  let gap=-1, glen=0; const u=body.match(/_+/); if(u){ gap=u.index; glen=u[0].length; }
+  if(gap<0&&math){ const g=body.match(/(^|[\s=+\-−–×÷*\/(])\?(?=$|[\s=+\-−–×÷*\/)])/); if(g){ gap=g.index+g[1].length; glen=1; } }
+  if(gap<0){ const g=body.match(/(=\s*)\?(?=\s*$)|^\?(?=\s*=)/); if(g){ gap=g.index+(g[1]||'').length; glen=1; } }   /* "אדום = ?" / "? = red": the "?" next to "=" is the place, words too */
+  if(gap>=0) return {lead, math, kind:'in', before:body.slice(0,gap), after:body.slice(gap+glen)};
+  if(/=\s*$/.test(body)) return {lead, math, kind:'in', before:body, after:''};
+  return {lead, math, kind:'side', text:body}; }
+function matchRowHtml(q0,i){ const q=qv(q0), L=isListen(G.set), a=String(q.options[q.answer]);
+  const slot=`<span class="mslot" id="ms${i}" data-al="${a.length}" aria-hidden="true"></span>`;
+  if(L) return `<button class="mrow lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="mline side"><span class="em">🔊</span><span class="mtx"></span>${slot}</span></button>`;
+  const P=matchParts(q.question), pic=matchPic(q), big=P.math?' math':(P.kind==='side'?P.text:P.before+P.after).length<=12?' mid':'';
+  const cards=matchCards(q), picH=(pic.length?`<span class="mpic${pic.length>3?' many':''}" aria-hidden="true" translate="no">${pic.slice(0,12).map(esc).join('')}</span>`:'')
+    +cards.map(c=>`<span class="mcardtx" dir="auto" translate="no">${esc(c)}</span>`).join('');
+  const inner=P.kind==='in'
+    ? `${P.lead?`<span class="mlead" dir="auto">${esc(P.lead)}</span>`:''}<span class="mline in${big}" dir="${P.math?'ltr':'auto'}">${picH}<span class="mtx">${esc(P.before)}${slot}${esc(P.after)}</span></span>`
+    : `<span class="mline side${big}" dir="${P.math?'ltr':'auto'}">${picH}<span class="mtx">${esc(P.text)}</span>${slot}</span>`;
+  return `<button class="mrow" id="mq${i}" onclick="matchSel(${i})" aria-label="${esc(q.question)}">${inner}</button>`; }
+function matchTrayHtml(){ const M=G.m, L=isListen(G.set), A=M.ans.map(qi=>String(qv(M.slice[qi]).options[M.slice[qi].answer]));
+  const cols=L?3:Math.max(...A.map(a=>a.length))>12?2:3;
+  return `<div class="mtray" id="mtray"><div class="mtrayh" id="mtrayh"></div><div class="mtgrid c${cols}">${M.ans.map((qi,k)=>{ const a=A[k];
+    return `<button class="mtans${!L&&a.length>22?' wide':''}${L?' lsa':''}" id="ma${qi}" dir="auto" onclick="matchTo(${qi})" aria-label="${esc(sffTx('תשובה:')+' '+a)}">${L?picHtml(a):esc(a)}</button>`; }).join('')}</div></div>`; }
+function matchLeft(){ const M=G.m, n=M.slice.length-Object.keys(M.done).length, h=$('mtrayh'); if(h) h.textContent=sffTx(`התשובות · ${n} נשארו`); }
+// the game fills the screen down to the safe area: the rows on top, the tray at its bottom (measured – no vh, no fixed height)
+function matchFit(){ const st=document.querySelector('#vGame .stage'); if(!st) return;
+  const vh=Math.round((window.visualViewport&&visualViewport.height)||innerHeight), wrap=document.querySelector('.wrap');
+  const pb=wrap?parseFloat(getComputedStyle(wrap).paddingBottom)||0:0, top=st.getBoundingClientRect().top+window.scrollY;
+  st.style.setProperty('--mstage', Math.max(240, Math.floor(vh-top-pb-6))+'px'); }
+// a short row keeps its place beside the question; one whose text wraps, or whose answer is long, gets a line of its own under it
+function matchRowsLayout(){ document.querySelectorAll('#mrows .mline.side').forEach(l=>{ const r=l.closest('.mrow'), t=l.querySelector('.mtx'), s=l.querySelector('.mslot');
+  if(!t||r.classList.contains('lsn')) return; r.classList.remove('below'); const lh=parseFloat(getComputedStyle(t).lineHeight)||24;
+  if(+s.dataset.al>12||t.getBoundingClientRect().height>lh*2.5) r.classList.add('below'); }); }   // up to 2 lines beside its place
+function matchStart(){ G.round=0; G.mtparts=null; matchRound(); }
 function matchRound(){
-  G.mtparts=evenSplit(G.qs.length,5); const [mf,mt]=G.mtparts[G.round], slice=G.qs.slice(mf,mt);
-  G.m={slice, ans:shuffle(slice.map((q,i)=>i)), sel:null, done:{}, used:{}, first:{}, lines:[]};
-  const rounds=G.mtparts.length;
-  const LS=isListen(G.set);
-  $('gTop').innerHTML=`<div class="mhowto">👆 ${LS?'לוחצים על הרמקול, ואז על התמונה המתאימה':'לוחצים על שאלה, ואז על התשובה שלה'}</div>`;
+  const from=G.round&&G.mtparts?G.mtparts[G.round][0]:0, rest=G.qs.length-from, LS=isListen(G.set);
+  for(const per of [5,4,3]){
+    const parts=evenSplit(rest,per).map(([a,b])=>[a+from,b+from]); G.mtparts=[...(G.mtparts||[]).slice(0,G.round), ...parts];
+    const [mf,mt]=parts[0], slice=G.qs.slice(mf,mt);
+    G.m={slice, ans:shuffle(slice.map((q,i)=>i)), sel:null, done:{}, used:{}, first:{}};
+    const words=!LS&&slice.every(q0=>{ const q=qv(q0), a=String(q.options[q.answer]); return q.question.length<=24&&((EN_SAY(q.question)&&/[֐-׿]/.test(a))||(EN_SAY(a)&&/[֐-׿]/.test(q.question)&&!/[?_]/.test(q.question))); });
+    $('gTop').innerHTML=`<div class="mhowto">👆 ${LS?'לוחצים על הרמקול, ואז על התמונה המתאימה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'}</div>`;
+    $('gCount').textContent=G.mtparts.length>1?`〰️ ${G.round+1}/${G.mtparts.length}`:'';
+    $('gPlay').innerHTML=`<div class="mrows" id="mrows">${slice.map((q,i)=>matchRowHtml(q,i)).join('')}</div>${matchTrayHtml()}`;
+    matchLeft(); matchFit(); matchRowsLayout();
+    const R=$('mrows'); if(R.scrollHeight<=R.clientHeight+1||mt-mf<=3) break;   // 3 that still do not fit (a tiny screen): only the rows scroll
+  }
   if(LS&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
-  $('gCount').textContent= rounds>1?`〰️ ${G.round+1}/${rounds}`:'';
-  $('gPlay').innerHTML=`
-    <div class="matchwrap" id="mw"><svg class="lines" id="mlines"></svg>
-      <div class="mcol q">${slice.map(qv).map((q,i)=>isListen(G.set)?`<button class="mitem lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="em">🔊</span></button>`:`<button class="mitem" id="mq${i}" dir="auto" onclick="matchSel(${i})">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<span class="em" style="font-size:2em">${esc(q.emoji)}</span>`:'')}${(cueTxt(q,14))?`<span>${esc(q.question)}</span>`:''}</button>`).join('')}</div>
-      <div class="mcol a">${G.m.ans.map((qi,j)=>(o=>`<button class="mitem ${isListen(G.set)?'lsa':''}" id="ma${qi}" dir="auto" onclick="matchTo(${qi})">${isListen(G.set)?picHtml(o):esc(o)}</button>`)(qv(slice[qi]).options[slice[qi].answer])).join('')}</div>
-    </div>`;
 }
-function matchSel(i){ if(G.m.done[i]) return; document.querySelectorAll('.mcol.q .mitem').forEach(b=>b.classList.remove('sel')); $('mq'+i).classList.add('sel'); G.m.sel=i; }
-function anchor(el, side){ const w=$('mw').getBoundingClientRect(), r=el.getBoundingClientRect();
-  const x = side==='start' ? (document.dir==='rtl'||document.documentElement.dir==='rtl' ? r.left : r.right) : (document.documentElement.dir==='rtl' ? r.right : r.left);
-  return [x-w.left, r.top+r.height/2-w.top]; }
-function drawLine(i,j,color,cls){
-  const [x1,y1]=anchor($('mq'+i),'start'), [x2,y2]=anchor($('ma'+j),'end'), mx=(x1+x2)/2;
-  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-  p.setAttribute('d',`M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`); p.setAttribute('stroke',color); p.setAttribute('stroke-width','5'); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round');
-  if(cls) p.setAttribute('class',cls);
-  $('mlines').appendChild(p); return p;
-}
-const LINE_COLORS=['#2F6BFF','#24C78E','#8B6CFF','#F2A63B','#14A3B8'];
+window.addEventListener('resize',()=>{ if(G&&G.mode==='match'&&$('mrows')){ matchFit(); matchRowsLayout(); } });
+function matchSel(i){ const M=G.m; if(!M||M.done[i]) return; document.querySelectorAll('#mrows .mrow').forEach(b=>b.classList.remove('sel')); $('mq'+i)?.classList.add('sel'); M.sel=i; }
 function matchTo(j){
-  const M=G.m; if(M.sel==null||M.used[j]) return;
-  const i=M.sel, q=M.slice[i];
+  const M=G.m; if(!M||M.sel==null||M.used[j]) return;
+  const i=M.sel, q=M.slice[i], slot=$('ms'+i);
   if(i===j||ansKey(M.slice[j])===ansKey(q)){
-    M.done[i]=true; M.used[j]=true; drawLine(i,j,LINE_COLORS[i%5]); M.lines.push([i,j]);
-    $('mq'+i).classList.remove('sel'); $('mq'+i).classList.add('done'); $('ma'+j).classList.add('done');
-    const ok=!M.first[i]; G.res.push({q,ok}); award(ok); sayEn(qv(q).options[q.answer]); if(ok) burst(); M.sel=null;
+    M.done[i]=true; M.used[j]=true; const a=String(qv(M.slice[j]).options[M.slice[j].answer]);
+    if(slot){ slot.innerHTML=isListen(G.set)?picHtml(a):`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); }
+    const row=$('mq'+i); row.classList.remove('sel'); row.classList.add('done'); row.setAttribute('aria-disabled','true');
+    const b=$('ma'+j); b.classList.add('used'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1;
+    if(row.classList.contains('below')===false) matchRowsLayout();
+    const ok=!M.first[i]; G.res.push({q,ok}); award(ok); sayEn(qv(q).options[q.answer]); if(ok) burst(); M.sel=null; matchLeft();
     if(Object.keys(M.done).length===M.slice.length) setTimeout(matchRoundDone,600);
   } else {
     M.first[i]=true; G.streak=0; hud();
-    const p=drawLine(i,j,'#E5484D'); $('ma'+j).classList.add('no');
-    setTimeout(()=>{p.remove(); $('ma'+j)?.classList.remove('no');},600);
+    if(slot){ slot.classList.remove('no'); void slot.offsetWidth; slot.classList.add('no'); setTimeout(()=>slot.classList.remove('no'),600); }
+    const b=$('ma'+j); if(b){ b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),600); }
   }
 }
-window.addEventListener('resize',()=>{ if(G&&G.mode==='match'&&G.m&&$('mlines')){ $('mlines').innerHTML=''; G.m.lines.forEach(([i,j])=>drawLine(i,j,LINE_COLORS[i%5])); }});
 function matchRoundDone(){
   const more=G.round+1<G.mtparts.length;
   const okN=G.m.slice.filter((_,i)=>!G.m.first[i]).length;
   $('gSheet').className='sheet show good';
-  $('gSheet').innerHTML=`<div class="verdict"><div class="face">${mascot('happy','#24C78E')}</div><div>${okN===G.m.slice.length?'כל הקווים נכונים מהניסיון הראשון!':`חיברת הכול! ${okN} מתוך ${G.m.slice.length} מהניסיון הראשון`}</div></div>
+  $('gSheet').innerHTML=`<div class="verdict"><div class="face">${mascot('happy','#24C78E')}</div><div>${okN===G.m.slice.length?'הכול נכון מהניסיון הראשון!':`חיברת הכול! ${okN} מתוך ${G.m.slice.length} מהניסיון הראשון`}</div></div>
     <div class="row2"><button class="btn ghost small" onclick="$('gExpl').classList.toggle('show')">💡 הסברים</button><button class="btn" onclick="${more?"$('gSheet').className='sheet';G.round++;matchRound()":'endGame()'}">${more?'לסיבוב הבא':'לסיכום'}</button></div>
     <div class="expl" id="gExpl" dir="auto">${G.m.slice.map(qv).map(q=>`<div style="margin-bottom:6px"><b dir="auto">${esc(q.options[q.answer])}</b> – ${esc(q.explanation)}</div>`).join('')}</div>`;
 }

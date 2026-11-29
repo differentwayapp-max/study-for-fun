@@ -85,6 +85,7 @@
 
 ### פרומט 4: העלאה (רק אחרי אישורך)
 ```
+לפני המיזוג ל-main: git fetch origin main && git merge --no-edit origin/main בענף, ולהריץ שוב local_*.js ו-e2e_stats.js.
 ריפו study-for-fun, ענף claude/friendly-goldberg-0w7hhg. אחרי שבדיקה 3 עברה ואישרתי: למזג ל-main ולהריץ tools/deploy.sh "תיקוני שכבות ז'-ח', שאלות רמת מבחן, שלב מבחן ומבחן דמה". אם build-core.js השתנה, גם firebase deploy --only functions. אחרי ההעלאה: לבדוק באתר את catalog.json ואת מפת המבחן בטלפון.
 ```
 

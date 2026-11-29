@@ -21,6 +21,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
       for (const k of ['alert', 'prompt', 'confirm']) window[k] = () => { window.__native[k]++; return null; }; }, lang);
     const t0 = Date.now(); await p.goto(APP, { waitUntil: 'commit' });
     // 4a. the opening screen goes as soon as the first screen (here: the sign-in) is up
+    await p.waitForSelector('#splash', { state: 'attached', timeout: 10000 }).catch(() => {});   // the page is parsed that far (at 'commit' it may not be yet)
     await p.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 15000 }).catch(() => {});
     const sp = await p.evaluate(() => ({ gone: !document.getElementById('splash'), login: !!document.getElementById('fbLogin'), ready: document.body.classList.contains('ready') }));
     ok(sp.gone && sp.ready, `the opening screen left when the first screen was ready (${Date.now() - t0} ms, sign-in up: ${sp.login}) – not after a fixed time`);

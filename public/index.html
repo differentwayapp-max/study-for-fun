@@ -2453,12 +2453,22 @@ const EN=()=>!!(window.SFF_LANG&&SFF_LANG()==='en');
    q.en = {k: the Hebrew question it was translated from, q, o: 4 options in the same order, x, sc: {item index: card text}};
    a question edited since (q.question !== q.en.k) shows in Hebrew. set.en = {labels: {Hebrew topic / chapter title / name: English}, texts: {chapter: passage}}. */
 const QV=new WeakMap();
-function qv(q){ if(!q||!q.en||q.en.k!==q.question||!EN()) return q; const c=QV.get(q); if(c) return c;
+function qvBase(q){ if(!q||!q.en||q.en.k!==q.question||!EN()) return q; const c=QV.get(q); if(c) return c;
   const e=q.en, sc=Array.isArray(q.scene)?q.scene.map((it,i)=>e.sc&&e.sc[i]!=null?{...it,e:String(e.sc[i])}:it):q.scene;
   const v={...q, question:String(e.q||q.question), options:Array.isArray(e.o)&&e.o.length===q.options.length?e.o.map(String):q.options,
     explanation:e.x!=null?String(e.x):q.explanation, ...(sc?{scene:sc,
     emoji:q.emoji&&/[\u0590-\u05FF]/.test(q.emoji)&&Array.isArray(q.scene)&&q.scene[0]&&q.emoji===q.scene[0].e&&sc[0]?sc[0].e:q.emoji}:{})};   // only a Hebrew card that was the emoji gets its English (a number / symbol stays the station's icon)
   QV.set(q,v); return v; }
+// English mode in an English set (the owner's decision, 29.11 – option 2): a Hebrew meaning hint in brackets – "d_ck (ברווז)" – is
+// dropped when the rest is English (the picture is the hint); a question that needs Hebrew (a Hebrew question or Hebrew options:
+// "ברווז = ?", a letter's Hebrew sound) is left out of the games, as long as 4 of its chapter's questions are left (a chapter that
+// is all Hebrew stays whole – its number never moves). Hebrew mode, Hebrew sets, math / science: unchanged.
+const HE_CH=/[\u0590-\u05FF]/, HE_PAR=/\s*\([\u0590-\u05FF\s'"״׳\-,.]+\)/g, QV2=new WeakMap();
+function qv(q){ const v=qvBase(q); if(!EN()||!v||typeof v.question!=='string'||v.question.indexOf('(')<0) return v; const c=QV2.get(q); if(c) return c;
+  const t=v.question.replace(HE_PAR,'').trim(), w=t!==v.question&&t&&!HE_CH.test(t)?{...v, question:t}:v; QV2.set(q,w); return w; }
+const enSetMode=s=>EN()&&!!s&&/אנגלית|English/i.test(String(s.subject||''))&&!/עברית/.test(String(s.subject||''));
+const heNeeded=q=>{ const v=qv(q); return HE_CH.test(String(v.question||''))||(Array.isArray(v.options)&&v.options.some(o=>HE_CH.test(String(o)))); };
+const enKeep=(s,list)=>{ if(!enSetMode(s)) return list; const k=list.filter(q=>!heNeeded(q)); return k.length>=4?k:list; };
 // a label (topic, chapter title, set name) in the shown language: from the set's own labels, else from every set on the phone
 const setLbl=s=>EN()&&s&&s.en&&s.en.labels||null;
 let LBM=null, LBK='';
@@ -3391,9 +3401,9 @@ function defChapters(topics, round){
 function getChapters(s){
   const QS=(Array.isArray(s.questions)?s.questions:[]).filter(q=>!q||q.lvl!==2);   // a broken set (no questions) never stops the screen; never a test-level question (set.qs2)
   if(Array.isArray(s.chapters) && s.chapters.length && QS.some(q=>q.ch!=null))
-    return s.chapters.map((c,i)=>({...c, ...(EN()&&c.title?{title:lbl(c.title,s), he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:QS.filter(q=>q.ch===i)})).filter(c=>c.qs.length);
+    return s.chapters.map((c,i)=>({...c, ...(EN()&&c.title?{title:lbl(c.title,s), he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:enKeep(s,QS.filter(q=>q.ch===i))})).filter(c=>c.qs.length);
   const per=s.perRound||10, qs=QS, n=Math.max(1,Math.ceil(qs.length/per)), out=[];
-  for(let i=0;i<n;i++){ const part=qs.slice(i*per,(i+1)*per); out.push({title:[...new Set(part.map(q=>q.topic))].join(' + '),topics:[...new Set(part.map(q=>q.topic))],count:part.length,qs:part}); }
+  for(let i=0;i<n;i++){ const part=enKeep(s,qs.slice(i*per,(i+1)*per)); out.push({title:[...new Set(part.map(q=>q.topic))].join(' + '),topics:[...new Set(part.map(q=>q.topic))],count:part.length,qs:part}); }
   return out;
 }
 const PASS=.7, passedRound=h=>h.n>0 && h.right/h.n>=PASS;
@@ -4158,7 +4168,7 @@ function startGame(set, onlyQs, mode, ch, topic){
 // Played only in one-question-at-a-time games (choice / riddle / spell) – in match / memory they could clash with the station's cards.
 function reviewQs(set, ch, mode){
   if(!['choice','riddle','spell'].includes(mode) || !(ch>=0)) return [];
-  const core=set.questions.map((q,i)=>[q,i]).filter(([q])=>q.core && q.ch!==ch && !passageOf(set,q));
+  const core=set.questions.map((q,i)=>[q,i]).filter(([q])=>q.core && q.ch!==ch && !passageOf(set,q) && !(enSetMode(set)&&heNeeded(q)));
   if(!core.length) return [];
   const last={}, today=new Date().toDateString();
   history.filter(h=>h.setId===set.id && Array.isArray(h.qr)).forEach(h=>h.qr.forEach(x=>{ const [i,ok]=String(x).split('.');   // newest first

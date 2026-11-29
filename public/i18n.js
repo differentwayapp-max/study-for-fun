@@ -515,6 +515,7 @@
     return e === 'היום' ? 'today' : e === 'מחר' ? 'tomorrow' : 'on ' + (D[e.replace(/^ביום /, '')] || e); }
 
   const cache = new Map(); const missing = W.__i18nMissing = new Set();
+  const names = () => { try { return (W.sffNames && W.sffNames()) || []; } catch (e) { return []; } };
   function translate(s) {
     // a practice set's own label (topic, chapter title, set name): its English from the set itself, or – a Hebrew set – kept as it is
     const lb = W.sffLabel && W.sffLabel(s.trim()); if (lb != null) return s.replace(s.trim(), lb);
@@ -523,7 +524,8 @@
     let out = null;
     if (T[t] != null) out = T[t];
     if (out == null) for (const [re, fn] of P) { const m = t.match(re); if (m) { out = fn(...m); break; } }
-    if (out == null && t.includes(' · ')) { const parts = t.split(' · ').map(x => HE.test(x) ? translate(x) : x); if (!parts.some(x => HE.test(x))) out = parts.join(' · '); }
+    if (out == null && t.includes(' · ')) { const src = t.split(' · '), parts = src.map(x => HE.test(x) ? translate(x) : x), N = names();   /* a part that stays Hebrew because it is a person's name stays as it is ("Math · נועה") */
+      if (parts.every((x, i) => !HE.test(x) || N.includes(src[i].trim())) && parts.some((x, i) => x !== src[i])) out = parts.join(' · '); }
     if (out == null) {                                  // non-Hebrew edges (emoji, numbers, punctuation) stay as they are
       const a = t.search(HE), b = t.length - [...t].reverse().join('').search(HE);
       const core = t.slice(a, b), pre = t.slice(0, a), post = t.slice(b);
@@ -544,7 +546,6 @@
   let busy = false;
   // a person's name is never "translated" (a kid called נועה / שני / דנה stays herself – the dictionary's 'נועה': 'Emma' is for the
   // explanation screens only): a text that IS a name of this family stays, and a translation that would drop a name is not used
-  const names = () => { try { return (W.sffNames && W.sffNames()) || []; } catch (e) { return []; } };
   const keepNames = (el, v, o) => { if (o === v || (el && el.closest('#intro,.icard0'))) return o; const N = names(); if (!N.length) return o;
     const t = v.trim(); if (N.includes(t)) return v; return N.some(x => v.includes(x) && !o.includes(x)) ? v : o; };
   function fixText(n) { const el = n.parentElement; if (!el || el.closest('script,style') || skipEl(el)) return; const v = n.nodeValue; if (!HE.test(v)) return; const o = keepNames(el, v, translate(v)); if (o !== v) n.nodeValue = o; }

@@ -4243,7 +4243,12 @@ function sceneItems(sc){ return sc.flatMap(it=>{ if(!PIC_CH.test(it.e)) return [
   if(g.length<2) return [it]; const n=g.length, s=Math.min(it.s,125/n), step=Math.min(92/n,s/1.6*1.35), c=Math.min(Math.max(it.x,4+step*(n-1)/2),96-step*(n-1)/2);
   return g.map((e,j)=>({e,x:+(c+(j-(n-1)/2)*step).toFixed(1),y:it.y,s})); }); }
 function sceneHtml(sc, cls=''){ return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
-  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" style="left:${it.x}%;top:${it.y}%;font-size:${it.s}cqh">${esc(it.e)}</span>`; }).join('')}</div>`; }
+  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
+// a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
+// the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
+const txEm=it=>[...String(it.e)].length*.62+.9;
+const txSize=it=>`min(${it.s}cqh,${(92/txEm(it)).toFixed(2)}cqw)`;
+const txX=it=>{ const half=Math.min(46,it.s*.625*txEm(it)/2); return +Math.min(Math.max(it.x,4+half),96-half).toFixed(1); };
 function picOf(q, cls){ q=qv(q); if(Array.isArray(q.scene)&&q.scene.length) return sceneHtml(q.scene, cls); return q.emoji?`<div class="pic" aria-hidden="true">${esc(q.emoji)}</div>`:''; }
 
 /* --- 1. multiple choice with a quest path --- */

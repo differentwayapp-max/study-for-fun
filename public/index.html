@@ -1611,7 +1611,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-11-29'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
   const isKid = !!(W.SFF_KID_DEVICE && LS.getItem('sff_fam') && LS.getItem('sff_tok'));
@@ -4741,7 +4741,7 @@ async function openServerLog(){
    last 7 days (a preview first; access – adults, kid links, devices – is never restored). */
 const bkDate=t=>t?new Date(t).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'–';
 const bkErrs={no_account:'⚠️ אין חשבון עם המייל הזה',bad_family:'⚠️ מייל או מזהה משפחה לא תקינים',account_deleted:'⚠️ החשבון נמחק – לא משחזרים חשבון שנמחק',
-  out_of_window:'⚠️ אפשר לשחזר רק לרגע מ-7 הימים האחרונים',no_family_then:'⚠️ המשפחה לא הייתה קיימת ברגע הזה',running:'⏳ גיבוי כבר רץ – נסו שוב בעוד כמה דקות'};
+  out_of_window:'⚠️ אפשר לשחזר רק לרגע מ-7 הימים האחרונים',no_family_then:'⚠️ המשפחה לא הייתה קיימת ברגע הזה',is_class:'⚠️ זו קבוצה של מורה – קבוצות לא משחזרים (התלמידים בה הם ילדים של משפחות אחרות, לפי הסכמה)',running:'⏳ גיבוי כבר רץ – נסו שוב בעוד כמה דקות'};
 const bkErr=e=>bkErrs[e&&e.code]||(/permission/i.test(String(e&&e.code))?'⚠️ אין הרשאה':'⚠️ '+(e&&e.message||'תקלה'));
 async function openBackups(){
   const box=$('moreDlg').querySelector('.moresheet'); box.dataset.keep=box.dataset.keep||box.innerHTML;
@@ -5259,7 +5259,9 @@ async function cloudInit(){
     try{ if((Number(localStorage.getItem('sff_restore_seen'))||0)>=at) return; localStorage.setItem('sff_restore_seen',String(at));
       if(localStorage.getItem('sff_restore_seen')!==String(at)) return;      // no storage → no copy to drop (and never a reload loop)
       ['sff_kids','sff_sets','sff_history'].forEach(k=>localStorage.removeItem(k)); }catch(e){ return; }
-    sffSoftReload('מעדכנים…'); },()=>{});
+    // and Firestore's own copy on the phone (with any old write still waiting to go) – the sign-in stays (as wipeLocal, without signing out)
+    (async()=>{ const S=window.__sffFS; if(S){ try{ await S.F.terminate(S.fdb); }catch(e){} try{ await S.F.clearIndexedDbPersistence(S.fdb); }catch(e){} }
+      sffSoftReload('מעדכנים…'); })(); },()=>{});
   DB.doc('fam/kids').onSnapshot(snap=>{
     CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
     const remote=snap.exists?(snap.data().list||[]):[];

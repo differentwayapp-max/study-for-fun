@@ -645,13 +645,16 @@ async function refreshBackups() {
     if (upd.state === 'failed' && upd.fsErr) await serverLog({ fn: 'backup', kind: 'error', code: 'firestore_export', msg: upd.fsErr, ms: 0 });
   }
 }
-// every night (Israel time): follow the running exports; a new export when the last good one is BACKUP_EVERY_DAYS old
+// every night (Israel time, after dailyClean at 03:17): follow the running exports; a new export when the last good one is
+// BACKUP_EVERY_DAYS old; the records of exports whose files are gone (90 days in the bucket) go too
 exports.backupData = require('firebase-functions/v2/scheduler').onSchedule(
-  { schedule: '20 3 * * *', timeZone: 'Asia/Jerusalem', region: 'europe-west1', retryCount: 0, timeoutSeconds: 540, memory: '512MiB' },
+  { schedule: '20 4 * * *', timeZone: 'Asia/Jerusalem', region: 'europe-west1', retryCount: 0, timeoutSeconds: 540, memory: '512MiB' },
   async () => {
     await refreshBackups();
     const last = (await db.collection('backups').orderBy('at', 'desc').limit(20).get()).docs.map(d => d.data()).find(b => b.state !== 'failed');
     if (!last || Date.now() - (last.at || 0) > (BACKUP_EVERY_DAYS - 0.5) * 864e5) await runBackup('auto');
+    const old = await db.collection('backups').where('at', '<', Date.now() - 100 * 864e5).limit(100).get();
+    await Promise.all(old.docs.map(d => d.ref.delete()));
   });
 
 // the setup as Google reports it: point-in-time recovery, delete protection, the managed backup schedules and backups, the bucket
@@ -674,7 +677,7 @@ async function backupSetup() {
 }
 
 // Restoring one family (its owner's email or its id) as it was at a minute of the last 7 days (point-in-time recovery).
-// Only the content: the family document, fam (the kids: fam/kids), sets, progress. Never who has access – members, devices,
+// A parent's family only – never a teacher's group (below). Only the content: the family document, fam (the kids: fam/kids), sets, progress. Never who has access – members, devices,
 // invitations, tutorView and the kid links (kidTokens) stay as they are now, so a removed adult or a revoked kid link
 // never comes back – and never usage, billing or builds. A deleted account is never restored (the privacy policy).
 // Then fam/restore is marked: every open app of the family drops the copy it keeps on the phone and loads the restored
@@ -686,6 +689,10 @@ async function restoreFamily(d, by) {
   let famId = String(d.fam || '').trim();
   if (famId.includes('@')) { try { famId = (await getAuth().getUserByEmail(famId)).uid; } catch (_) { throw new HttpsError('not-found', 'no_account', { reason: 'no_account' }); } }
   if (!/^[A-Za-z0-9_-]{6,128}$/.test(famId)) throw new HttpsError('invalid-argument', 'bad_family', { reason: 'bad_family' });
+  // a teacher's group is never restored: its students are other families' kids, there by a parent's consent that may since
+  // have been withdrawn, and they go at the end of the school year (the privacy policy) – a restore must not bring them back
+  const cur = await db.doc(`families/${famId}`).get();
+  if (cur.exists && cur.data().kind === 'class') throw new HttpsError('failed-precondition', 'is_class', { reason: 'is_class' });
   try { await getAuth().getUser(famId); } catch (_) { throw new HttpsError('failed-precondition', 'account_deleted', { reason: 'account_deleted' }); }
   const at = Math.floor(Number(d.at) / 60000) * 60000;               // older than an hour, the past is read at whole minutes
   if (!(at > Date.now() - 7 * 864e5 + 10 * 60000 && at <= Date.now() - 60000)) throw new HttpsError('invalid-argument', 'out_of_window', { reason: 'out_of_window' });
@@ -695,6 +702,7 @@ async function restoreFamily(d, by) {
   const { Timestamp } = require('firebase-admin/firestore');
   const then = await db.runTransaction(t => readAll(r => t.get(r)), { readOnly: true, readTime: Timestamp.fromMillis(at) });
   if (!then.has(fam.path)) throw new HttpsError('failed-precondition', 'no_family_then', { reason: 'no_family_then' });
+  if (then.get(fam.path).kind === 'class') throw new HttpsError('failed-precondition', 'is_class', { reason: 'is_class' });
   const start = Date.now(), now = await readAll(r => r.get());
   const same = (a, b) => JSON.stringify(a, Object.keys(a || {}).sort()) === JSON.stringify(b, Object.keys(b || {}).sort());
   const count = m => ({ kids: ((m.get(`${fam.path}/fam/kids`) || {}).list || []).length, sets: [...m.keys()].filter(p => p.includes('/sets/')).length,

@@ -1,6 +1,6 @@
 // Admin "🗄️ גיבויים" screen + restoring one family (emulators incl. functions):
 // a regular parent is refused; the admin sees the screen; a family is restored to a past minute (point-in-time) –
-// the kids come back as they were, the kid links (access) stay as they are now; an unknown account is refused.
+// the kids come back as they were, the kid links (access) stay as they are now; an unknown account and a teacher's group are refused.
 // (The Google backup APIs and the bucket don't exist in the emulator: the setup rows show their errors there.)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never land in the repo */ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
@@ -39,6 +39,9 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
   ok(bad === 'no_account', 'an unknown account is refused (' + bad + ')');
   const old = await adm.evaluate(async () => { try { await window.__sffBackup({ action: 'restore', fam: 'dana@t.local', at: Date.now() - 8 * 864e5 }); return 'allowed'; } catch (e) { return e.code; } });
   ok(old === 'out_of_window', 'more than 7 days back is refused (' + old + ')');
+  const cls = await adm.evaluate(async () => { const id = await window.__sffNewClass({ teach: 'class', name: 'ג1', grade: 2 }); await new Promise(r => setTimeout(r, 61000));
+    try { await window.__sffBackup({ action: 'restore', fam: id, at: Date.now() - 2000 }); return 'allowed'; } catch (e) { return e.code; } });
+  ok(cls === 'is_class', "a teacher's group is never restored (" + cls + ')');
 
   // the preview, from the screen
   await adm.fill('#bkFam', 'dana@t.local');

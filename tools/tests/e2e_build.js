@@ -4,7 +4,8 @@
 // 3. a build: ready questions fill up to half a chapter – never one the kid already answered correctly, never from a set the
 //    kid has, never again in a second build; nothing on screen or in the shared copy tells where they came from;
 // 4. the cost of every step is recorded on the build and in the month; no reservation is left behind;
-// 5. a build that stopped goes on from where it stopped (the steps already done are not asked again). OUT=dir for screenshots.
+// 5. a build that stopped goes on from where it stopped (the steps already done are not asked again);
+// 6. a teacher builds in a group: one shared set (no kid's id or name), counted on the teacher, given out as an assignment. OUT=dir for screenshots.
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || require('os').tmpdir();
 const PROJ = 'study-for-fun-7b03c', DOCS = `http://127.0.0.1:8080/v1/projects/${PROJ}/databases/(default)/documents`, H = { Authorization: 'Bearer owner' };
@@ -16,7 +17,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.context().addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_FAKE_AI = true;
+  await p.context().addInitScript(() => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_FAKE_AI = true;
     window.SFF_AI_ENABLED = true; window.SFF_TEST_GOOGLE = { sub: 'bld1', email: 'bld1@t.local', email_verified: true, name: 'הורה' }; localStorage.setItem('sff_lang', 'he'); });
   await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(2500); if (await p.$('#fbGo')) await p.click('#fbGo');
   await p.waitForFunction(() => window.SFF_ROLE && window.__sffAI && typeof sample !== 'undefined' && sample, null, { timeout: 25000 }); await p.waitForTimeout(1000);
@@ -134,6 +135,69 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   ok(true, 'the phone opened again: the new set is on the kid\'s card');
   const tot = (await list(`families/${fam}/builds`)).filter(x => x.status === 'done').length;
   ok(tot === 4, 'four builds, each on its own build (no extra build used): ' + tot);
+
+  console.log('7. "✨ תרגול ממוקד לנושאים": a focused build gets the source set\'s own words – no ready questions from the catalog');
+  { await p2.waitForFunction(() => window.SFF_ROLE && window.__sffAI && typeof sample !== 'undefined' && sample, null, { timeout: 25000 }); await p2.waitForTimeout(1500); await p2.evaluate(() => document.getElementById('onb')?.remove());
+    const src = await p2.evaluate(() => { const s = sets.find(s => s.kidId === 'k1' && !s.src && !s.reinf); return { id: s.id, topics: s.topics.slice(0, 2), n: s.questions.filter(q => s.topics.slice(0, 2).includes(q.topic)).length }; });
+    const before = await p2.evaluate(() => sets.length);
+    await p2.evaluate(src => { buildReinforce('אנגלית', src.topics, 3, kidById('k1').name, src.id); W.step = 4; wizRender(); build(); }, src);
+    await p2.waitForFunction(() => CUR_BUILD && CUR_BUILD !== 'send', null, { timeout: 60000 }); const idR = await p2.evaluate(() => CUR_BUILD);
+    await p2.waitForFunction(id => sets.some(s => s.reinf === id), src.id, { timeout: 180000 }).catch(() => {});
+    const f = await p2.evaluate(id => { const s = sets.find(s => s.reinf === id); return s && { n: s.questions.length, srcq: s.questions.filter(q => q.srcq).length, subject: s.subject }; }, src.id);
+    const bR = await bdoc(idR);
+    ok(f && f.n > 0 && f.srcq === 0 && /^🎯/.test(f.subject), `the focused set: ${f && f.n} questions, ${f && f.srcq} ready ones from the catalog (the source had ${src.n} on these topics)`);
+    ok(bR && bR.steps && bR.steps.gen && !bR.steps.match && !bR.steps.select, 'no catalog steps on the build (' + Object.keys((bR && bR.steps) || {}).join(',') + ')');
+  }
+
+  console.log('8. a build that is over keeps only its steps\' states; the leftovers are cleaned page by page; after 90 days it goes');
+  {
+    const all = await list(`families/${fam}/builds`), done = all.filter(x => x.status === 'done');
+    ok(done.length >= 3 && done.every(x => !x.prog || Object.values(x.prog).every(v => v && !v.d)), `finished builds keep no step details (the scan describes the material): ${done.length} builds`);
+    const H2 = { ...H, 'Content-Type': 'application/json' }, putB = (id, f) => fetch(`${DOCS}/families/${fam}/builds/${id}`, { method: 'PATCH', headers: H2, body: JSON.stringify({ fields: f }) });
+    const now = Date.now();
+    // two stopped builds that can still go on (their forms stay) sort before a finished one with a leftover form – one per page
+    await putB('aaStop1', { status: { stringValue: 'failed' }, resumable: { booleanValue: true }, at: { integerValue: String(now) }, prog: { mapValue: { fields: { scan: { mapValue: { fields: { s: { stringValue: 'done' }, d: { stringValue: 'Unit 5' } } } } } } } });
+    await putB('aaStop2', { status: { stringValue: 'failed' }, resumable: { booleanValue: true }, at: { integerValue: String(now) } });
+    await putB('zzDone', { status: { stringValue: 'done' }, at: { integerValue: String(now) }, prog: { mapValue: { fields: { scan: { mapValue: { fields: { s: { stringValue: 'done' }, d: { stringValue: 'Unit 5 – the material' } } } } } } } });
+    for (const id of ['aaStop1', 'aaStop2', 'zzDone']) await fetch(`${DOCS}/families/${fam}/builds/${id}/state/input`, { method: 'PATCH', headers: H2, body: JSON.stringify({ fields: { I: { stringValue: '{}' } } }) });
+    const tc = async (only, extra = {}) => (await (await fetch('http://127.0.0.1:5001/study-for-fun-7b03c/europe-west1/testClean', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { only, ...extra } }) })).json()).result;
+    const r1 = await tc(['buildLeftovers'], { page: 1 });
+    const st = async id => (await list(`families/${fam}/builds/${id}/state`)).length;
+    const z = await get(`families/${fam}/builds/zzDone`);
+    ok(await st('zzDone') === 0 && await st('aaStop1') === 1 && await st('aaStop2') === 1 && z && Object.values(z.prog).every(v => !v.d), 'one build per page: the finished one after two stopped ones is still cleaned (its form, its details); the stopped ones keep theirs ' + JSON.stringify(r1));
+    // 90 days after it started a build goes (the quota is kept in usage/)
+    const month = new Date().toISOString().slice(0, 7), u0 = await get(`families/${fam}/usage/${month}`);
+    await putB('zzDone?updateMask.fieldPaths=at', { at: { integerValue: String(now - 91 * 864e5) } });
+    const r2 = await tc(['builds']);
+    ok(!(await get(`families/${fam}/builds/zzDone`)) && !!(await get(`families/${fam}/builds/aaStop1`)) && r2.builds >= 1, 'a build of 91 days is deleted, a recent one stays ' + JSON.stringify(r2));
+    const u1 = await get(`families/${fam}/usage/${month}`);
+    ok(u0 && u1 && u0.builds === u1.builds, `the month's count of builds is unchanged (${u1 && u1.builds})`);
+  }
+
+  console.log("6. a build in a teacher's group");
+  {
+    const tc = await b.newContext({ viewport: { width: 390, height: 844 } }); const t = await tc.newPage(); t.on('pageerror', e => errs.push('teacher: ' + e.message));
+    await tc.addInitScript(() => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_FAKE_AI = true;
+      window.SFF_AI_ENABLED = true; window.SFF_TEST_GOOGLE = { sub: 'bldT', email: 'bldt@t.local', email_verified: true, name: 'מורה' }; localStorage.setItem('sff_lang', 'he'); });
+    await t.goto('http://localhost:8765/teach', { waitUntil: 'load' }); await t.waitForSelector('#fbGo'); await t.click('#fbGo'); await t.waitForSelector('#tsClass'); await t.click('#tsClass');
+    await t.fill('#tsName', "ד'2 – אנגלית"); await t.click('#tsGo'); await t.waitForFunction(() => window.SFF_KIND === 'class' && typeof sample !== 'undefined' && sample, null, { timeout: 30000 }); await t.waitForTimeout(1200);
+    const cid = await t.evaluate(() => window.__sffFamily.famId), uid = await t.evaluate(() => window.SFF_UID), mk = await t.evaluate(() => monthKeyIL());
+    await t.evaluate(() => { openWizard(null); W.subject = 'אנגלית'; wizRender(); }); await t.waitForTimeout(1200);
+    ok(await t.evaluate(() => /🏫/.test(document.getElementById('wKids').innerText) && !document.getElementById('quotaLine').classList.contains('hidden') && /נשארו 5 בניות החודש/.test(document.getElementById('quotaLine').innerText)),
+      'the wizard in a group: built for the group, "נשארו 5 בניות החודש"');
+    await t.screenshot({ path: `${OUT}/build_group_quota.png` });
+    await t.evaluate(() => { document.getElementById('fTopics').value = 'Colors\nAnimals'; W.step = 4; wizRender(); build(); });
+    await t.waitForFunction(() => sets.some(s => s.grp && !s.to), null, { timeout: 180000 }).catch(() => {});
+    const g = (await list(`families/${cid}/sets`)).map(d => d.set).find(x => x && x.grp);
+    ok(g && !('kidId' in g) && !('name' in g) && g.questions.length > 0, "the set is the group's: no kid's id or name, " + (g && g.questions.length) + ' questions');
+    const tu = await get(`teachers/${uid}/usage/${mk}`);
+    ok(tu && tu.builds === 1 && tu.usd > 0 && !(await get(`families/${cid}/usage/${mk}`)), `counted on the teacher: 1 build, $${tu && tu.usd && tu.usd.toFixed(3)} – nothing on the group`);
+    await t.evaluate(id => asgOpen(id), g && g.id); await t.waitForSelector('#tDlg .aradio', { timeout: 5000 });
+    await t.evaluate(() => { asgNext2(); ASG.due = isoDay(5); asgSave(); }); await t.waitForTimeout(2500);
+    const after = (await list(`families/${cid}/sets`)).map(d => d.set).find(x => x && g && x.id === g.id);
+    ok(after && after.to === 'all' && after.due && after.grp, 'given out as an assignment to the whole group – the same set, not a copy');
+    await tc.close();
+  }
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs));
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

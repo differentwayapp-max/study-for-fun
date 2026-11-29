@@ -18,11 +18,12 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const p = await c.newPage();
     p.on('pageerror', e => errs.push(who + ': ' + e.message));
     p.on('console', m => { const t = m.text(); if (/permission|insufficient/i.test(t)) denied.push(who + ': ' + t.slice(0, 160)); });
-    await p.addInitScript(([g, l, sd]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; window.SFF_FAKE_AI = true; window.SFF_AI_ENABLED = true;
+    await p.addInitScript(([g, l, sd]) => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; window.SFF_FAKE_AI = true; window.SFF_AI_ENABLED = true;
       localStorage.setItem('sff_lang', l); if (sd && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, v); } },
       [{ sub: who, email: who + '@test.local', email_verified: true, name: { owner: 'טליה', tutor: 'דנה המורה', old: 'מורה ותיק' }[who] || who }, lang, seed || null]);
     await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(2500);
     if (await p.$('#fbGo')) await p.click('#fbGo');
+    await p.waitForTimeout(1500); if (await p.$('#fcFam')) await p.click('#fcFam');   // (the family app, for an adult with no family: open one)
     await p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p.waitForTimeout(2500);
     await p.evaluate(() => document.getElementById('intro')?.remove());
     return { c, p };
@@ -45,7 +46,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   const T = await open('tutor', inv);
   await T.p.evaluate(() => { window.__sffFamily.switchTo(window.__sffFamily.famId); });   // keeps the active family; reload below brings the old cache in
   await T.p.waitForTimeout(500);
-  await T.p.evaluate(o => { for (const [k, v] of Object.entries(o)) if (v) localStorage.setItem(k, v); localStorage.setItem('sff_data_fam', localStorage.getItem('sff_active_fam')); }, old);
+  await T.p.evaluate(o => { for (const [k, v] of Object.entries(o)) if (v) localStorage.setItem(k, v); localStorage.setItem('sff_data_fam', localStorage.getItem('sff_active_teach') || localStorage.getItem('sff_active_fam')); }, old);   // the invitation opened the teachers' app
   await T.p.reload({ waitUntil: 'load' }); await T.p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await T.p.waitForTimeout(4000);
   const st = await T.p.evaluate(() => ({ role: window.SFF_ROLE, kids: kids.map(k => k.name).join(), sets: sets.filter(s => !s.demo).map(s => s.kidId).join(), hist: history.filter(h => h.kidId !== 'k2').length, wait: !!window.SFF_TUTOR_WAIT }));
   ok(st.role === 'tutor' && st.kids === 'בן' && st.sets === 'k2' && !st.hist && !st.wait, 'sees Ben only – his kids, sets and progress: ' + JSON.stringify(st));
@@ -66,7 +67,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   ok(await O.p.evaluate(id => !!getSet(id), built), 'the tutor\'s new practice set reached the parent');
 
   console.log('4. English');
-  const TE = await open('tutor', APP, 'en', { sff_active_fam: fam });
+  const TE = await open('tutor', APP + 'teach', 'en', { sff_active_teach: fam });   // a tutor's place: the teachers' app
   ok(await TE.p.evaluate(() => window.SFF_ROLE === 'tutor' && kids.map(k => k.name).join() === 'בן'), 'English: the tutor view');
   await TE.p.evaluate(() => go('kids')); await TE.p.waitForTimeout(800); await TE.p.screenshot({ path: `${OUT}/tutor_home_en.png` });
   await TE.p.evaluate(() => go('stats')); await TE.p.waitForTimeout(800); await TE.p.screenshot({ path: `${OUT}/tutor_stats_en.png` });
@@ -77,7 +78,8 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   const xuid = await X.p.evaluate(() => window.SFF_UID);
   await put(`families/${fam}/members/${xuid}`, { role: 'tutor', name: 'מורה ותיק', kids: ['k1'], invite: 'OLDCODE', at: Date.now() });
   await put(`users/${xuid}`, { fams: [fam] });
-  await X.p.evaluate(f => window.__sffFamily.switchTo(f), fam); await X.p.waitForFunction(() => window.SFF_ROLE === 'tutor', null, { timeout: 20000 }); await X.p.waitForTimeout(3000);
+  await X.p.evaluate(f => localStorage.setItem('sff_active_teach', f), fam); await X.p.goto(APP + 'teach', { waitUntil: 'load' });   // the tutor's place is in the teachers' app
+  await X.p.waitForFunction(() => window.SFF_ROLE === 'tutor', null, { timeout: 20000 }); await X.p.waitForTimeout(3000);
   const msg = await X.p.evaluate(() => document.getElementById('kidCar').innerText);
   ok(/ההורה צריך\/ה לפתוח את האפליקציה פעם אחת/.test(msg) && await X.p.evaluate(() => !kids.length), 'a clear message, no kids, no broken screen');
   await X.p.screenshot({ path: `${OUT}/tutor_wait_he.png` });

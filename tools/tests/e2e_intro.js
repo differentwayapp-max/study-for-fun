@@ -1,6 +1,7 @@
 // The first-run intro screens, on the emulators (firestore, auth) with the real rules:
-// 1. a new parent (after the sign-in and the terms) gets screens 1, 3, 4, 5, 7, 8; swipe goes on; every button ≥ 44 px;
-//    "דלג" closes it and it never comes back – not after a reload and not on another phone (kept in users/{uid}.intro);
+// 1. a new parent (after the sign-in and the terms) gets 4 screens – the opening, "your material, up to test day", "see what's solid – and
+//    strengthen it" (focused practice), "start in 3 steps"; the store has 5 (INTRO_ALL), with no "for whom" tag anywhere; swipe goes on; every button ≥ 44 px;
+//    "דלג" closes it and it does not come back after a reload (kept in users/{uid}.intro) – a new sign-in (another phone) shows it again;
 //    ☰ → איך זה עובד opens it again; English: no Hebrew left on it;
 // 2. a kid phone, the first time from its link: only screens 2 and 6 – no parent text, no "להורה" tags; "יאללה למפה" ends it;
 //    the next time: not again;
@@ -21,25 +22,50 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   const open = async c => { const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(2500); if (await p.$('#fbGo')) await p.click('#fbGo');
     await p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p.waitForTimeout(1500); return p; };
-  const shown = p => p.evaluate(() => { const el = document.getElementById('intro'); return el ? { key: el.dataset.key, n: el.querySelectorAll('.idots button').length, text: el.innerText } : null; });
+  const shown = p => p.evaluate(() => { const el = document.getElementById('intro'); return el ? { key: el.dataset.key, n: el.querySelectorAll('.idots i').length, text: el.innerText } : null; });
 
   console.log('1. a new parent');
   const c1 = await parent(), p1 = await open(c1);
   let s = await shown(p1);
-  ok(s && s.key === 'main' && s.n === 6, 'the intro opens on screen 1, with 6 screens: ' + JSON.stringify(s && { key: s.key, n: s.n }));
-  const small = await p1.evaluate(() => [...document.querySelectorAll('#intro button')].filter(x => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 24; }).map(x => x.outerHTML.slice(0, 60)));
-  ok(!small.length, 'every button is at least 44 px tall ' + JSON.stringify(small));
+  ok(s && s.key === 'main' && s.n === 4, 'the intro opens on screen 1, with 4 screens: ' + JSON.stringify(s && { key: s.key, n: s.n }));
+  const small = await p1.evaluate(() => [...document.querySelectorAll('#intro button')].filter(x => x.offsetParent !== null).filter(x => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map(x => x.outerHTML.slice(0, 60)));
+  ok(!small.length, 'every button is at least 44 × 44 px ' + JSON.stringify(small));
   await p1.screenshot({ path: `${OUT}/intro_parent_1.png` });
   const keys = ['main'];
-  for (let i = 0; i < 5; i++) { await p1.click('#intro .inext'); await p1.waitForTimeout(300); keys.push((await shown(p1)).key); }
-  ok(keys.join() === 'main,build,testday,progress,share,safe', 'the parent screens: ' + keys.join());
+  for (let i = 0; i < 3; i++) { await p1.click('#intro .inext'); await p1.waitForTimeout(300); keys.push((await shown(p1)).key); }
+  ok(keys.join() === 'main,material,track,start', 'the parent screens: ' + keys.join());
+  const [txt, FL] = await p1.evaluate(() => [IN.list.map(k => introCard(k).html).join(' '), TRACK_LINE]);
+  ok(/החומר שלכם<br>עד יום המבחן/.test(txt) && /או תרגול מוכן מהקטלוג/.test(txt) && /תרגול שנבנה בדיוק לפי הצרכים שלכם:/.test(txt) && txt.includes(FL) && /תרגול ממוקד · 3 מילים/.test(txt) && /אחר כך תראו מה תוקן ✓/.test(txt)
+    && /מוסיפים ילד/.test(txt) && /שולחים לילד קישור/.test(txt) && /בלי פרסומות/.test(txt) && /בלי רכישות לילד/.test(txt) && /בן\/בת הזוג, סבא או סבתא/.test(txt) && !/מורה/.test(txt), 'the texts of the new screens (TRACK_LINE on "רואים מה יושב")');
+  ok(!/[\u{1F300}-\u{1FAFF}]/u.test(txt.replace(/IC\./g, '')), 'no emoji on the parent\'s screens (line icons)');
+  const store = await p1.evaluate(() => INTRO_ALL.join() + '|' + ['build', 'testday', 'progress', 'focus', 'share', 'safe'].filter(k => k in INTRO).join() + '|' + typeof INTRO.compete + '|' + INTRO_SETS.parent.includes('family'));
+  ok(store === 'main,play,material,track,family||function|false', 'the store: 5 screens (main, play, material, track, family – family in no intro); the old keys gone, compete kept for the kid: ' + store);
+  // no "for whom" tag anywhere: every series (parent, kid, tutor, class, private) and the store's 5 pictures
+  const TAG = /להורה|לילד|למורה הפרטי|למורה בבית הספר|בין האחים|לאחים, לחברים ולכיתה/;
+  const tagged = await p1.evaluate(src => { const re = new RegExp(src), out = [], m0 = IN.mode, k0 = IN.kid;
+    const txt = h => { const d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('.itag').forEach(x => out.push('.itag')); return d.textContent; };
+    // a tag is a line of its own: the screen's text pieces, each checked whole (a sentence may say "מעקב להורה")
+    const pieces = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('*')].filter(x => !x.children.length).map(x => x.textContent.trim()); };
+    for (const [ser, mode, keys, kid] of [['parent', null, INTRO_SETS.parent, false], ['kid', null, INTRO_SETS.kid, true], ['tutor', 'tutor', ['t1', 't2', 't3', 't4', 't5'], false], ['class', 'class', ['s1', 's2', 's3', 's4', 's5', 's6'], false], ['private', 'private', ['s1', 's2', 's3', 's4', 's5', 's6'], false], ['store', null, INTRO_ALL, false]]) {
+      IN.mode = mode; IN.kid = kid;
+      for (const k of keys) { const h = introCard(k, kid, ser === 'store').html; txt(h); pieces(h).filter(t => re.test(t) && t.replace(re, '').trim() === '').forEach(t => out.push(`${ser}:${k} «${t}»`)); }
+    }
+    IN.mode = m0; IN.kid = k0; return out; }, TAG.source);
+  ok(!tagged.length, 'no "for whom" tag (להורה / לילד / למורה הפרטי / למורה בבית הספר / לאחים, לחברים ולכיתה) on any intro screen or store screen ' + JSON.stringify(tagged));
+  const shotTxt = [];
+  for (let i = 1; i <= 5; i++) { const q = await b.newPage(); await q.goto('http://localhost:8765/?intro=' + i + '&shot=1', { waitUntil: 'load' }); await q.waitForSelector('#introShot');
+    shotTxt.push(await q.evaluate(() => [...document.querySelectorAll('#introShot *')].filter(x => !x.children.length).map(x => x.textContent.trim()).concat(document.getElementById('introShot').innerText))); await q.close(); }
+  const shotTags = shotTxt.flat().filter(t => TAG.test(t) && t.replace(TAG, '').trim() === '');
+  ok(shotTxt.length === 5 && !shotTags.length && /כל המשפחה\s*מתרגלת יחד|whole family\s*practises together/i.test(shotTxt[4].join(' ')), 'the store pictures (/?intro=1–5&shot=1): no tag; 5 = the family ' + JSON.stringify(shotTags));
   ok(/מתחילים/.test(await p1.textContent('#intro .inext')) && !(await p1.$('#intro .iskip')), 'the last screen: "מתחילים" (no "דלג")');
   // swipe (Hebrew: a swipe to the right goes on, to the left goes back)
   const swipe = dx => p1.evaluate(dx => { const el = document.getElementById('intro'), t = (x) => [new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 })];
     el.dispatchEvent(new TouchEvent('touchstart', { touches: t(200), changedTouches: t(200) })); el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: t(200 + dx) })); }, dx);
+  await p1.click('#intro .iback'); await p1.waitForTimeout(300); const bk = (await shown(p1)).key; await p1.click('#intro .inext'); await p1.waitForTimeout(300);
+  ok(bk === 'track', 'the back arrow at the top: the screen before (' + bk + ')');
   await swipe(-120); await p1.waitForTimeout(300); const back = (await shown(p1)).key;
   await swipe(120); await p1.waitForTimeout(300); const fwd = (await shown(p1)).key;
-  ok(back === 'share' && fwd === 'safe', `swipe: left goes back (${back}), right goes on (${fwd})`);
+  ok(back === 'track' && fwd === 'start', `swipe: left goes back (${back}), right goes on (${fwd})`);
   await p1.evaluate(() => introGo(0)); await p1.waitForTimeout(200);
   await p1.click('#intro .iskip'); await p1.waitForTimeout(800);
   ok(!(await shown(p1)), '"דלג" closes it');
@@ -48,13 +74,15 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await p1.reload({ waitUntil: 'load' }); await p1.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p1.waitForTimeout(2000);
   ok(!(await shown(p1)), 'after a reload: not again');
   const c2 = await parent(), p2 = await open(c2);
-  ok(!(await shown(p2)), 'another phone (empty storage), same account: not again');
+  // (the owner's decision, 24.11: every sign-in shows the screens again – another phone is a new sign-in)
+  s = await shown(p2); ok(s && s.key === 'main', 'another phone, same account (a new sign-in): the screens again');
+  await p2.click('#intro .iskip').catch(() => {}); await p2.waitForTimeout(600);
   await p2.evaluate(() => openMenu()); await p2.waitForTimeout(300);
   await p2.click('#sideMenu .ditem:has-text("איך זה עובד")'); await p2.waitForTimeout(400);
-  s = await shown(p2); ok(s && s.key === 'main' && s.n === 6, '☰ → איך זה עובד opens it again');
+  s = await shown(p2); ok(s && s.key === 'main' && s.n === 4, '☰ → איך זה עובד opens the same 4 screens');
   const c3 = await parent('en', 'intro-en'), p3 = await open(c3);
   const heb = [];
-  for (let i = 0; i < 6; i++) { heb.push(...await p3.evaluate(() => (document.getElementById('intro').innerText.match(/[֐-׿][^\n]*/g) || []))); if (i < 5) { await p3.click('#intro .inext'); await p3.waitForTimeout(250); } }
+  for (let i = 0; i < 4; i++) { heb.push(...await p3.evaluate(() => (document.getElementById('intro').innerText.match(/[֐-׿][^\n]*/g) || []))); if (i < 3) { await p3.click('#intro .inext'); await p3.waitForTimeout(250); } }
   ok(!heb.length, 'English: every screen translated ' + JSON.stringify(heb));
   await p3.screenshot({ path: `${OUT}/intro_parent_en_last.png` });
 

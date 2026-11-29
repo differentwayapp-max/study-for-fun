@@ -3612,7 +3612,9 @@ function renderKidSets(){
   // a kid's phone never shows the example: it says what is happening (and how far the connection got)
   if(!mine.length && locked()) kidKick();
   if(!mine.length && locked()){
-    const ver=document.querySelector('meta[name=sff-ver]')?.content||'', waiting=!window.__sffDone && !window.__sffCloudErr;
+    const T0=window.__sffWaitT0||(window.__sffWaitT0=Date.now()), early=Date.now()-T0<12000;
+    const ver=document.querySelector('meta[name=sff-ver]')?.content||'', waiting=!window.__sffCloudErr && (!window.__sffDone || (!window.__setsFresh && early));   // a new phone: not "no practice" before the server answered
+    if(waiting && !window.__sffWaitTick){ window.__sffWaitTick=setTimeout(()=>{ window.__sffWaitTick=0; rerender(); },12500); }
     renderCar('subCar',[`<div class="card herocard center nokid">
       <div style="font-size:3.4em">${waiting?'⏳':'📭'}</div>
       <h2 style="margin:6px 0">${waiting?'מחפשים את התרגולים שלך…':'עוד אין כאן תרגול'}</h2>
@@ -5128,7 +5130,7 @@ async function cloudInit(){
     saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
-    window.__setsGot=true;
+    window.__setsGot=true; if(!(q.metadata&&q.metadata.fromCache)) window.__setsFresh=true;   // the server's answer (a new phone's first snapshot is its empty cache)
     const remote=q.docs.map(d=>d.data().set).filter(Boolean);
     if(IS_OWNER){
       const ids=new Set(remote.map(r=>r.id)), fresh=!(q.metadata&&q.metadata.fromCache);
@@ -5169,7 +5171,7 @@ function tutorCloud(){
   const per={}, fresh={};
   mine.forEach(id=>{
     DB.collection('sets').where('set.kidId','==',id).onSnapshot(q=>{
-      per[id]=q.docs.map(d=>d.data().set).filter(Boolean); fresh[id]=!(q.metadata&&q.metadata.fromCache);
+      per[id]=q.docs.map(d=>d.data().set).filter(Boolean); fresh[id]=!(q.metadata&&q.metadata.fromCache); if(fresh[id]) window.__setsFresh=true;
       const remote=Object.values(per).flat(), ids=new Set(remote.map(r=>r.id));
       if(mine.every(k=>fresh[k])) sets=sets.filter(s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3));
       remote.forEach(r=>{ splitLvl(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
@@ -6434,7 +6436,7 @@ function classKidCloud(me){
   const parts={}, merge=()=>{ const old=sets, byId=new Map(); Object.values(parts).flat().forEach(r=>byId.set(r.id,r));
     sets=[...byId.values()].map(r=>{ splitLvl(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); storeSaveLocal(); rerender(); };
   [['own',['set.kidId','==',me]],['all',['set.to','==','all']],['mine',[`set.toMap.${me}`,'==',true]]].forEach(([k,w])=>
-    DB.collection('sets').where(...w).onSnapshot(q=>{ parts[k]=q.docs.map(d=>d.data().set).filter(Boolean); merge(); },()=>{}));
+    DB.collection('sets').where(...w).onSnapshot(q=>{ parts[k]=q.docs.map(d=>d.data().set).filter(Boolean); if(!(q.metadata&&q.metadata.fromCache)) window.__setsFresh=true; merge(); },()=>{}));
   DB.doc('progress/'+me).onSnapshot(snap=>{ if(snap.exists) progDocs([{id:me, data:()=>snap.data()}]); },()=>{}); }
 
 /* kid link dialog */

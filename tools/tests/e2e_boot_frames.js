@@ -26,6 +26,9 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     const it = document.getElementById('intro'); if (it) out.push('INTRO:' + (it.dataset.key || ''));
     for (const v of ['vPlaces', 'vKids', 'vStats', 'vFamily', 'vTStud', 'vTAsg', 'vTLes', 'vKid', 'vCat', 'vReview']) { const e = document.getElementById(v); if (e && !e.classList.contains('hidden') && vis(e)) out.push(v); }
     const kc = document.getElementById('kidCar'); if (kc && vis(kc)) { const c = kc.querySelector('.thhome') ? (kc.querySelector('.thstep') ? 'home:new' : kc.querySelector('.thdots') ? 'home:school' : 'home:private') : kc.querySelector('.thome') ? 'home:oldteacher' : kc.innerText.trim() ? 'kids:' + kc.innerText.trim().split('\n')[0].slice(0, 18) : 'kids:empty'; out.push(c); }
+    const demo = [...document.querySelectorAll('.demotag')].filter(vis); if (demo.length) out.push('DEMO:' + demo[0].innerText.trim().slice(0, 30));
+    const kidHome = document.getElementById('vKid'); if (kidHome && vis(kidHome)) out.push('kidSets:' + [...kidHome.querySelectorAll('.kcard,.setcard,.prow,.ksets button')].filter(vis).length + ':' + (kidHome.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    const road = document.getElementById('vRoad'); if (road && !road.classList.contains('hidden') && vis(road)) out.push('vRoad:' + document.querySelectorAll('#rdMap .st').length);
     const t = document.getElementById('topTitle'); if (t && vis(t)) out.push('T:' + t.innerText.trim().slice(0, 18));
     const nav = document.getElementById('bNav'); if (nav && vis(nav)) out.push('NAV:' + [...nav.querySelectorAll('button')].filter(vis).map(x => x.innerText.replace(/\s+/g, '')).join('|'));
     const dl = [...document.querySelectorAll('.dlgwrap:not(.hidden), #tDlg:not(.hidden)')].filter(vis); if (dl.length) out.push('DLG');
@@ -65,6 +68,13 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   await P.goto(APP); await P.waitForSelector('#fbGo'); await P.click('#fbGo'); await P.waitForFunction(() => window.SFF_ROLE, null, { timeout: 30000 }); await P.waitForTimeout(1500);
   await P.evaluate(() => document.getElementById('intro')?.remove()); await P.evaluate(() => { kids.push({ id: 'k1', name: 'נועה', grade: 3, color: '#FF5C8A' }); saveKids(); }); await P.waitForTimeout(2000); await P.close();
   const P2 = await pc.newPage(); const s2 = await record(P2, APP, 'parent_reopen', () => window.SFF_ROLE && !document.getElementById('vKids').classList.contains('hidden') && /נועה/.test(document.getElementById('kidCar').innerText));
+  // a kid's link opened on a new phone (the owner's report, 29.11: a strange screen first, and "no practice" before the practice)
+  const kl = await P2.evaluate(async () => { const s = applyImport(await loadShare('en3'), kidById('k1')).set; store.save(); await new Promise(r => setTimeout(r, 2500));
+    return { url: await window.__sffFamily.kidLink('k1'), id: s.id }; });
+  const kc = await b.newContext({ viewport: { width: 360, height: 740 } }); kc.on('page', p => slow(p).catch(() => {}));
+  await kc.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
+  const K = await kc.newPage(); const s9 = await record(K, kl.url, 'kid_link_first_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo) && !document.getElementById('intro'), async p => { await p.evaluate(() => document.querySelector('#intro .iskip')?.click()); });
+  const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
   // a fresh sign-in at the teachers' app (a new phone)
   const nc = await ctx('bootT', 'דנה לוי'), N = await nc.newPage();
   const s3 = await record(N, APP + 'teach', 'teacher_signin', () => window.SFF_ROLE && document.querySelector('.thhome'), async p => { if (await p.$('#fbLogin #fbGo')) await p.click('#fbLogin #fbGo'); });
@@ -106,5 +116,8 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const b4 = bad(s4, /^(|\(navigating\)|SPLASH.*|LOAD:.*|LOGIN:האפליקציה למשפחות.*)$/); ok(!b4.length, `teacher_opens_family_app: the loading screen, then the choice ${b4.length ? '– also: ' + b4.slice(0, 4).join(' | ') : ''}`);
   const b6 = bad(s6, /^(|\(navigating\)|SPLASH.*|LOAD:.*|LOGIN:.*|INTRO:.*)$/); ok(!b6.length && s6.some(x => /INTRO:/.test(x)) && !s6.some(x => /onbWait/.test(x)), `parent_signin_intro: the loading screen, then the explanation screens ${b6.length ? '– also: ' + b6.slice(0, 4).join(' | ') : ''}`);
   const b3 = bad(s2, /^(|\(navigating\)|SPLASH.*|LOAD:.*|SOFT.*|.*kids:נועה.*)$/); ok(!b3.length, `parent_reopen: only the loading screen, then the kids ${b3.length ? '– also: ' + b3.slice(0, 4).join(' | ') : ''}`);
+  const kb = s => s.filter(x => /DEMO|עוד אין כאן תרגול|עוד אין תרגול/.test(x));
+  ok(!kb(s9).length, `kid_link_first_open: never the example or "no practice" before the kid's own practice ${kb(s9).length ? '– seen: ' + kb(s9).slice(0, 4).join(' | ') : ''}`);
+  ok(!kb(s10).length, `kid_link_second_open: the same ${kb(s10).length ? '– seen: ' + kb(s10).slice(0, 4).join(' | ') : ''}`);
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

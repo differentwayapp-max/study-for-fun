@@ -663,22 +663,22 @@
   },
   {
    "he": "ten",
-   "a": "🍒🍒🍒🍒🍒🍒🍒🍒🍒🍒",
-   "h": "85e15c5f",
+   "a": "🍓🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+   "h": "c508d276",
    "ho": [
-    "🍒🍒🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒"
+    "🍓🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓"
    ],
    "hx": "ten = עשר",
    "hsc": {},
    "q": "ten",
    "o": [
-    "🍒🍒🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒🍒",
-    "🍒🍒🍒🍒🍒🍒🍒"
+    "🍓🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓🍓",
+    "🍓🍓🍓🍓🍓🍓🍓"
    ],
    "x": "You heard: ten",
    "sc": {}
@@ -904,9 +904,9 @@
    "sc": {}
   },
   {
-   "he": "A, a, apple",
+   "he": "the letter A, apple",
    "a": "🍎",
-   "h": "44853ce5",
+   "h": "8e5793c5",
    "ho": [
     "🍎",
     "🥚",
@@ -915,20 +915,20 @@
    ],
    "hx": "A כמו apple – תפוח",
    "hsc": {},
-   "q": "A, a, apple",
+   "q": "the letter A, apple",
    "o": [
     "🍎",
     "🥚",
     "🎩",
     "🔑"
    ],
-   "x": "You heard: A, a, apple",
+   "x": "You heard: the letter A, apple",
    "sc": {}
   },
   {
-   "he": "B, b, ball",
+   "he": "the letter B, ball",
    "a": "⚽",
-   "h": "cf76d8ec",
+   "h": "d664ac89",
    "ho": [
     "⚽",
     "🐟",
@@ -937,20 +937,20 @@
    ],
    "hx": "B כמו ball – כדור",
    "hsc": {},
-   "q": "B, b, ball",
+   "q": "the letter B, ball",
    "o": [
     "⚽",
     "🐟",
     "🍦",
     "🦁"
    ],
-   "x": "You heard: B, b, ball",
+   "x": "You heard: the letter B, ball",
    "sc": {}
   },
   {
-   "he": "C, c, cat",
+   "he": "the letter C, cat",
    "a": "🐱",
-   "h": "5dc41328",
+   "h": "7b697cb0",
    "ho": [
     "🐱",
     "🍇",
@@ -959,20 +959,20 @@
    ],
    "hx": "C כמו cat – חתול",
    "hsc": {},
-   "q": "C, c, cat",
+   "q": "the letter C, cat",
    "o": [
     "🐱",
     "🍇",
     "👖",
     "🌙"
    ],
-   "x": "You heard: C, c, cat",
+   "x": "You heard: the letter C, cat",
    "sc": {}
   },
   {
-   "he": "D, d, dog",
+   "he": "the letter D, dog",
    "a": "🐶",
-   "h": "fdf57f19",
+   "h": "a72fc36e",
    "ho": [
     "🐶",
     "🎩",
@@ -981,20 +981,20 @@
    ],
    "hx": "D כמו dog – כלב",
    "hsc": {},
-   "q": "D, d, dog",
+   "q": "the letter D, dog",
    "o": [
     "🐶",
     "🎩",
     "🔑",
     "🍎"
    ],
-   "x": "You heard: D, d, dog",
+   "x": "You heard: the letter D, dog",
    "sc": {}
   },
   {
-   "he": "E, e, egg",
+   "he": "the letter E, egg",
    "a": "🥚",
-   "h": "0c915b2b",
+   "h": "350e5689",
    "ho": [
     "🥚",
     "🍦",
@@ -1003,20 +1003,20 @@
    ],
    "hx": "E כמו egg – ביצה",
    "hsc": {},
-   "q": "E, e, egg",
+   "q": "the letter E, egg",
    "o": [
     "🥚",
     "🍦",
     "🦁",
     "⚽"
    ],
-   "x": "You heard: E, e, egg",
+   "x": "You heard: the letter E, egg",
    "sc": {}
   },
   {
-   "he": "F, f, fish",
+   "he": "the letter F, fish",
    "a": "🐟",
-   "h": "05958730",
+   "h": "fb1466a7",
    "ho": [
     "🐟",
     "👖",
@@ -1025,20 +1025,20 @@
    ],
    "hx": "F כמו fish – דג",
    "hsc": {},
-   "q": "F, f, fish",
+   "q": "the letter F, fish",
    "o": [
     "🐟",
     "👖",
     "🌙",
     "🐱"
    ],
-   "x": "You heard: F, f, fish",
+   "x": "You heard: the letter F, fish",
    "sc": {}
   },
   {
-   "he": "G, g, grapes",
+   "he": "the letter G, grapes",
    "a": "🍇",
-   "h": "d09a8960",
+   "h": "dc50f48d",
    "ho": [
     "🍇",
     "🔑",
@@ -1047,20 +1047,20 @@
    ],
    "hx": "G כמו grapes – ענבים",
    "hsc": {},
-   "q": "G, g, grapes",
+   "q": "the letter G, grapes",
    "o": [
     "🍇",
     "🔑",
     "🍎",
     "🐶"
    ],
-   "x": "You heard: G, g, grapes",
+   "x": "You heard: the letter G, grapes",
    "sc": {}
   },
   {
-   "he": "H, h, hat",
+   "he": "the letter H, hat",
    "a": "🎩",
-   "h": "e2e0c697",
+   "h": "ebc0a096",
    "ho": [
     "🎩",
     "🦁",
@@ -1069,20 +1069,20 @@
    ],
    "hx": "H כמו hat – כובע",
    "hsc": {},
-   "q": "H, h, hat",
+   "q": "the letter H, hat",
    "o": [
     "🎩",
     "🦁",
     "⚽",
     "🥚"
    ],
-   "x": "You heard: H, h, hat",
+   "x": "You heard: the letter H, hat",
    "sc": {}
   },
   {
-   "he": "I, i, ice cream",
+   "he": "the letter I, ice cream",
    "a": "🍦",
-   "h": "d7a4fbfe",
+   "h": "8c8b77a2",
    "ho": [
     "🍦",
     "🌙",
@@ -1091,20 +1091,20 @@
    ],
    "hx": "I כמו ice cream – גלידה",
    "hsc": {},
-   "q": "I, i, ice cream",
+   "q": "the letter I, ice cream",
    "o": [
     "🍦",
     "🌙",
     "🐱",
     "🐟"
    ],
-   "x": "You heard: I, i, ice cream",
+   "x": "You heard: the letter I, ice cream",
    "sc": {}
   },
   {
-   "he": "J, j, jeans",
+   "he": "the letter J, jeans",
    "a": "👖",
-   "h": "0ce7678e",
+   "h": "f78b3ee5",
    "ho": [
     "👖",
     "🍎",
@@ -1113,20 +1113,20 @@
    ],
    "hx": "J כמו jeans – ג'ינס",
    "hsc": {},
-   "q": "J, j, jeans",
+   "q": "the letter J, jeans",
    "o": [
     "👖",
     "🍎",
     "🐶",
     "🍇"
    ],
-   "x": "You heard: J, j, jeans",
+   "x": "You heard: the letter J, jeans",
    "sc": {}
   },
   {
-   "he": "K, k, key",
+   "he": "the letter K, key",
    "a": "🔑",
-   "h": "89844117",
+   "h": "423c290b",
    "ho": [
     "🔑",
     "⚽",
@@ -1135,20 +1135,20 @@
    ],
    "hx": "K כמו key – מפתח",
    "hsc": {},
-   "q": "K, k, key",
+   "q": "the letter K, key",
    "o": [
     "🔑",
     "⚽",
     "🥚",
     "🎩"
    ],
-   "x": "You heard: K, k, key",
+   "x": "You heard: the letter K, key",
    "sc": {}
   },
   {
-   "he": "L, l, lion",
+   "he": "the letter L, lion",
    "a": "🦁",
-   "h": "75353d8a",
+   "h": "97b7929c",
    "ho": [
     "🦁",
     "🐱",
@@ -1157,20 +1157,20 @@
    ],
    "hx": "L כמו lion – אריה",
    "hsc": {},
-   "q": "L, l, lion",
+   "q": "the letter L, lion",
    "o": [
     "🦁",
     "🐱",
     "🐟",
     "🍦"
    ],
-   "x": "You heard: L, l, lion",
+   "x": "You heard: the letter L, lion",
    "sc": {}
   },
   {
-   "he": "M, m, moon",
+   "he": "the letter M, moon",
    "a": "🌙",
-   "h": "498f0b78",
+   "h": "16572f67",
    "ho": [
     "🌙",
     "🐶",
@@ -1179,20 +1179,20 @@
    ],
    "hx": "M כמו moon – ירח",
    "hsc": {},
-   "q": "M, m, moon",
+   "q": "the letter M, moon",
    "o": [
     "🌙",
     "🐶",
     "🍇",
     "👖"
    ],
-   "x": "You heard: M, m, moon",
+   "x": "You heard: the letter M, moon",
    "sc": {}
   },
   {
-   "he": "N, n, nose",
+   "he": "the letter N, nose",
    "a": "👃",
-   "h": "8d2a1d68",
+   "h": "4c16f212",
    "ho": [
     "👃",
     "🐰",
@@ -1201,20 +1201,20 @@
    ],
    "hx": "N כמו nose – אף",
    "hsc": {},
-   "q": "N, n, nose",
+   "q": "the letter N, nose",
    "o": [
     "👃",
     "🐰",
     "☂️",
     "🦓"
    ],
-   "x": "You heard: N, n, nose",
+   "x": "You heard: the letter N, nose",
    "sc": {}
   },
   {
-   "he": "O, o, octopus",
+   "he": "the letter O, octopus",
    "a": "🐙",
-   "h": "dfac07e9",
+   "h": "842a8a3e",
    "ho": [
     "🐙",
     "☀️",
@@ -1223,20 +1223,20 @@
    ],
    "hx": "O כמו octopus – תמנון",
    "hsc": {},
-   "q": "O, o, octopus",
+   "q": "the letter O, octopus",
    "o": [
     "🐙",
     "☀️",
     "🚐",
     "👃"
    ],
-   "x": "You heard: O, o, octopus",
+   "x": "You heard: the letter O, octopus",
    "sc": {}
   },
   {
-   "he": "P, p, pig",
+   "he": "the letter P, pig",
    "a": "🐷",
-   "h": "fb38991f",
+   "h": "549c1bd4",
    "ho": [
     "🐷",
     "🌳",
@@ -1245,20 +1245,20 @@
    ],
    "hx": "P כמו pig – חזיר",
    "hsc": {},
-   "q": "P, p, pig",
+   "q": "the letter P, pig",
    "o": [
     "🐷",
     "🌳",
     "⌚",
     "🐙"
    ],
-   "x": "You heard: P, p, pig",
+   "x": "You heard: the letter P, pig",
    "sc": {}
   },
   {
-   "he": "Q, q, queen",
+   "he": "the letter Q, queen",
    "a": "👸",
-   "h": "8fa83eaf",
+   "h": "dcb145d1",
    "ho": [
     "👸",
     "☂️",
@@ -1267,20 +1267,20 @@
    ],
    "hx": "Q כמו queen – מלכה",
    "hsc": {},
-   "q": "Q, q, queen",
+   "q": "the letter Q, queen",
    "o": [
     "👸",
     "☂️",
     "🦓",
     "🐷"
    ],
-   "x": "You heard: Q, q, queen",
+   "x": "You heard: the letter Q, queen",
    "sc": {}
   },
   {
-   "he": "R, r, rabbit",
+   "he": "the letter R, rabbit",
    "a": "🐰",
-   "h": "1701f5a3",
+   "h": "a618c550",
    "ho": [
     "🐰",
     "🚐",
@@ -1289,20 +1289,20 @@
    ],
    "hx": "R כמו rabbit – ארנב",
    "hsc": {},
-   "q": "R, r, rabbit",
+   "q": "the letter R, rabbit",
    "o": [
     "🐰",
     "🚐",
     "👃",
     "👸"
    ],
-   "x": "You heard: R, r, rabbit",
+   "x": "You heard: the letter R, rabbit",
    "sc": {}
   },
   {
-   "he": "S, s, sun",
+   "he": "the letter S, sun",
    "a": "☀️",
-   "h": "3642bcfa",
+   "h": "f79ee047",
    "ho": [
     "☀️",
     "⌚",
@@ -1311,20 +1311,20 @@
    ],
    "hx": "S כמו sun – שמש",
    "hsc": {},
-   "q": "S, s, sun",
+   "q": "the letter S, sun",
    "o": [
     "☀️",
     "⌚",
     "🐙",
     "🐰"
    ],
-   "x": "You heard: S, s, sun",
+   "x": "You heard: the letter S, sun",
    "sc": {}
   },
   {
-   "he": "T, t, tree",
+   "he": "the letter T, tree",
    "a": "🌳",
-   "h": "e9b2a66d",
+   "h": "5f39fbc6",
    "ho": [
     "🌳",
     "🦓",
@@ -1333,20 +1333,20 @@
    ],
    "hx": "T כמו tree – עץ",
    "hsc": {},
-   "q": "T, t, tree",
+   "q": "the letter T, tree",
    "o": [
     "🌳",
     "🦓",
     "🐷",
     "☀️"
    ],
-   "x": "You heard: T, t, tree",
+   "x": "You heard: the letter T, tree",
    "sc": {}
   },
   {
-   "he": "U, u, umbrella",
+   "he": "the letter U, umbrella",
    "a": "☂️",
-   "h": "3ee951da",
+   "h": "2bf35977",
    "ho": [
     "☂️",
     "👃",
@@ -1355,42 +1355,42 @@
    ],
    "hx": "U כמו umbrella – מטרייה",
    "hsc": {},
-   "q": "U, u, umbrella",
+   "q": "the letter U, umbrella",
    "o": [
     "☂️",
     "👃",
     "👸",
     "🌳"
    ],
-   "x": "You heard: U, u, umbrella",
+   "x": "You heard: the letter U, umbrella",
    "sc": {}
   },
   {
-   "he": "V, v, van",
+   "he": "the letter V, van",
    "a": "🚐",
-   "h": "5693a547",
+   "h": "853500e0",
    "ho": [
     "🚐",
     "🐙",
     "🐰",
     "☂️"
    ],
-   "hx": "V כמו van – טנדר",
+   "hx": "V כמו van – מסחרית",
    "hsc": {},
-   "q": "V, v, van",
+   "q": "the letter V, van",
    "o": [
     "🚐",
     "🐙",
     "🐰",
     "☂️"
    ],
-   "x": "You heard: V, v, van",
+   "x": "You heard: the letter V, van",
    "sc": {}
   },
   {
-   "he": "W, w, watch",
+   "he": "the letter W, watch",
    "a": "⌚",
-   "h": "f9aa40cb",
+   "h": "e40e57d9",
    "ho": [
     "⌚",
     "🐷",
@@ -1399,20 +1399,20 @@
    ],
    "hx": "W כמו watch – שעון",
    "hsc": {},
-   "q": "W, w, watch",
+   "q": "the letter W, watch",
    "o": [
     "⌚",
     "🐷",
     "☀️",
     "🚐"
    ],
-   "x": "You heard: W, w, watch",
+   "x": "You heard: the letter W, watch",
    "sc": {}
   },
   {
-   "he": "Z, z, zebra",
+   "he": "the letter Z, zebra",
    "a": "🦓",
-   "h": "dfea86ba",
+   "h": "5d8a45a8",
    "ho": [
     "🦓",
     "👸",
@@ -1421,20 +1421,20 @@
    ],
    "hx": "Z כמו zebra – זברה",
    "hsc": {},
-   "q": "Z, z, zebra",
+   "q": "the letter Z, zebra",
    "o": [
     "🦓",
     "👸",
     "🌳",
     "⌚"
    ],
-   "x": "You heard: Z, z, zebra",
+   "x": "You heard: the letter Z, zebra",
    "sc": {}
   },
   {
-   "he": "B",
+   "he": "the letter B",
    "a": "B",
-   "h": "ac0e1178",
+   "h": "fc36b9ba",
    "ho": [
     "B",
     "D",
@@ -1443,20 +1443,20 @@
    ],
    "hx": "B – בִּי",
    "hsc": {},
-   "q": "B",
+   "q": "the letter B",
    "o": [
     "B",
     "D",
     "P",
     "R"
    ],
-   "x": "You heard: B",
+   "x": "You heard: the letter B",
    "sc": {}
   },
   {
-   "he": "D",
+   "he": "the letter D",
    "a": "D",
-   "h": "71554075",
+   "h": "221a9c0b",
    "ho": [
     "D",
     "B",
@@ -1465,20 +1465,20 @@
    ],
    "hx": "D – דִּי",
    "hsc": {},
-   "q": "D",
+   "q": "the letter D",
    "o": [
     "D",
     "B",
     "P",
     "O"
    ],
-   "x": "You heard: D",
+   "x": "You heard: the letter D",
    "sc": {}
   },
   {
-   "he": "M",
+   "he": "the letter M",
    "a": "M",
-   "h": "17c6b098",
+   "h": "8f895ddb",
    "ho": [
     "M",
     "N",
@@ -1487,20 +1487,20 @@
    ],
    "hx": "M – אֶם",
    "hsc": {},
-   "q": "M",
+   "q": "the letter M",
    "o": [
     "M",
     "N",
     "W",
     "H"
    ],
-   "x": "You heard: M",
+   "x": "You heard: the letter M",
    "sc": {}
   },
   {
-   "he": "S",
+   "he": "the letter S",
    "a": "S",
-   "h": "eff1f800",
+   "h": "b50857ef",
    "ho": [
     "S",
     "Z",
@@ -1509,20 +1509,20 @@
    ],
    "hx": "S – אֶס",
    "hsc": {},
-   "q": "S",
+   "q": "the letter S",
    "o": [
     "S",
     "Z",
     "C",
     "G"
    ],
-   "x": "You heard: S",
+   "x": "You heard: the letter S",
    "sc": {}
   },
   {
-   "he": "A",
+   "he": "the letter A",
    "a": "A",
-   "h": "f38d4e9b",
+   "h": "0abcf182",
    "ho": [
     "A",
     "H",
@@ -1531,20 +1531,20 @@
    ],
    "hx": "A – אֵיי",
    "hsc": {},
-   "q": "A",
+   "q": "the letter A",
    "o": [
     "A",
     "H",
     "V",
     "K"
    ],
-   "x": "You heard: A",
+   "x": "You heard: the letter A",
    "sc": {}
   },
   {
-   "he": "T",
+   "he": "the letter T",
    "a": "T",
-   "h": "b2e06434",
+   "h": "8041b5a8",
    "ho": [
     "T",
     "F",
@@ -1553,20 +1553,20 @@
    ],
    "hx": "T – טִי",
    "hsc": {},
-   "q": "T",
+   "q": "the letter T",
    "o": [
     "T",
     "F",
     "L",
     "I"
    ],
-   "x": "You heard: T",
+   "x": "You heard: the letter T",
    "sc": {}
   },
   {
-   "he": "O",
+   "he": "the letter O",
    "a": "O",
-   "h": "ec434f55",
+   "h": "52dbd038",
    "ho": [
     "O",
     "Q",
@@ -1575,20 +1575,20 @@
    ],
    "hx": "O – אוֹ",
    "hsc": {},
-   "q": "O",
+   "q": "the letter O",
    "o": [
     "O",
     "Q",
     "C",
     "U"
    ],
-   "x": "You heard: O",
+   "x": "You heard: the letter O",
    "sc": {}
   },
   {
-   "he": "E",
+   "he": "the letter E",
    "a": "E",
-   "h": "2f3de50f",
+   "h": "d75a7ac1",
    "ho": [
     "E",
     "F",
@@ -1597,14 +1597,14 @@
    ],
    "hx": "E – אִי",
    "hsc": {},
-   "q": "E",
+   "q": "the letter E",
    "o": [
     "E",
     "F",
     "B",
     "H"
    ],
-   "x": "You heard: E",
+   "x": "You heard: the letter E",
    "sc": {}
   },
   {
@@ -1718,157 +1718,135 @@
    "sc": {}
   },
   {
-   "he": "number four",
-   "a": "4",
-   "h": "354f26ac",
+   "he": "four frogs",
+   "a": "🐸🐸🐸🐸",
+   "h": "9799ee3a",
    "ho": [
-    "4",
-    "2",
-    "6",
-    "8"
+    "🐸🐸🐸🐸",
+    "🐸🐸🐸",
+    "🐸🐸🐸🐸🐸",
+    "🐸🐸🐸🐸🐸🐸"
    ],
-   "hx": "four = 4",
+   "hx": "four = ארבע",
    "hsc": {},
-   "q": "number four",
+   "q": "four frogs",
    "o": [
-    "4",
-    "2",
-    "6",
-    "8"
+    "🐸🐸🐸🐸",
+    "🐸🐸🐸",
+    "🐸🐸🐸🐸🐸",
+    "🐸🐸🐸🐸🐸🐸"
    ],
-   "x": "You heard: number four",
+   "x": "You heard: four frogs",
    "sc": {}
   },
   {
-   "he": "number seven",
-   "a": "7",
-   "h": "33fd58d1",
+   "he": "seven lemons",
+   "a": "🍋🍋🍋🍋🍋🍋🍋",
+   "h": "193678a6",
    "ho": [
-    "7",
-    "1",
-    "9",
-    "5"
+    "🍋🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋"
    ],
-   "hx": "seven = 7",
+   "hx": "seven = שבע",
    "hsc": {},
-   "q": "number seven",
+   "q": "seven lemons",
    "o": [
-    "7",
-    "1",
-    "9",
-    "5"
+    "🍋🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋🍋🍋🍋",
+    "🍋🍋🍋🍋🍋"
    ],
-   "x": "You heard: number seven",
+   "x": "You heard: seven lemons",
    "sc": {}
   },
   {
-   "he": "number two",
-   "a": "2",
-   "h": "cee68942",
+   "he": "two bikes",
+   "a": "🚲🚲",
+   "h": "7017a831",
    "ho": [
-    "2",
-    "5",
-    "3",
-    "8"
+    "🚲🚲",
+    "🚲🚲🚲",
+    "🚲",
+    "🚲🚲🚲🚲"
    ],
-   "hx": "two = 2",
+   "hx": "two = שתיים",
    "hsc": {},
-   "q": "number two",
+   "q": "two bikes",
    "o": [
-    "2",
-    "5",
-    "3",
-    "8"
+    "🚲🚲",
+    "🚲🚲🚲",
+    "🚲",
+    "🚲🚲🚲🚲"
    ],
-   "x": "You heard: number two",
+   "x": "You heard: two bikes",
    "sc": {}
   },
   {
-   "he": "number nine",
-   "a": "9",
-   "h": "55a323b6",
+   "he": "nine gifts",
+   "a": "🎁🎁🎁🎁🎁🎁🎁🎁🎁",
+   "h": "3f75a9ed",
    "ho": [
-    "9",
-    "6",
-    "4",
-    "3"
+    "🎁🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁"
    ],
-   "hx": "nine = 9",
+   "hx": "nine = תשע",
    "hsc": {},
-   "q": "number nine",
+   "q": "nine gifts",
    "o": [
-    "9",
-    "6",
-    "4",
-    "3"
+    "🎁🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁🎁🎁🎁",
+    "🎁🎁🎁🎁🎁🎁🎁"
    ],
-   "x": "You heard: number nine",
+   "x": "You heard: nine gifts",
    "sc": {}
   },
   {
-   "he": "number six",
-   "a": "6",
-   "h": "01aa609d",
+   "he": "six butterflies",
+   "a": "🦋🦋🦋🦋🦋🦋",
+   "h": "0833fc2f",
    "ho": [
-    "6",
-    "9",
-    "5",
-    "0"
+    "🦋🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋"
    ],
-   "hx": "six = 6",
+   "hx": "six = שש",
    "hsc": {},
-   "q": "number six",
+   "q": "six butterflies",
    "o": [
-    "6",
-    "9",
-    "5",
-    "0"
+    "🦋🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋🦋🦋🦋",
+    "🦋🦋🦋🦋"
    ],
-   "x": "You heard: number six",
+   "x": "You heard: six butterflies",
    "sc": {}
   },
   {
-   "he": "number ten",
-   "a": "10",
-   "h": "590eb6dc",
+   "he": "three ducks",
+   "a": "🦆🦆🦆",
+   "h": "3b99b91a",
    "ho": [
-    "10",
-    "1",
-    "0",
-    "7"
+    "🦆🦆🦆",
+    "🦆🦆",
+    "🦆🦆🦆🦆",
+    "🦆🦆🦆🦆🦆"
    ],
-   "hx": "ten = 10",
+   "hx": "three = שלוש",
    "hsc": {},
-   "q": "number ten",
+   "q": "three ducks",
    "o": [
-    "10",
-    "1",
-    "0",
-    "7"
+    "🦆🦆🦆",
+    "🦆🦆",
+    "🦆🦆🦆🦆",
+    "🦆🦆🦆🦆🦆"
    ],
-   "x": "You heard: number ten",
-   "sc": {}
-  },
-  {
-   "he": "number three",
-   "a": "3",
-   "h": "1281fba0",
-   "ho": [
-    "3",
-    "8",
-    "5",
-    "1"
-   ],
-   "hx": "three = 3",
-   "hsc": {},
-   "q": "number three",
-   "o": [
-    "3",
-    "8",
-    "5",
-    "1"
-   ],
-   "x": "You heard: number three",
+   "x": "You heard: three ducks",
    "sc": {}
   }
  ]

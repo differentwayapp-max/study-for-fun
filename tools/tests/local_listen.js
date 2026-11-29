@@ -14,7 +14,7 @@ const OUT = process.env.OUT || '';
     await p.addInitScript(([voice]) => { localStorage.setItem('sff_lang', 'he');
       // a stand-in for the phone's voice: records what is said; with voice=false it never starts (a phone with no English voice)
       window.__said = [];
-      const fake = { speaking: false, pending: false, getVoices: () => voice ? [{ name: 'Test EN', lang: 'en-US' }] : [], cancel() {}, onvoiceschanged: null,
+      const fake = { speaking: false, pending: false, getVoices: () => voice ? [{ name: 'Test EN', lang: 'en-US' }, { name: 'Test HE', lang: 'he-IL' }] : [], cancel() {}, onvoiceschanged: null,
         speak(u) { window.__said.push({ t: u.text, lang: u.lang }); if (voice) setTimeout(() => { u.onstart && u.onstart({}); setTimeout(() => u.onend && u.onend({}), 30); }, 20); } };
       Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true }); }, [voice]);
     await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(1800);
@@ -38,14 +38,16 @@ const OUT = process.env.OUT || '';
       word: getComputedStyle(document.getElementById('lsWord')).display, q: q.question, said: window.__said.map(x => x.t + '|' + x.lang) }; }, out.set.en1.id);
   await p.waitForTimeout(400); out.choice.said = await p.evaluate(() => window.__said.map(x => x.t + '|' + x.lang));
   ok(out.choice.btn && !out.choice.qbox && out.choice.pics === 4, 'choice: a big 🔊, no question text, 4 picture options');
+  ok(out.choice.said[0] === 'לחצו על מה ששמעתם|he-IL', 'choice: the Hebrew instruction first (a phone with a Hebrew voice)');
   ok(out.choice.said.includes(out.choice.q + '|en-US') && out.choice.word === 'none', `choice: the word is said in English by itself ("${out.choice.q}"), not shown`);
   await p.evaluate(() => { window.__said.length = 0; document.querySelector('#gPlay .lsnbtn').click(); }); await p.waitForTimeout(200);
   ok((await p.evaluate(() => window.__said.length)) > 0, 'choice: 🔊 says it again');
   // match: the question side is a 🔊 that says its word; the answers are pictures
-  out.match = await p.evaluate(id => { try { quitGame(); } catch (e) {} const s = getSet(id); startGame(s, null, 'match', 0); window.__said.length = 0;
+  out.match = await p.evaluate(id => { try { quitGame(); } catch (e) {} const s = getSet(id); window.__said.length = 0; startGame(s, null, 'match', 0); const he = window.__said.map(x => x.t + '|' + x.lang); window.__said.length = 0;
     const q = document.querySelector('.mcol.q .mitem'); q && q.click();
-    return { mode: G.mode, lsn: document.querySelectorAll('.mcol.q .mitem.lsn').length, text: document.querySelector('.mcol.q').innerText.replace(/[🔊\s]/gu, ''), pics: document.querySelectorAll('.mcol.a .pic').length, said: window.__said.map(x => x.lang) }; }, out.set.en1.id);
+    return { mode: G.mode, lsn: document.querySelectorAll('.mcol.q .mitem.lsn').length, text: document.querySelector('.mcol.q').innerText.replace(/[🔊\s]/gu, ''), pics: document.querySelectorAll('.mcol.a .pic').length, said: window.__said.map(x => x.lang), he, howto: document.querySelector('.mhowto').innerText }; }, out.set.en1.id);
   ok(out.match.mode === 'match' && out.match.lsn > 0 && !out.match.text && out.match.pics > 0 && out.match.said.includes('en-US'), `match: 🔊 cards (${out.match.lsn}) that say their word, picture answers – no text to read`);
+  ok(out.match.he.join() === 'לחצו על הרמקול, ואז על התמונה המתאימה|he-IL' && /הרמקול/.test(out.match.howto), 'match: the Hebrew instruction is said once at the start ("לחצו על הרמקול, ואז על התמונה המתאימה") and shown');
   // memory: a flipped question card says its word
   out.mem = await p.evaluate(id => { try { quitGame(); } catch (e) {} const s = getSet(id); startGame(s, getChapters(s)[0].qs.slice(0, 4), 'memory'); window.__said.length = 0;
     const i = G.mem.cards.findIndex(c => c.side === 'q'); memFlip(i);

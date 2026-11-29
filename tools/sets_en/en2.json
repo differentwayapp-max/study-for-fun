@@ -16,7 +16,7 @@
   "Big & small letters": "Big & small letters",
   "Short phrases": "Short phrases",
   "צבע וצורה": "Color and shape",
-  "איזה צבע? ספרים ולבבות": "Which color? Books and hearts",
+  "איזה צבע? ספרים, פרחים ועלים": "Which color? Books, flowers and leaves",
   "מספרים 1 עד 10": "Numbers 1 to 10",
   "מספרים 11 עד 20": "Numbers 11 to 20",
   "אות גדולה ואות קטנה": "Big and small letters",
@@ -334,135 +334,135 @@
    "sc": {}
   },
   {
-   "he": "a pink heart",
-   "a": "💗",
-   "h": "3f691087",
+   "he": "a green apple",
+   "a": "🍏",
+   "h": "bbf3196e",
    "ho": [
-    "💗",
-    "💜",
-    "🤍",
-    "💛"
+    "🍏",
+    "🍎",
+    "🥒",
+    "🍋"
    ],
-   "hx": "pink = ורוד",
+   "hx": "green apple = תפוח ירוק",
    "hsc": {},
-   "q": "a pink heart",
+   "q": "a green apple",
    "o": [
-    "💗",
-    "💜",
-    "🤍",
-    "💛"
+    "🍏",
+    "🍎",
+    "🥒",
+    "🍋"
    ],
-   "x": "You heard: a pink heart",
+   "x": "You heard: a green apple",
    "sc": {}
   },
   {
-   "he": "a black heart",
-   "a": "🖤",
-   "h": "820b5a2e",
+   "he": "a red flower",
+   "a": "🌹",
+   "h": "b50e4831",
    "ho": [
-    "🖤",
-    "🤎",
-    "💜",
-    "🤍"
+    "🌹",
+    "🌻",
+    "💮",
+    "🍓"
    ],
-   "hx": "black = שחור",
+   "hx": "red flower = פרח אדום",
    "hsc": {},
-   "q": "a black heart",
+   "q": "a red flower",
    "o": [
-    "🖤",
-    "🤎",
-    "💜",
-    "🤍"
+    "🌹",
+    "🌻",
+    "💮",
+    "🍓"
    ],
-   "x": "You heard: a black heart",
+   "x": "You heard: a red flower",
    "sc": {}
   },
   {
-   "he": "a white heart",
-   "a": "🤍",
-   "h": "5bdfbbaf",
+   "he": "a yellow flower",
+   "a": "🌻",
+   "h": "451bd533",
    "ho": [
-    "🤍",
-    "💗",
-    "🖤",
-    "💛"
+    "🌻",
+    "🌹",
+    "💮",
+    "🍋"
    ],
-   "hx": "white = לבן",
+   "hx": "yellow flower = פרח צהוב",
    "hsc": {},
-   "q": "a white heart",
+   "q": "a yellow flower",
    "o": [
-    "🤍",
-    "💗",
-    "🖤",
-    "💛"
+    "🌻",
+    "🌹",
+    "💮",
+    "🍋"
    ],
-   "x": "You heard: a white heart",
+   "x": "You heard: a yellow flower",
    "sc": {}
   },
   {
-   "he": "a brown heart",
-   "a": "🤎",
-   "h": "7b16891c",
+   "he": "a white flower",
+   "a": "💮",
+   "h": "91062257",
    "ho": [
-    "🤎",
-    "🖤",
-    "💛",
-    "💗"
+    "💮",
+    "🌹",
+    "🌻",
+    "☁️"
    ],
-   "hx": "brown = חום",
+   "hx": "white flower = פרח לבן",
    "hsc": {},
-   "q": "a brown heart",
+   "q": "a white flower",
    "o": [
-    "🤎",
-    "🖤",
-    "💛",
-    "💗"
+    "💮",
+    "🌹",
+    "🌻",
+    "☁️"
    ],
-   "x": "You heard: a brown heart",
+   "x": "You heard: a white flower",
    "sc": {}
   },
   {
-   "he": "a purple heart",
-   "a": "💜",
-   "h": "b7b2b219",
+   "he": "a green leaf",
+   "a": "🍃",
+   "h": "b02b44d0",
    "ho": [
-    "💜",
-    "💗",
-    "🤎",
-    "🖤"
+    "🍃",
+    "🍁",
+    "🌹",
+    "🥒"
    ],
-   "hx": "purple = סגול",
+   "hx": "green leaf = עלה ירוק",
    "hsc": {},
-   "q": "a purple heart",
+   "q": "a green leaf",
    "o": [
-    "💜",
-    "💗",
-    "🤎",
-    "🖤"
+    "🍃",
+    "🍁",
+    "🌹",
+    "🥒"
    ],
-   "x": "You heard: a purple heart",
+   "x": "You heard: a green leaf",
    "sc": {}
   },
   {
-   "he": "a yellow heart",
-   "a": "💛",
-   "h": "af0a2812",
+   "he": "a red leaf",
+   "a": "🍁",
+   "h": "c4e232c6",
    "ho": [
-    "💛",
-    "🤍",
-    "🤎",
-    "💜"
+    "🍁",
+    "🍃",
+    "🌻",
+    "🍓"
    ],
-   "hx": "yellow = צהוב",
+   "hx": "red leaf = עלה אדום",
    "hsc": {},
-   "q": "a yellow heart",
+   "q": "a red leaf",
    "o": [
-    "💛",
-    "🤍",
-    "🤎",
-    "💜"
+    "🍁",
+    "🍃",
+    "🌻",
+    "🍓"
    ],
-   "x": "You heard: a yellow heart",
+   "x": "You heard: a red leaf",
    "sc": {}
   },
   {
@@ -1280,25 +1280,25 @@
    "sc": {}
   },
   {
-   "he": "one orange fish",
-   "a": "🐠",
-   "h": "d18c7bbc",
+   "he": "one orange carrot",
+   "a": "🥕",
+   "h": "9e74bfb5",
    "ho": [
-    "🐠",
-    "🐟",
-    "🐠🐠",
-    "🐟🐟"
+    "🥕",
+    "🥕🥕",
+    "🥒",
+    "🥒🥒"
    ],
-   "hx": "one = 1, orange fish = דג כתום",
+   "hx": "one = 1, orange carrot = גזר כתום",
    "hsc": {},
-   "q": "one orange fish",
+   "q": "one orange carrot",
    "o": [
-    "🐠",
-    "🐟",
-    "🐠🐠",
-    "🐟🐟"
+    "🥕",
+    "🥕🥕",
+    "🥒",
+    "🥒🥒"
    ],
-   "x": "You heard: one orange fish",
+   "x": "You heard: one orange carrot",
    "sc": {}
   },
   {
@@ -1390,47 +1390,47 @@
    "sc": {}
   },
   {
-   "he": "a green heart",
-   "a": "💚",
-   "h": "edc725f4",
+   "he": "a pink flower",
+   "a": "🌸",
+   "h": "3be99e45",
    "ho": [
-    "💚",
-    "💙",
-    "🧡",
-    "💛"
+    "🌸",
+    "🌻",
+    "💮",
+    "🐷"
    ],
-   "hx": "green = ירוק",
+   "hx": "pink flower = פרח ורוד",
    "hsc": {},
-   "q": "a green heart",
+   "q": "a pink flower",
    "o": [
-    "💚",
-    "💙",
-    "🧡",
-    "💛"
+    "🌸",
+    "🌻",
+    "💮",
+    "🐷"
    ],
-   "x": "You heard: a green heart",
+   "x": "You heard: a pink flower",
    "sc": {}
   },
   {
-   "he": "an orange heart",
-   "a": "🧡",
-   "h": "a424480a",
+   "he": "an orange ball",
+   "a": "🏀",
+   "h": "13353938",
    "ho": [
-    "🧡",
-    "🟠",
-    "💜",
-    "🟣"
+    "🏀",
+    "⚽",
+    "🍊",
+    "🎾"
    ],
-   "hx": "orange heart = לב כתום",
+   "hx": "orange ball = כדור כתום",
    "hsc": {},
-   "q": "an orange heart",
+   "q": "an orange ball",
    "o": [
-    "🧡",
-    "🟠",
-    "💜",
-    "🟣"
+    "🏀",
+    "⚽",
+    "🍊",
+    "🎾"
    ],
-   "x": "You heard: an orange heart",
+   "x": "You heard: an orange ball",
    "sc": {}
   },
   {
@@ -1456,47 +1456,47 @@
    "sc": {}
   },
   {
-   "he": "number sixteen",
-   "a": "16",
-   "h": "6884e5d9",
+   "he": "big M",
+   "a": "M",
+   "h": "eac5eda7",
    "ho": [
-    "16",
-    "60",
-    "6",
-    "61"
+    "M",
+    "m",
+    "W",
+    "w"
    ],
-   "hx": "sixteen = 16",
+   "hx": "big M = M גדולה",
    "hsc": {},
-   "q": "number sixteen",
+   "q": "big M",
    "o": [
-    "16",
-    "60",
-    "6",
-    "61"
+    "M",
+    "m",
+    "W",
+    "w"
    ],
-   "x": "You heard: number sixteen",
+   "x": "You heard: big M",
    "sc": {}
   },
   {
-   "he": "number twelve",
-   "a": "12",
-   "h": "b477c0ba",
+   "he": "small r",
+   "a": "r",
+   "h": "3879b29c",
    "ho": [
-    "12",
-    "20",
-    "2",
-    "11"
+    "r",
+    "R",
+    "n",
+    "N"
    ],
-   "hx": "twelve = 12",
+   "hx": "small r = r קטנה",
    "hsc": {},
-   "q": "number twelve",
+   "q": "small r",
    "o": [
-    "12",
-    "20",
-    "2",
-    "11"
+    "r",
+    "R",
+    "n",
+    "N"
    ],
-   "x": "You heard: number twelve",
+   "x": "You heard: small r",
    "sc": {}
   },
   {

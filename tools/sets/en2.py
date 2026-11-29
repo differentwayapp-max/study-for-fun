@@ -34,13 +34,18 @@ for c, other in [("red", "blue"), ("blue", "red"), ("yellow", "purple"), ("orang
 for c, other in [("red", "yellow"), ("blue", "orange")]:
     shapes.append(Q(CS, f"a {c} heart", [HRT[c], CIR[c], HRT[other], CIR[other]], 0, f"{c} heart = לב {HE[c]}"))
 
-# ---- the colour of a thing: books and hearts (one thing, only the colour differs) ----
+# ---- the colour of a thing: books (one thing, only the colour differs), then flowers, leaves, an apple ----
 BOOK = {"red": "📕", "green": "📗", "blue": "📘", "orange": "📙"}
 things = [Q(CS, f"the {c} book", [BOOK[c]] + [BOOK[x] for x in BOOK if x != c], 0, f"{c} book = ספר {HE[c]}") for c in BOOK]
-HEART = {"pink": "💗", "black": "🖤", "white": "🤍", "brown": "🤎", "purple": "💜", "yellow": "💛"}
-for c, d in [("pink", ["purple", "white", "yellow"]), ("black", ["brown", "purple", "white"]), ("white", ["pink", "black", "yellow"]),
-             ("brown", ["black", "yellow", "pink"]), ("purple", ["pink", "brown", "black"]), ("yellow", ["white", "brown", "purple"])]:
-    things.append(Q(CS, f"a {c} heart", [HEART[c]] + [HEART[x] for x in d], 0, f"{c} = {HE[c]}"))
+# the colour heard together with the thing: a thing in another colour and another thing in the same colour are the distractors
+# (en1 already has the hearts – here flowers, leaves and apples)
+for q, o, x in [("a green apple", ["🍏", "🍎", "🥒", "🍋"], "green apple = תפוח ירוק"),
+                ("a red flower", ["🌹", "🌻", "💮", "🍓"], "red flower = פרח אדום"),
+                ("a yellow flower", ["🌻", "🌹", "💮", "🍋"], "yellow flower = פרח צהוב"),
+                ("a white flower", ["💮", "🌹", "🌻", "☁️"], "white flower = פרח לבן"),
+                ("a green leaf", ["🍃", "🍁", "🌹", "🥒"], "green leaf = עלה ירוק"),
+                ("a red leaf", ["🍁", "🍃", "🌻", "🍓"], "red leaf = עלה אדום")]:
+    things.append(Q(CS, q, o, 0, x))
 
 # ---- numbers: heard → the digits (1–10, then 11–20: teen against -ty) ----
 NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
@@ -65,7 +70,7 @@ phrases = [
     Q(PH, "four blue books", ["📘📘📘📘", "📗📗📗📗", "📘📘📘", "📘📘📘📘📘"], 0, "four = 4, blue = כחול, books = ספרים"),
     Q(PH, "two brown bears", ["🐻🐻", "🐼🐼", "🐻", "🐻🐻🐻"], 0, "two = 2, brown = חום, bears = דובים"),
     Q(PH, "five purple hearts", ["💜💜💜💜💜", "💛💛💛💛💛", "💜💜💜💜", "💜💜💜💜💜💜"], 0, "five = 5, purple = סגול"),
-    Q(PH, "one orange fish", ["🐠", "🐟", "🐠🐠", "🐟🐟"], 0, "one = 1, orange fish = דג כתום"),
+    Q(PH, "one orange carrot", ["🥕", "🥕🥕", "🥒", "🥒🥒"], 0, "one = 1, orange carrot = גזר כתום"),
     Q(PH, "six black squares", ["⬛⬛⬛⬛⬛⬛", "⬜⬜⬜⬜⬜⬜", "⬛⬛⬛⬛⬛", "⬛⬛⬛⬛⬛⬛⬛"], 0, "six = 6, black = שחור"),
     Q(PH, "three white clouds", ["☁️☁️☁️", "☁️☁️", "🌧️🌧️🌧️", "☁️☁️☁️☁️"], 0, "three = 3, white clouds = עננים לבנים"),
     Q(PH, "seven red hearts", ["❤️❤️❤️❤️❤️❤️❤️", "💙💙💙💙💙💙💙", "❤️❤️❤️❤️❤️❤️", "❤️❤️❤️❤️❤️❤️❤️❤️"], 0, "seven = 7, red = אדום"),
@@ -74,11 +79,11 @@ phrases = [
 
 # ---- review: new phrasing of the same topics ----
 review = [
-    Q(CS, "a green heart", ["💚", "💙", "🧡", "💛"], 0, "green = ירוק"),
-    Q(CS, "an orange heart", ["🧡", "🟠", "💜", "🟣"], 0, "orange heart = לב כתום"),
+    Q(CS, "a pink flower", ["🌸", "🌻", "💮", "🐷"], 0, "pink flower = פרח ורוד"),
+    Q(CS, "an orange ball", ["🏀", "⚽", "🍊", "🎾"], 0, "orange ball = כדור כתום"),
     Q(CS, "a black square", ["⬛", "⬜", "⚫", "⚪"], 0, "black square = ריבוע שחור"),
-    Q(NU, "number sixteen", ["16", "60", "6", "61"], 0, "sixteen = 16"),
-    Q(NU, "number twelve", ["12", "20", "2", "11"], 0, "twelve = 12"),
+    Q(AB, "big M", ["M", "m", "W", "w"], 0, "big M = M גדולה"),
+    Q(AB, "small r", ["r", "R", "n", "N"], 0, "small r = r קטנה"),
     Q(NU, "number zero", ["0", "10", "8", "6"], 0, "zero = 0"),
     Q(AB, "small d", ["d", "D", "b", "B"], 0, "small d = d קטנה"),
     Q(AB, "big Q", ["Q", "q", "O", "o"], 0, "big Q = Q גדולה"),
@@ -87,11 +92,11 @@ review = [
 ]
 
 C = [("צבע וצורה", [CS], shapes),
-     ("איזה צבע? ספרים ולבבות", [CS], things),
+     ("איזה צבע? ספרים, פרחים ועלים", [CS], things),
      ("מספרים 1 עד 10", [NU], small),
      ("מספרים 11 עד 20", [NU], teens),
      ("אות גדולה ואות קטנה", [AB], letters),
      ("כמה, איזה צבע ומה", [PH], phrases),
      ("חזרה כללית", [CS, NU, AB, PH], review)]
-KINDS = {"צבע וצורה": "word", "איזה צבע? ספרים ולבבות": "word", "מספרים 1 עד 10": "word", "מספרים 11 עד 20": "word",
+KINDS = {"צבע וצורה": "word", "איזה צבע? ספרים, פרחים ועלים": "word", "מספרים 1 עד 10": "word", "מספרים 11 עד 20": "word",
          "אות גדולה ואות קטנה": "abc", "כמה, איזה צבע ומה": "word", "חזרה כללית": "rev"}

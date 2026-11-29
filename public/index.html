@@ -903,7 +903,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .lsword{text-align:center;font-family:var(--display);font-weight:700;font-size:2.2em;margin:0 0 4px}
 .lsnote{text-align:center;color:var(--ink2);font-size:.95em;margin:0 0 10px}
 .opts.pics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
-.opts.pics .opt{min-height:96px;padding:8px!important;display:flex;align-items:center;justify-content:center;container-type:inline-size}
+.opts.pics .opt{min-height:96px;padding:30px 8px 8px!important;display:flex;align-items:center;justify-content:center;container-type:inline-size}
 .opts.pics .opt .key{top:6px!important;transform:none!important;width:24px!important;height:24px!important;inset-inline-start:6px!important;font-size:.75em!important}
 .pic{display:block;margin:auto;line-height:1.1;text-align:center;white-space:nowrap}
 .pic.one{font-size:2.6em;font-size:min(2.6em,60cqi)}
@@ -4254,7 +4254,9 @@ function matchRound(){
   G.mtparts=evenSplit(G.qs.length,5); const [mf,mt]=G.mtparts[G.round], slice=G.qs.slice(mf,mt);
   G.m={slice, ans:shuffle(slice.map((q,i)=>i)), sel:null, done:{}, used:{}, first:{}, lines:[]};
   const rounds=G.mtparts.length;
-  $('gTop').innerHTML='<div class="mhowto">👆 לוחצים על שאלה, ואז על התשובה שלה</div>';
+  const LS=isListen(G.set);
+  $('gTop').innerHTML=`<div class="mhowto">👆 ${LS?'לוחצים על הרמקול, ואז על התמונה המתאימה':'לוחצים על שאלה, ואז על התשובה שלה'}</div>`;
+  if(LS&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
   $('gCount').textContent= rounds>1?`〰️ ${G.round+1}/${rounds}`:'';
   $('gPlay').innerHTML=`
     <div class="matchwrap" id="mw"><svg class="lines" id="mlines"></svg>
@@ -4491,13 +4493,16 @@ function speakQ(){
   }catch(e){}
 }
 function hasVoice(re){ try{ return speechSynthesis.getVoices().some(v=>re.test(String(v.lang))); }catch(e){ return false; } }
+// a listening set's instruction in Hebrew – said once a game, only when the phone has a Hebrew voice; then `then`
+function sayHeOnce(text, then){ if(G&&!G.saidHe&&hasVoice(/^(he|iw)/i)){ G.saidHe=true;
+    try{ const h=new SpeechSynthesisUtterance(text); h.lang='he-IL'; h.rate=.95; try{ h.voice=bestVoice('he-IL'); }catch(e){} if(then){ h.onend=then; h.onerror=then; } sayU(h); return; }catch(e){} }
+  then&&then(); }
 function listenSay(word){
   const show=()=>{ const w=$('lsWord'); if(w) w.classList.remove('hidden'); };
   if(!window.speechSynthesis){ show(); return; }
   let started=false; const en=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=.8; try{ u.voice=bestVoice('en-US'); }catch(e){}
       u.onstart=()=>{ started=true; }; u.onerror=show; sayU(u); }catch(e){ show(); } setTimeout(()=>{ if(!started) show(); },1600); };
-  if(G&&G.i===0&&!G.saidHe&&hasVoice(/^(he|iw)/i)){ G.saidHe=true;   // the instruction in Hebrew, once a game, then the word
-    try{ const h=new SpeechSynthesisUtterance('לחצו על מה ששמעתם'); h.lang='he-IL'; h.rate=.95; try{ h.voice=bestVoice('he-IL'); }catch(e){} h.onend=en; h.onerror=en; sayU(h); return; }catch(e){} }
+  if(G&&G.mode==='choice'&&G.i===0&&!G.saidHe) return sayHeOnce('לחצו על מה ששמעתם', en);   // the instruction in Hebrew, once a game, then the word
   en();
 }
 // a listening set's picture option: one picture as big as its button; a group to count (🍎🍎🍎) in rows of up to 5 (like a ten-frame),

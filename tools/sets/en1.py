@@ -14,7 +14,7 @@ SET = dict(name="English א' – העשרה", grade=0, subject="אנגלית",
            tags=["Listening", "Colors", "Numbers 1–10", "Letters"],
            examDate="", dailyGoal=2, perRound=10, listen=True, enrich=True,
            topics=[CO, NU, LE])
-MAX_Q_WORDS = 4
+MAX_Q_WORDS = 5
 ANSWER_IN_Q_OK = True   # the question is heard, not read: a heard letter ("B") is tapped as its picture – the text shows only as a fallback
 
 
@@ -41,7 +41,7 @@ things = [Q(CO, f"something {c}", [THING[c]] + [THING[d] for d in DIS[c]], 0, f"
 NUM = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 NHE = ["אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע", "עשר"]
 NEAR = {1: [2, 3, 4], 2: [1, 3, 4], 3: [2, 4, 5], 4: [3, 5, 2], 5: [4, 6, 3], 6: [5, 7, 4], 7: [6, 8, 5], 8: [7, 9, 6], 9: [8, 10, 7], 10: [9, 8, 7]}
-OBJ = ["🍎", "🐟", "🌸", "🚗", "⚽", "🐤", "🍪", "🎈", "🐞", "🍒"]
+OBJ = ["🍎", "🐟", "🌸", "🚗", "⚽", "🐤", "🍪", "🎈", "🐞", "🍓"]   # one thing each – never a pair (🍒) or a bunch (🍇): the kid counts what they see
 count = [Q(NU, NUM[n - 1], [OBJ[n - 1] * n] + [OBJ[n - 1] * k for k in NEAR[n]], 0, f"{NUM[n - 1]} = {NHE[n - 1]}") for n in range(1, 11)]
 THINGS = [(1, "one sun", "☀️"), (2, "two cats", "🐱"), (3, "three stars", "⭐"), (4, "four dogs", "🐶"), (5, "five birds", "🐦"),
           (6, "six balls", "🏀"), (7, "seven trees", "🌳"), (8, "eight bees", "🐝"), (9, "nine eggs", "🥚"), (10, "ten hearts", "💜")]
@@ -55,7 +55,7 @@ LW = [("A", "apple", "🍎", "תפוח"), ("B", "ball", "⚽", "כדור"), ("C"
       ("M", "moon", "🌙", "ירח"),
       ("N", "nose", "👃", "אף"), ("O", "octopus", "🐙", "תמנון"), ("P", "pig", "🐷", "חזיר"), ("Q", "queen", "👸", "מלכה"),
       ("R", "rabbit", "🐰", "ארנב"), ("S", "sun", "☀️", "שמש"), ("T", "tree", "🌳", "עץ"), ("U", "umbrella", "☂️", "מטרייה"),
-      ("V", "van", "🚐", "טנדר"), ("W", "watch", "⌚", "שעון"), ("Z", "zebra", "🦓", "זברה")]
+      ("V", "van", "🚐", "מסחרית"), ("W", "watch", "⌚", "שעון"), ("Z", "zebra", "🦓", "זברה")]
 
 
 def letters(part):
@@ -63,20 +63,22 @@ def letters(part):
     for k, (L, w, e, he) in enumerate(part):
         others = [x for x in part if x[0] != L]
         dis = [others[(k + j * 3) % len(others)][2] for j in (1, 2, 3)]
-        out.append(Q(LE, f"{L}, {L.lower()}, {w}", [e] + dis, 0, f"{L} כמו {w} – {he}"))
+        out.append(Q(LE, f"the letter {L}, {w}", [e] + dis, 0, f"{L} כמו {w} – {he}"))
     return out
 
 
 # ---- review: the same topics from another angle – the letter itself as the picture, colour circles, the number as a digit ----
-review = [Q(LE, L, [L] + d, 0, f"{L} – {n}") for L, d, n in [
+review = [Q(LE, f"the letter {L}", [L] + d, 0, f"{L} – {n}") for L, d, n in [
     ("B", ["D", "P", "R"], "בִּי"), ("D", ["B", "P", "O"], "דִּי"), ("M", ["N", "W", "H"], "אֶם"), ("S", ["Z", "C", "G"], "אֶס"),
     ("A", ["H", "V", "K"], "אֵיי"), ("T", ["F", "L", "I"], "טִי"), ("O", ["Q", "C", "U"], "אוֹ"), ("E", ["F", "B", "H"], "אִי")]]
 CIRC = {"red": "🔴", "blue": "🔵", "yellow": "🟡", "orange": "🟠", "purple": "🟣", "brown": "🟤", "black": "⚫", "white": "⚪"}
 for c, d in [("red", ["yellow", "blue", "black"]), ("orange", ["purple", "red", "black"]), ("brown", ["white", "yellow", "blue"]),
              ("purple", ["orange", "yellow", "red"]), ("white", ["black", "brown", "blue"])]:
     review.append(Q(CO, f"the {c} circle", [CIRC[c]] + [CIRC[x] for x in d], 0, f"{c} = {HE[c]}"))
-for n, d in [(4, [2, 6, 8]), (7, [1, 9, 5]), (2, [5, 3, 8]), (9, [6, 4, 3]), (6, [9, 5, 0]), (10, [1, 0, 7]), (3, [8, 5, 1])]:
-    review.append(Q(NU, f"number {NUM[n - 1]}", [str(n)] + [str(x) for x in d], 0, f"{NUM[n - 1]} = {n}"))
+# numbers in the review: counting new things (the digits heard → written are en2's)
+for n, q, e, d in [(4, "four frogs", "🐸", [3, 5, 6]), (7, "seven lemons", "🍋", [6, 8, 5]), (2, "two bikes", "🚲", [3, 1, 4]),
+                   (9, "nine gifts", "🎁", [8, 10, 7]), (6, "six butterflies", "🦋", [5, 7, 4]), (3, "three ducks", "🦆", [2, 4, 5])]:
+    review.append(Q(NU, q, [e * n] + [e * k for k in d], 0, f"{NUM[n - 1]} = {NHE[n - 1]}"))
 
 C = [("צבעים – לבבות", [CO], hearts),
      ("צבעים – מה בצבע הזה?", [CO], things),

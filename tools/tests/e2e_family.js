@@ -1,10 +1,13 @@
 // End-to-end on local Firebase emulators (real security rules): a family with several adults.
-// Run:  firebase emulators:exec --only firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_family.js"
-// (the app must be served on http://localhost:8765 – e.g. python3 -m http.server 8765 --directory public)
+// Run:  firebase emulators:exec --only functions,firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_family.js"
+// (the app must be served on http://localhost:8765 by tools/serve.py – like the hosting it gives /teach index.html; a tutor's
+//  invitation opens /teach?invite=…, which a plain `python3 -m http.server` answers with 404)
 const { chromium } = require('playwright');
 const APP = 'http://localhost:8765/';
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
+  const t = await fetch(APP + 'teach').catch(() => null);
+  if (!t || !t.ok) { console.error('FAIL ' + APP + 'teach → ' + (t ? t.status : 'no answer') + ': serve the app with  python3 tools/serve.py 8765'); process.exit(1); }
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const errs = [];
   const open = async (who, url = APP) => {

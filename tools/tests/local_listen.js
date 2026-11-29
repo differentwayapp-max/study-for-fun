@@ -71,10 +71,12 @@ const OUT = process.env.OUT || '';
     const ids = await r.evaluate(async () => { const o = {}; for (const id of ['en1', 'en2']) o[id] = applyImport(await loadShare(id), kidById('k1')).set.id; return o; });
     for (const id of ['en1', 'en2']) { const n = await r.evaluate(sid => getChapters(getSet(sid)).length, ids[id]);
       for (let ch = 0; ch < n; ch++) {
-        const f = await r.evaluate(([sid, ch]) => { try { quitGame(); } catch (e) {} startGame(getSet(sid), null, 'choice', ch);
+        await r.evaluate(([sid, ch]) => { try { quitGame(); } catch (e) {} startGame(getSet(sid), null, 'choice', ch); }, [ids[id], ch]);
+        await r.waitForTimeout(300);   // the screen's slide in (≤ 220 ms) is over
+        const f = await r.evaluate(() => {
           const opts = [...document.querySelectorAll('#gPlay .opt')].map(o => o.getBoundingClientRect()), b = document.querySelector('#gPlay .lsnbtn').getBoundingClientRect();
           const pics = [...document.querySelectorAll('#gPlay .opt .pic')].map(x => x.scrollWidth <= x.parentElement.clientWidth + 2 && x.getBoundingClientRect().height <= x.parentElement.getBoundingClientRect().height + 2);
-          return { fit: opts.every(o => o.bottom <= innerHeight && o.right <= innerWidth + 1 && o.left >= -1) && b.top >= 0, pics: pics.every(Boolean) }; }, [ids[id], ch]);
+          return { fit: opts.every(o => o.bottom <= innerHeight && o.right <= innerWidth + 1 && o.left >= -1) && b.top >= 0, pics: pics.every(Boolean) }; });
         if (!f.fit || !f.pics) errs.push(`${id} ch${ch + 1} at ${w}×${h}: ${f.fit ? '' : 'out of the screen '}${f.pics ? '' : 'a picture wider than its button'}`);
         if (OUT) await r.screenshot({ path: `${OUT}/listen_${id}_ch${ch + 1}_${w}x${h}.png` }); } }
     await r.close(); }

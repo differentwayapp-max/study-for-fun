@@ -17,7 +17,8 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
   await adm.click('#menuBtn'); await adm.click('text=הצעות לקטלוג'); await adm.waitForTimeout(1500);
   ok(await adm.evaluate(() => document.querySelectorAll('.sugcard').length) === 1, 'admin sees 1 suggestion');
   await adm.screenshot({ path: OUT + '/sug_0.png' });
-  await adm.click('text=✓ לאשר לקטלוג'); await adm.waitForTimeout(2000);
+  await adm.click('text=✓ לאשר לקטלוג'); await adm.waitForSelector('#sureIn:not(.hidden)');   // the title: the app's own window (not the browser's prompt)
+  await adm.fill('#sureIn', 'שברים · כיתה ה'); await adm.click('#sureYes'); await adm.waitForTimeout(2000);
   const cat = await dana.evaluate(async () => { await openCatalog('k1'); await new Promise(r => setTimeout(r, 800)); return CAT.list.filter(x => /^fs-/.test(x.id)).map(x => x.id + '|' + x.title); });
   ok(cat.length === 1 && cat[0].includes('שברים'), 'the approved set is in the catalog: ' + cat[0]);
   await dana.screenshot({ path: OUT + '/sug_1.png' });

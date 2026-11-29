@@ -15,13 +15,16 @@ const MAIN = process.env.MAIN ? fs.readFileSync(process.env.MAIN, 'utf8').trim()
   await p.evaluate(() => { document.getElementById('fbLogin')?.remove(); document.getElementById('sffLoad')?.remove(); });
   const r = await p.evaluate(async MAIN => {
     const out = {}, bad = [];
-    const p = await loadShare('math7'), L2 = new Set(p.qs2.map(q => tkey(q.question)));
+    // math7 with its test-level questions; a version without them (main before the content) gets some made: the last 5 of three chapters
+    const raw0 = await (await fetch('/share/math7.txt')).text(), J = JSON.parse(decodeURIComponent(escape(atob(raw0.trim().slice(5)))));
+    if (!J.questions.some(q => q.lvl === 2)) [1, 6, 7].forEach(c => J.questions.filter(q => q.ch === c).slice(-5).forEach(q => { q.lvl = 2; }));
+    const enc = j => 'SFF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(j))));
+    const p = await loadShare(enc(J)), L2 = new Set(p.qs2.map(q => tkey(q.question)));
     out.load = { qs: p.qs.length, qs2: p.qs2.length, lvlInQs: p.qs.filter(q => q.lvl === 2 || L2.has(tkey(q.question))).length, allLvl2: p.qs2.every(q => q.lvl === 2) };
     // the regular list is the set before its test-level questions
     let ref = null;
     if (MAIN) ref = await loadShare(MAIN);
-    else { const raw = await (await fetch('/share/math7.txt')).text(); const j = JSON.parse(decodeURIComponent(escape(atob(raw.trim().slice(5))))); j.questions = j.questions.filter(q => q.lvl !== 2);
-      ref = await loadShare('SFF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(j))))); }
+    else ref = await loadShare(enc({ ...J, questions: J.questions.filter(q => q.lvl !== 2) }));
     out.same = ref.qs.length === p.qs.length && ref.qs.every((q, i) => q.question === p.qs[i].question && q.ch === p.qs[i].ch);
     kids.push({ id: 'k1', name: 'נועה', grade: 6, color: '#FF5C8A' }, { id: 'k2', name: 'רון', grade: 6, color: '#2F6BFF' });
     const S = applyImport(p, kidById('k1')).set, R = applyImport(ref, kidById('k2')).set;
@@ -61,7 +64,7 @@ const MAIN = process.env.MAIN ? fs.readFileSync(process.env.MAIN, 'utf8').trim()
     const q2s = C2[i2].qs; history.unshift({ at: Date.now(), kidId: 'k1', setId: S.id, ch: i2, right: q2s.length, n: q2s.length, mode: 'choice',   // the station passed, all level A right
       qr: q2s.map(q => S.questions.indexOf(q) + '.1'), qk: q2s.map(q => tkey(q.question)), topics: {} });
     out.st = st.join(); const per0 = examReady(S).per[i2];
-    out.ready2 = { before: per0.pct, need2: per0.need2 };                        // all level A right, no level B answered → at most 70%
+    out.ready2 = { before: per0.pct, need2: per0.need2, max: Math.round(per0.need / (per0.need + per0.need2) * 100) };                        // all level A right, no level B answered → at most 70%
     openRoad(S.id); out.badge = document.querySelectorAll('#rdMap .st2').length; out.legend = !!document.querySelector('#rdMap .rdlv2');
     startLvl2(S.id, i2); out.game2 = { lvl: G.lvl, ch: G.ch, all2: G.qs.every(q => q.lvl === 2), n: G.qs.length, mode: G.mode };
     const doneBefore = [...chaptersDone(S)].join();
@@ -81,21 +84,21 @@ const MAIN = process.env.MAIN ? fs.readFileSync(process.env.MAIN, 'utf8').trim()
   }, MAIN);
   console.log(JSON.stringify(r, null, 1));
   const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) errs.push(m); };
-  ok(r.load.qs2 === 58 && r.load.allLvl2 && !r.load.lvlInQs, `loadShare: the 58 test-level questions apart (${r.load.qs} + ${r.load.qs2})`);
+  ok(r.load.qs2 > 0 && r.load.allLvl2 && !r.load.lvlInQs, `loadShare: the test-level questions apart (${r.load.qs} + ${r.load.qs2})`);
   ok(r.same, 'the regular list = the set without them (same questions, same order, same chapters)');
-  ok(r.set.qs2 === 58 && !r.set.lvlInQs && r.set.q === r.load.qs, 'the family\'s copy: questions without them, qs2 with them');
-  ok(r.split.qs2 === 58 && r.split.q === r.load.qs && r.chGuard, 'a copy with them mixed in is split; getChapters never shows them');
+  ok(r.set.qs2 === r.load.qs2 && !r.set.lvlInQs && r.set.q === r.load.qs, 'the family\'s copy: questions without them, qs2 with them');
+  ok(r.split.qs2 === r.load.qs2 && r.split.q === r.load.qs && r.chGuard, 'a copy with them mixed in is split; getChapters never shows them');
   ok(r.games > 100 && !r.nbad, `every station × every game, "חזרה על הכול", review questions, focused practice: no test-level question (${r.games} games)${r.nbad ? ' – ' + r.bad.join(' | ') : ''}`);
   ok(r.focus > 0, 'focused practice was built (' + r.focus + ' questions)');
-  ok(r.asg.qs2 === 58 && !r.asg.lvlInQs, 'a teacher\'s assignment copy keeps them apart');
+  ok(r.asg.qs2 === r.load.qs2 && !r.asg.lvlInQs, 'a teacher\'s assignment copy keeps them apart');
   ok(r.map.N[0] === r.map.N[1] && r.map.done[0] === r.map.done[1] && r.map.chq, `the map ("עברתי", the plan, the stations) as without them (${r.map.N[0]} stations)`);
-  ok(r.ready2.need2 === 3 && r.ready2.before === 70 && r.map.ready[0] <= r.map.ready[1], `readiness: a station with test-level questions needs 3 of them – all level A right gives ${r.ready2.before}% (70 at most)`);
+  ok(r.ready2.need2 === 3 && r.ready2.before === r.ready2.max && r.ready2.max <= 70 && r.map.ready[0] <= r.map.ready[1], `readiness: a station with test-level questions needs 3 of them – all level A right gives ${r.ready2.before}% (${r.ready2.max} at most, never above 70)`);
   ok(r.badge >= 1 && r.legend, `the map: "⭐ שלב מבחן" on the passed stations that have it (${r.badge}) + the small legend`);
   ok(r.game2.lvl === 2 && r.game2.all2 && r.game2.n > 0, `the test stage plays only that station's level B questions (${r.game2.n})`);
   ok(r.hist2.lvl === 2 && r.hist2.q2 > 0 && !r.hist2.qr && r.hist2.doneSame && r.hist2.passed, 'kept with lvl 2 and its results (q2); "עברתי" unchanged; passed at 70%');
   ok(r.ready2.after === 100 && r.badgeFull, `after it: the station's readiness ${r.ready2.after}%, a full star on the map`);
   ok(!r.review.rvBad && !r.mixMatch, `"חזרה על הכול": level B only of passed stations (${r.review.rv2} seen in 40 rounds); match never mixes the levels`);
-  ok(r.share.in === 58 && r.share.back === 58 && r.share.backQs === r.load.qs, 'sharing / a link keeps the test level (58) apart');
+  ok(r.share.in === r.load.qs2 && r.share.back === r.load.qs2 && r.share.backQs === r.load.qs, 'sharing / a link keeps the test level apart');
   ok(!pageErrs.length, 'no page errors ' + JSON.stringify(pageErrs.slice(0, 3)))
   console.log(JSON.stringify({ errs })); await b.close(); process.exit(errs.length ? 1 : 0);
 })();

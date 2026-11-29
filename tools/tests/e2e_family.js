@@ -1,5 +1,6 @@
 // End-to-end on local Firebase emulators (real security rules): a family with several adults.
 // Run:  firebase emulators:exec --only functions,firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_family.js"
+// The tutor's part needs the teachers' links on (window.SFF_TEACH_LINKS = true – off in the store version).
 // (the app must be served on http://localhost:8765 by tools/serve.py – like the hosting it gives /teach index.html; a tutor's
 //  invitation opens /teach?invite=…, which a plain `python3 -m http.server` answers with 404)
 const { chromium } = require('playwright');
@@ -13,7 +14,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const open = async (who, url = APP) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const p = await c.newPage();
     p.on('pageerror', e => errs.push(who + ': ' + e.message));
-    await p.addInitScript(g => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); },
+    await p.addInitScript(g => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; window.SFF_TEACH_LINKS = true; localStorage.setItem('sff_lang', 'he'); },
       { sub: who, email: who + '@test.local', email_verified: true, name: { owner: 'טליה', grandma: 'סבתא רותי', tutor: 'דנה המורה', stranger: 'זר' }[who] });
     await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(2500);
     if (await p.$('#fbGo')) { await p.click('#fbGo'); }

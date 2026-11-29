@@ -38,11 +38,10 @@ for c, other in [("red", "yellow"), ("blue", "orange")]:
 BOOK = {"red": "📕", "green": "📗", "blue": "📘", "orange": "📙"}
 things = [Q(CS, f"the {c} book", [BOOK[c]] + [BOOK[x] for x in BOOK if x != c], 0, f"{c} book = ספר {HE[c]}") for c in BOOK]
 # the colour heard together with the thing: a thing in another colour and another thing in the same colour are the distractors
-# (en1 already has the hearts – here flowers, leaves and apples)
+# (en1 already has the hearts – here flowers, leaves and apples; no white flower: 💮 is drawn pink on most phones)
 for q, o, x in [("a green apple", ["🍏", "🍎", "🥒", "🍋"], "green apple = תפוח ירוק"),
-                ("a red flower", ["🌹", "🌻", "💮", "🍓"], "red flower = פרח אדום"),
-                ("a yellow flower", ["🌻", "🌹", "💮", "🍋"], "yellow flower = פרח צהוב"),
-                ("a white flower", ["💮", "🌹", "🌻", "☁️"], "white flower = פרח לבן"),
+                ("a red flower", ["🌹", "🌻", "🌸", "🍓"], "red flower = פרח אדום"),
+                ("a yellow flower", ["🌻", "🌹", "🌸", "🍋"], "yellow flower = פרח צהוב"),
                 ("a green leaf", ["🍃", "🍁", "🌹", "🥒"], "green leaf = עלה ירוק"),
                 ("a red leaf", ["🍁", "🍃", "🌻", "🍓"], "red leaf = עלה אדום")]:
     things.append(Q(CS, q, o, 0, x))
@@ -79,7 +78,7 @@ phrases = [
 
 # ---- review: new phrasing of the same topics ----
 review = [
-    Q(CS, "a pink flower", ["🌸", "🌻", "💮", "🐷"], 0, "pink flower = פרח ורוד"),
+    Q(CS, "a pink flower", ["🌸", "🌻", "🌹", "🐷"], 0, "pink flower = פרח ורוד"),
     Q(CS, "an orange ball", ["🏀", "⚽", "🍊", "🎾"], 0, "orange ball = כדור כתום"),
     Q(CS, "a black square", ["⬛", "⬜", "⚫", "⚪"], 0, "black square = ריבוע שחור"),
     Q(AB, "big M", ["M", "m", "W", "w"], 0, "big M = M גדולה"),

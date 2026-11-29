@@ -358,11 +358,11 @@
   {
    "he": "a red flower",
    "a": "🌹",
-   "h": "b50e4831",
+   "h": "0e8740e6",
    "ho": [
     "🌹",
     "🌻",
-    "💮",
+    "🌸",
     "🍓"
    ],
    "hx": "red flower = פרח אדום",
@@ -371,20 +371,21 @@
    "o": [
     "🌹",
     "🌻",
-    "💮",
+    "🌸",
     "🍓"
    ],
    "x": "You heard: a red flower",
-   "sc": {}
+   "sc": {},
+   "stale": true
   },
   {
    "he": "a yellow flower",
    "a": "🌻",
-   "h": "451bd533",
+   "h": "4ec3a21f",
    "ho": [
     "🌻",
     "🌹",
-    "💮",
+    "🌸",
     "🍋"
    ],
    "hx": "yellow flower = פרח צהוב",
@@ -393,33 +394,12 @@
    "o": [
     "🌻",
     "🌹",
-    "💮",
+    "🌸",
     "🍋"
    ],
    "x": "You heard: a yellow flower",
-   "sc": {}
-  },
-  {
-   "he": "a white flower",
-   "a": "💮",
-   "h": "91062257",
-   "ho": [
-    "💮",
-    "🌹",
-    "🌻",
-    "☁️"
-   ],
-   "hx": "white flower = פרח לבן",
-   "hsc": {},
-   "q": "a white flower",
-   "o": [
-    "💮",
-    "🌹",
-    "🌻",
-    "☁️"
-   ],
-   "x": "You heard: a white flower",
-   "sc": {}
+   "sc": {},
+   "stale": true
   },
   {
    "he": "a green leaf",
@@ -1392,11 +1372,11 @@
   {
    "he": "a pink flower",
    "a": "🌸",
-   "h": "3be99e45",
+   "h": "2986bf8a",
    "ho": [
     "🌸",
     "🌻",
-    "💮",
+    "🌹",
     "🐷"
    ],
    "hx": "pink flower = פרח ורוד",
@@ -1405,11 +1385,12 @@
    "o": [
     "🌸",
     "🌻",
-    "💮",
+    "🌹",
     "🐷"
    ],
    "x": "You heard: a pink flower",
-   "sc": {}
+   "sc": {},
+   "stale": true
   },
   {
    "he": "an orange ball",

@@ -90,7 +90,8 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   ok((C2.parents || []).length === 2 && (await doc(`families/${cid}/fam/kids`)).list.length === 1, 'a second parent is attached to the same student (no second student)');
   const P3 = await join(link, 'זר', 'מישהו ז.');
   await T.waitForTimeout(1500); const rid3 = (await list(`families/${cid}/joinReqs`)).find(x => x.parentName === 'זר').id;
-  T.once('dialog', d => d.accept('הילד לא בכיתה שלי')); await T.evaluate(id => tReject(id), rid3); await T.waitForTimeout(2500);
+  await T.evaluate(id => { tReject(id); }, rid3); await T.waitForSelector('#sureIn:not(.hidden)');   // the reason: the app's own window (not the browser's prompt)
+  await T.fill('#sureIn', 'הילד לא בכיתה שלי'); await T.click('#sureYes'); await T.waitForTimeout(2500);
   await P3.p.reload({ waitUntil: 'load' }); await P3.p.waitForTimeout(3000);
   const t3 = await P3.p.textContent('#jBody');
   ok(/המורה לא אישר\/ה/.test(t3) && /הילד לא בכיתה שלי/.test(t3) && !(await P3.p.$('#jKidLink')), 'rejected: the parent sees the reason, no link');

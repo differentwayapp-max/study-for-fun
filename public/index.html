@@ -3682,6 +3682,9 @@ function avatarHtml(k,size=56){
   return `<span class="ava" style="${st}">${mascot('happy',(a&&a.type==='mascot'&&a.value)||k?.color||'#2F6BFF')}</span>`;
 }
 const kidName=k=>k?(k.nick||k.name):'';
+// the names of this family's people (kids, the adult signed in, the other adults, the family) – the English layer never translates them
+window.sffNames=()=>{ const o=new Set(); try{ kids.forEach(k=>{ if(k.name) o.add(String(k.name).trim()); if(k.nick) o.add(String(k.nick).trim()); }); }catch(e){}
+  [window.SFF_MYNAME,(window.__sffFamily||{}).famName,...(window.__adultNames||[])].forEach(x=>{ if(x&&String(x).trim().length>1) o.add(String(x).trim()); }); return [...o].filter(x=>x.length>1); };
 let PF=null;
 function openProfile(){
   const k=kidById(activeKid); if(!k) return;
@@ -5424,6 +5427,7 @@ async function renderFamily(){
   const ownerRow = window.SFF_ROLE==='owner'
     ? `<div class="frow"><span class="ava-e" style="background:#FFE69A">👩</span><div class="who"><b>${esc(window.SFF_MYNAME||'')} (את/ה)</b><span class="hint">הכול</span></div>${roleBadge('owner')}</div>`
     : `<div class="frow"><span class="ava-e" style="background:#FFE69A">👩</span><div class="who"><b>${esc(F.famName||'')}</b><span class="hint">פתח/ה את המשפחה</span></div>${roleBadge('owner')}</div>`;
+  window.__adultNames=ms.map(m=>m&&m.name).filter(Boolean);
   $('famAdults').innerHTML = ownerRow + ms.map(m=>`<div class="frow"><span class="ava-e" style="background:${m.role==='tutor'?'#EDE9FF':m.role==='admin'?'#FFE69A':'#DDF6EC'}">${m.role==='tutor'?'🧑‍🏫':m.role==='admin'?'🧑':'👵'}</span>
       <div class="who"><b>${esc(m.name||'')}${m.uid===me?' (את/ה)':''}</b><span class="hint">${esc(kidNames(m.kids)||'כל הילדים')}</span></div>${roleBadge(m.role)}
       ${canManage()&&m.uid!==me?`<button class="btn ghost small" onclick="removeMember('${m.uid}',this)" aria-label="הסרה">✕</button>`:''}</div>`).join('');

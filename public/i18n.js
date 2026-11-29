@@ -542,8 +542,13 @@
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   const skipEl = el => !!el && !el.matches(ALLOW) && !!el.closest(SKIP) && !(el.closest('.expl') && el.matches('.expl>b:first-child'));
   let busy = false;
-  function fixText(n) { const el = n.parentElement; if (!el || el.closest('script,style') || skipEl(el)) return; const v = n.nodeValue; if (!HE.test(v)) return; const o = translate(v); if (o !== v) n.nodeValue = o; }
-  function fixAttrs(el) { if (el.classList && el.classList.contains('langbtn')) { if (el.textContent !== 'עב') el.textContent = 'עב'; return; } if (skipEl(el)) return; for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v && HE.test(v)) { const o = translate(v); if (o !== v) el.setAttribute(a, o); } } }
+  // a person's name is never "translated" (a kid called נועה / שני / דנה stays herself – the dictionary's 'נועה': 'Emma' is for the
+  // explanation screens only): a text that IS a name of this family stays, and a translation that would drop a name is not used
+  const names = () => { try { return (W.sffNames && W.sffNames()) || []; } catch (e) { return []; } };
+  const keepNames = (el, v, o) => { if (o === v || (el && el.closest('#intro,.icard0'))) return o; const N = names(); if (!N.length) return o;
+    const t = v.trim(); if (N.includes(t)) return v; return N.some(x => v.includes(x) && !o.includes(x)) ? v : o; };
+  function fixText(n) { const el = n.parentElement; if (!el || el.closest('script,style') || skipEl(el)) return; const v = n.nodeValue; if (!HE.test(v)) return; const o = keepNames(el, v, translate(v)); if (o !== v) n.nodeValue = o; }
+  function fixAttrs(el) { if (el.classList && el.classList.contains('langbtn')) { if (el.textContent !== 'עב') el.textContent = 'עב'; return; } if (skipEl(el)) return; for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v && HE.test(v)) { const o = keepNames(el, v, translate(v)); if (o !== v) el.setAttribute(a, o); } } }
   function walk(root) {
     if (root.nodeType === 3) return fixText(root);
     if (root.nodeType !== 1) return;

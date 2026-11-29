@@ -1,6 +1,8 @@
 {
   "projects": {
-    "default": "study-for-fun-7b03c"
+    "default": "study-for-fun-7b03c",
+    "prod": "study-for-fun-7b03c",
+    "staging": "study-for-fun-staging"
   },
   "targets": {
     "study-for-fun-7b03c": {
@@ -10,6 +12,13 @@
         ],
         "company": [
           "d-way-app"
+        ]
+      }
+    },
+    "study-for-fun-staging": {
+      "hosting": {
+        "app": [
+          "study-for-fun-staging"
         ]
       }
     }

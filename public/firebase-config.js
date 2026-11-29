@@ -1,14 +1,44 @@
 // Study for fun – Firebase settings.
 // Copy these values from: Firebase console → Project settings → General → Your apps → Web app.
 // They are not secret (the browser needs them); access is protected by firestore.rules.
-window.SFF_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDDHe8rCMpZDNcACG5_AJD3lw_Q5j0Nj0I",
-  authDomain: "study-for-fun-7b03c.firebaseapp.com",
-  projectId: "study-for-fun-7b03c",
-  storageBucket: "study-for-fun-7b03c.firebasestorage.app",
-  messagingSenderId: "16935647883",
-  appId: "1:16935647883:web:63eabfaeddaeb3877ff28e"
-};
+// Two environments, one code (docs/staging.md): the site's address decides which Firebase project the page talks to.
+//   production – study-for-fun-7b03c (study.d-way.app, *.web.app) – and every local address (tests, emulators).
+//   staging    – a separate project with its own data: everything is tried there first, then released (tools/deploy.sh).
+(function () {
+  var PROD = {
+    apiKey: "AIzaSyDDHe8rCMpZDNcACG5_AJD3lw_Q5j0Nj0I",
+    authDomain: "study-for-fun-7b03c.firebaseapp.com",
+    projectId: "study-for-fun-7b03c",
+    storageBucket: "study-for-fun-7b03c.firebasestorage.app",
+    messagingSenderId: "16935647883",
+    appId: "1:16935647883:web:63eabfaeddaeb3877ff28e"
+  };
+  // The staging project (Firebase console of the staging project → Project settings → Your apps → Web app).
+  // Its projectId must be the one in .firebaserc ("staging") – tools/staging.sh checks it.
+  var STAGING = {
+    apiKey: "FILL_ME",
+    authDomain: "study-for-fun-staging.firebaseapp.com",
+    projectId: "study-for-fun-staging",
+    storageBucket: "study-for-fun-staging.firebasestorage.app",
+    messagingSenderId: "FILL_ME",
+    appId: "FILL_ME"
+  };
+  var STAGING_HOSTS = [STAGING.projectId + '.web.app', STAGING.projectId + '.firebaseapp.com'];   // + a custom domain, if one is added
+  var h = location.hostname, stg = STAGING_HOSTS.indexOf(h) >= 0;
+  window.SFF_ENV = stg ? 'staging' : 'prod';
+  window.SFF_FIREBASE_CONFIG = stg ? STAGING : PROD;
+  if (stg) {
+    // never confuse the two: a ribbon on every screen (takes no taps), "בדיקות" in the tab's title, not for search engines
+    var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);
+    document.addEventListener('DOMContentLoaded', function () {
+      document.title = '🧪 ' + document.title;
+      var r = document.createElement('div'); r.id = 'sffEnvRibbon'; r.textContent = 'סביבת בדיקות · STAGING';
+      r.style.cssText = 'position:fixed;z-index:2147483647;top:calc(env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);' +
+        'background:#ff6a00;color:#fff;font:700 10px/1.6 system-ui,sans-serif;padding:0 8px;border-radius:0 0 6px 6px;pointer-events:none;opacity:.9';
+      document.body.appendChild(r);
+    });
+  }
+})();
 
 // Region of the Cloud Function that talks to Claude (functions/index.js).
 window.SFF_FUNCTIONS_REGION = "europe-west1";

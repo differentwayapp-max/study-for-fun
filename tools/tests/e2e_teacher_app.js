@@ -35,7 +35,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   ok(!L.kid && !L.teach && L.go && /Google/.test(L.goTxt) && L.q === 'כניסה למורים' && L.back === '/', 'sign-in: one card (no kid, no parent), "כניסה למורים", a link back to the family app');
   await T.screenshot({ path: `${OUT}/ta_login_he.png` });
   const man = await (await fetch(APP + 'teach.webmanifest')).json();
-  ok(man.start_url === '/teach' && man.scope === '/teach' && man.id === '/teach' && /מורים/.test(man.name), 'teach.webmanifest: start /teach, its own id');
+  ok(man.start_url === '/teach' && man.scope === '/teach' && man.id === '/teach' && man.name === 'SFF Teachers', 'teach.webmanifest: start /teach, its own id, named "SFF Teachers"');
   await T.click('#fbGo'); await T.waitForSelector('#tsClass', { timeout: 20000 });
   ok(await T.evaluate(() => document.getElementById('tsFam')?.getAttribute('href') === '/'), 'the first-group screen: "a parent? to the family app"');
   await T.screenshot({ path: `${OUT}/ta_setup_he.png` });

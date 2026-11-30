@@ -41,7 +41,7 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long']];
       if (kind === 'words' && !/מילה|word/i.test(r.howto)) fails.push(`${tag}: words ↔ translation, but the instruction is "${r.howto}"`);
       if (r.pageScroll > 0) fails.push(`${tag}: the page scrolls ${r.pageScroll}px`);
       if (r.trayBottom > 0) fails.push(`${tag}: the tray runs ${r.trayBottom}px off the screen`);
-      if (r.rowsOver > 0 && r.rows.length > 3) fails.push(`${tag}: ${r.rows.length} rows that do not fit (should have been fewer)`);
+      if (r.rowsOver > 0) fails.push(`${tag}: the rows scroll ${r.rowsOver}px (${r.rows.length} rows)`);
       r.rows.forEach((x, i) => { if (x.font < 17) fails.push(`${tag} row ${i + 1}: ${x.font}px text («${x.q}»)`); if (x.over) fails.push(`${tag} row ${i + 1}: text runs out of the row («${x.q}»)`);
         if (!x.inPlace) fails.push(`${tag} row ${i + 1}: the place is not where the "?"/"_" was («${x.q}»)`); if (x.scene || x.dupCard) fails.push(`${tag} row ${i + 1}: a picture repeats the exercise («${x.q}»)`); });
       // play the round: a wrong answer leaves the place empty, the right one fills it; the round ends when all are solved
@@ -56,6 +56,21 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long']];
       if (!sheet) fails.push(`${tag}: the round did not end when every row was solved`);
       n++; console.log(`  ${tag}: ${r.rows.length} rows · ${r.rounds} rounds · rows scroll ${Math.max(0, r.rowsOver)}px · "${r.howto}" · "${r.trayH}" → "${play.left}"`);
     }
+    // the longest question that enters a match game anywhere in the catalog (this language): first in its round
+    const L = await p.evaluate(async () => { const cat = (await (await fetch('/share/catalog.json')).json()).sets.filter(x => x.status !== 'draft');
+      let best = null; for (const e of cat) { let s; try { s = applyImport(await loadShare(e.id), kidById('k1')).set; } catch (x) { continue; }
+        getChapters(s).forEach((c, ch) => { const pool = noClash(modePool({ ...s, questions: c.qs }, 'match'), 'match');
+          pool.forEach(q => { const t = qv(q).question; if (!best || t.length > best.len) best = { len: t.length, id: e.id, sid: s.id, ch, q: t, k: c.qs.indexOf(q) }; }); }); }
+      return best; });
+    const lr = await p.evaluate(async L => { const s = getSet(L.sid), c = getChapters(s)[L.ch], pool = noClash(modePool({ ...s, questions: c.qs }, 'match'), 'match'), q0 = c.qs[L.k];
+      try { quitGame(); } catch (e) {} startGame(s, [q0, ...pool.filter(q => q !== q0)], 'match'); await new Promise(r => setTimeout(r, 450));
+      const R = document.getElementById('mrows'), rb = R.getBoundingClientRect().bottom;
+      return { rows: R.children.length, over: R.scrollHeight - R.clientHeight, more: R.classList.contains('more'), first: R.children[0].innerText.replace(/\s+/g, ' ').slice(0, 50),
+        cut: [...R.children].some(x => { const b = x.getBoundingClientRect(); return b.top < rb && b.bottom > rb + 1 && !R.classList.contains('more'); }), page: document.scrollingElement.scrollHeight - innerHeight }; }, L);
+    if (OUT) await p.screenshot({ path: `${OUT}/match_longest_${lang}_${dn}.png` });
+    if (lr.page > 0) fails.push(`${lang} ${dn} longest: the page scrolls`);
+    if (lr.over > 0 && (!lr.more || lr.cut)) fails.push(`${lang} ${dn} longest (${L.id} ch${L.ch + 1}, ${L.len} letters): a row is cut with no sign of more`);
+    console.log(`  ${lang} ${dn} longest – ${L.id} ch${L.ch + 1}, ${L.len} letters «${L.q.slice(0, 50)}…»: ${lr.rows} rows · rows scroll ${Math.max(0, lr.over)}px${lr.more ? ' (with the fade)' : ''}`);
     await p.close();
   }
   console.log(fails.length ? fails.map(x => '  ✗ ' + x).join('\n') : `  ✓ ${n} games: no page scroll, everything on the screen, 17px+, the place where the "?" was, no repeated picture, right fills / wrong does not, the round ends`);

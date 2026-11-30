@@ -1,5 +1,9 @@
 # Prompt: finish the English version – what is left after sff-v175 (30.11.2026)
 
+> **Status 30.11 12:50 UTC: all done in branch `origin/en-ui`** (A – 4b4c3fc; B – via `catalog-fix-tiger`; C – commit ec86765,
+> with `match-rows` merged in). Not on main, not deployed. What is left: merge `en-ui` into main and deploy hosting + functions –
+> only after the owner approves. This prompt is kept for the record.
+
 You are working on the Study for fun repo (read `CLAUDE.md` first). The English version of the practice content is already
 live (sff-v175, on `main`). Three things are left. Start a new branch from the newest `origin/main` and do them in this order.
 **Deploy only after the owner approves.**

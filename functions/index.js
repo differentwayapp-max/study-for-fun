@@ -624,7 +624,7 @@ function fakeAnswer(step, d) {
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
   if (step === 'review') return { flags: (d.questions || []).filter(x => /!flag/.test(x.question) && !x.locked).map(x => ({ i: x.i, kind: 'clash', note: 'התנגשות' })) };
   if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: `תוקנה ${x.i}` } })) };
-  if (step === 'report') return { is_error: false, feedback: 'השאלה תקינה', category: 'none', corrected: null };
+  if (step === 'report') return { is_error: false, feedback: d.lang === 'en' ? 'The question is correct' : 'השאלה תקינה', category: 'none', corrected: null };
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
   if (step === 'select') return { picks: (d.groups || []).map(g => ({ topic: g.topic, i: (g.questions || []).map((x, k) => x.i ?? k) })) };

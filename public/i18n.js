@@ -287,11 +287,65 @@
     'מילים לחיזוק': 'Words to strengthen',
     'האפליקציה בונה לבד תרגול רק מהטעויות של הילד – בחינם, בלחיצה.': "The app builds a practice set from your kid's mistakes only – free, in one tap."
   }).forEach(([k, v]) => { if (!(k in T)) T[k] = v; });
+
+  // English for the rest of the app (docs/english-ui-fix-prompt.md, 30.11) – these replace any older entry
+  Object.assign(T, {
+    'המבחן עבר': 'The test is over',
+    'חדש': 'New', 'עוברים משפחה…': 'Switching family…', 'בדיקה': 'Review', 'תצוגה לבדיקה בלבד': 'Preview only', 'נוסף לקטלוג': 'Added to the catalog',
+    'הסר': 'Remove', 'סריקה': 'Scan', 'להוסיף': 'Add', 'מדפי העבודה': 'From the worksheets',
+    'יותר מדי בקשות ברצף. חכו דקה ונסו שוב.': 'Too many requests in a row. Wait a minute and try again.',
+    'לא ניתן אישור לשימוש ב-Claude מהדף הזה.': "Claude can't be used from this page.",
+    'צריך להזין לפחות נושא אחד.': 'Enter at least one topic.',
+    'לא הצלחנו לקרוא את הדפים. נסו צילום חד יותר, או נסו שוב מאוחר יותר.': "We couldn't read the pages. Try a sharper photo, or try again later.",
+    'לא הצלחנו להוסיף שאלות. נסו שוב מאוחר יותר.': "We couldn't add questions. Try again later.",
+    'לא הצלחנו לבנות את הפרק. נסו שוב מאוחר יותר.': "We couldn't build the chapter. Try again later.",
+    'מוסיפים תמונות לשאלות…': 'Adding pictures to the questions…',
+    'השאלה תוקנה, והדיווח הועבר למנהל המערכת.': "The question was fixed, and the report was sent to the app's admin.",
+    'הדיווח הועבר למנהל המערכת.': "The report was sent to the app's admin.",
+    'הכיתה': 'The class', 'יום': 'Day', 'שעה': 'Time', 'מההתחלה': 'From the start', 'עצירה': 'Pause',
+    'בוחרים את התשובה הנכונה מתוך 4 ומתקדמים במסלול': 'Pick the right answer out of 4 and move along the road',
+    'מותחים קו בין כל שאלה לתשובה הנכונה': 'Draw a line from each question to its answer',
+    'מרכיבים את התשובה מאותיות – עם רמזים': 'Build the answer from letters – with hints',
+    'שומעים את המילה ומסדרים את האותיות': 'Hear the word and put the letters in order',
+    'בטלפון הזה הצליל כבוי באפליקציה: לוחצים 🔇 במסך המשחק כדי להפעיל': 'Sound is off in the app on this phone: tap 🔇 on the game screen to turn it on',
+    'הדפדפן לא מפעיל צלילים. באייפון: הגדרות ← צלילים, ולוודא שהטלפון לא על שקט': "The browser doesn't play sounds. On iPhone: Settings → Sounds, and make sure the phone isn't on silent",
+    'הטלפון לא התחיל להקריא': "The phone didn't start reading aloud",
+    'אין בטלפון קול באנגלית: הגדרות ← נגישות ← תוכן מוקרא ← קולות ← English': 'The phone has no English voice: Settings → Accessibility → Spoken Content → Voices → English',
+    'הטלפון במצב נעילה (Lockdown) – הוא חוסם חלק מהצלילים. ב-Safari: aA ← הגדרות אתר ← לכבות מצב נעילה': 'The phone is in Lockdown Mode – it blocks some sounds. In Safari: aA → Website Settings → turn off Lockdown Mode',
+    'תקלה': 'Bug', 'רעיון': 'Idea', 'חדש: תרגול ממוקד': 'New: focused practice',
+    'לאיזה תלמיד/ה?': 'Which student?', 'כללי': 'General', 'חזרה על העובדות המרכזיות': 'Key facts review', 'מאז השיעור הקודם': 'Since the last lesson'
+  });
   Object.keys(GR).forEach(g => { T[g] = 'Grade ' + GR[g]; });
 
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [
+    // English for the rest of the app (30.11) – first, so an older, looser pattern does not take them
+    [/^נשלח ל(.+?): (\d+) שאלות מהטעויות$/, (m, k, n) => `Sent to ${k}: ${n} questions from the mistakes`],
+    [/^✓ כבר אצל (.+?)(?: · (\d+) נושאים)? – הוספה תעדכן את הנושאים$/, (m, k, n) => `✓ Already with ${k}${n ? ` · ${n} topics` : ''} – adding updates the topics`],
+    [/^(\d+) (מילה|מילים|שאלה|שאלות)$/, (m, n, u) => `${n} ${{ 'מילה': 'word', 'מילים': 'words', 'שאלה': 'question', 'שאלות': 'questions' }[u]}`],
+    [/^פרק (\d+) ופרק (\d+)$/, (m, a, b) => `chapters ${a} and ${b}`], [/^פרקים (\d+) עד (\d+)$/, (m, a, b) => `chapters ${a} to ${b}`],
+    [/^לא הצלחנו להתחיל את הבנייה: ([\s\S]*)$/, (m, e) => `We couldn't start the build: ${e}`],
+    [/^כל (\d+) הפרקים \+ חזרה$/, (m, n) => `All ${n} chapters + review`],
+    [/^(\d+) פרקים עד (.+?) \+ חזרה ביום שלפני$/, (m, n, d) => `${n} chapters by ${d} + review the day before`],
+    [/^(\d+) פרקים · (\d+) שאלות$/, (m, a, b) => `${a} chapters · ${b} questions`],
+    [/^להוסיף לפרק: (.+)$/, (m, c) => `Add to the chapter: ${tr(c)}`],
+    [/^קוראים את (\d+) הקבצים ובונים פרק חדש…$/, (m, n) => `Reading the ${n} files and building a new chapter…`],
+    [/^נוסף הפרק "(.+)" עם (\d+) שאלות( מדפי העבודה)?$/, (m, c, n, w) => `Added the chapter "${tr(c)}" with ${n} questions${w ? ' from the worksheets' : ''}`],
+    [/^"(.+)" וכל (\d+) השאלות שבו יוסרו מהתרגול\.$/, (m, c, n) => `"${tr(c)}" and all ${n} of its questions will be removed from the practice set.`],
+    [/^קוראים את (\d+) הדפים וכותבים (\d+) שאלות…$/, (m, n, q) => `Reading the ${n} pages and writing ${q} questions…`],
+    [/^כותבים (\d+) שאלות חדשות…$/, (m, n) => `Writing ${n} new questions…`],
+    [/^נוספו (\d+) שאלות לפרק( מדפי העבודה)?$/, (m, n, w) => `Added ${n} questions to the chapter${w ? ' from the worksheets' : ''}`],
+    [/^בונים פרק חדש: (.+)…$/, (m, c) => `Building a new chapter: ${c}…`],
+    [/^(\d+) שאלות · אפשר להמשיך באפליקציה$/, (m, n) => `${n} questions · you can keep using the app`],
+    [/^(.*?)(\d+) שאלות קיבלו תמונה(?: · (\d+) עוד בלי)?$/, (m, a, n, l) => `${a}${n} questions got a picture${l ? ` · ${l} still without` : ''}`],
+    [/^קולות באנגלית: (\d+)$/, (m, n) => `English voices: ${n}`], [/^קולות בעברית: (\d+)$/, (m, n) => `Hebrew voices: ${n}`],
+    [/^נשמר לאחרונה: (.+)$/, (m, d) => `Last saved: ${d}`], [/^💰 הוצאות AI (\d+)$/, (m, n) => `💰 AI spend ${n}`],
+    [/^· מבחן ב-(.+)$/, (m, d) => `· Test on ${d}`], [/^· שיעור (\d+)$/, (m, n) => `· lesson ${n}`],
+    [/^(יואב|מאיה|אורי) \(דוגמה\)$/, (m, n) => `${{ 'יואב': 'Yoav', 'מאיה': 'Maya', 'אורי': 'Ori' }[n]} (example)`],
+    [/^מאז השיעור הקודם \((.+)\)$/, (m, d) => `Since the last lesson (${d})`],
+    [/^תרגל\/ה (היום|אתמול) · (.+)$/, (m, w, t) => `Practised ${w === 'היום' ? 'today' : 'yesterday'} · ${tr(t)}`],
+    [/^\+(\d+) ועוד (\d+) על הגביע נקודות ללוח האלופים של הקבוצה 🏅$/, (m, a, b) => `+${a} points, plus ${b} for the trophy, on the group leaderboard 🏅`],
     // the set's history sheet (level 3 of the tracking screen)
     [/^(\d+) משחקים ב-14 ימים · (\d+) ימים עם תרגול · (\d+)% הצלחה$/, (m, g, d, p) => `${g} games in 14 days · ${d} days of practice · ${p}% success`],
     [/^(\d+) ימים עם תרגול$/, (m, d) => `${d} days of practice`],
@@ -303,7 +357,7 @@
     [/^עד המבחן: עוד (\d+) פרקים$/, (m, n) => `Until the test: ${n} more chapters`],
     [/^כ-(\d+) שאלות · כ-(\d+) דקות ביום$/, (m, q, d) => `~${q} questions · ~${d} min a day`],
     [/^עוד (\d+) ימים · (\d+)\/(\d+) פרקים$/, (m, d, a, b) => `${d} days · ${a}/${b} chapters`],
-    [/^(המבחן עבר|המבחן היום|המבחן מחר) · (\d+)\/(\d+) פרקים$/, (m, w, a, b) => `${{'המבחן עבר': 'Test passed', 'המבחן היום': 'Test today', 'המבחן מחר': 'Test tomorrow'}[w]} · ${a}/${b} chapters`],
+    [/^(המבחן עבר|המבחן היום|המבחן מחר) · (\d+)\/(\d+) פרקים$/, (m, w, a, b) => `${{'המבחן עבר': 'Test over', 'המבחן היום': 'Test today', 'המבחן מחר': 'Test tomorrow'}[w]} · ${a}/${b} chapters`],
     [/^כדאי היום: (\d+)%$/, (m, n) => `Today's goal: ${n}%`],
     [/^(היום|הפרק הבא|אפשר להמשיך|לחזק): פרק (\d+)$/, (m, w, a) => `${{'היום': 'Today', 'הפרק הבא': 'Next', 'אפשר להמשיך': 'You can go on', 'לחזק': 'Strengthen'}[w]}: chapter ${a}`],
     [/^היום: פרק (\d+) ופרק (\d+)$/, (m, a, b) => `Today: chapters ${a} and ${b}`],
@@ -311,7 +365,7 @@
     [/^כ-(\d+) שאלות · כ-(\d+) דקות$/, (m, q, d) => `~${q} questions · ~${d} min`],
     [/^עד המבחן: ~(\d+) דק׳ ביום$/, (m, d) => `Until the test: ~${d} min a day`],
     [/^מוכנות (\d+)%$/, (m, n) => `Readiness ${n}%`],
-    [/^מבחן ב-(\d+\.\d+) · (עוד (\d+) ימים|מחר|היום)$/, (m, d, w, n) => `Test ${d} · ${n ? n + ' days left' : w === 'מחר' ? 'tomorrow' : 'today'}`],
+    [/^מבחן ב-(\d+\.\d+) · (עוד (\d+) ימים|מחר|היום)$/, (m, d, w, n) => `Test on ${d} · ${n ? n + ' days left' : w === 'מחר' ? 'tomorrow' : 'today'}`],
     [/^(בדרך|כמעט שם|מוכנים ✓|כדאי להאיץ) · (.+)$/, (m, w, r) => `${{'בדרך': 'On the way', 'כמעט שם': 'Almost there', 'מוכנים ✓': 'Ready ✓', 'כדאי להאיץ': 'Speed up a bit'}[w]} · ${translate(r)}`],
     [/^היום (פרק .+|פרקים .+)$/, (m, r) => translate('היום: ' + r).replace(/^Today: c/, 'Today c')],
     [/^(בדרך|כמעט שם|מוכנים ✓|כדאי להאיץ) ·$/, (m, w) => `${{'בדרך': 'On the way', 'כמעט שם': 'Almost there', 'מוכנים ✓': 'Ready ✓', 'כדאי להאיץ': 'Speed up a bit'}[w]} ·`],
@@ -348,7 +402,7 @@
     [/^בעוד (\d+) (שעות|דקות|ימים)$/, (m, n, u) => `in ${n} ${{ 'שעות': 'hours', 'דקות': 'minutes', 'ימים': 'days' }[u]}`], [/^(היום|מחר) (\d\d:\d\d)$/, (m, d, t) => `${d === 'היום' ? 'today' : 'tomorrow'} ${t}`],
     [/^ביום (\S+) (\d\d:\d\d)$/, (m, d, t) => `on ${tr(d)} ${t}`], [/^שיעור (\d+)$/, (m, n) => `lesson ${n}`],
     [/^מאז השיעור הקודם: (\d+) משחקים$/, (m, n) => `Since the last lesson: ${n} games`], [/^(\d+)% נכונות$/, (m, n) => `${n}% right`], [/^(\d+) ימים ברצף$/, (m, n) => `${n} days in a row`],
-    [/^כדאי לעבוד היום על (.+) – טעה\/תה ב-(\d+) מתוך (\d+)\.(?: שולט\/ת כבר ב(.+)\.)?$/, (m, t, a, b, s) => `Work today on ${t} – ${a} of ${b} wrong.${s ? ` Already masters ${s}.` : ''}`],
+    [/^כדאי לעבוד היום על (.+) – טעה\/תה ב-(\d+) מתוך (\d+)\.(?: שולט\/ת כבר ב(.+)\.)?$/, (m, t, a, b, s) => `Work on ${t} today – ${a} mistakes out of ${b}.${s ? ` Already strong in ${s}.` : ''}`],
     [/^לא תרגל\/ה (\d+) ימים$/, (m, n) => `No practice for ${n} days`], [/^(\d+) הורים עוד לא קיבלו עדכון החודש$/, (m, n) => `${n} parents haven't had an update this month`],
     [/^(\d+) מתוך 3$/, (m, n) => `${n} of 3`], [/^(\d+) בקשות ממתינות$/, (m, n) => `${n} requests waiting`], [/^יום (\S+) · (\d\d:\d\d)$/, (m, d, t) => `${tr(d)} · ${t}`], [/^נשלח (.+)$/, (m, d) => `Sent ${d}`],
     [/^(\d+) תלמידים$/, (m, n) => `${n} students`], [/^שלום, (.+) 👋$/, (m, n) => `Hello, ${n} 👋`],
@@ -361,7 +415,7 @@
     [/^מהטעויות של (.+)$/, (m, n) => `From ${n}'s mistakes`], [/^מוכן מיד · בחינם · מופיע ל(.+) ראשון$/, (m, n) => `Ready at once · free · comes first for ${n}`],
     [/^ועוד (\d+) נושאים לחזק ב(.+) ›$/, (m, n, x) => `and ${n} more topics to strengthen in ${tr(x)} ›`], [/^ועוד נושא אחד לחזק ב(.+) ›$/, (m, x) => `and one more topic to strengthen in ${tr(x)} ›`],
     [/^(.+) טעה\/תה ב-(.+)$/, (m, n, w) => `${n} got ${w} wrong`],
-    [/^לחיצה אחת – ותרגול רק על (המילים|השאלות) האלה מחכה ל(.+) ראשון$/, (m, u, n) => `One tap – and practice on just these ${u === 'המילים' ? 'words' : 'questions'} waits for ${n} first`],
+    [/^לחיצה אחת – ותרגול רק על (המילים|השאלות) האלה מחכה ל(.+) ראשון$/, (m, u, n) => `One tap – and practice on just these ${u === 'המילים' ? 'words' : 'questions'} is waiting for ${n}, first thing`],
     [/^לראות מה לחזק אצל (.+)$/, (m, n) => `See what ${n} should strengthen`],
     [/^תרגול ממוקד ל(?!נושאים$)(.+)$/, (m, n) => `Focused practice for ${n}`],
     [/^תרגול ממוקד · (\d+) (מילים|מילה|שאלות|שאלה)$/, (m, n, u) => `Focused practice · ${n} ${/מיל/.test(u) ? (n === '1' ? 'word' : 'words') : (n === '1' ? 'question' : 'questions')}`],
@@ -447,7 +501,7 @@
     [/^🎉 כל התרגולים הסתיימו – מוסיפים תרגול מהקטלוג 📚$/, () => '🎉 All practice sets are finished – add one from the catalog 📚'],
     [/^🐞 דיווחים מהמשתמשים · (\d+)$/, (m, n) => `🐞 User reports · ${n}`],
     [/^🖥️ יומן שרת · (\d+)$/, (m, n) => `🖥️ Server log · ${n}`],
-    [/^⚠️ תקלות (\d+) · 🐢 קריאות איטיות (\d+) · 🔀 מודל חלופי (\d+)$/, (m, a, b, c) => `⚠️ Errors ${a} · 🐢 Slow calls ${b} · 🔀 Fallback model ${c}`],
+    [/^⚠️ תקלות (\d+) · 🐢 קריאות איטיות (\d+) · 🔀 מודל חלופי (\d+)(?: · 💰 הוצאות AI (\d+))?$/, (m, a, b, c, d) => `⚠️ Errors ${a} · 🐢 Slow calls ${b} · 🔀 Fallback model ${c}${d ? ` · 💰 AI spend ${d}` : ''}`],
     [/^(\d+) שאלות$/, (m, n) => `${n} questions`],
     [/^📋 מה לומדים בכיתה (.+) לפי התוכנית$/, (m, g) => `📋 What grade ${GR[g] || g} learns`],
     [/^＋ (?:הוספה ל(.+)|הוספה) · (\d+) שאלות$/, (m, k, b) => `＋ Add${k ? ' for ' + k : ''} · ${b} questions`],
@@ -530,6 +584,10 @@
     if (out == null) for (const [re, fn] of P) { const m = t.match(re); if (m) { out = fn(...m); break; } }
     if (out == null && t.includes(' · ')) { const src = t.split(' · '), parts = src.map(x => HE.test(x) ? translate(x) : x), N = names();   /* a part that stays Hebrew because it is a person's name stays as it is ("Math · נועה") */
       if (parts.every((x, i) => !HE.test(x) || N.includes(src[i].trim())) && parts.some((x, i) => x !== src[i])) out = parts.join(' · '); }
+    if (out == null && t.search(HE) > 0) {              // a leading emoji / sign ("⚠️ ", "✨ "): the rest as it is, with its own punctuation
+      const a = t.search(HE), pre = t.slice(0, a), rest = t.slice(a);
+      if (T[rest] != null) out = pre + T[rest];
+      else for (const [re, fn] of P) { const m = rest.match(re); if (m) { out = pre + fn(...m); break; } } }
     if (out == null) {                                  // non-Hebrew edges (emoji, numbers, punctuation) stay as they are
       const a = t.search(HE), b = t.length - [...t].reverse().join('').search(HE);
       const core = t.slice(a, b), pre = t.slice(0, a), post = t.slice(b);
@@ -573,7 +631,7 @@
     if (lang === 'en' && !D.getElementById('i18n-ltr')) { const st = D.createElement('style'); st.id = 'i18n-ltr';
       st.textContent = '.carhead{flex-direction:row-reverse}'; D.head.appendChild(st); }
     D.querySelectorAll('.langbtn').forEach(b => b.textContent = lang === 'he' ? 'EN' : 'עב');
-    if (lang === 'en') { mo.observe(D.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); if (D.body) walk(D.body); D.title = 'Study for fun'; }
+    if (lang === 'en') { mo.observe(D.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); if (D.body) walk(D.body); D.title = D.documentElement.classList.contains('teachapp') ? 'SFF Teachers' : 'Study for fun'; }   // the teachers' app: "SFF Teachers" (the owner's decision, 29.11)
   }
   W.SFF_LANG = () => lang;
   W.sffT = s => lang === 'en' ? tr(s) : s;

@@ -4405,28 +4405,47 @@ function matchParts(text){ const t=String(text).trim(); let lead='', body=t;
 const DISTRACT_BAD=/כל התשובות|אף תשובה|אף אחת|גם א וגם ב|כולם נכונים|none of (the )?(above|these)|all of (the )?(above|these)|both a and b/i;
 const strVal=a=>{ const v=String(a).replace(/[\s⁦-⁩]/g,'').replace(/(₪|ש״ח|ס״מ|מ״מ|ק״מ|ק״ג|גרם|מטר|ליטר|מ״ל|%)$/,''); return /\d/.test(v)?v:null; };
 const strKey=a=>{ const x=String(a).normalize('NFC').replace(/\s+/g,' ').trim(); return x.length>1?x.toLowerCase():x; };
+// the shape of an answer: digits → "#" ("9 ילדים" → "# ילדים", "3/8" → "#/#", "20 ₪" → "# ₪"), a unit's singular / plural alike
+// ("ילד" / "ילדים", "apple" / "apples"); no digit → "w" (a word / phrase). The tray shows answers of the questions' shapes, so the
+// shape alone never halves the choice
+const ansShape=a=>{ a=String(a).replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim(); if(!/\d/.test(a)) return 'w';
+  return a.replace(/\d+(?:[.,]\d+)*/g,'#').toLowerCase().split(' ').map(w=>/^[\u05D0-\u05EA"״׳']{3,}$/.test(w)?w.replace(/(ים|ות|ה)$/,''):/^[a-z]{4,}$/.test(w)?w.replace(/s$/,''):w).join(' '); };
+const qShape=q=>ansShape(qv(q).options[q.answer]);
 const isNumAns=a=>/^[\d\s.,:/%°₪+\-−–×÷=()<>]+$/.test(String(a).trim())&&/\d/.test(a);
 function matchDistractors(slice, chapterQs, need){
-  const A=slice.map(q=>String(qv(q).options[q.answer])), keys=new Set(A.map(strKey)), vals=new Set(A.map(strVal).filter(Boolean));
+  const A=[...new Map(slice.map(q=>[ansKey(q),String(qv(q).options[q.answer])])).values()], keys=new Set(slice.map(ansKey)), vals=new Set(slice.map(ansVal).filter(Boolean));
   const num=A.every(isNumAns), word=A.every(a=>!isNumAns(a)), maxL=Math.max(...A.map(a=>a.length),3), out=[], seen=new Set();
-  const ok=d=>{ d=String(d).trim(); const k=strKey(d), v=strVal(d);
-    return d && !keys.has(k) && !seen.has(k) && !(v&&vals.has(v)) && !DISTRACT_BAD.test(d) && (!num||isNumAns(d)) && (!word||!isNumAns(d)) && d.length<=maxL*3; };
-  const add=list=>{ for(const d of shuffle(list)){ if(out.length>=need) return; if(ok(d)){ out.push(String(d).trim()); seen.add(strKey(d)); } } };
-  add(slice.flatMap(q=>{ const v=qv(q); return v.options.filter((o,k)=>k!==q.answer); }));                      // 1. the round's wrong options
-  add((chapterQs||[]).filter(q=>q&&q.lvl!==2&&!slice.includes(q)).map(q=>qv(q).options[q.answer]));                // 2. the chapter's other answers
+  const base=d=>{ d=String(d).trim(); const k=strKey(d), v=strVal(d);
+    return d && !keys.has(k) && !seen.has(k) && !(v&&vals.has(v)) && !DISTRACT_BAD.test(d) && d.length<=maxL*3; };
+  const loose=d=>base(d)&&(!num||isNumAns(d))&&(!word||!isNumAns(d));   // the general kind (no answer in this shape anywhere)
+  // the sources, in order: the round's wrong options, then the chapter's other answers (level A)
+  const src=[...shuffle(slice.flatMap(q=>{ const v=qv(q); return v.options.filter((o,k)=>k!==q.answer); })),
+    ...shuffle((chapterQs||[]).filter(q=>q&&q.lvl!==2&&!slice.includes(q)).map(q=>qv(q).options[q.answer]))];
+  const take=(ok,n)=>{ for(const d of src){ if(n<=0||out.length>=need) return; if(ok(d)){ out.push(String(d).trim()); seen.add(strKey(d)); n--; } } };
+  // every question gets at least 2 answers in its own shape in the tray: the shapes short of 2 first, then the round's shapes
+  const cnt={}; A.forEach(a=>{ const h=ansShape(a); cnt[h]=(cnt[h]||0)+1; });
+  Object.keys(cnt).sort((a,b)=>cnt[a]-cnt[b]).forEach(h=>{ if(cnt[h]<2) take(d=>base(d)&&ansShape(d)===h, 2-cnt[h]); });
+  take(d=>base(d)&&cnt[ansShape(d)]!=null, need);
+  take(loose, need);   // no answer in the right shape: the general kind, as before
   return out; }
 // rounds of 2–3 (evenly split); short questions together, long ones together (`short` – measured in A's card)
 function matchPlan(qs, isShort){
   let S=qs.filter(isShort), L=qs.filter(q=>!isShort(q));
   if(S.length===1){ L=[...S,...L]; S=[]; } if(L.length===1){ if(S.length>2){ L=[S.pop(),...L]; } else { S=[...S,...L]; L=[]; } }
-  const cut=g=>g.length?evenSplit(g.length,3).map(([a,b])=>g.slice(a,b)):[];
+  // inside each group (short / long): the questions whose answers share a shape together, in rounds of 2–3; a question alone in
+  // its shape joins a round of 2 (or another lone one) – the distractors then bring answers in its shape (matchDistractors)
+  const cut=g=>{ if(!g.length) return []; const by=new Map(); g.forEach(q=>{ const h=qShape(q); if(!by.has(h)) by.set(h,[]); by.get(h).push(q); });
+    const R=[], lone=[]; for(const b of by.values()){ if(b.length<2) lone.push(...b); else evenSplit(b.length,3).forEach(([x,y])=>R.push(b.slice(x,y))); }
+    for(const q of lone){ const r=R.find(r=>r.length===2&&!r.some(x=>ansKey(x)===ansKey(q))); if(r) r.push(q); else { const l=R.find(r=>r.length===1); if(l) l.push(q); else R.push([q]); } }
+    const one=R.findIndex(r=>r.length===1); if(one>=0){ const r=R.splice(one,1)[0], big=R.find(x=>x.length===3); if(big) r.unshift(big.pop()); else if(R.length) { R[R.length-1].push(r[0]); r.length=0; } if(r.length) R.push(r); }
+    return R.filter(r=>r.length); };
   const R=[...cut(S).map(r=>({qs:r,short:true})), ...cut(L).map(r=>({qs:r,short:false}))];
   // the same answer twice in a round = the same pill twice in the tray: swap one of them with a question of another round of
   // the same kind (short / long), so neither round gets a twin; a small chapter that cannot – one pill for both (matchRound)
   const same=(a,b)=>ansKey(a)===ansKey(b)||(ansVal(a)!=null&&ansVal(a)===ansVal(b)), twin=(r,q,skip)=>r.qs.some(x=>x!==q&&x!==skip&&same(x,q));
-  for(const any of [false,true]) for(const r of R) for(let i=0;i<r.qs.length;i++){ const q=r.qs[i]; if(!twin(r,q)) continue;   // first the same kind, then any round (a long one in a short round → that round plays B)
-    swap: for(const o of R){ if(o===r||(!any&&o.short!==r.short)) continue;
-      for(let k=0;k<o.qs.length;k++){ const x=o.qs[k]; if(twin(r,x,q)||twin(o,q,x)) continue; r.qs[i]=x; o.qs[k]=q; if(r.short!==o.short) r.short=o.short=false; break swap; } } }
+  for(const pass of [0,1,2]) for(const r of R) for(let i=0;i<r.qs.length;i++){ const q=r.qs[i]; if(!twin(r,q)) continue;   // the same kind and shape, the same kind, then any round (a long one in a short round → B)
+    swap: for(const o of R){ if(o===r||(pass<2&&o.short!==r.short)) continue;
+      for(let k=0;k<o.qs.length;k++){ const x=o.qs[k]; if(twin(r,x,q)||twin(o,q,x)||(pass===0&&qShape(x)!==qShape(q))) continue; r.qs[i]=x; o.qs[k]=q; if(r.short!==o.short) r.short=o.short=false; break swap; } } }
   return R; }
 const mBlank=i=>`<span class="mblank" id="ms${i}" aria-hidden="true"></span>`;
 function matchSentence(q,i){ const P=matchParts(q.question);

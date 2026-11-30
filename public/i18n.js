@@ -476,6 +476,8 @@
     [/^מצאת את כל (\d+) הזוגות ב-(\d+) מהלכים!$/, (m, a, b) => `You found all ${a} pairs in ${b} moves!`],
     [/^חיברת הכול! (\d+) מתוך (\d+) מהניסיון הראשון$/, (m, a, b) => `All connected! ${a} of ${b} on the first try`],
     [/^התשובות · (\d+) נשארו$/, (m, n) => `Answers · ${n} left`],
+    [/^שאלה (\d+) מתוך (\d+)$/, (m, a, b) => `Question ${a} of ${b}`],
+    [/^סיבוב (\d+) מתוך (\d+)$/, (m, a, b) => `Round ${a} of ${b}`],
     [/^(נוסף|עודכן): (.+)$/, (m, w, r) => `${w === 'נוסף' ? 'Added' : 'Updated'}: ${tr(r)}`],
     [/^(.*)— 🔗 לשלוח לילד$/, (m, a) => `${a}— 🔗 Send to kid`],
     [/^מבחן: (.+)$/, (m, r) => `Test: ${tr(r)}`],
@@ -539,7 +541,7 @@
   }
 
   // learning content – never translated
-  const SKIP = '.qbox,.opts .opt,.mrow,.mtans,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
+  const SKIP = '.qbox,.opts .opt,.mqa,.mBcard,.mpills,.mtans,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
   const ALLOW = '.key,.expl>b:first-child';
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   const skipEl = el => !!el && !el.matches(ALLOW) && !!el.closest(SKIP) && !(el.closest('.expl') && el.matches('.expl>b:first-child'));

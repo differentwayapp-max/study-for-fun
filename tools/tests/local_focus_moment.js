@@ -1,6 +1,6 @@
 // תרגול ממוקד – when the kid's card at home shows (focusCardFor / focusMoment / FC), one case at a time, an adult's home (he + en):
 // a. no games → none; b. the start of a set (one station, a few mistakes) → none; c. two stations, 3 words still wrong → "N לחזק";
-// d. the words fixed since (the last try right) → none; e. a test in 2 days: one station + one open word → the card, with "המבחן בעוד 2 ימים";
+// d. the words fixed since (the last try right) → none; e. a test in 2 days: one station + two open words → the card, with "המבחן בעוד 2 ימים";
 // f. old mistakes only (3 weeks) → none; g. a new set added after the mistakes, still at its start → none (the home leads with it);
 // h. a set that ended: "התרגול הסתיים!" – not after FC.finDays, not with a handful of answers, not once a newer set of its subject was added.
 // Usage: the app served on 8765 → node tools/tests/local_focus_moment.js
@@ -35,7 +35,13 @@ const { chromium } = require('playwright');
       // d. the same words right in a later game
       { const qs = getChapters(A)[0].qs; game(A, 0, 0, now - 1000e3); out.d = state(); }
       // e. a test in 2 days: one station, one mistake
-      const E = mk('fE', 'אנגלית ב', { examDate: iso(now + 2 * day) }); reset(E); game(E, 0, 1, now - 3600e3); out.e = state();
+      const E = mk('fE', 'אנגלית ב', { examDate: iso(now + 2 * day) }); reset(E); game(E, 0, 1, now - 3600e3); out.e1 = state();
+      reset(E); game(E, 0, 2, now - 3600e3); out.e = state();
+      // i. a math set: the card, with no bare numbers as chips
+      const mb = await loadShare('math4'), M = JSON.parse(JSON.stringify(mb)); Object.assign(M, { id: 'fM', questions: M.qs, kidId: 'k1', subject: 'חשבון', created: now - 5 * day }); delete M.demo;
+      reset(M); { const C = getChapters(M), num = q => !/\p{L}/u.test(String(q.options[q.answer]));
+        const pick = ch => C[ch].qs.filter(num).slice(0, 2); game(M, 0, pick(0), now - 3600e3); game(M, 1, pick(1), now - 3000e3);
+        const d = document.createElement('div'); d.innerHTML = focusCardFor(kidById('k1')); out.iCard = !!d.querySelector('.fcard'); out.iChips = d.querySelectorAll('.fwords span').length; }
       // f. old mistakes only
       reset(A); game(A, 0, 3, now - 22 * day); game(A, 1, 1, now - 21 * day); out.f = state();
       // g. a new set added after the mistakes, still at its start
@@ -56,7 +62,9 @@ const { chromium } = require('playwright');
     ok(R.b === '', 'b. the start of a set (one station, 3 mistakes) → no card');
     ok(/^open/.test(R.c) && W.str.test(R.c), 'c. two stations, 3 words still wrong → "N to strengthen"');
     ok(R.d === '', 'd. the words fixed since → no card');
-    ok(/^open/.test(R.e) && W.soon.test(R.e), 'e. a test in 2 days, one station + one open word → the card, with the days');
+    ok(R.e1 === '', 'e. a test in 2 days with one question to strengthen → no card (never a practice of one question)');
+    ok(R.iCard && R.iChips === 0, 'i. a math set: the card, with no bare numbers ("11") as chips');
+    ok(/^open/.test(R.e) && W.soon.test(R.e), 'e. a test in 2 days, one station + two open words → the card, with the days');
     ok(R.f === '', 'f. old mistakes only (3 weeks) → no card');
     ok(R.g === '', 'g. a new set at its start, added after the mistakes → no card');
     ok(/^open/.test(R.g2), '…and back once the new set is a few days old');

@@ -317,6 +317,7 @@
   });
   Object.keys(GR).forEach(g => { T[g] = 'Grade ' + GR[g]; });
 
+  Object.assign(T, { 'לנתק את הטלפון הזה': 'Disconnect this phone', 'לנתק': 'Disconnect', 'הטלפון יתנתק מהתרגול של הילד/ה. ההתקדמות נשמרת, ואפשר להתחבר שוב עם הקישור.': "This phone will be disconnected from the kid's practice. Progress is kept, and the link can connect it again." });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [

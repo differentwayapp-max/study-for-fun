@@ -1367,6 +1367,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
         <button class="ditem " id="dHow" onclick="closeMenu();openHowItWorks()" ><span class="di">💡</span><span class="dl">איך זה עובד</span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem " id="dSound" onclick="closeMenu();openSoundCheck()" ><span class="di">🔊</span><span class="dl">בדיקת צליל</span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem hidden" id="ownerExit" onclick="closeMenu();ownerUnlock()" ><span class="di">👩</span><span class="dl">חזרה למצב הורה</span><span class="dchev" aria-hidden="true">‹</span></button>
+        <button class="ditem hidden" id="kidLeave" onclick="closeMenu();kidPhoneLeave()" ><span class="di">📴</span><span class="dl">לנתק את הטלפון הזה</span><span class="dchev" aria-hidden="true">‹</span></button>
       </div></div>
       <div class="dgrp pside adminonly"><h4>ניהול האפליקציה</h4><div class="dcard">
         <button class="ditem " onclick="closeMenu();openUsers()" ><span class="di">👥</span><span class="dl">משתמשים רשומים</span><span class="dchev" aria-hidden="true">‹</span></button>
@@ -1704,6 +1705,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
     try { fdb = F.initializeFirestore(app, { localCache: idbOK ? F.persistentLocalCache() : F.memoryLocalCache(), experimentalAutoDetectLongPolling: true }); }   // works offline
     catch (e) { try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e2) { fdb = F.getFirestore(app); } }
     W.__sffFS = { fdb, F };                                           // wipeLocal closes it and clears its copy on this phone
+    W.__sffSignOut = async () => { try { await A.signOut(auth); } catch (e) {} };   // a kid's phone that is disconnected (kidPhoneLeave)
     if (W.SFF_REST_EMU) { A.connectAuthEmulator(auth, W.SFF_REST_EMU.auth, { disableWarnings: true }); F.connectFirestoreEmulator(fdb, '127.0.0.1', 8080); }   // tests only
     const fns = getFunctions(app, W.SFF_FUNCTIONS_REGION || 'europe-west1');
     if (W.SFF_REST_EMU) { const FN = await import(base + 'firebase-functions.js'); FN.connectFunctionsEmulator(fns, '127.0.0.1', 5001); }   // tests only
@@ -5374,10 +5376,18 @@ function curKidForCatalog(){ try{ return visibleKids()[carIndex('kidCar')]?.id||
 function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
 function closeMore(){ $('moreDlg').classList.add('hidden'); const box=$('moreDlg').querySelector('.moresheet'); if(box.dataset.keep){ box.innerHTML=box.dataset.keep; delete box.dataset.keep; if(curSet&&$('rCompete')) $('rCompete').checked=!!curSet.compete; if(curSet) renderReview(curSet); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeMore(); } });
-function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&IS_OWNER)); }
+function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&IS_OWNER)); $('kidLeave')?.classList.toggle('hidden', !locked()); }
+// a kid's phone (opened with a kid's link) can be disconnected – an adult's sum first, as for "back to parent mode": the phone
+// signs out, keeps nothing (wipeLocal) and goes back to the sign-in; the kid's progress stays in the family, the link works again
+async function kidPhoneLeave(){
+  const a=6+Math.floor(Math.random()*4), b=6+Math.floor(Math.random()*4);
+  const v=await askSure({ico:'📴',title:(window.sffT?sffT('למבוגרים: כמה זה'):'למבוגרים: כמה זה')+` \u2066${a} × ${b}\u2069?`,text:'הטלפון יתנתק מהתרגול של הילד/ה. ההתקדמות נשמרת, ואפשר להתחבר שוב עם הקישור.',yes:'לנתק',danger:true,input:{type:'text',mode:'numeric',dir:'ltr'}}); if(v==null) return;
+  if(parseInt(v,10)!==a*b){ toast('✕'); return; }
+  window.__sffDeleting=true; try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){}
+  await wipeLocal(); location.replace('/'); }
 async function ownerUnlock(){
   const a=6+Math.floor(Math.random()*4), b=6+Math.floor(Math.random()*4);
-  const v=await askSure({ico:'🔒',title:(window.sffT?sffT('למבוגרים: כמה זה'):'למבוגרים: כמה זה')+` ${a} × ${b}?`,yes:'אישור',input:{type:'text',mode:'numeric',dir:'ltr'}}); if(v==null) return;
+  const v=await askSure({ico:'🔒',title:(window.sffT?sffT('למבוגרים: כמה זה'):'למבוגרים: כמה זה')+` \u2066${a} × ${b}\u2069?`,yes:'אישור',input:{type:'text',mode:'numeric',dir:'ltr'}}); if(v==null) return;
   if(parseInt(v,10)!==a*b){ toast('✕'); return; }
   lsSet('sff_unlock','1'); LOCK=null; lsSet('sff_lock',null); location.hash=''; applyLock(); go('kids'); }
 

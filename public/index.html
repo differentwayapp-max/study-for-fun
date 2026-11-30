@@ -297,7 +297,7 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 #vGame .stage:has(#mrows) .mhowto{font-size:14px;font-weight:400;color:#5B6585;margin:2px 16px 0;font-family:inherit}
 .msegs{display:inline-flex;gap:5px;vertical-align:middle}.msegs i{width:22px;height:6px;border-radius:9px;background:#C9D3E6}.msegs i.ok{background:#24C78E}.msegs i.now{background:#2F6BFF}
 .mrows{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-.mrows.mA{gap:10px;padding:12px 14px 12px}
+.mrows.mA{gap:10px;padding:12px 14px 12px}.mrows.mA>:first-child{margin-top:auto}.mrows.mA>:last-child{margin-bottom:auto}
 .mqa{display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;background:#fff;border:2px solid transparent;border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px rgba(27,42,74,.07);cursor:pointer;font-family:var(--display);color:#1B2A4A;text-align:start;min-height:44px;flex:none}
 .mqa.sel{border-color:#2F6BFF}
 .mqa.done{cursor:default}
@@ -4431,7 +4431,14 @@ function matchPlan(qs, isShort){
   let S=qs.filter(isShort), L=qs.filter(q=>!isShort(q));
   if(S.length===1){ L=[...S,...L]; S=[]; } if(L.length===1){ if(S.length>2){ L=[S.pop(),...L]; } else { S=[...S,...L]; L=[]; } }
   const cut=g=>g.length?evenSplit(g.length,3).map(([a,b])=>g.slice(a,b)):[];
-  return [...cut(S).map(r=>({qs:r,short:true})), ...cut(L).map(r=>({qs:r,short:false}))]; }
+  const R=[...cut(S).map(r=>({qs:r,short:true})), ...cut(L).map(r=>({qs:r,short:false}))];
+  // the same answer twice in a round = the same pill twice in the tray: swap one of them with a question of another round of
+  // the same kind (short / long), so neither round gets a twin; a small chapter that cannot – one pill for both (matchRound)
+  const same=(a,b)=>ansKey(a)===ansKey(b)||(ansVal(a)!=null&&ansVal(a)===ansVal(b)), twin=(r,q,skip)=>r.qs.some(x=>x!==q&&x!==skip&&same(x,q));
+  for(const any of [false,true]) for(const r of R) for(let i=0;i<r.qs.length;i++){ const q=r.qs[i]; if(!twin(r,q)) continue;   // first the same kind, then any round (a long one in a short round → that round plays B)
+    swap: for(const o of R){ if(o===r||(!any&&o.short!==r.short)) continue;
+      for(let k=0;k<o.qs.length;k++){ const x=o.qs[k]; if(twin(r,x,q)||twin(o,q,x)) continue; r.qs[i]=x; o.qs[k]=q; if(r.short!==o.short) r.short=o.short=false; break swap; } } }
+  return R; }
 const mBlank=i=>`<span class="mblank" id="ms${i}" aria-hidden="true"></span>`;
 function matchSentence(q,i){ const P=matchParts(q.question);
   return `${P.lead?`<span class="mlead" dir="auto">${esc(P.lead)}</span> `:''}<span dir="${P.math?'ltr':'auto'}" class="${P.math?'mmath':''}">${esc(P.before)}${P.kind==='end'?' ':''}${mBlank(i)}${esc(P.after)}</span>`; }
@@ -4466,9 +4473,10 @@ function matchStart(){
   matchRound(); }
 function matchRound(){
   const R0=G.mplan[G.round], slice=R0.qs, L=isListen(G.set); $('burst')?.replaceChildren();   /* the last round's confetti never flies over the new questions */
-  const d=matchDistractors(slice, G.mchq, 4-slice.length);
-  const tray=shuffle([...slice.map((q,qi)=>({qi,a:String(qv(q).options[q.answer])})), ...d.map((a,k)=>({d:k,a}))]); while(tray.length<4) tray.push({empty:true});
-  G.m={slice, tray, d, ans:tray.filter(t=>t.qi!=null).map(t=>t.qi), sel:null, done:{}, used:{}, first:{}, cur:0, lay:'A'};
+  const rep=slice.map((q,qi)=>slice.findIndex(x=>ansKey(x)===ansKey(q)));   // the pill of each question: the first one with its answer
+  const own=slice.map((q,qi)=>qi).filter(qi=>rep[qi]===qi), d=matchDistractors(slice, G.mchq, 4-own.length);
+  const tray=shuffle([...own.map(qi=>({qi,a:String(qv(slice[qi]).options[slice[qi].answer])})), ...d.map((a,k)=>({d:k,a}))]); while(tray.length<4) tray.push({empty:true});
+  G.m={slice, tray, d, rep, ans:own, sel:null, done:{}, used:{}, first:{}, cur:0, lay:'A'};
   matchSegs(); matchFit();
   const words=!L&&slice.every(q0=>{ const q=qv(q0), a=String(q.options[q.answer]); return q.question.length<=24&&((EN_SAY(q.question)&&/[֐-׿]/.test(a))||(EN_SAY(a)&&/[֐-׿]/.test(q.question)&&!/[?_]/.test(q.question))); });
   // layout A first; if it does not fit (measured), the whole round is layout B
@@ -4498,10 +4506,12 @@ function matchFlash(el,cls,ms){ if(!el) return; el.classList.remove(cls); void e
 function matchTo(j){
   const M=G.m; if(!M) return; const B=M.lay==='B', i=B?M.cur:M.sel; if(i==null||M.done[i]) return;
   const dis=typeof j==='string'&&j[0]==='d', q=M.slice[i], slot=$('ms'+i);
+  if(!dis&&M.rep) j=M.rep[j];   // a question that shares its answer has no pill of its own: the shared one
   if(!dis&&M.used[j]) return;
   if(!dis&&(i===j||ansKey(M.slice[j])===ansKey(q))){
-    M.done[i]=true; M.used[j]=true; const a=String(qv(M.slice[j]).options[M.slice[j].answer]);
-    const b=$('ma'+j); if(b){ b.classList.add('used'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1; }
+    M.done[i]=true; const a=String(qv(M.slice[j]).options[M.slice[j].answer]);
+    if(M.slice.every((x,k)=>M.done[k]||(M.rep?M.rep[k]:k)!==j)){ M.used[j]=true;   // the pill goes only when every question of it is solved
+      const b=$('ma'+j); if(b){ b.classList.add('used'); b.setAttribute('aria-disabled','true'); b.tabIndex=-1; } }
     const ok=!M.first[i]; G.res.push({q,ok}); award(ok); sayEn(qv(q).options[q.answer]); M.sel=null;
     if(!B){ if(slot){ slot.outerHTML=`<span class="mgot" id="ms${i}">${isListen(G.set)?picHtml(a):`<bdi>${esc(a)}</bdi>`} ✓</span>`; matchFlash($('ms'+i),'pop',450); }
       const card=$('mq'+i); card.classList.remove('sel'); card.classList.add('done'); card.setAttribute('aria-disabled','true'); }

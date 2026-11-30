@@ -4,7 +4,7 @@
 // Android) × 3 catalog sets (arithmetic with "?" – math4, English words – en4-nov26, long questions – sci7) × Hebrew / English:
 //  exactly 4 answers, all the same height and width; 2–3 questions a round; no page or questions-area scroll; A only when it fits;
 //  no distractor right for any question; a distractor is a mistake; the round ends when all are solved; 17px+ in A, 17–21px in B;
-//  no 🔺 / ⚠️; no confetti before the round's end.
+//  no 🔺 / ⚠️; no confetti before the round's end; no answer twice in the tray; layout A's cards in the middle of the free space (±4px).
 // Usage: the app served on 8765 → node tools/tests/local_match_rows.js   (OUT=dir: a screenshot of each)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '';
@@ -39,9 +39,12 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long']];
           return { mode: G.mode, lay: M.lay, n: M.slice.length, rounds: G.mplan.length, sizes: G.mplan.map(x => x.qs.length), cells: cells.length, answers: real.length,
             sameH: rb.every(x => Math.abs(x.height - rb[0].height) <= 1), sameW: rb.every(x => Math.abs(x.width - rb[0].width) <= 1),
             page: document.scrollingElement.scrollHeight - innerHeight, over: R.scrollHeight - R.clientHeight, trayOff: Math.round(E('mtray').getBoundingClientRect().bottom - innerHeight),
+            dup: (t => t.length - new Set(t).size)(real.map(c => strKey(c.innerText.trim()))),
+            gap: M.lay === 'A' ? (() => { const cs = getComputedStyle(R), q = [...R.querySelectorAll('.mqa')], rr = R.getBoundingClientRect();
+              return [Math.round(q[0].getBoundingClientRect().top - rr.top - parseFloat(cs.paddingTop)), Math.round(rr.bottom - parseFloat(cs.paddingBottom) - q[q.length - 1].getBoundingClientRect().bottom)]; })() : null,
             fonts, twoLines, wrong, warn: /[🔺⚠🛑❗]/u.test(R.innerText), d: M.d.length }; });
         if (r.mode !== 'match') { fails.push(`${tag}: not a match game`); break; }
-        if (round === 0 && OUT) await p.screenshot({ path: `${OUT}/match_${kind}_${lang}_${dn}.png` });
+        if (round === 0 && OUT) { await p.evaluate(() => document.getElementById('burst').replaceChildren()); await p.screenshot({ path: `${OUT}/match_${kind}_${lang}_${dn}.png` }); }
         const rt = `${tag} round ${round + 1} (${r.lay})`; lays.push(r.lay + r.n);
         if (round === 0 && r.sizes.some(x => x < 2 || x > 3)) fails.push(`${tag}: rounds of ${r.sizes.join('/')} questions (2–3 each)`);
         if (r.cells !== 4) fails.push(`${rt}: ${r.cells} places in the tray`); if (r.answers !== 4) fails.push(`${rt}: ${r.answers} answers (not enough good distractors)`);
@@ -50,6 +53,8 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long']];
         if (!r.twoLines) fails.push(`${rt}: layout A with a question over 2 lines`);
         if (r.lay === 'A' && r.fonts.some(f => f < 17)) fails.push(`${rt}: ${Math.min(...r.fonts)}px in A`);
         if (r.lay === 'B' && r.fonts.some(f => f < 17 || f > 21)) fails.push(`${rt}: ${r.fonts[0]}px in B`);
+        if (r.dup) fails.push(`${rt}: the same answer twice in the tray`);
+        if (r.gap && Math.abs(r.gap[0] - r.gap[1]) > 4) fails.push(`${rt}: layout A not in the middle – ${r.gap[0]}px above the cards, ${r.gap[1]}px under them`);
         if (r.wrong.length) fails.push(`${rt}: a distractor that is a right answer: ${r.wrong.join(', ')}`);
         if (r.warn) fails.push(`${rt}: a warning-looking emoji on screen`);
         // a distractor is a mistake (and stays); then every question right; no confetti before the round's end
@@ -73,6 +78,6 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long']];
     }
     await p.close();
   }
-  console.log(fails.length ? fails.map(x => '  ✗ ' + x).join('\n') : `  ✓ ${n} games, every round: 4 answers the same size, 2–3 questions, no scroll, A only when it fits, no right distractor, a distractor is a mistake, the round ends, 17px+ (B 17–21), no warning emoji, no early confetti`);
+  console.log(fails.length ? fails.map(x => '  ✗ ' + x).join('\n') : `  ✓ ${n} games, every round: 4 answers the same size, 2–3 questions, no scroll, A only when it fits (in the middle of the free space), no answer twice, no right distractor, a distractor is a mistake, the round ends, 17px+ (B 17–21), no warning emoji, no early confetti`);
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

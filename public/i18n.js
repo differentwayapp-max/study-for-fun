@@ -609,7 +609,14 @@
   // a person's name is never "translated" (a kid called נועה / שני / דנה stays herself – the dictionary's 'נועה': 'Emma' is for the
   // explanation screens only): a text that IS a name of this family stays, and a translation that would drop a name is not used
   const keepNames = (el, v, o) => { if (o === v || (el && el.closest('#intro,.icard0'))) return o; const N = names(); if (!N.length) return o;
-    const t = v.trim(); if (N.includes(t)) return v; return N.some(x => v.includes(x) && !o.includes(x)) ? v : o; };
+    const t = v.trim(); if (N.includes(t)) return v;
+    const lost = N.filter(x => v.includes(x) && !o.includes(x)); if (!lost.length) return o;
+    // a name the translation dropped: translate again with a mark in its place – kept as a name ("נועה · Grade 5"), or, when the
+    // line means nothing without it, it was a word of a fixed phrase ("מורה לכיתה" with a teacher called "מורה") → the translation
+    let v2 = v; lost.forEach((x, i) => { v2 = v2.split(x).join(String.fromCharCode(0xE000 + i)); });
+    const t2 = translate(v2), back = lost.reduce((a, x, i) => a.split(String.fromCharCode(0xE000 + i)).join(x), t2);
+    if (t2 === v2) return HE.test(v2) ? o : v;   // nothing Hebrew left but the name (a line already translated): the name stays
+    return /[\uE000-\uE0FF]/.test(t2) && !HE.test(t2.replace(/[\uE000-\uE0FF]/g, '')) ? back : v; };
   function fixText(n) { const el = n.parentElement; if (!el || el.closest('script,style') || skipEl(el)) return; const v = n.nodeValue; if (!HE.test(v)) return; const o = keepNames(el, v, translate(v)); if (o !== v) n.nodeValue = o; }
   function fixAttrs(el) { if (el.classList && el.classList.contains('langbtn')) { if (el.textContent !== 'עב') el.textContent = 'עב'; return; } if (skipEl(el)) return; for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (v && HE.test(v)) { const o = keepNames(el, v, translate(v)); if (o !== v) el.setAttribute(a, o); } } }
   function walk(root) {

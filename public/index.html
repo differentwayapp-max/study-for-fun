@@ -4408,7 +4408,9 @@ const strKey=a=>{ const x=String(a).normalize('NFC').replace(/\s+/g,' ').trim();
 // the shape of an answer: digits → "#" ("9 ילדים" → "# ילדים", "3/8" → "#/#", "20 ₪" → "# ₪"), a unit's singular / plural alike
 // ("ילד" / "ילדים", "apple" / "apples"); no digit → "w" (a word / phrase). The tray shows answers of the questions' shapes, so the
 // shape alone never halves the choice
-const ansShape=a=>{ a=String(a).replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim(); if(!/\d/.test(a)) return 'w';
+const SHAPE_SPLIT=false;   // no digit: 'L' one letter / 'W' one word / 'P' a phrase (false: 'L' / 'w' – a word or a phrase alike)
+const ansShape=a=>{ a=String(a).replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim();
+  if(!/\d/.test(a)){ const t=a.replace(/[\u0591-\u05C7]/g,'').replace(/[^\p{L}\s]/gu,'').trim(); return /^\p{L}$/u.test(t)?'L':!SHAPE_SPLIT?'w':/\s/.test(t)?'P':'W'; }
   return a.replace(/\d+(?:[.,]\d+)*/g,'#').toLowerCase().split(' ').map(w=>/^[\u05D0-\u05EA"״׳']{3,}$/.test(w)?w.replace(/(ים|ות|ה)$/,''):/^[a-z]{4,}$/.test(w)?w.replace(/s$/,''):w).join(' '); };
 const qShape=q=>ansShape(qv(q).options[q.answer]);
 const isNumAns=a=>/^[\d\s.,:/%°₪+\-−–×÷=()<>]+$/.test(String(a).trim())&&/\d/.test(a);

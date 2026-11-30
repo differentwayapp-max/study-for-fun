@@ -59,7 +59,7 @@ const OUT = process.env.OUT || '';
                           && !/\d\s*[–-]\s*\d/.test((r.box + r.sheet).replace(/\d+\/\d+/g, '').replace(/\d+\.\d+/g, '')) && /מבחן ב-\d+\.\d+ · עוד \d+ ימים/.test(r.row || '') && /מוכנות/.test(r.row || '') && /כדאי להאיץ · היום פרק/.test(r.row || '')
                         : /Test readiness/.test(r.box) && /Speed up a bit/.test(r.box) && /Let's go/.test(r.box) && /\d+ days left/.test(r.box)
                           && /Today's goal: \d+%/.test(r.sheet) && /Today: chapter/.test(r.sheet) && /Until the test: \d+ more chapters/.test(r.sheet) && /Strengthen/.test(r.sheet) && /How is it counted/.test(r.sheet)
-                          && /Readiness/.test(r.row || '') && /Test \d+\.\d+ · \d+ days left/.test(r.row || '') && !/[א-ת]/.test(r.box + r.sheet + (r.row || '')) && !r.missing.length);
+                          && /Readiness/.test(r.row || '') && /Test on \d+\.\d+ · \d+ days left/.test(r.row || '') && !/[א-ת]/.test(r.box + r.sheet + (r.row || '')) && !r.missing.length);
     if (!ok) errs.push('ready ' + lang);
   }
   console.log(JSON.stringify({ errs })); await b.close(); process.exit(errs.length ? 1 : 0);

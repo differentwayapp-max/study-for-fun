@@ -5041,13 +5041,31 @@ function focusFixed(fs){ const done=new Set();
   return [...done]; }
 // the progress screen: the set's card, scrolled to (from the home card and "חדש!")
 function openFocusIn(setId){ const set=getSet(setId), kid=set&&kidOfSet(set); if(kid&&visibleKids().includes(kid)) statsKid(kid.id, setId); else go('stats'); }
-/* the kid's card at home, an adult's (a parent, a helper, a tutor – its own kids): one card, two states
-   1. "התרגול הסתיים!" – the kid's latest set that ended (done / the test passed), not one that went on to a focused set
-   2. "N מילים לחזק" – an open set with mistakes and no focused set yet; back only when there are new mistakes */
+/* the kid's card at home, an adult's (a parent, a helper, a tutor – its own kids): one card, two states, only when it fits the moment
+   1. "התרגול הסתיים!" – the kid's latest set that ended (done / the test passed), not one that went on to a focused set;
+      only with enough practice behind it (FC.finQ answers), for FC.finDays after the last game, and not once a newer set of its subject was added
+   2. "N מילים לחזק" – an open set with mistakes and no focused set yet; back only when there are new mistakes. Not at the start:
+      FC.st stations passed or FC.q answers, and FC.open words still wrong in their last try (a word fixed since doesn't count);
+      a test in FC.soon days: one station or FC.soonQ answers and one open word are enough. Not with old mistakes only (FC.stale days),
+      and not in the first FC.fresh days of a new set that is still at its start (the home leads with the new set). */
+const FC={st:2, q:25, open:3, soon:3, soonQ:10, stale:14, fresh:2, finQ:10, finDays:7};
+function focusMoment(s, F, mine){
+  const HS=history.filter(h=>h.setId===s.id&&h.mode!=='memory'), ans=HS.reduce((a,h)=>a+(+h.n||0),0), st=roundsDone(s);
+  const W=wordStats(s,HS), open=W.filter(x=>x.bad&&x.seq.length&&!x.seq[x.seq.length-1][1]).length;
+  const lastBad=Math.max(0,...W.map(x=>x.last)), dl=s.examDate?daysLeft(s.examDate):null, soon=dl!=null&&dl>=0&&dl<=FC.soon;
+  if(!F.items.length||!lastBad||Date.now()-lastBad>FC.stale*864e5) return null;
+  if(soon){ if(!open||(st<1&&ans<FC.soonQ)) return null; }
+  else if(open<FC.open||(st<Math.min(FC.st,roundsTotal(s))&&ans<FC.q)) return null;
+  const fresh=mine.some(x=>x!==s&&!x.reinf&&!setDone(x)&&Date.now()-(+x.created||0)<FC.fresh*864e5&&(+x.created||0)>lastBad&&roundsDone(x)<FC.st);
+  if(fresh&&!soon) return null;
+  return {soon, dl};
+}
 function focusCardFor(me){
   if(!me||window.SFF_KID_DEVICE||isClassMode()) return '';
   const mine=sets.filter(s=>!s.demo&&kidOfSet(s)===me), last=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
-  const fin=mine.filter(s=>['done','exam'].includes(setDone(s))&&!s.finSeen&&last(s)>0).sort((a,b)=>last(b)-last(a))[0];
+  const sub=s=>String(s.subject).replace(/^🎯\s*/,'').trim(), ansN=s=>history.filter(h=>h.setId===s.id&&h.mode!=='memory').reduce((a,h)=>a+(+h.n||0),0);
+  const fin=mine.filter(s=>['done','exam'].includes(setDone(s))&&!s.finSeen&&last(s)>0&&Date.now()-last(s)<FC.finDays*864e5&&ansN(s)>=FC.finQ
+    &&!mine.some(x=>x!==s&&!x.reinf&&sub(x)===sub(s)&&(+x.created||0)>last(s))).sort((a,b)=>last(b)-last(a))[0];
   const name=esc(kidName(me));
   if(fin){ const F=focusOf(fin), why=setDone(fin), subj=esc(String(fin.subject).replace(/^🎯\s*/,'')), top=F.topics.slice(0,2);
     const has=F.items.length||F.topics.length;
@@ -5063,11 +5081,12 @@ function focusCardFor(me){
         <button class="linkbtn" onclick="focusLater('${esc(fin.id)}','fin')">אחר כך</button></div></div>`; }
   // 2. an open set with mistakes, no focused set yet – the subject with the most to strengthen
   const open=mine.filter(s=>!setDone(s)&&!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>x.F.items.length)
-    .filter(x=>!(x.s.focusSeen&&x.F.items.length<=(+x.s.focusSeen.n||0))).sort((a,b)=>b.F.items.length-a.F.items.length);
+    .filter(x=>!(x.s.focusSeen&&x.F.items.length<=(+x.s.focusSeen.n||0))).map(x=>({...x,M:focusMoment(x.s,x.F,mine)})).filter(x=>x.M)
+    .sort((a,b)=>(b.M.soon-a.M.soon)||(b.F.items.length-a.F.items.length));
   if(!open.length) return '';
-  const {s,F}=open[0], subj=esc(String(s.subject).replace(/^🎯\s*/,'')), more=mine.filter(x=>x!==s&&!x.reinf&&!setDone(x)&&x.subject!==s.subject).map(x=>({x,F:focusOf(x)})).filter(y=>y.F.topics.length||y.F.items.length)[0];
+  const {s,F,M}=open[0], subj=esc(String(s.subject).replace(/^🎯\s*/,'')), more=mine.filter(x=>x!==s&&!x.reinf&&!setDone(x)&&x.subject!==s.subject).map(x=>({x,F:focusOf(x)})).filter(y=>y.F.topics.length||y.F.items.length)[0];
   return `<div class="card fcard f2" data-set="${esc(s.id)}"><div class="fhead2"><span class="ftgt">${IC.sv('#1B2A4A',22,IC.target,2.2)}</span><div><b>${fT(`${F.items.length} ${focusUnit(s,F.items.length)} לחזק · ${String(s.subject).replace(/^🎯\s*/,'')}`)}</b>
-      <div class="fsub">${fT(`מהטעויות של ${kidName(me)}`, kidName(me))}</div></div></div>
+      <div class="fsub">${M.soon?fT(`${M.dl===0?'המבחן היום':M.dl===1?'המבחן מחר':`המבחן בעוד ${M.dl} ימים`} · מהטעויות של ${kidName(me)}`, kidName(me)):fT(`מהטעויות של ${kidName(me)}`, kidName(me))}</div></div></div>
     <div class="fwords" dir="ltr" translate="no">${F.items.slice(0,4).map(x=>`<span>${esc(x.label)}</span>`).join('')}</div>
     ${focusBtn(s,F,{label:fT(`תרגול ממוקד ל${kidName(me)}`, kidName(me)), line:fT(`מוכן מיד · בחינם · מופיע ל${kidName(me)} ראשון`, kidName(me))})}
     ${more?`<button class="linkbtn fmore" onclick="openFocusIn('${esc(more.x.id)}')">${(()=>{ const n=more.F.topics.length||more.F.items.length, sub=String(more.x.subject).replace(/^🎯\s*/,''); return fT(n===1?`ועוד נושא אחד לחזק ב${sub} ›`:`ועוד ${n} נושאים לחזק ב${sub} ›`); })()}</button>`:''}

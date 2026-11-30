@@ -45,7 +45,7 @@ python3 tools/serve.py 8765 &      # like the hosting: /teach (and any address w
 firebase emulators:exec --only firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_family.js"
 ```
 Tests that call Cloud Functions need `--only functions,firestore,auth` (e2e_quota, e2e_users, e2e_security, e2e_bank, e2e_build – a whole server build with the fake AI: retried step, "▶ continue", the phone closed mid-build; the Cloud Tasks emulator starts with functions). Run each such test in its own emulator session (accounts add up).
-Kid links are per kid (`kidTokens.<kid>` in the family doc, made by `__sffFamily.kidLink(kid)`); a kid device writes only its own kid's progress. A kid's phone can be disconnected: ☰ → "לנתק את הטלפון הזה" (`kidPhoneLeave`: an adult's sum, like "חזרה למצב הורה" → sign out (`__sffSignOut`), `wipeLocal`, back to `/`; the family and the kid's progress stay; also with kid-rest.js). Test: `e2e_kid_leave.js` (firestore,auth). Local-only tests: `node tools/tests/local_*.js`.
+Kid links are per kid (`kidTokens.<kid>` in the family doc, made by `__sffFamily.kidLink(kid)`); a kid device writes only its own kid's progress. Local-only tests: `node tools/tests/local_*.js`.
 Full screen walk (Hebrew + English, phone width): `OUT=/tmp/qa node tools/tests/qa_screens.js` inside the emulators (with functions).
 Test hooks: `window.SFF_REST_EMU` (emulator addresses) and `window.SFF_TEST_GOOGLE` (fake Google account) – set them with `addInitScript`.
 

@@ -3,7 +3,7 @@
 // 2. a parent who already knows the app: "חדש! תרגול ממוקד" once, with the kid's real mistakes – then never again;
 // 3. the kid's card at home (an adult's): a set that ended with mistakes → "התרגול הסתיים!" with the right words; the one button
 //    makes a focused set at once (no build used), the card goes and the focused set is first; "תוקנו ✓" after a right answer;
-// 4. an open set with mistakes → "N מילים לחזק"; "אחר כך" stays after a reload, and comes back with a new mistake;
+// 4. an open set with mistakes → "N מילים לחזק" (not at its start – local_focus_moment.js has every case); "אחר כך" stays after a reload, and comes back with a new mistake;
 // 5. the test passed → "המבחן עבר!"; no mistakes → "🌟 הכול יושב!";
 // 6. nothing of this on a kid's phone or in a teacher's group; "סט חיזוק" nowhere (Hebrew / English).
 // Screenshots (OUT): the opening screen, the focus screen, "חדש!", the card's two states – Hebrew + English, 360.
@@ -85,15 +85,17 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   const fx = await p.evaluate(() => (document.querySelector('#subCar .hero.focusc .ffixed') || {}).textContent || '');
   ok(new RegExp('תוקנו:.*' + fixedW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '.*✓').test(fx), 'the focused set shows "' + fx + '"');
 
-  console.log('5. an open set with mistakes: "N מילים לחזק"');
+  console.log('5. an open set with mistakes: "N מילים לחזק" – not at its start (one station), from the second station');
+  C = await card(p); ok(!C, 'one station played (3 mistakes): no card yet – the start of a set');
+  wrongB.push(...await play(p, ids.B, 'k1', 1 < ids.chB ? 1 : 0, 2, 7000e3)); await p.evaluate(() => renderKidSets()); await p.waitForTimeout(300);   // the second station
   C = await card(p);
-  const nB = new Set(wrongB.map(w => w.toLowerCase())).size;   // words, not questions: two questions may share an answer
+  const nB = await p.evaluate(id => focusOf(getSet(id)).items.length, ids.B);   // words, not questions: two questions may share an answer
   ok(C && /f2/.test(C.cls) && new RegExp(nB + ' (מילים|שאלות|מילה|שאלה) לחזק').test(C.text) && /אנגלית ב/.test(C.text) && C.words.every(w => wrongB.includes(w)) && /מוכן מיד · בחינם · מופיע ל/.test(C.text), 'state 2: ' + (C && C.text.slice(0, 90)));
   await p.screenshot({ path: `${OUT}/f_card2_he.png`, fullPage: true });
   await p.click('#focusCard .fcard .linkbtn:last-of-type'); await p.waitForTimeout(1800);
   p = await parent(c1, { wait: 3000 }); await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(800);
   ok(!(await card(p)), '"אחר כך": not back after a reload (kept on the set – synced for every adult)');
-  const more = await play(p, ids.B, 'k1', 1 < ids.chB ? 1 : 0, 2); await p.waitForTimeout(800); await p.evaluate(() => renderKidSets());
+  const more = await play(p, ids.B, 'k1', 2 < ids.chB ? 2 : 0, 2); await p.waitForTimeout(800); await p.evaluate(() => renderKidSets());
   const nB2 = await p.evaluate(id => focusOf(getSet(id)).items.length, ids.B);
   C = await card(p); ok(C && /f2/.test(C.cls) && nB2 > nB && new RegExp(nB2 + ' (מילים|שאלות) לחזק').test(C.text), 'a new mistake brings it back: ' + (C && C.text.slice(0, 40)));
 

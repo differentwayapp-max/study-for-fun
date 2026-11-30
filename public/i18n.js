@@ -316,6 +316,11 @@
     'לאיזה תלמיד/ה?': 'Which student?', 'כללי': 'General', 'חזרה על העובדות המרכזיות': 'Key facts review', 'מאז השיעור הקודם': 'Since the last lesson'
   });
   Object.keys(GR).forEach(g => { T[g] = 'Grade ' + GR[g]; });
+
+  // "העולם שלי" – the kid's world on the road map
+  Object.assign(T, { 'העולם שלי': 'My world', 'בחרו את העולם שלכם': 'Choose your world', 'המסלול שלכם ייראה ככה. תמיד אפשר להחליף.': 'Your road will look like this. You can always change it.',
+    'יוצאים לדרך!': "Let's go!", 'אחר כך': 'Later', 'פתחת את היעד!': 'You reached the goal!', 'היעד': 'The goal',
+    'דרקונים וטירות': 'Dragons & castles', 'נסיכות וארמונות': 'Princesses & palaces', 'חלל': 'Space', 'פיראטים ואוצר': 'Pirates & treasure', 'מתחת לים': 'Under the sea', 'דינוזאורים': 'Dinosaurs' });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [
@@ -411,6 +416,7 @@
     [/^(.+) סיים\/ה את (.+) עם (\d+)% הצלחה$/, (m, n, x, v) => `${n} finished ${tr(x)} with ${v}% success`],
     [/^כדאי לעקוב אחרי מה שעוד לא יושב ולבנות תרגול ממוקד – בדיוק לפי הקצב של (.+)\.$/, (m, n) => `It's worth following what isn't solid yet and building focused practice – right at ${n}'s pace.`],
     [/^(\d+) (מילים|מילה|שאלות|שאלה) לחזק · (.+)$/, (m, n, u, x) => `${n} ${/מיל/.test(u) ? (n === '1' ? 'word' : 'words') : (n === '1' ? 'question' : 'questions')} to strengthen · ${tr(x)}`],
+    [/^(המבחן היום|המבחן מחר|המבחן בעוד (\d+) ימים) · מהטעויות של (.+)$/, (m, w, d, n) => `${d ? `The test is in ${d} days` : /מחר/.test(w) ? 'The test is tomorrow' : 'The test is today'} · from ${n}'s mistakes`],
     [/^מהטעויות של (.+)$/, (m, n) => `From ${n}'s mistakes`], [/^מוכן מיד · בחינם · מופיע ל(.+) ראשון$/, (m, n) => `Ready at once · free · comes first for ${n}`],
     [/^ועוד (\d+) נושאים לחזק ב(.+) ›$/, (m, n, x) => `and ${n} more topics to strengthen in ${tr(x)} ›`], [/^ועוד נושא אחד לחזק ב(.+) ›$/, (m, x) => `and one more topic to strengthen in ${tr(x)} ›`],
     [/^(.+) טעה\/תה ב-(.+)$/, (m, n, w) => `${n} got ${w} wrong`],

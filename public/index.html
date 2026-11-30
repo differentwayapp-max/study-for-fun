@@ -5565,9 +5565,9 @@ async function cloudInit(){
   DB.doc('fam/kids').onSnapshot(snap=>{
     CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
     const remote=snap.exists?(snap.data().list||[]):[];
-    if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
+    if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
-    else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??null}; }); }
+    else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
     saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
@@ -5586,10 +5586,12 @@ async function cloudInit(){
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
   if(!window.SFF_KID_DEVICE) watchBuilds();
 }
+const PROG_WORLD={};
 function progDocs(docs){
     let changed=false; window.__progGot=true;
     docs.forEach(d=>{ const p=d.data(); const k=kidById(d.id);
       (Array.isArray(p.history)?p.history:[]).map(cleanHist).filter(Boolean).forEach(h=>{ if(!history.some(x=>x.at===h.at&&x.setId===h.setId)){ history.push(h); changed=true; } });
+      if(p.profile && p.profile.world!==undefined) PROG_WORLD[d.id]=cleanWorld(p.profile.world);   // kept for a kids list that comes later (kid-rest.js: no order)
       if(k && p.profile && p.profile.world!==undefined && (k.world||null)!==cleanWorld(p.profile.world)){ k.world=cleanWorld(p.profile.world); changed=true; }   // the kid's world – every adult and the kid's own phones
       if(k && IS_OWNER && p.profile){ const nick=cleanNick(p.profile.nick), ava=cleanAvatar(p.profile.avatar);
         if(p.profile.nick!==undefined&&k.nick!==nick){k.nick=nick;changed=true;} if(ava&&JSON.stringify(k.avatar)!==JSON.stringify(ava)){k.avatar=ava;changed=true;}
@@ -6885,7 +6887,7 @@ function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$
 function classKidCloud(me){
   DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
     const remote=snap.exists?(snap.data().list||[]):[];
-    kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??null}; });
+    kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; });
     saveKidsLocal(); applyLock(); rerender(); },e=>{ const m='kid: '+(e&&(e.code||e.message)); deniedErr(e)?kidPhoneGone(m):showCloudErr(m); });
   // its own sets, and the group's assignments for all or for this student – each asked exactly as firestore.rules allow it
   const parts={}, merge=()=>{ const old=sets, byId=new Map(); Object.values(parts).flat().forEach(r=>byId.set(r.id,r));

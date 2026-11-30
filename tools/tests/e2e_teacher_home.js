@@ -20,7 +20,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
   const errs = [];
   const GOOGLE = { sub: 'teacherH', email: 'teacherh@t.local', email_verified: true, name: 'דנה לוי' };
   const ctx = async (o = {}) => { const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 780 }, deviceScaleFactor: o.dpr || 1 });
-    await c.addInitScript(([g, l]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', l); }, [o.google || GOOGLE, o.lang || 'he']); return c; };
+    await c.addInitScript(([g, l]) => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', l); }, [o.google || GOOGLE, o.lang || 'he']); return c; };
   const home = async p => { await p.evaluate(() => { go('kids'); }); await p.waitForTimeout(500); };
   // a group's data, written as the server would (the emulator's owner): students, consents, games, an assignment
   const seed = async (p, cid, plan, asg) => {
@@ -121,7 +121,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
     const n = nextLesson({ slots: [{ d: d.getDay(), t }] }, now); return Math.round((n - now) / 3600e3); });
   ok(roll === 167, 'a lesson an hour ago → the next one in a week (167 hours): ' + roll);
   const wk = await T.evaluate(() => [...document.querySelectorAll('.thday')].map(d => d.innerText.replace(/\s+/g, ' ')));
-  ok(wk.length === 5 && wk.some(x => /ליאור/.test(x)) , 'my week: 5 days with the lessons – ' + wk.join(' | '));
+  ok(wk.length === 5 && (new Date().getDay() >= 5 || wk.some(x => /ליאור/.test(x))), 'my week: 5 days (Sun–Thu) with the lessons (ליאור\'s is today – not on the list on Friday / Saturday) – ' + wk.join(' | '));
   const kc = await T.evaluate(() => [...document.querySelectorAll('.thkid')].map(x => x.innerText.replace(/\s+/g, ' ')));
   ok(kc.length === 3 && kc.some(x => /עמית/.test(x) && /לא תרגל/.test(x)), 'the students\' cards: 3, "לא תרגל/ה" for one who never played');
   await T.screenshot({ path: `${OUT}/th_private_he360.png`, fullPage: true });

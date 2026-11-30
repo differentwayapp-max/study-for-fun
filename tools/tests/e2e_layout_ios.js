@@ -42,7 +42,7 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const errs = [];
   const ctx = async g => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-    await c.addInitScript(([E, g]) => { window.SFF_REST_EMU = E; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); }, [EMU, g]); return c; };
+    await c.addInitScript(([E, g]) => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = E; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); }, [EMU, g]); return c; };
   const shot = async (p, name) => { if (process.env.OUT) await p.screenshot({ path: `${OUT}/layout_${name}.png` }); };
 
   console.log('1. a family: 4 kids, one with 1 practice set, one with 5');
@@ -89,8 +89,8 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
     // the map's readiness header leaves at least two rows of the map on the screen (no scrolling)
     await p.evaluate(id => openRoad(id), ids.five[0]); await p.waitForTimeout(500);
     const M = await p.evaluate(() => { window.scrollTo(0, 0); const sv = document.querySelector('#rdMap svg'), r = sv.getBoundingClientRect(), k = r.width / 390, nav = document.getElementById('bNav').getBoundingClientRect();
-      const bottom = nav.height && nav.top < innerHeight ? nav.top : innerHeight; return { row2: Math.round(r.top + (228 + 12) * k), bottom: Math.round(bottom), meter: !!document.querySelector('#rdHdr .rmbar'), go: !!document.querySelector('#rdHdr .rmgo') }; });
-    if (!M.meter || !M.go || (h <= 548 && mode === 'safari' && M.row2 > M.bottom)) fails.map.push(`${tag}: the 2nd row ends at ${M.row2}, the screen at ${M.bottom}${M.meter ? '' : ' (no meter)'}${M.go ? '' : ' (no today button)'}`);
+      const bottom = nav.height && nav.top < innerHeight ? nav.top : innerHeight; return { row2: Math.round(r.top + (228 + 12) * k), bottom: Math.round(bottom), meter: !!document.querySelector('#rdHdr .rmring'), go: !!document.querySelector('#rdHdr .rmgo2'), hdrH: Math.round(document.getElementById('rdHdr').getBoundingClientRect().height) }; });
+    if (!M.meter || !M.go || M.hdrH > 96 || M.row2 > M.bottom) fails.map.push(`${tag}: header ${M.hdrH}px, the 2nd row ends at ${M.row2}, the screen at ${M.bottom}${M.meter ? '' : ' (no meter)'}${M.go ? '' : ' (no today button)'}`);
     if (w === 375 && h === 548 && mode === 'safari') await shot(p, `map_${w}x${h}_safari`);
     await p.evaluate(() => { document.body.classList.remove('kidside'); go('kids'); });
   }

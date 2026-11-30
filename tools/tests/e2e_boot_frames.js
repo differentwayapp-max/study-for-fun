@@ -74,6 +74,16 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const kc = await b.newContext({ viewport: { width: 360, height: 740 } }); kc.on('page', p => slow(p).catch(() => {}));
   await kc.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
   const K = await kc.newPage(); const s9 = await record(K, kl.url, 'kid_link_first_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo) && !document.getElementById('intro'), async p => { await p.evaluate(() => document.querySelector('#intro .iskip')?.click()); });
+  // once the practice is up, "searching…" never comes back (a render queued while the carousel was busy came back over it – 30.11)
+  const back = await K.evaluate(async () => { let seen = false; const t0 = Date.now(); while (Date.now() - t0 < 2500) { if (/מחפשים את התרגולים/.test($('subCar').innerText)) seen = true; await new Promise(r => setTimeout(r, 40)); } return seen; });
+  ok(!back, 'kid_link_first_open: the practice stays – "searching…" never comes back after it');
+  const race = await K.evaluate(async () => { const id = 'subCar', keep = $(id).innerHTML;
+    CAR_BUSY[id] = Date.now(); renderCar(id, ['<div id="carOld">old</div>']);            // busy: queued
+    CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);                     // drawn now
+    await new Promise(r => setTimeout(r, 1000)); const r1 = !!$('carNew') && !$('carOld');
+    CAR_BUSY[id] = Date.now(); renderCar(id, ['<div id="carOld">old</div>']); CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);   // the same as on the screen
+    await new Promise(r => setTimeout(r, 1000)); const r2 = !!$('carNew') && !$('carOld'); renderKidSets(); return r1 && r2; });
+  ok(race, 'renderCar: a render queued while busy never comes back over a newer one');
   const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
   // a fresh sign-in at the teachers' app (a new phone)
   const nc = await ctx('bootT', 'דנה לוי'), N = await nc.newPage();
@@ -85,6 +95,10 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const fc = await ctx('bootP', 'טליה', true), F = await fc.newPage();
   const s6 = await record(F, APP, 'parent_signin_intro', () => !!document.getElementById('intro'), async p => { if (await p.$('#fbLogin #fbGo')) await p.click('#fbLogin #fbGo'); });
   await F.waitForSelector('#intro', { timeout: 15000 }).catch(() => {});
+  await F.evaluate(() => document.querySelector('#intro .iskip')?.click()); await F.waitForTimeout(6000);
+  ok(!(await F.$('#focusNew')), 'after the parent\'s explanation screens: no "חדש! תרגול ממוקד" (the screens showed it)');
+  const F2 = await fc.newPage(); await F2.goto(APP); await F2.waitForFunction(() => window.SFF_ROLE, null, { timeout: 30000 }); await F2.waitForTimeout(6000);
+  ok(!(await F2.$('#focusNew')), '…nor when the app opens again');
   const bad = (seen, okRe) => seen.filter(x => !okRe.test(x.replace(/^\s*\d+ ms\s+/, '')));
   // a teacher signing in with the explanation screens on (as on a real phone – the owner's report 28.11: stuck on a cover, then a half-made app)
   const tn = await ctx('bootNewT', 'רונית', true), TN = await tn.newPage(); TN.on('pageerror', e => console.log('    page error:', e.message));

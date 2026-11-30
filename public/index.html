@@ -776,7 +776,7 @@ body.ingame #gSheet.show{position:fixed;left:10px;right:10px;bottom:calc(10px + 
 .kidhero .who h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cartab{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .cardots.tabsmode{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-inline:14px;scroll-padding-inline:14px}
-.nokid{display:flex;align-items:center;gap:12px;padding:12px 16px}.nokid>div{flex:1;min-width:0}.nokid b{display:block}
+.kwait .btn{margin:0 auto}
 button.wchip{font:inherit;cursor:pointer}
 .popmenu .wfq,.popmenu .wfa{display:block;unicode-bidi:plaintext}.popmenu .wfa{color:var(--ok);font-weight:600;margin-top:4px}
 #vMe h3 .hint::after{content:""}
@@ -3461,9 +3461,12 @@ const CAR_POS={};   // the card each carousel was on, kept while its screen is h
 const CAR_BUSY={}, CAR_PEND={};
 function renderCar(id, slides, labels){
   const el0=$(id), sig=slides.join('\u0001')+'\u0002'+(labels||[]).join('\u0001');
-  if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null) return;
+  if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null){ clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id]; return; }   /* already on the screen: an older one waiting is dropped */
   if(CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700) && el0.children.length){
     CAR_PEND[id]=[slides,labels]; clearTimeout(CAR_PEND[id+'t']); CAR_PEND[id+'t']=setTimeout(()=>{ const a=CAR_PEND[id]; delete CAR_PEND[id]; CAR_BUSY[id]=0; if(a) renderCar(id,a[0],a[1]); },750); return; }
+  /* drawn now: a render still waiting from before is older – never let it come back over this one (a kid's phone showed its
+     practice, then "searching…" again for a second, then the practice – the owner's report 30.11: "strange jumps") */
+  clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id];
   el0.dataset.sig=sig;
   el0.ontouchstart=()=>{ CAR_BUSY[id]=Infinity; }; el0.ontouchend=el0.ontouchcancel=()=>{ CAR_BUSY[id]=Date.now(); };
   const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0); delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
@@ -3767,8 +3770,9 @@ function renderKidSets(){
   if(!mine.length && locked()){
     const T0=window.__sffWaitT0||(window.__sffWaitT0=Date.now()), early=Date.now()-T0<12000;
     const ver=document.querySelector('meta[name=sff-ver]')?.content||'', waiting=!window.__sffCloudErr && (!window.__sffDone || (!window.__setsFresh && early));   // a new phone: not "no practice" before the server answered
+    if(waiting) $('meBar').classList.add('hidden');   /* the name comes with the practice – not a moment before it, pushing the card down */
     if(waiting && !window.__sffWaitTick){ window.__sffWaitTick=setTimeout(()=>{ window.__sffWaitTick=0; rerender(); },12500); }
-    renderCar('subCar',[`<div class="card herocard center nokid">
+    renderCar('subCar',[`<div class="card herocard center kwait">
       <div style="font-size:3.4em">${waiting?'⏳':'📭'}</div>
       <h2 style="margin:6px 0">${waiting?'מחפשים את התרגולים שלך…':'עוד אין כאן תרגול'}</h2>
       <p class="sub" style="margin:0 0 12px">${waiting?'רגע אחד':(me?`ההורה עוד לא הוסיף/ה תרגול ל${esc(kidName(me))}`:'הטלפון עוד לא מחובר לילד/ה – פתחו את הלינק מההורה')}</p>
@@ -6020,6 +6024,9 @@ function introEnd(){ $('intro')?.remove(); setTimeout(toastFlush,250);
     if(f==='introTutor') window.SFF_INTRO_TUTOR=true; else window.SFF_INTRO_TEACHER=true;
     try{ localStorage.setItem(f==='introTutor'?'sff_intro_tutor':'sff_intro_teacher','1'); }catch(e){} window.__sffIntroField&&window.__sffIntroField(f); r&&r(); return; }
   if(IN.kid){ try{ localStorage.setItem('sff_kid_intro','1'); }catch(e){} return; }
+  /* the parent's series shows focused practice (main) – "חדש! תרגול ממוקד" never comes after it (it popped up right after the
+     intro and on the next open – the owner's report 30.11: "screens that are not wanted") */
+  if((IN.list||[]).includes('main')) focusNewSeen();
   try{ localStorage.setItem('sff_intro_done','1'); }catch(e){} window.__sffOnbDone&&window.__sffOnbDone(); }
 
 // right after the sign-in screen: a plain cover (no flash of the app), until the account says whether the intro comes

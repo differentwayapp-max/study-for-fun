@@ -293,6 +293,7 @@
   Object.assign(T, { 'העולם שלי': 'My world', 'בחרו את העולם שלכם': 'Choose your world', 'המסלול שלכם ייראה ככה. תמיד אפשר להחליף.': 'Your road will look like this. You can always change it.',
     'יוצאים לדרך!': "Let's go!", 'אחר כך': 'Later', 'פתחת את היעד!': 'You reached the goal!', 'היעד': 'The goal',
     'דרקונים וטירות': 'Dragons & castles', 'נסיכות וארמונות': 'Princesses & palaces', 'חלל': 'Space', 'פיראטים ואוצר': 'Pirates & treasure', 'מתחת לים': 'Under the sea', 'דינוזאורים': 'Dinosaurs' });
+  Object.assign(T, { 'לנתק את הטלפון הזה': 'Disconnect this phone', 'לנתק': 'Disconnect', 'הטלפון יתנתק מהתרגול של הילד/ה. ההתקדמות נשמרת, ואפשר להתחבר שוב עם הקישור.': "This phone will be disconnected from the kid's practice. Progress is kept, and the link can connect it again." });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [

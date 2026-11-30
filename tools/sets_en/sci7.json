@@ -2618,10 +2618,10 @@
    "x": "Equal amounts – the temperature is halfway: (20 + 60) ÷ 2 = 40"
   },
   {
-   "he": "מחממים מים בסיר. מה המים מקבלים מהלהבה?",
+   "he": "מחממים מים בסיר. מה מהבאים המים מקבלים מהלהבה?",
    "a": "חום",
-   "h": "5860b1e1",
-   "q": "Water in a pot sits on a flame. What does the water get from it?",
+   "h": "16668e40",
+   "q": "Water in a pot sits on a flame. Which of these does the water get from it?",
    "o": [
     "Heat",
     "Temperature",
@@ -3507,14 +3507,14 @@
   },
   {
    "he": "רקמה בנויה מ…",
-   "a": "תאים",
-   "h": "64b085c0",
+   "a": "תאים רבים",
+   "h": "13eb30fc",
    "q": "A tissue is made of…",
    "o": [
-    "Cells",
-    "Organs",
-    "Systems",
-    "Organisms"
+    "Many cells",
+    "Many organs",
+    "Many systems",
+    "Many organisms"
    ],
    "x": "A tissue is a group of similar cells"
   },

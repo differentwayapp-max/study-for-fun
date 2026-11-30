@@ -16,9 +16,11 @@ const { chromium } = require('playwright');
       kids.push({ id: 'k1', name: 'נועה', grade: 4 }); activeKid = 'k1';
       const cat = (await (await fetch('/share/catalog.json')).json()).sets.filter(x => !ids || ids.includes(x.id));
       // the shape of an answer – the same rule as the app's ansShape (kept here too, so the measure runs on any version)
-      const SH = a => { a = String(a).replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); if (!/\d/.test(a)) return 'w';
+      const SH0 = a => { a = String(a).replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); if (!/\d/.test(a)) return 'w';
         return a.replace(/\d+(?:[.,]\d+)*/g, '#').toLowerCase().split(' ').map(w => /^[\u05D0-\u05EA"״׳']{3,}$/.test(w) ? w.replace(/(ים|ות|ה)$/, '') : /^[a-z]{4,}$/.test(w) ? w.replace(/s$/, '') : w).join(' '); };
-      const out = { shapeOk: 0, shapeBad: {}, A: 0, B: 0, rounds: 0, chapters: 0, two: {}, short: [], wrong: [], dup: [], shared: 0 };
+      const SH = typeof ansShape === 'function' ? ansShape : SH0;
+      const isL = a => typeof ansShape === 'function' ? ansShape(a) === 'L' : /^\p{L}$/u.test(String(a).replace(/[\u0591-\u05C7\u2066-\u2069]/g, '').trim());   // a single letter (with niqqud / capital) – the app's own shape
+      const out = { lone: [], shapeOk: 0, shapeBad: {}, A: 0, B: 0, rounds: 0, chapters: 0, two: {}, short: [], wrong: [], dup: [], shared: 0 };
       for (const e of cat) { let s; try { s = applyImport(await loadShare(e.id), kidById('k1')).set; } catch (x) { continue; }
         const C = getChapters(s);
         for (let ch = 0; ch < C.length; ch++) {
@@ -31,6 +33,11 @@ const { chromium } = require('playwright');
             if (real < 4) out.short.push(`${e.id} ch${ch + 1} r${r + 1}: ${real} answers («${qv(M.slice[0]).question.slice(0, 30)}»)`);
             { const tr = M.tray.filter(t => !t.empty).map(t => SH(t.a)), bad = M.slice.find(q => tr.filter(x => x === SH(qv(q).options[q.answer])).length < 2);
               if (!bad) out.shapeOk++; else { const k = e.id; (out.shapeBad[k] = out.shapeBad[k] || { n: 0, ex: '' }).n++; if (!out.shapeBad[k].ex) out.shapeBad[k].ex = `ch${ch + 1}: «${qv(bad).question.slice(0, 40)}» → ${M.tray.map(t => t.a || '–').join(' | ')}`; } }
+            { // a distractor that stands out: a word among letters / a letter among words, when the round's sources had one in the right form
+              const qL = M.slice.map(q => isL(qv(q).options[q.answer])), keys = new Set(M.slice.map(ansKey)), inTray = new Set(M.tray.map(t => t.a && strKey(t.a)));
+              const src = [...M.slice.flatMap(q => qv(q).options.filter((o, k) => k !== q.answer)), ...G.mchq.filter(q => q && q.lvl !== 2 && !M.slice.includes(q)).map(q => qv(q).options[q.answer])]
+                .filter(d => !keys.has(strKey(d)) && !inTray.has(strKey(d)));
+              for (const d of M.d) { const dl = isL(d); if (qL.every(x => x !== dl) && src.some(x => isL(x) === !dl)) out.lone.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')} («${d}» stands out)`); } }
             const txt = M.tray.filter(t => !t.empty).map(t => strKey(t.a)); if (new Set(txt).size < txt.length) out.dup.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')}`);
             if (M.ans.length < n) out.shared++;   // a small chapter: two questions of the round share one pill
             M.d.forEach(d => M.slice.forEach(q => { if (strKey(d) === ansKey(q) || (strVal(d) && strVal(d) === ansVal(q))) out.wrong.push(`${e.id} ch${ch + 1}: "${d}" is right for «${qv(q).question.slice(0, 40)}»`); }));
@@ -44,6 +51,8 @@ const { chromium } = require('playwright');
     if (bad.length) console.log('    below: ' + bad.slice(0, 40).map(([k, v]) => `${k} ${v.n}`).join(', ') + '\n    ' + bad.slice(0, 12).map(([k, v]) => `${k} ${v.ex}`).join('\n    '));
     if (r.shapeOk / r.rounds < 0.95) fails.push(`${lang}: the shape measure ${(100 * r.shapeOk / r.rounds).toFixed(1)}% (target 95%)`);
     console.log(`  rounds where two questions share one pill (a small chapter – no swap possible): ${r.shared}`);
+    console.log(`  a letter beside a word (or a word among letters) while the chapter had one in the right form: ${r.lone.length}` + (r.lone.length ? '\n    ' + r.lone.slice(0, 10).join('\n    ') : ''));
+    r.lone.forEach(w => fails.push(`${lang}: a distractor that stands out – ${w}`));
     r.wrong.forEach(w => fails.push(`${lang}: ${w}`)); r.dup.forEach(w => fails.push(`${lang}: the same answer twice in the tray – ${w}`));
     await p.close();
   }

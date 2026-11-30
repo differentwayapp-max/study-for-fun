@@ -1704,6 +1704,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
     try { fdb = F.initializeFirestore(app, { localCache: idbOK ? F.persistentLocalCache() : F.memoryLocalCache(), experimentalAutoDetectLongPolling: true }); }   // works offline
     catch (e) { try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e2) { fdb = F.getFirestore(app); } }
     W.__sffFS = { fdb, F };                                           // wipeLocal closes it and clears its copy on this phone
+    W.__sffSignOut = () => A.signOut(auth);                           // a kid phone given back to an adult (adultSignIn)
     if (W.SFF_REST_EMU) { A.connectAuthEmulator(auth, W.SFF_REST_EMU.auth, { disableWarnings: true }); F.connectFirestoreEmulator(fdb, '127.0.0.1', 8080); }   // tests only
     const fns = getFunctions(app, W.SFF_FUNCTIONS_REGION || 'europe-west1');
     if (W.SFF_REST_EMU) { const FN = await import(base + 'firebase-functions.js'); FN.connectFunctionsEmulator(fns, '127.0.0.1', 5001); }   // tests only
@@ -5374,12 +5375,27 @@ function curKidForCatalog(){ try{ return visibleKids()[carIndex('kidCar')]?.id||
 function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
 function closeMore(){ $('moreDlg').classList.add('hidden'); const box=$('moreDlg').querySelector('.moresheet'); if(box.dataset.keep){ box.innerHTML=box.dataset.keep; delete box.dataset.keep; if(curSet&&$('rCompete')) $('rCompete').checked=!!curSet.compete; if(curSet) renderReview(curSet); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeMore(); } });
-function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&IS_OWNER)); }
+function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&(IS_OWNER||window.SFF_KID_DEVICE))); }
 async function ownerUnlock(){
   const a=6+Math.floor(Math.random()*4), b=6+Math.floor(Math.random()*4);
   const v=await askSure({ico:'🔒',title:(window.sffT?sffT('למבוגרים: כמה זה'):'למבוגרים: כמה זה')+` ${a} × ${b}?`,yes:'אישור',input:{type:'text',mode:'numeric',dir:'ltr'}}); if(v==null) return;
   if(parseInt(v,10)!==a*b){ toast('✕'); return; }
+  if(!IS_OWNER) return adultSignIn();
   lsSet('sff_unlock','1'); LOCK=null; lsSet('sff_lock',null); location.hash=''; applyLock(); go('kids'); }
+
+/* a kid's phone that an adult wants back (the kid link was opened on a parent's phone, by another adult of the family,
+   or after signing out): after the adults' sum – the kid's link is removed from this phone and the sign-in opens.
+   The kid's progress stays in the family; opening the kid's link again makes it a kid's phone again. */
+async function adultSignIn(){
+  const ok=await askSure({ico:'👩',title:window.sffT?sffT('כניסה כהורה בטלפון הזה?'):'כניסה כהורה בטלפון הזה?',
+    text:window.sffT?sffT('הקישור של הילד יוסר מהטלפון הזה (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – פותחים שוב את הקישור שלו.'):'הקישור של הילד יוסר מהטלפון הזה (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – פותחים שוב את הקישור שלו.',
+    yes:window.sffT?sffT('כניסה כהורה'):'כניסה כהורה'});
+  if(!ok) return;
+  window.__sffDeleting=true;
+  try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){}
+  await wipeLocal();
+  location.replace(location.origin+'/');
+}
 
 /* write queue: one write at a time per document */
 const QUEUE={};

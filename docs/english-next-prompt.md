@@ -32,6 +32,8 @@ Follow it, with these updates:
   `public/index.html`, `${…}` → a sample value, HTML tags removed, through `sffT()`). Some items were already done since the list was
   written (e.g. "עוד 3 ימים" → "3 days left", "הפרק הבא: פרק 4" → "Next: chapter 4"; people's names are kept – `sffNames`), and line
   numbers moved – work from the scan's result, search by the Hebrew text.
+- The match game is being rewritten in branch `origin/match-rows` (not on main as of 30.11 07:50; it brings its own English). If it is
+  merged before you start, its texts are already done – the rescan will show it; don't translate the old match game's texts twice.
 - §0 of that file (the " · " bug) is part A here – skip it.
 - **The owner's decisions (29.11):** names typed into the app (kids, students, families, groups, parents, topics a parent typed) are
   never translated; the teachers' app is "SFF Teachers" (`public/teach.webmanifest` name and short name, the page title in English

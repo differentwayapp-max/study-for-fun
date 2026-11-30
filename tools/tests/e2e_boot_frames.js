@@ -82,9 +82,20 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);                     // drawn now
     await new Promise(r => setTimeout(r, 1000)); const r1 = !!$('carNew') && !$('carOld');
     CAR_BUSY[id] = Date.now(); renderCar(id, ['<div id="carOld">old</div>']); CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);   // the same as on the screen
-    await new Promise(r => setTimeout(r, 1000)); const r2 = !!$('carNew') && !$('carOld'); renderKidSets(); return r1 && r2; });
-  ok(race, 'renderCar: a render queued while busy never comes back over a newer one');
+    await new Promise(r => setTimeout(r, 1000)); const r2 = !!$('carNew') && !$('carOld');
+    CAR_BUSY[id] = 0; renderCar(id, ['<div id="carA">a</div>']); renderCar(id, ['<div id="carB">b</div>']); const r3 = !!$('carB');   // no finger on it: the newer one at once
+    renderKidSets(); return r1 && r2 && r3; });
+  ok(race, 'renderCar: a render queued while busy never comes back over a newer one; with no finger on it, a new one shows at once');
   const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
+  // the same phone, now another kid's link (the owner's video, 30.11: the kid before showed first, the logo again, then the new kid)
+  await K.close();   /* what this phone kept is from before שולה was added (as on the owner's phone) */
+  const kl2 = await P2.evaluate(async () => { kids.push({ id: 'k2', name: 'שולה', grade: 5, color: '#7A5CFF' }); saveKids(); const id = applyImport(await loadShare('math4'), kidById('k2')).set.id; store.save();
+    for (let i = 0; i < 100 && !getSet(id)?.cloud; i++) await new Promise(r => setTimeout(r, 200));   /* in the cloud */ return window.__sffFamily.kidLink('k2'); });
+  const K3 = await kc.newPage(); { const c = await kc.newCDPSession(K3); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 2e6, uploadThroughput: 1e6 }); }   /* a phone's network: the server's answer comes late */
+  const s11 = await record(K3, kl2, 'kid_link_other_kid', () => { const m = kidById(activeKid); return window.SFF_KID_DEVICE && m && m.id === 'k2' && kidSets(m).some(x => !x.demo) && /מתמטיקה/.test(document.getElementById('subCar').innerText); });
+  const old = s11.filter(x => /נועה|אנגלית/.test(x));
+  ok(!old.length && /שולה.*מתמטיקה/.test(s11[s11.length - 1]), `kid_link_other_kid: never the kid before (נועה) – only שולה ${old.length ? '– seen: ' + old.slice(0, 3).join(' | ') : ''}`);
+  ok(await K3.evaluate(() => LOCK === 'k2' && activeKid === 'k2' && localStorage.getItem('sff_lock') === 'k2'), '…and the phone is שולה\'s now (locked to her)');
   // a fresh sign-in at the teachers' app (a new phone)
   const nc = await ctx('bootT', 'דנה לוי'), N = await nc.newPage();
   const s3 = await record(N, APP + 'teach', 'teacher_signin', () => window.SFF_ROLE && document.querySelector('.thhome'), async p => { if (await p.$('#fbLogin #fbGo')) await p.click('#fbLogin #fbGo'); });

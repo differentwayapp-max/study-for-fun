@@ -1621,6 +1621,11 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       const hk=(location.hash.match(/^#kid-([A-Za-z0-9-]+)$/)||[])[1];
       const k=hk||q.get('k')||LSx.getItem('sff_lock');
       if(f&&t&&LSx.getItem('sff_unlock')!=='1'){          // (a parent who previewed and left kid mode is not a kid device)
+        /* another kid's link on this phone (another kid, family or a new link): nothing of the kid before is shown – the owner's
+           video 30.11: a new link showed the previous kid's home, the logo again, and only then the new kid */
+        const pf=LSx.getItem('sff_fam'), pt=LSx.getItem('sff_tok'), pk=LSx.getItem('sff_lock');
+        if(q.get('f')&&q.get('t')&&(pf||pt)&&(pf!==f||pt!==t||(k&&pk&&pk!==k))){
+          ['sff_kids','sff_sets','sff_history','sff_data_fam','sff_lock'].forEach(x=>LSx.removeItem(x)); try{ sessionStorage.removeItem('sff_view'); }catch(e){} }
         LSx.setItem('sff_fam',f); LSx.setItem('sff_tok',t); if(k) LSx.setItem('sff_lock',k);
         const want=`/?f=${encodeURIComponent(f)}&t=${encodeURIComponent(t)}${k?`&k=${encodeURIComponent(k)}`:''}${k?`#kid-${k}`:''}`;
         if(location.pathname+location.search+location.hash!==want) window.history.replaceState(null,'',want);
@@ -3475,7 +3480,10 @@ function renderCar(id, slides, labels){
   dots.innerHTML=slides.map((_,i)=>labels&&labels[i]!=null?`<button class="cartab ${i?'':'on'}" onclick="carGo('${id}',${i})">${labels[i]}</button>`:`<i class="${i?'':'on'}" onclick="carGo('${id}',${i})"></i>`).join('');
   dots.classList.toggle('tabsmode',!!labels);
   dots.parentElement.classList.toggle('one',slides.length<2);
-  el.onscroll=()=>{ if(!el.offsetParent) return; if(CAR_BUSY[id]!==Infinity) CAR_BUSY[id]=Date.now(); const i=carIndex(id), n=el.children.length; CAR_POS[id]=i; [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  /* busy = a person moving it (a finger, a trackpad, the arrows / name tabs) and the glide after it – never the app's own scroll
+     here below: it once made every new drawing wait 750 ms behind the one before (an old card stayed while the data was in) */
+  el.onwheel=()=>{ CAR_BUSY[id]=Date.now(); };
+  el.onscroll=()=>{ if(!el.offsetParent) return; if(CAR_BUSY[id] && CAR_BUSY[id]!==Infinity && Date.now()-CAR_BUSY[id]<700) CAR_BUSY[id]=Date.now(); const i=carIndex(id), n=el.children.length; CAR_POS[id]=i; [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
     dots.children[i]?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     const hd=dots.parentElement; hd.querySelector('.arrow.nx')?.toggleAttribute('disabled',i>=n-1); hd.querySelector('.arrow.pv')?.toggleAttribute('disabled',i<=0); };
   const k=Math.max(0,Math.min(keep,slides.length-1)); CAR_POS[id]=k; if(k>0){ el.children[k].scrollIntoView({block:'nearest',inline:'center'}); } else el.scrollLeft=0;
@@ -3484,7 +3492,7 @@ function renderCar(id, slides, labels){
 function carIndex(id){ const el=$(id), r=el.getBoundingClientRect(), mid=r.left+r.width/2; let best=0, bd=1e9;
   [...el.children].forEach((c,i)=>{ const b=c.getBoundingClientRect(), d=Math.abs(b.left+b.width/2-mid); if(d<bd){ bd=d; best=i; } }); return best; }
 const CAR_WANT={};
-function carGo(id,i){ const el=$(id), n=el.children.length; i=Math.max(0,Math.min(n-1,i)); CAR_POS[id]=i; el.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); $(id+'Dots')?.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'}); }
+function carGo(id,i){ const el=$(id), n=el.children.length; i=Math.max(0,Math.min(n-1,i)); CAR_POS[id]=i; CAR_BUSY[id]=Date.now(); el.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); $(id+'Dots')?.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'}); }
 function carStep(id,d){ carGo(id, carIndex(id)+d); }
 
 /* ---------- visual helpers ---------- */
@@ -3758,11 +3766,13 @@ function kidKick(){
 }
 function renderKidSets(){
   renderCompCards();
-  if(!kidById(activeKid)) activeKid=kids[0]?.id||null;
+  /* a kid's phone is its own kid's only: while that kid is not in the list yet (an old copy of the family), "searching…" –
+     never the first kid of the list and its practice (the owner's video 30.11: a sibling's home first) */
+  if(locked()) activeKid=LOCK; else if(!kidById(activeKid)) activeKid=kids[0]?.id||null;
   const me=kidById(activeKid);
   $('whoami').innerHTML = kids.length>1 ? kids.map(k=>`<button class="${k.id===activeKid?'on':''}" onclick="activeKid='${k.id}';renderKidSets()">${avatarHtml(k,34)}${esc(kidName(k))}</button>`).join('') : '';
   $('meBar').classList.toggle('hidden',!me); if(me) $('meBar').innerHTML=`${avatarHtml(me,52)}<span>${esc(kidName(me))}</span><span class="pen">✎</span>`;
-  const mine = me ? kidSets(me) : sets;
+  const mine = me ? kidSets(me) : locked() ? [] : sets;
   kidAsgBar(window.SFF_KID_DEVICE&&me?me:null);
   $('focusCard').innerHTML=focusCardFor(me); fillQuotaLines();
   // a kid's phone never shows the example: it says what is happening (and how far the connection got)
@@ -6896,7 +6906,13 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
     // a new version takes over → reload once, unless a game is running (then on the next screen change)
     const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadSW||reloaded) return;
-      const go=()=>{ if(reloaded) return; reloaded=true; location.reload(); };
+      /* the page itself always comes from the network – a new service worker taking over right after the page opened (a phone
+         that kept the one before) is no reason to reload it: only when the page really is older than the site (the owner's
+         video 30.11: a kid's link opened, the home, the logo again, the home again) */
+      const go=async()=>{ if(reloaded) return;
+        try{ const mine=document.querySelector('meta[name=sff-ver]')?.content, r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});
+          if(r.ok&&mine&&(await r.json()).v===mine) return; }catch(e){}
+        if(reloaded) return; reloaded=true; location.reload(); };
       if(document.getElementById('vGame')?.classList.contains('hidden')!==false) go();
       else { const t=setInterval(()=>{ if(document.getElementById('vGame').classList.contains('hidden')){ clearInterval(t); go(); } },1000); }
     });

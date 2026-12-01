@@ -16,12 +16,12 @@
   // The staging project (Firebase console of the staging project → Project settings → Your apps → Web app).
   // Its projectId must be the one in .firebaserc ("staging") – tools/staging.sh checks it.
   var STAGING = {
-    apiKey: "FILL_ME",
+    apiKey: "AIzaSyCXHWGS9jlm8s_UoU6ltZOd0jr0MMN-hw0",
     authDomain: "study-for-fun-staging.firebaseapp.com",
     projectId: "study-for-fun-staging",
     storageBucket: "study-for-fun-staging.firebasestorage.app",
-    messagingSenderId: "FILL_ME",
-    appId: "FILL_ME"
+    messagingSenderId: "147483577641",
+    appId: "1:147483577641:web:3190495801b082dbc6bb38"
   };
   var STAGING_HOSTS = [STAGING.projectId + '.web.app', STAGING.projectId + '.firebaseapp.com'];   // + a custom domain, if one is added
   var h = location.hostname, stg = STAGING_HOSTS.indexOf(h) >= 0;

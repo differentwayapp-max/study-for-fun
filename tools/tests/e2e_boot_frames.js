@@ -87,6 +87,13 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     renderKidSets(); return r1 && r2 && r3; });
   ok(race, 'renderCar: a render queued while busy never comes back over a newer one; with no finger on it, a new one shows at once');
   const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
+  // a kid's first open with the kid's explanation screens (as on a real phone – Android, 1.12: the home, then the screens over it)
+  const ic = await b.newContext({ viewport: { width: 360, height: 740 } }); ic.on('page', p => slow(p).catch(() => {}));
+  await ic.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_ONB = 1; localStorage.setItem('sff_lang', 'he'); });
+  const KI = await ic.newPage(); const s12 = await record(KI, kl.url, 'kid_first_open_intro', () => !!document.getElementById('intro'));
+  const i12 = s12.findIndex(x => /INTRO:/.test(x)), home = s12.slice(0, i12 < 0 ? s12.length : i12).filter(x => /אנגלית|🗺️/.test(x));
+  ok(i12 >= 0 && !home.length, `kid_first_open_intro: the kid's screens come before the home – never over it ${home.length ? '– first: ' + home.slice(0, 2).join(' | ') : ''}`);
+  await ic.close();
   // the same phone, now another kid's link (the owner's video, 30.11: the kid before showed first, the logo again, then the new kid)
   await K.close();   /* what this phone kept is from before שולה was added (as on the owner's phone) */
   const kl2 = await P2.evaluate(async () => { kids.push({ id: 'k2', name: 'שולה', grade: 5, color: '#7A5CFF' }); saveKids(); const id = applyImport(await loadShare('math4'), kidById('k2')).set.id; store.save();

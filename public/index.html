@@ -5605,7 +5605,7 @@ async function cloudInit(){
   if(isClassMode()) classCloud();
   if(window.SFF_ROLE==='tutor'){ tutorCloud(); ME&&ME.id().then(watchBuilds).catch(()=>{}); return; }
   DB.doc('fam/kids').onSnapshot(snap=>{
-    CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
+    CLOUD_SEEN=true; maybeKidIntro();   /* the kid's first open: the intro before the home is drawn – not over it a moment later (Android, 1.12) */
     const remote=snap.exists?(snap.data().list||[]):[];
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
@@ -6930,7 +6930,7 @@ function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)
 function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
 function classKidCloud(me){
-  DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
+  DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; maybeKidIntro();
     const remote=snap.exists?(snap.data().list||[]):[];
     kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; });
     saveKidsLocal(); applyLock(); rerender(); },e=>{ const m='kid: '+(e&&(e.code||e.message)); deniedErr(e)?kidPhoneGone(m):showCloudErr(m); });

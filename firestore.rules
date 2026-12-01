@@ -6,7 +6,7 @@ rules_version = '2';
 //   inviteToken, name            secret inside every kid link · the family's display name
 //   /fam/kids                    the list of kids
 //   /sets/{setId}                practice sets (questions, chapters …)
-//   /progress/{kidId}            a kid's games, trophies, chosen name and picture
+//   /progress/{kidId}            a kid's games, trophies, chosen name and picture, and the per-question memory (mem)
 //   /devices/{uid}               a kid's phone/tablet (anonymous sign-in) that opened a kid link: { token, kid, at }
 //                                kidTokens.{kidId} in the family document = the secret of that kid's link
 //   /members/{uid}               another adult in the family: { role: admin | helper | tutor, name, kids[], invite }
@@ -205,7 +205,7 @@ service cloud.firestore {
         allow read: if isFull(familyId) || tutorHas(familyId, kidId)
           || (isDevice(familyId) && (!isClass(familyId) || deviceKid(familyId) == kidId));                   // a group: its own only
         allow write: if (isFull(familyId) || tutorHas(familyId, kidId) || (isDevice(familyId) && deviceKid(familyId) in [null, kidId]))
-          && request.resource.data.keys().hasOnly(['history', 'profile']);
+          && request.resource.data.keys().hasOnly(['history', 'profile', 'mem']);
         allow delete: if isAdmin(familyId);
       }
 

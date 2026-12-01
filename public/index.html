@@ -1079,6 +1079,7 @@ html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .addcard{border-style:dashed!important;box-shadow:none!important;display:flex;flex-direction:column;justify-content:flex-start}
 .addcard .addwho{display:flex;align-items:center;gap:14px}.addcard .addwho svg{width:72px;height:72px;flex:none}.addcard .addwho h2{margin:0;font-size:1.6em}
 .addcard .kfrow{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}.addcard .kfrow label{margin-top:0}
+.kfworld{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
 .car{align-items:stretch}.car>.slide>.card{height:100%;box-sizing:border-box}   /* all cards in a row are the same height */
 
 /* chapters */
@@ -3721,6 +3722,7 @@ function renderKids(){
       <div class="kfrow"><div><label for="kfName">שם</label><input id="kfName" type="text" placeholder="נועה" maxlength="20" oninput="nameLeft(this)"><small class="nameleft"></small></div>
       <div><label for="kfGrade">כיתה</label><select id="kfGrade"></select></div></div>
       <div class="swatches" id="kfColors" style="justify-content:center"></div>
+      ${KF.id?kfWorldRow(KF.id):''}
       <div class="actions" style="justify-content:center;flex-wrap:wrap"><button class="btn big" onclick="saveKid()" id="kfSave">שמירה</button><button class="btn ghost ${KF.id?'':'hidden'}" id="kfCancel" onclick="resetKidForm()">ביטול</button>${KF.id?`<button class="btn ghost" onclick="delKid('${KF.id}')">${delArm===KF.id?'למחוק?':'🗑'}</button>`:''}</div>
       ${KF.id?`<div class="center"><button class="btn ${resetArm===KF.id?'sun':'ghost'} small" onclick="resetKid('${KF.id}')">${resetArm===KF.id?'↺ לאפס את כל ההתקדמות?':'↺ איפוס התקדמות'}</button></div>`:''}
       <div class="hint center" id="kfMsg"></div></div>`);
@@ -3735,6 +3737,9 @@ function renderKids(){
   $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join('');
 }
 function keepForm(){}
+// the kid's settings (the parent's edit form): the road map's world – the same picker as the map's "🎨 העולם שלי"
+function kfWorldRow(id){ const w=WORLDS[cleanWorld((kidById(id)||{}).world)];
+  return `<div class="kfworld"><span class="hint">עיצוב המסלול</span><button class="btn ghost small" id="kfWorld" onclick="openWorlds('${id}')">${w?`<span aria-hidden="true">${w.card[0][0]}</span> <span>${esc(w.name)}</span>`:'<span aria-hidden="true">🎨</span> <span>לבחור עולם</span>'}</button></div>`; }
 // names are up to 20 characters: from 15 on, say how many are left (instead of cutting without a word)
 function nameLeft(el){ const m=el.maxLength||20, n=el.value.length, t=el.parentElement&&el.parentElement.querySelector('.nameleft'); if(!t) return;
   t.textContent = n>=m ? `עד ${m} תווים` : n>=m-5 ? `נשארו ${m-n} תווים` : ''; }
@@ -4076,8 +4081,8 @@ function renderWorlds(){ const g=$('wGrid'); if(!g||!WP) return;
   g.innerHTML=Object.values(WORLDS).map(w=>`<button class="wc ${w.id===WP.pick?'on':''}" data-w="${w.id}" aria-pressed="${w.id===WP.pick}" onclick="WP.pick='${w.id}';renderWorlds()">
     <span class="wsc" style="background:linear-gradient(${w.bg[0]},${w.bg[1]})" aria-hidden="true">${w.card.map(([e,x,y,z])=>`<i style="inset-inline-start:${x}%;top:${y}%;font-size:${z}px">${e}</i>`).join('')}</span><b>${esc(w.name)}</b></button>`).join(''); }
 function closeWorlds(fromBack){ const el=$('wPick'); if(WP) lsSet('sff_wseen_'+WP.kid,'1'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('wp'); }   // "אחר כך": not asked again on this phone
-function worldGo(){ if(!WP) return; const k=kidById(WP.kid); if(k){ k.world=cleanWorld(WP.pick); saveKidsLocal(); pushProgress(k.id); }
-  closeWorlds(); if(!$('vRoad').classList.contains('hidden')){ renderRoad(); worldPrune(); setTimeout(worldPrune,0); } }
+function worldGo(){ if(!WP) return; const k=kidById(WP.kid); if(k){ k.world=cleanWorld(WP.pick); saveKidsLocal(); pushWorld(k); }
+  closeWorlds(); if(k&&KF.id===k.id&&!$('vKids').classList.contains('hidden')){ renderKids(); carGo('kidCar',kids.length); } if(!$('vRoad').classList.contains('hidden')){ renderRoad(); worldPrune(); setTimeout(worldPrune,0); } }
 // the first opening of a map, no world yet: the picker once (a test turns it on with SFF_WORLD_ASK – automated browsers skip it)
 function worldAsk(set){ const k=set&&kidOfSet(set); if(!k||set.demo||cleanWorld(k.world)||lsGet('sff_wseen_'+k.id)||$('wPick')) return;
   if(navigator.webdriver&&!window.SFF_WORLD_ASK) return; openWorlds(k.id); }
@@ -5631,6 +5636,10 @@ function pushSets(){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTi
     qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:body}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
   Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });
 },600); }
+// the world alone: an adult's phone writes only profile.world (a merge – never the kid's history, name or picture from this phone's copy);
+// the kid's own phone sends its whole progress as before (kid-rest.js has no merge)
+function pushWorld(k){ if(!DB||!k) return; if(window.SFF_KID_DEVICE) return pushProgress(k.id);
+  qwrite('p:'+k.id,()=>DB.collection('progress').doc(k.id).set({profile:{world:cleanWorld(k.world)}},{merge:true})); }
 function pushProgress(kidId){ if(!DB||!kidId) return; const k=kidById(kidId); if(!k) return;
   const mine=new Set(sets.filter(s=>kidOfSet(s)===k).map(s=>s.id));
   const body={history:history.filter(h=>mine.has(h.setId)).slice(0,300), profile:{nick:k.nick||null, avatar:k.avatar||null, world:cleanWorld(k.world)}};

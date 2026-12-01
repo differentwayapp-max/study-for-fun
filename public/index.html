@@ -1705,7 +1705,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-01'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
   const isKid = !!(W.SFF_KID_DEVICE && LS.getItem('sff_fam') && LS.getItem('sff_tok'));
@@ -2154,7 +2154,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
         const cls = teach === 'class';
         el.innerHTML = `<div class="fbbox"><h2 class="fbq">${cls ? '🏫 קבוצה חדשה' : '🧑‍🏫 קבוצה חדשה'}</h2>
           <div class="tform"><label for="tsName">שם הקבוצה</label><input id="tsName" type="text" maxlength="40" placeholder="${cls ? "ד'2 – חשבון" : 'התלמידים שלי'}" value="${cls ? '' : (W.sffT ? W.sffT('התלמידים שלי') : 'התלמידים שלי')}">
-            <div class="tgrid"><div><label for="tsGrade">כיתה</label><select id="tsGrade">${GRADES.map((g, i) => `<option value="${i}" ${i === 3 ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+            <div class="tgrid"><div><label for="tsGrade">כיתה</label><select id="tsGrade">${GRADES.slice(0, MAX_GRADE + 1).map((g, i) => `<option value="${i}" ${i === 3 ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
             <div><label for="tsSubj">מקצוע</label><select id="tsSubj">${SUBJECTS.map(x => `<option>${x}</option>`).join('')}</select></div></div>
             <label for="tsYear">שנת הלימודים</label><select id="tsYear">${W.schoolYears().choices.map(e => `<option value="${e}" ${e === W.schoolYears().def ? 'selected' : ''}>${W.yearLabel(e)}</option>`).join('')}</select>
             <div class="hint" id="tsYearNote"></div>
@@ -2163,7 +2163,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
             <div class="hint" id="tsErr"></div></div></div>`;
         el.querySelector('#tsGo').onclick = () => { const name = el.querySelector('#tsName').value.trim();
           if (!name) { el.querySelector('#tsErr').textContent = W.sffT ? W.sffT('צריך שם לקבוצה') : 'צריך שם לקבוצה'; el.querySelector('#tsName').focus(); return; }
-          el.remove(); resolve({ teach, name: name.slice(0, 40), grade: +el.querySelector('#tsGrade').value, subject: el.querySelector('#tsSubj').value, yearEnds: +el.querySelector('#tsYear').value }); };
+          el.remove(); resolve({ teach, name: name.slice(0, 40), grade: gradeIx(el.querySelector('#tsGrade').value), subject: el.querySelector('#tsSubj').value, yearEnds: +el.querySelector('#tsYear').value }); };
         const yNote = () => { const t = W.yearDelTxt(+el.querySelector('#tsYear').value); el.querySelector('#tsYearNote').textContent = W.sffT ? W.sffT(t) : t; };
         el.querySelector('#tsYear').onchange = yNote; yNote();
         el.querySelector('#tsBack')?.addEventListener('click', step1);
@@ -2390,7 +2390,7 @@ function track(gi){ // grade index 0..11
   if(gi<=8) return {name:'משימות', young:false};
   return {name:'מאסטר', young:false};
 }
-GRADES.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=g;$('fGrade').appendChild(o)});
+GRADES.slice(0,MAX_GRADE+1).forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=g;$('fGrade').appendChild(o)});
 
 let sample = null, canImages = false;
 let images = []; // {blob,url}
@@ -2424,6 +2424,8 @@ const DEMO = {id:'demo', name:'דוגמה', grade:5, perRound:3, subject:'אנג
 /* ---------- kids ---------- */
 const KID_COLORS=['#2F6BFF','#FF5C8A','#24C78E','#F2A63B','#B9A7FF'];
 let kids=[]; try{ kids=JSON.parse(localStorage.getItem('sff_kids')||'[]'); }catch(e){}
+const kidGrades=()=>{ let c=false; (Array.isArray(kids)?kids:[]).forEach(k=>{ if(k&&k.grade!==gradeIx(k.grade)){ k.grade=gradeIx(k.grade); c=true; } }); return c; };   // grades 1–8 only (MAX_GRADE): an older kid saved in a higher grade becomes ח'
+kidGrades();
 const saveKidsLocal=()=>{ if(window.__sffDeleting) return; try{ localStorage.setItem('sff_kids',JSON.stringify(kids)); }catch(e){} };
 const saveKids=()=>{ saveKidsLocal(); if(typeof pushKids==='function') pushKids(); };
 if(!kids.length && sets.length){ // migrate older practices
@@ -2433,7 +2435,7 @@ if(!kids.length && sets.length){ // migrate older practices
 const kidById=id=>kids.find(k=>k.id===id);
 const kidOfSet=s=>kidById(s.kidId)||kids.find(k=>k.name===s.name)||(s.to&&window.SFF_KID_DEVICE&&kids.length===1?kids[0]:undefined);   // a group's assignment on the student's phone
 let KF={id:null,color:KID_COLORS[0]}, delArm=null;
-function gradeOptions(sel){ sel.innerHTML=GRADES.map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); }
+function gradeOptions(sel){ sel.innerHTML=GRADES.slice(0,MAX_GRADE+1).map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); }
 
 /* ---------- practices list ---------- */
 
@@ -2623,7 +2625,7 @@ async function approveSuggestion(i){ const x=SUG[i]; if(!x) return;
   const title=await askSure({ico:'📚',title:'כותרת לקטלוג (למשל: שברים · כיתה ה)',yes:'אישור',input:{value:(x.topics||[]).slice(0,3).join(' · ')}}); if(title==null) return;
   try{ const p=await loadShare(x.code), id=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join(''), payload={...setPayload({...p, questions:p.qs, qa:p.qa||{checked:p.qs.length,passed:p.qs.length,fixed:0,dropped:0}}), src:'fs-'+id, ver:String(Date.now())};
     await window.__sffRoot.set('catalogCode', id, {code:codeOf(payload)});
-    await window.__sffRoot.set('catalog', id, {ver:payload.ver, subject:String(x.subject||'').slice(0,60), grade:Math.max(0,Math.min(11,parseInt(x.grade)||0)), title:String(title).slice(0,80), desc:'', tags:(x.topics||[]).slice(0,6).map(t=>String(t).slice(0,40)), questions:p.qs.length,
+    await window.__sffRoot.set('catalog', id, {ver:payload.ver, subject:String(x.subject||'').slice(0,60), grade:gradeIx(x.grade), title:String(title).slice(0,80), desc:'', tags:(x.topics||[]).slice(0,6).map(t=>String(t).slice(0,40)), questions:p.qs.length,
       chapters:(p.chapters||[]).length||(Number(x.chapters)||0), reading:0, words:(p.words||[]).length, samples:p.qs.slice(0,3).map(q=>({q:q.question,e:q.emoji||''})), at:Date.now()});
     await window.__sffRoot.del('catalogSuggestions', x.id); toast('✓ נוסף לקטלוג'); openSuggestions(); }catch(e){ toast('⚠️ '+(e.message||e)); }
 }
@@ -3240,12 +3242,13 @@ async function loadShare(raw){
 }
 // add the practice set to a child (same source again → update in place, progress kept)
 function applyImport(p, ik){
+  const pg=parseInt(p.grade,10), grade=pg>=0&&pg<=11?gradeIx(pg):gradeIx(ik.grade);   // the set carries its content's grade (a grade-8 set for a first-grader stays grade 8); the kid's grade decides only what is shown first
   const qs=p.qs, words=Array.isArray(p.words)?p.words.filter(w=>typeof w==='string').slice(0,500):[];
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
-  if(old){ Object.assign(old,{src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  if(old){ Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,grade:ik.grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3269,12 +3272,12 @@ async function openAddDialog(a, kidId, pick){
   let p; try{ p=pickTopics(await loadShare(a), pick); }catch(e){ toast('⚠️ הלינק לתרגול לא תקין'); return; }
   const k0=kidId || (kids.length===1?kids[0].id:null); ADD={p, kidIds: k0?[k0]:[], newKid: !kids.length};   // one practice set → one kid or several (twins)
   $('adExam').value = p.examDate && daysLeft(p.examDate)>=0 ? p.examDate : '';
-  $('adGrade').innerHTML=GRADES.map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); $('adGrade').value=String(+p.grade||0);
+  $('adGrade').innerHTML=GRADES.slice(0,MAX_GRADE+1).map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); $('adGrade').value=String(gradeIx(p.grade));
   $('adName').value=''; $('adMsg').textContent='';
   const [c,ico]=subjStyle(p.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
   $('adIco').style.background=c; $('adIco').style.color=dark?'#1B2A4A':'#fff'; $('adIco').textContent=ico;
   $('adTitle').textContent=p.subject||'תרגול';
-  $('adInfo').innerHTML=`<span>כיתה ${GRADES[+p.grade||0]}</span><span>❓ ${p.qs.length}</span><span>📚 ${(p.chapters||[]).length||'—'}</span>${p.examDate?`<span>🏁 ${fmtDate(p.examDate)}</span>`:''}`;
+  $('adInfo').innerHTML=`<span>כיתה ${GRADES[gradeIx(p.grade)]}</span><span>❓ ${p.qs.length}</span><span>📚 ${(p.chapters||[]).length||'—'}</span>${p.examDate?`<span>🏁 ${fmtDate(p.examDate)}</span>`:''}`;
   addRender(); $('addDlg').classList.remove('hidden');
 }
 function addRender(){
@@ -3285,7 +3288,7 @@ function addRender(){
 function addConfirm(){
   let k, many=[];
   if(ADD.newKid){ const n=$('adName').value.trim(); if(!n){ $('adMsg').textContent='👆 שם'; $('adName').focus(); return; }
-    k={id:'k'+Date.now(),name:n,grade:+$('adGrade').value,color:KID_COLORS[kids.length%5]}; kids.push(k); saveKids(); many=[k]; }
+    k={id:'k'+Date.now(),name:n,grade:gradeIx($('adGrade').value),color:KID_COLORS[kids.length%5]}; kids.push(k); saveKids(); many=[k]; }
   else { many=ADD.kidIds.map(kidById).filter(Boolean); k=many[0]; if(!k){ $('adMsg').textContent='👆 בחרו ילד/ה'; return; } }
   const ex=$('adExam').value||'', nCh=(ADD.p.chapters||[]).length||Math.ceil(ADD.p.qs.length/(ADD.p.perRound||10));
   ADD.p.examDate=ex; ADD.p.dailyGoal=ex?defGoalCh(nCh,ex).goal:(ADD.p.dailyGoal||2);
@@ -3306,7 +3309,7 @@ async function openCatalog(kidId){
   try{ const r=await fetch(`/share/catalog.json?t=${Date.now()}`); CAT.list=r.ok?((await r.json()).sets||[]):[]; }catch(e){ CAT.list=CAT.list||[]; }
   try{ const more=window.__sffRoot?await window.__sffRoot.list('catalog'):[];   // approved suggestions – a plain id and clean shapes only
     CAT.list=CAT.list.concat(more.filter(x=>/^[A-Za-z0-9_-]{1,40}$/.test(String(x.id))).map(x=>({id:'fs-'+x.id, status:'ready', ver:String(x.ver||'').slice(0,40),
-      subject:String(x.subject||'').slice(0,60), grade:Math.max(0,Math.min(11,parseInt(x.grade)||0)), title:String(x.title||'').slice(0,80), desc:String(x.desc||'').slice(0,200),
+      subject:String(x.subject||'').slice(0,60), grade:gradeIx(x.grade), title:String(x.title||'').slice(0,80), desc:String(x.desc||'').slice(0,200),
       tags:Array.isArray(x.tags)?x.tags.slice(0,6).map(t=>String(t).slice(0,40)):[], questions:Number(x.questions)||0, chapters:Number(x.chapters)||0, reading:0, words:Number(x.words)||0,
       samples:Array.isArray(x.samples)?x.samples.slice(0,3).map(q=>({q:String(q&&q.q||'').slice(0,120), e:String(q&&q.e||'').slice(0,8)})):[]}))); }catch(e){}
   renderCatalog();
@@ -3331,11 +3334,12 @@ function catAll(id){ const p=catSet(id), P=catPick(id), all=P.size===p.topics.le
 function catAdd(id){ const P=[...catPick(id)]; if(!P.length) return; if(isClassMode()){ if(!ASG) ASG={step:1, base:null, to:'all', pick:new Set(), one:'', due:isoDay(7), review:false}; asgFromCatalog(id,P); return; }   /* a group: every set is given as an assignment */ const k=kidById(CAT.kid); openAddDialog(id, k?k.id:null, P); }
 function renderCatalog(){
   const k=kidById(CAT.kid), L=CAT.list||[];
-  if(CAT.grade==null) CAT.grade=k?k.grade:0;
+  if(CAT.grade==null) CAT.grade=k?gradeIx(k.grade):0;
+  CAT.grade=gradeIx(CAT.grade);
   const g=CAT.grade, sub=CAT.subj||'';
-  $('catKids').innerHTML=kids.map(x=>`<button class="${x.id===CAT.kid?'on':''}" onclick="CAT.kid='${x.id}';CAT.grade=${x.grade};CAT.subj='';CAT.pick={};renderCatalog()"><span class="dot" style="background:${x.color}"></span><span translate="no">${esc(x.name)} · ${EN()?'Grade '+(x.grade+1):GRADES[x.grade]}</span></button>`).join('');
+  $('catKids').innerHTML=kids.map(x=>`<button class="${x.id===CAT.kid?'on':''}" onclick="CAT.kid='${x.id}';CAT.grade=${gradeIx(x.grade)};CAT.subj='';CAT.pick={};renderCatalog()"><span class="dot" style="background:${x.color}"></span><span translate="no">${esc(x.name)} · ${EN()?'Grade '+(x.grade+1):GRADES[x.grade]}</span></button>`).join('');
   $('catKids').parentElement.classList.toggle('hidden',!kids.length);
-  $('catGrades').innerHTML=GRADES.slice(0,8).map((G,i)=>{ const n=L.filter(x=>x.grade===i&&x.status==='ready').length;
+  $('catGrades').innerHTML=GRADES.slice(0,MAX_GRADE+1).map((G,i)=>{ const n=L.filter(x=>x.grade===i&&x.status==='ready').length;
     return `<button role="tab" aria-selected="${i===g}" class="gbtn ${i===g?'on':''} ${n?'':'empty'}" onclick="CAT.grade=${i};CAT.subj='';renderCatalog()" aria-label="כיתה ${G}${n?`, ${n} תרגולים`:''}" translate="no">${EN()?i+1:G.replace(/'/,'')}${n?`<i class="n">${n}</i>`:''}</button>`; }).join('');
   const cur=(CURR&&(EN()&&CURR.grades_en&&CURR.grades_en[g]||CURR.grades&&CURR.grades[g]))||{}, here=L.filter(x=>x.grade===g&&x.status==='ready');
   const ico=s=>{ const [c,i]=subjStyle(s), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c); return `<span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${i}</span>`; };
@@ -3379,9 +3383,14 @@ function buildFromCurriculum(sub, g){ const k=kidById(CAT.kid)||kids.find(x=>x.g
 
 async function autoUpdateSets(){
   if(!IS_OWNER && DB) return;                           // only the parent's app writes; kids get it through the sync
-  const mine=sets.filter(s=>s.src&&s.shared&&s.kidId&&!s.edited); if(!mine.length) return;   // a set the parent edited stays as they made it
+  const mine=sets.filter(s=>s.src&&s.shared&&s.kidId&&!s.edited);   // a set the parent edited stays as they made it
+  if(!sets.some(s=>s.src)) return;
   let cat; try{ const r=await fetch(`/share/catalog.json?t=${Date.now()}`); cat=r.ok?(await r.json()).sets||[]:[]; }catch(e){ return; }
-  let n=0;
+  let n=0, fixed=0;
+  // once: a catalog set saved with the kid's grade instead of its content's (before 1.12) gets its own grade back
+  sets.forEach(s=>{ if(!s.src) return; const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!Number.isInteger(e.grade)) return;
+    const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; } });
+  if(fixed){ store.save(); rerender(); }
   for(const s of mine){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver||e.ver===s.ver) continue;
     try{ const p=pickTopics(await loadShare(e.id), s.pick), k=kidById(s.kidId); if(!k) continue;
@@ -3667,7 +3676,7 @@ function renderTeacherHome(){
     $('kidCar').innerHTML=`<div class="thhome">${yearEndNote()}${fresh?thNewGroup():cls?thSchool():thPrivate()}</div>`; setTimeout(yearNoteOnce,400); $('kidCarDots').innerHTML='';
     if(fresh) thLinkFill(); thTop(); return; }
   $('kidCar').innerHTML=`<div class="card thome">
-    <div class="thead"><span class="tico">${cls?'🏫':'🧑‍🏫'}</span><div><h2>${esc(C.name||'')}</h2><div class="hint">${cls?'מורה לכיתה':'מורה פרטי/ת'} · כיתה ${GRADES[+C.grade||0]}${subj}</div></div></div>
+    <div class="thead"><span class="tico">${cls?'🏫':'🧑‍🏫'}</span><div><h2>${esc(C.name||'')}</h2><div class="hint">${cls?'מורה לכיתה':'מורה פרטי/ת'} · כיתה ${GRADES[gradeIx(C.grade)]}${subj}</div></div></div>
     ${teacherBody()}</div>`;
   $('kidCarDots').innerHTML=''; fillSigs($('kidCar'));
 }
@@ -3791,7 +3800,7 @@ function kidMenu(btn,id){ const k=kidById(id); if(!k) return;
   popMenu(btn,[[`🔗 שליחת קישור ל${esc(k.name)}`,`openKidLink('${id}')`],...(canManage()?[['✎ עריכת פרטי הילד',`openKidEdit('${id}')`]]:[]),['👦 תצוגת ילד',`activeKid='${id}';go('kid')`]]); }
 function editKid(id){ const k=kidById(id); KF={id,color:k.color}; renderKids(); carGo('kidCar',kids.length); }
 function saveKid(){
-  const name=$('kfName').value.trim(), grade=+$('kfGrade').value;
+  const name=$('kfName').value.trim(), grade=gradeIx($('kfGrade').value);
   if(!name){ $('kfMsg').textContent='צריך שם'; return; }
   let idx;
   if(KF.id){ const k=kidById(KF.id); Object.assign(k,{name,grade,color:KF.color}); sets.forEach(x=>{ if(x.kidId===k.id) x.name=name; }); store.save(); idx=kids.indexOf(k); }
@@ -5694,6 +5703,7 @@ async function cloudInit(){
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
     else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
+    if(kidGrades()&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix
     saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
@@ -5735,7 +5745,7 @@ function tutorCloud(){
   saveKidsLocal(); storeSaveLocal(); saveHistoryLocal();
   if(M.invite) DB.doc('tutorView/'+M.invite).onSnapshot(snap=>{ CLOUD_SEEN=true; window.SFF_TUTOR_WAIT=!snap.exists;
     const tv=snap.exists?(snap.data()||{}):{};
-    kids=(Array.isArray(tv.kids)?tv.kids:[]).filter(r=>r&&mine.includes(r.id)).map(r=>{ const l=kidById(r.id); return {id:r.id,name:String(r.name||'').slice(0,20),grade:+r.grade||0,color:r.color||'#2F6BFF',nick:l?.nick??null,avatar:l?.avatar??null}; });
+    kids=(Array.isArray(tv.kids)?tv.kids:[]).filter(r=>r&&mine.includes(r.id)).map(r=>{ const l=kidById(r.id); return {id:r.id,name:String(r.name||'').slice(0,20),grade:gradeIx(r.grade),color:r.color||'#2F6BFF',nick:l?.nick??null,avatar:l?.avatar??null}; });
     saveKidsLocal(); rerender(); },()=>{ window.SFF_TUTOR_WAIT=true; rerender(); });
   else { window.SFF_TUTOR_WAIT=true; rerender(); }
   const per={}, fresh={};
@@ -5802,7 +5812,7 @@ async function renderFamily(){
   const fams=window.SFF_FAMS||[];
   if(isClassMode()){ const C=window.SFF_CLASS||{};
     el.innerHTML=`${fams.length>1?`<div class="chipsel famsw">${fams.map(f=>`<button class="${F&&f.id===F.famId?'on':''}" onclick="window.__sffFamily.switchTo('${f.id}')">${famLabel(f)}</button>`).join('')}</div>`:''}
-      <div class="card"><h3 class="fh">${C.teach==='private'?'🧑‍🏫':'🏫'} ${esc(C.name||'')}</h3><p class="hint" style="margin:0">${C.teach==='private'?'מורה פרטי/ת':'מורה לכיתה'} · כיתה ${GRADES[+C.grade||0]}${C.subject?' · '+esc(C.subject):''}</p></div>
+      <div class="card"><h3 class="fh">${C.teach==='private'?'🧑‍🏫':'🏫'} ${esc(C.name||'')}</h3><p class="hint" style="margin:0">${C.teach==='private'?'מורה פרטי/ת':'מורה לכיתה'} · כיתה ${GRADES[gradeIx(C.grade)]}${C.subject?' · '+esc(C.subject):''}</p></div>
       <div class="card"><h3 class="fh">🧒 התלמידים</h3><p class="hint">${kids.length?`${kids.length} תלמידים · הרשימה וההסכמות בלשונית התלמידים`:'עוד אין תלמידים'}</p></div>
       <button class="addline" id="grpNew" onclick="newClass('${C.teach==='private'?'private':'school'}')">${C.teach==='private'?'＋ קבוצה פרטית חדשה':'＋ כיתה חדשה'}</button>
       <div class="card" id="grpYear">${C.yearEnds?`<h3 class="fh">📅 שנת הלימודים ${esc(yearLabel(C.yearEnds))}</h3><p class="hint" style="margin:0 0 4px">${fT(`קבוצה זו נועדה לתרגול עבור שנת הלימודים ${yearLabel(C.yearEnds)}.`)} ${fT(yearDelTxt(C.yearEnds))}</p>`:''}
@@ -6817,7 +6827,7 @@ function thPrivate(){
     <div class="thbtns"><button class="btn" onclick="thTab('les')">קביעת שיעור קבוע</button></div></div>`;
   else { const k=nx.k, sc=S[k.id], L=sinceLesson(k.id, sc, now), no=lessonNo(sc, now);
     open=`<div class="thopen"><div class="thtx"><span class="thdate">${fT(`השיעור הבא · ${dayLbl(nx.t)} ${hhmm(nx.t)} · ${inTxt(nx.t-now)}`)}</span>
-      <div class="thwho"><span class="thav">${esc(thInit(k.name))}</span><div><h2><bdi translate="no">${esc(k.name)}</bdi></h2><span>${fT(`כיתה ${GRADES[+(k.grade??C.grade)||0]}${C.subject?` · ${C.subject}`:''}${no?` · שיעור ${no}`:''}`)}</span></div></div>
+      <div class="thwho"><span class="thav">${esc(thInit(k.name))}</span><div><h2><bdi translate="no">${esc(k.name)}</bdi></h2><span>${fT(`כיתה ${GRADES[gradeIx(k.grade??C.grade)]}${C.subject?` · ${C.subject}`:''}${no?` · שיעור ${no}`:''}`)}</span></div></div>
       <p class="thsince">${fT(`מאז השיעור הקודם: ${L.games} משחקים${L.pct!=null?` · ${L.pct}% נכונות`:''}${L.streak===1?' · יום אחד ברצף':L.streak?` · ${L.streak} ימים ברצף`:''}`)}</p>
       ${L.weak?`<p>${fT(`כדאי לעבוד היום על ${L.weak.t} – טעה/תה ב-${L.weak.bad} מתוך ${L.weak.n}.${L.strong?` שולט/ת כבר ב${L.strong}.`:''}`, L.weak.t, L.strong)}</p>`:L.games?'<p>הכול יושב – אפשר להתקדם לחומר חדש.</p>':'<p>עוד לא תרגל/ה מאז השיעור הקודם.</p>'}</div>
       <div class="thbtns"><button class="btn" onclick="thMist('${esc(k.id)}')">הטעויות לשיעור</button><button class="btn ghost" onclick="thNote('${esc(k.id)}')">הערה לשיעור</button></div></div>`; }
@@ -7019,7 +7029,7 @@ function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$
 function classKidCloud(me){
   DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; maybeKidIntro();
     const remote=snap.exists?(snap.data().list||[]):[];
-    kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; });
+    kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); kidGrades();
     saveKidsLocal(); applyLock(); rerender(); },e=>{ const m='kid: '+(e&&(e.code||e.message)); deniedErr(e)?kidPhoneGone(m):showCloudErr(m); });
   // its own sets, and the group's assignments for all or for this student – each asked exactly as firestore.rules allow it
   const parts={}, merge=()=>{ const old=sets, byId=new Map(); Object.values(parts).flat().forEach(r=>byId.set(r.id,r));

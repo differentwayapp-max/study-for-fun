@@ -117,7 +117,7 @@ service cloud.firestore {
       allow create: if google() && autoId(id) && request.resource.data.by == request.auth.uid
         && request.resource.data.keys().hasOnly(['by','byName','at','subject','grade','topics','chapters','questions','code'])
         && str(request.resource.data.byName, 60) && str(request.resource.data.subject, 60)
-        && request.resource.data.grade is int && request.resource.data.grade >= 0 && request.resource.data.grade <= 11
+        && request.resource.data.grade is int && request.resource.data.grade >= 0 && request.resource.data.grade <= 7
         && request.resource.data.chapters is int && request.resource.data.questions is int
         && request.resource.data.topics is list && request.resource.data.topics.size() <= 30
         && request.resource.data.at is number

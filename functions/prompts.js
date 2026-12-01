@@ -44,7 +44,7 @@ const MAX_Q = 40;                                   // questions in one call
 // the student and the test: grade, subject, the parent's exam topics (+ where the sample questions are)
 function ctxOf(d) {
   const c = d && d.ctx; if (!c || typeof c !== 'object') bad('ctx');
-  const gi = I(c.gi, 0, 11, 'grade'), grade = S(c.grade, 8, 'grade label'), subject = S(c.subject, 60, 'subject');
+  const gi = I(c.gi, 0, 7, 'grade'), grade = S(c.grade, 8, 'grade label'), subject = S(c.subject, 60, 'subject');
   if (!subject) bad('subject');
   const topics = topicsOf(c.topics), pages = S(c.pages, 200, 'pages'), link = S(c.link, 300, 'link');
   const isEn = /אנגלית|english/i.test(subject);

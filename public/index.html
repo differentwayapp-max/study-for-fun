@@ -4415,7 +4415,7 @@ function hud(){
   $('gScore').innerHTML='⭐ '+G.score; $('gStreak').innerHTML='🔥 '+G.streak;
 }
 function bump(id){ const el=$(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-function award(ok){ sfx(ok);
+function award(ok){ sfx(ok); buzz(ok?'ok':'bad');
   if(ok){ G.streak++; G.best=Math.max(G.best,G.streak); G.score+=10+Math.min(G.streak-1,5)*2; bump('gScore'); }
   else G.streak=0;
   hud(); if(ok&&G.streak>=2) bump('gStreak');
@@ -4553,7 +4553,7 @@ function memFlip(i){
     // a mistake only when the matching card was already seen – first looks at hidden cards are not mistakes
     const known=M.cards.some((c,k)=>k!==a&&c.side!==A.side&&ansKey(G.qs[c.p])===ansKey(G.qs[A.p])&&M.seen.has(k)&&!$('mc'+k)?.classList.contains('got'));
     M.seen.add(a); M.seen.add(b);
-    if(known){ M.miss[A.p]=(M.miss[A.p]||0)+1; G.streak=0; hud(); }
+    if(known){ M.miss[A.p]=(M.miss[A.p]||0)+1; G.streak=0; hud(); buzz('bad'); }
     M.lock=true;
     setTimeout(()=>{[a,b].forEach(x=>{const e=$('mc'+x); if(!e) return; e.classList.add('no'); setTimeout(()=>e.classList.remove('up','no'),350)}); M.open=[]; M.lock=false; if(G.mem===M) memHud();},900);
   }
@@ -4741,7 +4741,7 @@ function matchTo(j){
     else if(B&&slot){ slot.innerHTML=`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); }
     if(all) setTimeout(()=>{ burst(); matchRoundDone(); },600);
   } else {
-    M.first[i]=true; G.streak=0; hud();
+    M.first[i]=true; G.streak=0; hud(); buzz('bad');
     matchFlash(slot,'no',400); const b=$(dis?'m'+j:'ma'+j); matchFlash(b,'no',400);
   }
 }
@@ -4803,7 +4803,7 @@ function riddleCheck(){
     R.done=true; riddleDraw('ok'); sayAnswer(curQ());
     const ok=R.hints<=1; G.res.push({q:curQ(),ok}); award(true);
     showSheet(true, R.hints?`פתרת! (עם ${R.hints} ${R.hints===1?'רמז':'רמזים'})`:PRAISE[Math.floor(Math.random()*PRAISE.length)]);   // showSheet(ok) → autoNext
-  } else { riddleDraw('bad'); setTimeout(()=>riddleDraw(),400); }
+  } else { riddleDraw('bad'); buzz('bad'); setTimeout(()=>riddleDraw(),400); }
 }
 function riddleGiveUp(){
   const R=G.r; if(R.done) return; R.done=true;
@@ -4818,6 +4818,7 @@ function endGame(){
   if(!G.res.length){ openRoad(G.set.id); return; }
   const right=G.res.filter(r=>r.ok).length, n=G.res.length, pct=right/n;
   const stars = pct>=.9?3:pct>=.6?2:pct>0?1:0;
+  if(pct>=PASS) setTimeout(()=>buzz('win'),250);   // the station passed – a short "success" pattern (after the last answer's buzz)
   $('eStars').innerHTML=[0,1,2].map(i=>starSvg(i<stars)).join('');
   $('eTitle').textContent = pct===1?'מושלם!':pct>=.9?'כמעט מושלם!':pct>=.6?'עבודה טובה!':'התחלה טובה – ממשיכים!';
   if(G.lvl===2) $('eTitle').textContent = pct>=PASS?'⭐ עברת את שלב המבחן!':'⭐ שלב המבחן – עוד קצת, ואפשר לנסות שוב';
@@ -4850,7 +4851,14 @@ function refreshCurrentQ(){
   if(!$('gSheet').classList.contains('show') && (G.mode==='choice'||G.mode==='riddle'||G.mode==='spell')) ({choice:choiceRender,riddle:riddleRender,spell:riddleRender})[G.mode]();
 }
 /* ---------- sound: effects + English words read aloud ---------- */
-let MUTE=false; try{ MUTE=localStorage.getItem('sff_mute')==='1'; }catch(e){}
+// sound and vibration – one switch like a phone's ring switch: 'on' (sound + vibration) → 'vib' (vibration only) → 'off' (silent).
+// A phone with no vibration (no navigator.vibrate, e.g. an iPhone) keeps two states: on / off. MUTE = no sound ('vib' and 'off').
+const CAN_VIB=typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+let SOUND='on'; try{ const v=localStorage.getItem('sff_sound'); SOUND=v==='on'||v==='vib'||v==='off'?v:(localStorage.getItem('sff_mute')==='1'?'off':'on'); }catch(e){}
+if(SOUND==='vib'&&!CAN_VIB) SOUND='off';
+let MUTE=SOUND!=='on';
+const BUZZ={ok:15, bad:[30,40,30], win:[20,60,20,60,40]};
+function buzz(kind){ if(SOUND==='off'||!CAN_VIB) return; try{ navigator.vibrate(BUZZ[kind]||0); }catch(e){} }
 // the most natural voice the phone has for a language (enhanced / premium / neural ones first, never a "compact" one)
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function bestVoice(lang){ if(IOS) return null; try{ const all=speechSynthesis.getVoices(), base=String(lang).slice(0,2).toLowerCase();
@@ -4865,8 +4873,28 @@ function sayU(u){
   if(u.voice) setTimeout(()=>{ try{ if(started||speechSynthesis.speaking) return; const v=new SpeechSynthesisUtterance(u.text);
     v.lang=u.lang; v.rate=u.rate; v.onstart=st; v.onboundary=u.onboundary; v.onend=u.onend; v.onerror=u.onerror; speechSynthesis.cancel(); speechSynthesis.speak(v); }catch(e){} },1500);
 }
-function muteIcon(){ const b=$('gMute'); if(b) b.textContent=MUTE?'🔇':'🔊'; }
-function toggleMute(){ MUTE=!MUTE; try{ localStorage.setItem('sff_mute',MUTE?'1':'0'); }catch(e){} if(MUTE) rdStop(); if(MUTE) try{speechSynthesis.cancel()}catch(e){} muteIcon(); }
+const SOUND_ICO={on:'🔊',vib:'📳',off:'🔇'}, SOUND_TXT={on:'צליל ורטט',vib:'רטט בלבד',off:'שקט'};
+function muteIcon(){ const b=$('gMute'); if(!b) return; b.textContent=SOUND_ICO[SOUND]; const l=CAN_VIB?SOUND_TXT[SOUND]:(SOUND==='on'?'צליל':'שקט');
+  b.setAttribute('aria-label', window.sffT?sffT(l):l); }
+// the phone's share menu (WhatsApp is one of its choices) instead of a wa.me link with no number, where the phone has one
+// (navigator.share): the same text and link; a wa.me link to a given number (thUpdSend) stays WhatsApp. The button says "share".
+const CAN_SHARE=typeof navigator!=='undefined'&&typeof navigator.share==='function';
+function waText(v){ let x=v.replace(/💬/g,'📤').replace(/\s*[–-]?\s*(בוואטסאפ|on WhatsApp)/g,'');
+  return x.replace(/(^|\s)שליחה$/,'$1שיתוף').replace(/(^|\s)Send$/,'$1Share').replace(/(^|\s)WhatsApp reminder$/,'$1Reminder'); }
+function waLabel(a){ const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT); let t; while((t=w.nextNode())){ const v=waText(t.nodeValue); if(v!==t.nodeValue) t.nodeValue=v; } }
+if(CAN_SHARE){
+  let pend=0; const pass=()=>{ pend=0; document.querySelectorAll('a.wa').forEach(waLabel); };
+  new MutationObserver(()=>{ if(!pend){ pend=1; requestAnimationFrame(pass); } }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  document.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/?text="]'); if(!a) return;
+    e.preventDefault(); let text=''; try{ text=new URL(a.href).searchParams.get('text')||''; }catch(x){}
+    navigator.share({text}).catch(err=>{ if(err&&err.name==='AbortError') return; window.open(a.href,'_blank','noopener,noreferrer'); }); },true);
+}
+function toggleMute(){
+  SOUND=CAN_VIB?{on:'vib',vib:'off',off:'on'}[SOUND]:(SOUND==='on'?'off':'on'); MUTE=SOUND!=='on';
+  try{ localStorage.setItem('sff_sound',SOUND); localStorage.setItem('sff_mute',MUTE?'1':'0'); }catch(e){}   // sff_mute kept for an older copy of the app
+  if(MUTE) rdStop(); if(MUTE) try{speechSynthesis.cancel()}catch(e){} muteIcon();
+  if(SOUND==='vib') buzz('ok');
+  toast(`${SOUND_ICO[SOUND]} ${CAN_VIB?SOUND_TXT[SOUND]:(SOUND==='on'?'צליל':'שקט')}`); }
 let AC=null;
 // iPhone: Web Audio stays silent when the ring/silent switch is on, and until a first touch starts it. On the first touch
 // we ask for "playback" audio (plays like a video, also in silent mode), start the audio engine and play one silent sample.
@@ -4935,7 +4963,7 @@ function sayEn(text, force){
 }
 // grammar (sentence with a blank) → the whole sentence; vocabulary → the word
 function sayAnswer(q){ q=qv(q); const a=q.options[q.answer]; sayEn(/_{2,}/.test(q.question)&&EN_SAY(q.question) ? q.question.replace(/_{2,}/,a) : a); }
-function mutedNote(){ if(!MUTE) return false; toast('🔇 הצליל כבוי – לוחצים על 🔇 כדי להדליק'); return true; }
+function mutedNote(){ if(!MUTE) return false; toast(SOUND==='vib'?'📳 הצליל כבוי – לוחצים על 📳 עד שמופיע 🔊':'🔇 הצליל כבוי – לוחצים על 🔇 כדי להדליק'); return true; }
 function speakQ(){
   if(mutedNote()) return;
   try{
@@ -5772,7 +5800,7 @@ function syncTutorViewsSoon(){ if(!DB||!canManage()||!window.__sffFamily?.syncTu
 /* nothing of the account left on this phone – signing out, deleting the account, a kid phone whose link was taken away:
    every sff_* key that holds data (names, practice sets, progress, links, the error log…), sessionStorage, and Firestore's copy
    on the phone (closed, then its IndexedDB cleared). Kept: only the phone's own preferences and "seen" marks (no data). */
-const SFF_KEEP=['sff_lang','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher'];
+const SFF_KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher'];
 async function wipeLocal(){
   try{ Object.keys(localStorage).filter(k=>k.startsWith('sff_')&&!SFF_KEEP.includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   try{ sessionStorage.clear(); }catch(e){}

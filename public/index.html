@@ -2401,9 +2401,11 @@ let sets = [];
 function splitLvl(s){ if(!s||!Array.isArray(s.questions)||!s.questions.some(q=>q&&q.lvl===2)) return s;
   s.qs2=[...(Array.isArray(s.qs2)?s.qs2:[]),...s.questions.filter(q=>q&&q.lvl===2)]; s.questions=s.questions.filter(q=>!q||q.lvl!==2); return s; }
 let curSet = null;
+// grades 1–8 only: a set saved higher (an AI build or a link from before 1.12) shows ח' – true when it changed
+function setGrade(s){ if(!s||s.grade===gradeIx(s.grade)) return false; s.grade=gradeIx(s.grade); return true; }
 
 const store = {
-  load(){ try{ sets = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ sets=[]; } sets.forEach(splitLvl); },
+  load(){ try{ sets = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ sets=[]; } sets.forEach(splitLvl); if(sets.map(setGrade).some(Boolean)) storeSaveLocal(); },
   save(){ storeSaveLocal(); if(typeof pushSets==='function') pushSets(); }
 };
 store.load();
@@ -2425,8 +2427,8 @@ const DEMO = {id:'demo', name:'דוגמה', grade:5, perRound:3, subject:'אנג
 const KID_COLORS=['#2F6BFF','#FF5C8A','#24C78E','#F2A63B','#B9A7FF'];
 let kids=[]; try{ kids=JSON.parse(localStorage.getItem('sff_kids')||'[]'); }catch(e){}
 const kidGrades=()=>{ let c=false; (Array.isArray(kids)?kids:[]).forEach(k=>{ if(k&&k.grade!==gradeIx(k.grade)){ k.grade=gradeIx(k.grade); c=true; } }); return c; };   // grades 1–8 only (MAX_GRADE): an older kid saved in a higher grade becomes ח'
-kidGrades();
 const saveKidsLocal=()=>{ if(window.__sffDeleting) return; try{ localStorage.setItem('sff_kids',JSON.stringify(kids)); }catch(e){} };
+if(kidGrades()) saveKidsLocal();   // a kid saved higher than ח' – fixed here at once (the cloud gets it from the parent's phone)
 const saveKids=()=>{ saveKidsLocal(); if(typeof pushKids==='function') pushKids(); };
 if(!kids.length && sets.length){ // migrate older practices
   [...new Set(sets.map(x=>x.name))].forEach((n,i)=>{ const st=sets.find(x=>x.name===n); kids.push({id:'k'+Date.now()+i,name:n,grade:st.grade,color:KID_COLORS[i%5]}); });
@@ -5703,7 +5705,8 @@ async function cloudInit(){
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
     else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
-    if(kidGrades()&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix
+    const fixG=kidGrades() || remote.some(r=>r&&(r.grade!==gradeIx(r.grade) || (kidById(r.id)||{}).grade!==r.grade));
+    if(fixG&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix (the cloud may still hold a higher grade)
     saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
@@ -5714,9 +5717,9 @@ async function cloudInit(){
       // a set that was in the cloud and is gone was deleted on another phone – drop it here too, don't upload it again
       // (sets from before this flag: gone from the cloud and older than an hour count as deleted)
       if(fresh) sets=sets.filter(s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3));
-      remote.forEach(r=>{ splitLvl(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
+      remote.forEach(r=>{ splitLvl(r); setGrade(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
       pushSets(); }
-    else { const old=sets; sets=remote.map(r=>{ splitLvl(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); }
+    else { const old=sets; sets=remote.map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); }
     storeSaveLocal(); rerender();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
@@ -5754,7 +5757,7 @@ function tutorCloud(){
       per[id]=q.docs.map(d=>d.data().set).filter(Boolean); fresh[id]=!(q.metadata&&q.metadata.fromCache); if(fresh[id]) window.__setsFresh=true;
       const remote=Object.values(per).flat(), ids=new Set(remote.map(r=>r.id));
       if(mine.every(k=>fresh[k])) sets=sets.filter(s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3));
-      remote.forEach(r=>{ splitLvl(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
+      remote.forEach(r=>{ splitLvl(r); setGrade(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
       pushSets(); storeSaveLocal(); rerender(); },()=>{});
     DB.doc('progress/'+id).onSnapshot(snap=>{ if(snap.exists) progDocs([{id, data:()=>snap.data()}]); },()=>{});
   });

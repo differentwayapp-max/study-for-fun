@@ -616,7 +616,8 @@ function fakeAnswer(step, d) {
   const ctx = d.ctx || {}, topics = (ctx.topics || []).map(String);
   const q = (topic, k, tag) => ({ topic, question: `${tag} ${k + 1}`, options: [`נכון ${k + 1}`, `לא ${k + 1}א`, `לא ${k + 1}ב`, `לא ${k + 1}ג`], answer: 0,
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
-  if (step === 'scan') return { detected_topics: topics, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: [] };
+  if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
+    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)) }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) out.push(q(t, k, `${String(t).slice(0, 20)} · שאלה`));
     return { title: d.nameIt ? 'מדפי העבודה' : '', questions: out }; }
@@ -788,7 +789,11 @@ function cleanInput(x) {
     // a focused build (reinf): the source set's own questions of the weak topics – the only words / facts it may ask about
     mat: list(x.mat, 150, 200, 'mat'),
     // what the pool must not give this kid (the phone knows: its ready sets, the ready questions it got, what it answered correctly)
-    skip: { have: list(sk.have, 200, 60, 'skip'), used: list(sk.used, 4000, 80, 'skip'), solved: list(sk.solved, 6000, 16, 'skip') } };
+    skip: { have: list(sk.have, 200, 60, 'skip'), used: list(sk.used, 4000, 80, 'skip'), solved: list(sk.solved, 6000, 16, 'skip') },
+    // the pages already read on the phone (the scan step, before the summary – it found the topics): not read again here
+    scan: x.scan == null ? null : (typeof x.scan !== 'object' || Array.isArray(x.scan)) ? bad('scan')
+      : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
+        files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') } };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)
@@ -908,13 +913,19 @@ exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secret
     await checkBudget();
     await checkFamilyBudget(auth, famId);
     const isFake = FAKE_OK() && fake === true;
-    I.files = images.length;
+    // the pages were read on the phone already (I.scan): their answer goes into the log as the scan step – not asked again
+    const scanned = I.scan; delete I.scan;
+    if (scanned && images.length) throw new HttpsError('invalid-argument', 'bad_input: scan', { reason: 'bad_input', field: 'scan' });
+    I.files = scanned ? Math.max(scanned.files, I.text ? 0 : 1) : images.length;
     const t = await openBuild(auth, famId, I.subject, { srv: true, kidId: I.kidId, run: 1, prog: {},
       ...(isFake ? { fake: true, test: test && typeof test === 'object' ? JSON.parse(JSON.stringify(test)) : null } : {}) });
     const ref = buildRef(famId, t.buildId);
     try {
       await ref.collection('state').doc('input').set({ I: JSON.stringify(I) });
-      if (I.text || images.length) {
+      if (scanned) {
+        const { files, ...v } = scanned;
+        await logSet(ref, 0, 'scan', { ...v, missing_from_parent_list: v.detected_topics.filter(t => !I.topics.includes(t)) });
+      } else if (I.text || images.length) {
         const v = await runStep({ admin: t.kind === 'admin', uid: null, famId, buildId: t.buildId, name: 'scan', images, fake: isFake,
           data: { ctx: core.aiCtx(I.gi, I.subject, I.topics, { pages: I.pages, link: I.link }), text: I.text } });
         await logSet(ref, 0, 'scan', v);

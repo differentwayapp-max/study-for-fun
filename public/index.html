@@ -2809,13 +2809,16 @@ function goBack(){
 // ---------- feels like an app: overlays the phone's back closes, sheets that slide away, the docs inside the app ----------
 // An overlay (a page shown inside the app, the readiness sheet, the history sheet) is one step of "back": in the family app it
 // adds a history entry (the phone's back closes it – popstate below), in the teachers' app backAction closes it first.
-const OVL=[]; let OVL_SKIP=0;
-function ovOpen(id, close){ ovDrop(id); OVL.push({id,close}); if(window.SFF_APP!=='teach') try{ window.history.pushState({sffOv:id},''); }catch(e){} }   /* window.history: `history` here is the games' history */
+const OVL=[]; let OVL_SKIP=0, OVL_PEND=[];
+// a sheet opened while the back of one just closed is still on its way (history.back() is async): its entry is pushed only once that
+// back has landed – else the late back takes the new sheet's entry, and the phone's next back leaves the app instead of closing it
+function ovPush(id){ try{ window.history.pushState({sffOv:id},''); }catch(e){} }
+function ovOpen(id, close){ ovDrop(id); OVL.push({id,close}); if(window.SFF_APP!=='teach'){ if(OVL_SKIP) OVL_PEND.push(id); else ovPush(id); } }   /* window.history: `history` here is the games' history */
 // closed from the app (✕, a tap outside): forget it, and take back its history entry
-function ovDrop(id){ const i=OVL.findIndex(o=>o.id===id); if(i<0) return; OVL.splice(i,1);
+function ovDrop(id){ const i=OVL.findIndex(o=>o.id===id); if(i<0) return; OVL.splice(i,1); OVL_PEND=OVL_PEND.filter(x=>x!==id);
   if(window.SFF_APP!=='teach') try{ const H=window.history; if(H.state&&H.state.sffOv===id){ OVL_SKIP++; H.back(); } }catch(e){} }
 function ovBack(){ const o=OVL.pop(); if(!o) return false; try{ o.close(); }catch(e){} return true; }
-if(window.SFF_APP!=='teach') window.addEventListener('popstate',()=>{ if(OVL_SKIP){ OVL_SKIP--; return; } ovBack(); });
+if(window.SFF_APP!=='teach') window.addEventListener('popstate',()=>{ if(OVL_SKIP){ OVL_SKIP--; if(!OVL_SKIP&&OVL_PEND.length){ const p=OVL_PEND; OVL_PEND=[]; p.forEach(id=>{ if(OVL.some(o=>o.id===id)) ovPush(id); }); } return; } ovBack(); });
 const REDUCED=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]shot=1/.test(location.search);
 // a sheet / window leaves by sliding down: the element itself goes at once (nothing waits for the animation, and nothing
 // stays clickable) – a copy of it, which cannot be clicked, plays the way out
@@ -6363,6 +6366,17 @@ function classMode(){ if(!isClassMode()) return; document.body.classList.add('cl
   const v=NAV_STACK[NAV_STACK.length-1]; if(v){ const t=viewTitle(v); $('topTitle').textContent=window.sffT?sffT(t):t; }
   try{ rerender(); }catch(e){} }
 // the store pictures: /?intro=<1-5|feature>&shot=1 – one screen at its design size, nothing else on top
+// the app icon's shortcuts (manifest.webmanifest "shortcuts"): /?go=continue – the road map of the set played last (else the newest);
+// /?go=track – the parent's tracking screen. Taken once, after the sign-in and the family's sets are here; no sign-in → nothing.
+(function goShortcut(){ let v; try{ v=new URLSearchParams(location.search).get('go'); }catch(e){ return; } if(v!=='continue'&&v!=='track') return;
+  try{ const u=new URL(location.href); u.searchParams.delete('go'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+  let n=0; const t=setInterval(()=>{ if(++n>40){ clearInterval(t); return; }
+    if(!window.SFF_ROLE||$('intro')||$('fbLogin')&&!$('fbLogin').classList.contains('hidden')) return;
+    const mine=sets.filter(s=>!s.demo&&getSet(s.id)); if(!window.__setsGot&&!window.SFF_KID_DEVICE&&n<20) return;
+    clearInterval(t);
+    if(v==='track'){ if(!(typeof locked==='function'&&locked())) go('stats'); return; }
+    const h=history.find(x=>mine.some(s=>s.id===x.setId)), s=h?getSet(h.setId):mine.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0];
+    if(s) openRoad(s.id); },500); })();
 (function introShot(){ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } const v=q.get('intro'); if(!v||q.get('shot')!=='1') return;
   window.SFF_INTRO_SHOT=1; document.body.classList.add('ishot');
   const el=document.createElement('div'); el.id='introShot';

@@ -104,6 +104,8 @@ Riddles and letter order are writing games, so they appear at one station only o
 
 During a game there is read aloud of the question 🔊, "💡 Why?" with an explanation after answering, and 🚩 to report a mistake in a question.
 
+The sound button at the top of a game has three states, like a phone's ring switch: 🔊 sound and vibration → 📳 vibration only → 🔇 silent. A phone with no vibration (an iPhone, for example) has only 🔊 / 🔇.
+
 ### Rewards
 
 - ⭐ A star for every chapter passed with 70% or more.

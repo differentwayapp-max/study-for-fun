@@ -1708,67 +1708,6 @@
    ]
   },
   {
-   "id": "math7",
-   "ver": "ee48492c20",
-   "subject": "מתמטיקה",
-   "grade": 6,
-   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
-   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
-   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
-   "tags": [
-    "מספרים מכוונים",
-    "ביטויים אלגבריים",
-    "כינוס איברים",
-    "חוק הפילוג",
-    "משוואות",
-    "בעיות מילוליות",
-    "מערכת צירים",
-    "פונקציות וגרפים",
-    "חזקות ושורשים",
-    "יחס",
-    "שטחים",
-    "זוויות"
-   ],
-   "questions": 338,
-   "chapters": 32,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
-     "e": "-6 ? -11",
-     "q_en": "Which is greater?"
-    },
-    {
-     "q": "⁦-4·(-6) = ?⁩",
-     "e": "-4·(-6)= ?",
-     "q_en": "-4·(-6) = ?"
-    },
-    {
-     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
-     "e": "2x + 1x = 3",
-     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 7 – Full year",
-   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
-   "tags_en": [
-    "Positive and negative numbers",
-    "Algebraic expressions",
-    "Combining like terms",
-    "The distributive law",
-    "Equations",
-    "Word problems",
-    "The coordinate plane",
-    "Functions and graphs",
-    "Powers and roots",
-    "Ratio",
-    "Area",
-    "Angles"
-   ]
-  },
-  {
    "id": "math7-nov26",
    "ver": "50d021b242",
    "subject": "מתמטיקה",
@@ -2127,7 +2066,7 @@
   },
   {
    "id": "sci7-materials",
-   "ver": "2e17f79d93",
+   "ver": "e3c05210b4",
    "subject": "מדעים",
    "grade": 6,
    "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
@@ -2196,6 +2135,67 @@
     "Variables",
     "Planning an experiment",
     "Graphs and tables"
+   ]
+  },
+  {
+   "id": "math7",
+   "ver": "c95f579997",
+   "subject": "מתמטיקה",
+   "grade": 6,
+   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
+   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
+   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
+   "tags": [
+    "מספרים מכוונים",
+    "ביטויים אלגבריים",
+    "כינוס איברים",
+    "חוק הפילוג",
+    "משוואות",
+    "בעיות מילוליות",
+    "מערכת צירים",
+    "פונקציות וגרפים",
+    "חזקות ושורשים",
+    "יחס",
+    "שטחים",
+    "זוויות"
+   ],
+   "questions": 338,
+   "chapters": 32,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
+     "e": "-6 ? -11",
+     "q_en": "Which is greater?"
+    },
+    {
+     "q": "⁦-4·(-6) = ?⁩",
+     "e": "-4·(-6)= ?",
+     "q_en": "-4·(-6) = ?"
+    },
+    {
+     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
+     "e": "2x + 1x = 3",
+     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Math – Grade 7 – Full year",
+   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
+   "tags_en": [
+    "Positive and negative numbers",
+    "Algebraic expressions",
+    "Combining like terms",
+    "The distributive law",
+    "Equations",
+    "Word problems",
+    "The coordinate plane",
+    "Functions and graphs",
+    "Powers and roots",
+    "Ratio",
+    "Area",
+    "Angles"
    ]
   }
  ]

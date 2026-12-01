@@ -2602,24 +2602,24 @@
    "he": "כש-x גדל ו-y גדל, הגרף…",
    "a": "עולה",
    "h": "0822a084",
-   "q": "When x increases and y increases, the graph is…",
+   "q": "When x grows and y grows, the graph is…",
    "o": [
     "Increasing",
     "Decreasing",
     "Constant",
     "Up and down"
    ],
-   "x": "x up and y up → an increasing graph",
+   "x": "x grows and y grows → an increasing graph",
    "sc": {
-    "0": "x increases",
-    "1": "y increases"
+    "0": "x grows",
+    "1": "y grows"
    }
   },
   {
    "he": "כש-x גדל ו-y לא משתנה, הגרף…",
    "a": "קבוע",
    "h": "186565a5",
-   "q": "When x increases and y stays the same, the graph is…",
+   "q": "When x grows and y stays the same, the graph is…",
    "o": [
     "Constant",
     "Increasing",
@@ -2628,8 +2628,8 @@
    ],
    "x": "y stays the same → a constant graph",
    "sc": {
-    "0": "x increases",
-    "1": "y doesn't change"
+    "0": "x grows",
+    "1": "y stays"
    }
   },
   {

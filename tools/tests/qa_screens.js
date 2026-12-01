@@ -50,7 +50,7 @@ const SCREENS = [
         const vis = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
         const back = [...document.querySelectorAll('button,a')].filter(vis).some(b => /✕|×|חזרה|ביטול|סגירה|Close|Back|Cancel|ילדים|Kids|למסך ההורה|Parent screen/.test(b.textContent + (b.getAttribute('aria-label') || '')));
         let heb = [];
-        if (lang === 'en') { const SKIP = '.qbox,.opts,.passage,.expl,.mcard,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail,.q-list,#rQA,#repQ,.ttile,[translate="no"],.rq,.chqs,.nm,.who b,.utab,.cartab,.kidhero h2,.mebar,.whoami,#rTitle,.catcard .hint,.catcard p,.trow b,.scard h3,.sugcard,.errrow,#dName,#dSub,.prow .t,.rdlegend,svg,text';
+        if (lang === 'en') { const SKIP = '.qbox,.opts,.passage,.expl,.mcard,.mqa,.mBcard,.mpills,.mtans,.slots,.tiles,.wchips,.wchip,.wdetail,.q-list,#rQA,#repQ,.ttile,[translate="no"],.rq,.chqs,.nm,.who b,.utab,.cartab,.kidhero h2,.mebar,.whoami,#rTitle,.catcard .hint,.catcard p,.trow b,.scard h3,.sugcard,.errrow,#dName,#dSub,.prow .t,.rdlegend,svg,text';
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
           while ((n = w.nextNode())) { const t = n.textContent.trim(); if (!/[֐-׿]{2,}/.test(t)) continue; const el = n.parentElement; if (!vis(el) || el.closest(SKIP)) continue; heb.push(t.slice(0, 40)); } }
         const ob = [...document.querySelectorAll('#vGame:not(.hidden) .opt')].map(o => o.getBoundingClientRect().bottom);

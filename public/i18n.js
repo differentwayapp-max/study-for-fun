@@ -117,6 +117,7 @@
     'לתרגל אותן עכשיו': 'Practise them now', 'אני יודע': 'I know', 'אין מה לתרגל שוב – כל הכבוד': 'Nothing to practise again – well done', 'עוד לא שיחקת – מתחילים': "You haven't played yet – let's start",
     'מוכנות': 'Readiness', 'השמעה': 'Listen', 'לחצו על מה ששמעתם': 'Tap what you heard', 'העשרה': 'Enrichment', 'לא חומר מבחן – משחקי שמיעה: הילד שומע מילה באנגלית ולוחץ על התמונה': 'Not test material – listening games: the kid hears an English word and taps the picture', '✔️ סמנו נושאים לתרגול': '✔️ Choose topics to practise', '· מוכנות למבחן': '· Test readiness', 'ממשיכים': 'Continue', 'לתרגל': 'Practise', 'לחזק:': 'Strengthen:', 'איך מחשבים?': 'How is it counted?', 'לכל פרק – כמה תשובות נכונות ב-10 האחרונות שלו. פרק שעוד לא תורגל נחשב 0. המוכנות היא הממוצע של כל הפרקים.': 'For each chapter – how many of its last 10 answers were right. A chapter not practised yet counts as 0. Readiness is the average of all the chapters.', 'המבחן מחר': 'Test tomorrow', 'המבחן עבר': 'Test passed', 'חידה': 'Riddle', 'שלב מבחן': 'Test stage', '⭐ שלב מבחן – שאלות ברמת מבחן': '⭐ Test stage – test-level questions', '⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת': '⭐ Test stage – test-level questions at a station you passed', '⭐ עברת את שלב המבחן!': '⭐ You passed the test stage!', '⭐ שלב המבחן – עוד קצת, ואפשר לנסות שוב': '⭐ Test stage – a little more, you can try again', 'לאפליקציה ›': 'To the app ›', 'ההצטרפות לקבוצות של מורים תיפתח בקרוב': 'Joining a teacher\'s group opens soon', 'בינתיים אפשר לתרגל עם המשפחה: הורה פותח את האפליקציה, מוסיף ילד/ה ושולח קישור לטלפון של הילד/ה.': 'Meanwhile, practise as a family: a parent opens the app, adds a kid and sends a link to the kid\'s phone.', 'כדאי להאיץ': 'Speed up a bit', 'מוכנים ✓': 'Ready ✓', 'מוכנות למבחן': 'Test readiness', 'מוכנות למבחן:': 'Test readiness:', 'יוצאים': "Let's go", '✓ היעד של היום הושלם': "✓ Today's goal done", '🌟 סיימת הכול!': '🌟 All done!', 'התקדמות': 'Progress', 'מוכנים': 'Ready', 'עוד עבודה': 'More work', 'איפה כדאי להיות היום': 'Where to be by today', 'המבחן היום': 'Test today', 'היעד של היום: פרק': "Today's goal: chapter", 'היעד של היום': "Today's goal", 'היעד של היום הושג': "Today's goal reached", 'ממשיכים קדימה': 'Keep going', 'סיימת הכול': 'All done', 'מקדים': 'Ahead', 'המבחן': 'Test', 'בזמן': 'On time', 'מילים': 'Words', 'קריאה': 'Reading', 'חזרה למבחן': 'Review', 'קדימה': "Let's go",
   'לוחצים על הרמקול, ואז על התמונה המתאימה': 'Tap the speaker, then the matching picture',
+  'בוחרים שאלה, ואז את התשובה שלה': 'Pick a question, then its answer', 'בוחרים מילה, ואז את התרגום שלה': 'Pick a word, then its translation', 'הכול נכון מהניסיון הראשון!': 'All right on the first try!', 'תשובה:': 'Answer:',
   'כותרת לקטלוג (למשל: שברים · כיתה ה)': 'Catalog title (e.g. Fractions · grade 5)', 'לדחות את הבקשה?': 'Refuse the request?', 'אישור': 'OK',
   'לחצו על הרמקול, ואז על התמונה המתאימה': 'Tap the speaker, then the matching picture',
     'חזרה על הטעויות': 'Mistakes review', 'יום המבחן': 'Test day', 'מחר': 'Tomorrow',
@@ -132,7 +133,7 @@
     'כשהורים נוספים שקיבלו את התרגול יפעילו תחרות, הילדים שלהם יופיעו כאן (בגרסה המלאה, דרך השרת).': 'When other parents who got this practice set turn on competition, their kids will show up here.',
     // first-run welcome screens
     "שלחנו קישור ל": "We sent a link to",
-    "📧 אין לי Google – כניסה עם מייל": "📧 No Google? Sign in with email", "כניסה עם Apple": "Sign in with Apple", "הגיע הזמן לתרגל! 🌟 תחנה חדשה מחכה לך במפה": "Time to practise! 🌟 A new station is waiting on your map", "לקבל תזכורת לתרגל כל יום?": "A reminder to practise every day?", "תזכורת קטנה כל יום ב-17:00, כדי לא לפספס תחנה.": "A small reminder every day at 5 pm, so you never miss a station.", "כן, תזכירו לי": "Yes, remind me", "לא עכשיו": "Not now", "המייל שלך": "Your email", "שליחת קישור כניסה": "Send a sign-in link", "נשלח קישור למייל. לוחצים עליו – ונכנסים. בלי סיסמה.": "We email you a link. Tap it and you're in. No password.", "צריך כתובת מייל תקינה": "A valid email address is needed", "לאיזה מייל נשלח הקישור?": "Which email was the link sent to?", "פותחים את המייל": "Open the email", "בטלפון הזה": "on this phone", "ולוחצים על הקישור. לא הגיע? בודקים בספאם.": "and tap the link. Not there? Check spam.",
+    "📧 אין לי Google – כניסה עם מייל": "📧 No Google? Sign in with email", "כניסה עם Apple": "Sign in with Apple", "חזרה למצב הורה": "Back to parent mode", "כניסה כהורה בטלפון הזה?": "Sign in as a parent on this phone?", "הקישור של הילד יוסר מהטלפון הזה (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – פותחים שוב את הקישור שלו.": "The kid's link will be removed from this phone (their progress is kept). For the kid to play here again, open their link again.", "כניסה כהורה": "Sign in as a parent", "הגיע הזמן לתרגל! 🌟 תחנה חדשה מחכה לך במפה": "Time to practise! 🌟 A new station is waiting on your map", "לקבל תזכורת לתרגל כל יום?": "A reminder to practise every day?", "תזכורת קטנה כל יום ב-17:00, כדי לא לפספס תחנה.": "A small reminder every day at 5 pm, so you never miss a station.", "כן, תזכירו לי": "Yes, remind me", "לא עכשיו": "Not now", "המייל שלך": "Your email", "שליחת קישור כניסה": "Send a sign-in link", "נשלח קישור למייל. לוחצים עליו – ונכנסים. בלי סיסמה.": "We email you a link. Tap it and you're in. No password.", "צריך כתובת מייל תקינה": "A valid email address is needed", "לאיזה מייל נשלח הקישור?": "Which email was the link sent to?", "פותחים את המייל": "Open the email", "בטלפון הזה": "on this phone", "ולוחצים על הקישור. לא הגיע? בודקים בספאם.": "and tap the link. Not there? Check spam.",
     "👆 לוחצים על מילה כדי לראות מאיזו שאלה היא": "👆 Tap a word to see the question it came from",
     "אין משחקים בטווח הזה": "No games in this range", "עוד אין תרגולים": "No practice sets yet", "＋ תרגול": "＋ Practice set",
     "אפשר לבחור כמה ילדים": "You can choose several kids",
@@ -288,6 +289,10 @@
   }).forEach(([k, v]) => { if (!(k in T)) T[k] = v; });
   Object.keys(GR).forEach(g => { T[g] = 'Grade ' + GR[g]; });
 
+  // "העולם שלי" – the kid's world on the road map
+  Object.assign(T, { 'העולם שלי': 'My world', 'בחרו את העולם שלכם': 'Choose your world', 'המסלול שלכם ייראה ככה. תמיד אפשר להחליף.': 'Your road will look like this. You can always change it.',
+    'יוצאים לדרך!': "Let's go!", 'אחר כך': 'Later', 'פתחת את היעד!': 'You reached the goal!', 'היעד': 'The goal',
+    'דרקונים וטירות': 'Dragons & castles', 'נסיכות וארמונות': 'Princesses & palaces', 'חלל': 'Space', 'פיראטים ואוצר': 'Pirates & treasure', 'מתחת לים': 'Under the sea', 'דינוזאורים': 'Dinosaurs' });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [
@@ -357,6 +362,7 @@
     [/^(.+) סיים\/ה את (.+) עם (\d+)% הצלחה$/, (m, n, x, v) => `${n} finished ${tr(x)} with ${v}% success`],
     [/^כדאי לעקוב אחרי מה שעוד לא יושב ולבנות תרגול ממוקד – בדיוק לפי הקצב של (.+)\.$/, (m, n) => `It's worth following what isn't solid yet and building focused practice – right at ${n}'s pace.`],
     [/^(\d+) (מילים|מילה|שאלות|שאלה) לחזק · (.+)$/, (m, n, u, x) => `${n} ${/מיל/.test(u) ? (n === '1' ? 'word' : 'words') : (n === '1' ? 'question' : 'questions')} to strengthen · ${tr(x)}`],
+    [/^(המבחן היום|המבחן מחר|המבחן בעוד (\d+) ימים) · מהטעויות של (.+)$/, (m, w, d, n) => `${d ? `The test is in ${d} days` : /מחר/.test(w) ? 'The test is tomorrow' : 'The test is today'} · from ${n}'s mistakes`],
     [/^מהטעויות של (.+)$/, (m, n) => `From ${n}'s mistakes`], [/^מוכן מיד · בחינם · מופיע ל(.+) ראשון$/, (m, n) => `Ready at once · free · comes first for ${n}`],
     [/^ועוד (\d+) נושאים לחזק ב(.+) ›$/, (m, n, x) => `and ${n} more topics to strengthen in ${tr(x)} ›`], [/^ועוד נושא אחד לחזק ב(.+) ›$/, (m, x) => `and one more topic to strengthen in ${tr(x)} ›`],
     [/^(.+) טעה\/תה ב-(.+)$/, (m, n, w) => `${n} got ${w} wrong`],
@@ -474,6 +480,9 @@
     [/^זוגות: (.+)$/, (m, v) => `Pairs: ${v}`], [/^מהלכים: (.+)$/, (m, v) => `Moves: ${v}`],
     [/^מצאת את כל (\d+) הזוגות ב-(\d+) מהלכים!$/, (m, a, b) => `You found all ${a} pairs in ${b} moves!`],
     [/^חיברת הכול! (\d+) מתוך (\d+) מהניסיון הראשון$/, (m, a, b) => `All connected! ${a} of ${b} on the first try`],
+    [/^התשובות · (\d+) נשארו$/, (m, n) => `Answers · ${n} left`],
+    [/^שאלה (\d+) מתוך (\d+)$/, (m, a, b) => `Question ${a} of ${b}`],
+    [/^סיבוב (\d+) מתוך (\d+)$/, (m, a, b) => `Round ${a} of ${b}`],
     [/^(נוסף|עודכן): (.+)$/, (m, w, r) => `${w === 'נוסף' ? 'Added' : 'Updated'}: ${tr(r)}`],
     [/^(.*)— 🔗 לשלוח לילד$/, (m, a) => `${a}— 🔗 Send to kid`],
     [/^מבחן: (.+)$/, (m, r) => `Test: ${tr(r)}`],
@@ -537,7 +546,7 @@
   }
 
   // learning content – never translated
-  const SKIP = '.qbox,.opts .opt,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
+  const SKIP = '.qbox,.opts .opt,.mqa,.mBcard,.mpills,.mtans,.passage .ptext,.expl,.mcard .f,.mitem,.slots,.tiles,.wchips,.wchip,.wdetail .hint,.q-list .q>:not(.meta),#repQ,.ttile b,[translate="no"]';
   const ALLOW = '.key,.expl>b:first-child';
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   const skipEl = el => !!el && !el.matches(ALLOW) && !!el.closest(SKIP) && !(el.closest('.expl') && el.matches('.expl>b:first-child'));

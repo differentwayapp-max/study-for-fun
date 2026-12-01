@@ -148,7 +148,7 @@ C.append(("Future: will or going to?", [FU], [
  Q(FU, "Robots are getting smarter. I think they ___ do housework one day.", ["will", "are", "going to", "have"], 0, "I think + תחזית ← will", ROW("🤖", "🧹")),
  Q(FU, "We've bought the tickets. We ___ to visit Rome.", ["are going", "will", "going", "are go"], 0, "תוכנית שכבר החלטנו ← going to", ROW("🎫", "🇮🇹")),
  Q(FU, "I promise I ___ use your phone without asking.", ["won't", "wasn't", "am not", "not"], 0, "הבטחה ← won't = will not", ROW("📱", "🤝")),
- Q(FU, "I ___ my aunt tonight. It's in my diary.", ["am meeting", "meet", "met", "have met"], 0, "סידור קבוע ← am + ing", ROW("📅", "👩")),
+ Q(FU, "I ___ my aunt tonight. It's on my calendar.", ["am meeting", "meet", "met", "have met"], 0, "סידור קבוע ← am + ing", ROW("📅", "👩")),
  Q(FU, "What ___ you going to study at university?", ["are", "will", "do", "have"], 0, "you ← are going to", ROW("🎓", "📚")),
  Q(FU, "Someone's at the door. – Don't get up, I ___ open it!", ["will", "did", "have", "was"], 0, "החלטה של הרגע ← will", ROW("🚪", "🔔")),
  Q(FU, "\"We're flying to Eilat on Friday.\" It is about:", ["a future plan", "the past", "a habit", "a rule"], 0, "on Friday ← תוכנית לעתיד", ROW("✈️", "🏖️")),
@@ -163,7 +163,7 @@ C.append(("Future: questions & negatives", [FU], [
  Q(FU, "Don't worry. I'm sure you ___ pass the test.", ["will", "are", "going", "did"], 0, "I'm sure + תחזית ← will", ROW("📝", "👍")),
  Q(FU, "Are you ___ to visit Greece this summer?", ["going", "go", "will", "goes"], 0, "Are you going to…? = מתכוון?", ROW("🇬🇷", "☀️")),
  Q(FU, "Where ___ you going to stay?", ["are", "will", "do", "have"], 0, "you ← are going to", ROW("🏨", "❓")),
- Q(FU, "By 2040, most cars ___ be electric – no more petrol!", ["will", "are going", "did", "have"], 0, "תחזית רחוקה ← will", ROW("🚗", "🔌")),
+ Q(FU, "By 2040, most cars ___ be electric – no more gas stations!", ["will", "are going", "did", "have"], 0, "תחזית רחוקה ← will", ROW("🚗", "🔌")),
  Q(FU, "Dana ___ her grandparents next weekend. She's packed already.", ["is visiting", "visited", "was visiting", "has visited"], 0, "סידור לעתיד ← is + ing", ROW("🧳", "👵")),
  Q(FU, "Watch out! You're ___ to fall!", ["going", "will", "go", "did"], 0, "רואים שזה עומד לקרות ← going to", ROW("⚠️", "🍌")),
  Q(FU, "The forecast says it ___ rain tomorrow. Take an umbrella!", ["will", "is", "was", "does"], 0, "תחזית ← will", ROW("📺", "🌧️")),
@@ -197,7 +197,7 @@ C.append(("First conditional: results", [CI], [
  Q(CI, "If I ___ the competition, I'll buy a new bike.", ["win", "will win", "won", "winning"], 0, "אחרי If ← הווה: win", ROW("🏅", "🚲")),
  Q(CI, "If you ___ now, you'll catch the train.", ["leave", "left", "will leave", "leaving"], 0, "אחרי If ← הווה: leave", ROW("🚆", "🏃")),
  Q(CI, "What ___ you do if it rains tomorrow?", ["will", "did", "are", "would"], 0, "תנאי ראשון ← will", ROW("🌧️", "❓")),
- Q(CI, "If we don't recycle, there ___ more rubbish.", ["will be", "is be", "were", "has"], 0, "תוצאה בעתיד ← will be", ROW("♻️", "🗑️")),
+ Q(CI, "If we don't recycle, there ___ more trash.", ["will be", "is be", "were", "has"], 0, "תוצאה בעתיד ← will be", ROW("♻️", "🗑️")),
  Q(CI, "Plants ___ if you don't water them.", ["will die", "died", "dying", "dies"], 0, "תוצאה ← will + פועל", ROW("🌱", "🚰")),
  Q(CI, "\"If you study, you'll pass.\" Which part is the condition?", ["studying", "passing", "both", "neither"], 0, "התנאי בא אחרי If", ROW("📚", "✅")),
  Q(CI, "If he ___, we'll start without him.", ["doesn't come", "won't come", "didn't come", "not comes"], 0, "אחרי If ← הווה בשלילה", ROW("⏰", "👥")),
@@ -571,7 +571,7 @@ Phones, tablets and computers give off blue light. This light tells the brain th
 
 Lack of sleep can affect your health in many ways. Teens who don't sleep enough often find it hard to concentrate at school. They may feel moody or anxious, and they are more likely to get sick, because the body repairs itself during sleep.
 
-So what can you do? First, stop using screens at least one hour before bedtime. Read a book or listen to quiet music instead. Second, leave your phone in another room and use a real alarm clock. Finally, try to go to bed at the same time every night, even at weekends.
+So what can you do? First, stop using screens at least one hour before bedtime. Read a book or listen to quiet music instead. Second, leave your phone in another room and use a real alarm clock. Finally, try to go to bed at the same time every night, even on weekends.
 
 Small changes like these can make a big difference. After a week or two, you will probably notice that you feel more awake, more cheerful and readier to learn.
 """

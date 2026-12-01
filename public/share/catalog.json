@@ -643,49 +643,6 @@
    "status": "ready"
   },
   {
-   "id": "sci6",
-   "ver": "a12a13df19",
-   "subject": "מדעים",
-   "grade": 5,
-   "title": "אנרגיה · אור וקול · חשמל ומגנטים · העין, העדשות והאוזן · מערכת אקולוגית · מערכת טכנולוגית",
-   "desc": "סוגי אנרגיה, המרות ושרשראות אנרגיה, ייצור חשמל וחיסכון, אור וצללים, החזרה, שקיפות וצבעים, קול – גובה ועוצמה, מעגל חשמלי טורי ומקבילי, מוליכים ובטיחות בחשמל, מגנטים ואלקטרומגנט, העין, שבירת אור, עדשות וליקויי ראייה, האוזן, יצרנים, צרכנים ומפרקים, פוטוסינתזה, בתי גידול בישראל והשפעת האדם, ומערכת טכנולוגית",
-   "desc_en": "Types of energy, energy conversions and chains, producing electricity and saving energy, light and shadows, reflection, transparency and colours, sound – pitch and loudness, series and parallel circuits, conductors and electrical safety, magnets and the electromagnet, the eye, refraction, lenses and vision defects, the ear, producers, consumers and decomposers, photosynthesis, habitats in Israel and human influence, and a technological system",
-   "tags": [
-    "אנרגיה",
-    "ייצור חשמל",
-    "אור וצל",
-    "קול",
-    "מעגל חשמלי",
-    "בטיחות בחשמל",
-    "מגנטים",
-    "העין והאוזן",
-    "עדשות וראייה",
-    "מערכת אקולוגית",
-    "פוטוסינתזה",
-    "בתי גידול",
-    "מערכת טכנולוגית"
-   ],
-   "questions": 339,
-   "chapters": 33,
-   "reading": 1,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מהי אנרגיה?",
-     "e": "⚡🔥"
-    },
-    {
-     "q": "איזו מהן היא אנרגיה אגורה?",
-     "e": "⛰️💡"
-    },
-    {
-     "q": "נורה דולקת: לאילו שתי אנרגיות הופך החשמל?",
-     "e": "⚡⬅️"
-    }
-   ],
-   "status": "ready"
-  },
-  {
    "id": "en4-nov26",
    "ver": "6d2785e347",
    "subject": "אנגלית",
@@ -1031,50 +988,6 @@
    "status": "ready"
   },
   {
-   "id": "en8",
-   "ver": "90421026b9",
-   "subject": "אנגלית",
-   "grade": 7,
-   "title": "Present Perfect · Conditionals · Passive · used to · Band II · Unseen",
-   "desc": "אנגלית לכיתה ח': Present Perfect, עבר מול Present Perfect, Past Progressive, עתיד, משפטי תנאי, השוואות, פעלים מודאליים, כמתים, who/which/that, סביל (is made / was built), used to, כתיבת פסקה ומילות קישור, אוצר מילים Band II, גזירת מילים (un-, dis-, ‎-ful, ‎-less, ‎-tion) וארבעה קטעי Unseen ארוכים",
-   "desc_en": "Grade 8 English: Present Perfect, Past Simple vs Present Perfect, Past Progressive, future forms, the first conditional, comparatives, modals, quantifiers, relative pronouns, the passive (is made / was built), used to, paragraphs and connectors, Band II words, word building (un-, dis-, -ful, -less, -tion) and four longer Unseen passages",
-   "tags": [
-    "Present Perfect",
-    "since / for",
-    "when / while",
-    "will / going to",
-    "If … will",
-    "Modals",
-    "who / which / that",
-    "Passive",
-    "used to",
-    "Connectors",
-    "Band II words",
-    "Word building",
-    "Unseen"
-   ],
-   "questions": 380,
-   "questions2": 93,
-   "chapters": 37,
-   "reading": 4,
-   "words": 59,
-   "samples": [
-    {
-     "q": "She ___ her homework, so she can watch TV.",
-     "e": "👧📓"
-    },
-    {
-     "q": "I haven't finished my project ___.",
-     "e": "📋⏳"
-    },
-    {
-     "q": "We ___ about the trip the day before yesterday.",
-     "e": "🗣️🧳"
-    }
-   ],
-   "status": "ready"
-  },
-  {
    "id": "heb8",
    "ver": "264c37dead",
    "subject": "עברית / לשון",
@@ -1151,54 +1064,6 @@
     {
      "q": "⁦|-5| = ?⁩",
      "e": "|-5| = ?"
-    }
-   ],
-   "status": "ready"
-  },
-  {
-   "id": "sci8",
-   "ver": "7ab1e6ee62",
-   "subject": "מדעים",
-   "grade": 7,
-   "title": "מבנה החומר · חשמל ובטיחות · כוחות ותנועה · רבייה · אקולוגיה ואקלים · טכנולוגיה",
-   "desc": "יסודות ותרכובות, האטום, נוסחאות, הטבלה המחזורית, תגובות כימיות, זרם ומתח, מעגלים, הספק, בטיחות בחשמל, כוחות, חוקי ניוטון, מהירות וגרפים, רבייה והתפתחות, מארג מזון, גורמים בסביבה ויחסי גומלין, שינוי האקלים, תיכון הנדסי ומערכות טכנולוגיות",
-   "desc_en": "Elements and compounds, the atom, formulas, the periodic table, chemical reactions, current and voltage, circuits, power, electrical safety, forces, Newton's laws, speed and graphs, reproduction and development, food webs, environmental factors and interactions between organisms, climate change, engineering design and technological systems",
-   "tags": [
-    "יסודות ותרכובות",
-    "האטום",
-    "נוסחאות כימיות",
-    "טבלה מחזורית",
-    "תגובה כימית",
-    "מעגלים חשמליים",
-    "בטיחות בחשמל",
-    "כוחות",
-    "חוקי ניוטון",
-    "מהירות",
-    "רבייה",
-    "מארג מזון",
-    "יחסי גומלין",
-    "התאמות לסביבה",
-    "שינוי האקלים",
-    "תיכון הנדסי",
-    "מערכות טכנולוגיות"
-   ],
-   "questions": 390,
-   "questions2": 91,
-   "chapters": 37,
-   "reading": 1,
-   "words": 0,
-   "samples": [
-    {
-     "q": "יסוד הוא חומר הבנוי מ…",
-     "e": "🔵🔵"
-    },
-    {
-     "q": "באיזה זוג שני החומרים הם יסודות?",
-     "e": "💧🔩"
-    },
-    {
-     "q": "איפה נמצאים הפרוטונים?",
-     "e": "⚛️"
     }
    ],
    "status": "ready"
@@ -1461,6 +1326,141 @@
     {
      "q": "באיזה חלק בטקסט טיעוני מוצגות הסוגיה והעמדה?",
      "e": "🗣️📄"
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "sci6",
+   "ver": "2fb21163fd",
+   "subject": "מדעים",
+   "grade": 5,
+   "title": "אנרגיה · אור וקול · חשמל ומגנטים · העין, העדשות והאוזן · מערכת אקולוגית · מערכת טכנולוגית",
+   "desc": "סוגי אנרגיה, המרות ושרשראות אנרגיה, ייצור חשמל וחיסכון, אור וצללים, החזרה, שקיפות וצבעים, קול – גובה ועוצמה, מעגל חשמלי טורי ומקבילי, מוליכים ובטיחות בחשמל, מגנטים ואלקטרומגנט, העין, שבירת אור, עדשות וליקויי ראייה, האוזן, יצרנים, צרכנים ומפרקים, פוטוסינתזה, בתי גידול בישראל והשפעת האדם, ומערכת טכנולוגית",
+   "desc_en": "Types of energy, energy conversions and chains, producing electricity and saving energy, light and shadows, reflection, transparency and colours, sound – pitch and loudness, series and parallel circuits, conductors and electrical safety, magnets and the electromagnet, the eye, refraction, lenses and vision defects, the ear, producers, consumers and decomposers, photosynthesis, habitats in Israel and human influence, and a technological system",
+   "tags": [
+    "אנרגיה",
+    "ייצור חשמל",
+    "אור וצל",
+    "קול",
+    "מעגל חשמלי",
+    "בטיחות בחשמל",
+    "מגנטים",
+    "העין והאוזן",
+    "עדשות וראייה",
+    "מערכת אקולוגית",
+    "פוטוסינתזה",
+    "בתי גידול",
+    "מערכת טכנולוגית"
+   ],
+   "questions": 339,
+   "chapters": 33,
+   "reading": 1,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מהי אנרגיה?",
+     "e": "⚡🔥"
+    },
+    {
+     "q": "איזו מהן היא אנרגיה אגורה?",
+     "e": "⛰️💡"
+    },
+    {
+     "q": "נורה דולקת: לאילו שתי אנרגיות הופך החשמל?",
+     "e": "⚡⬅️"
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "en8",
+   "ver": "704ed6ef96",
+   "subject": "אנגלית",
+   "grade": 7,
+   "title": "Present Perfect · Conditionals · Passive · used to · Band II · Unseen",
+   "desc": "אנגלית לכיתה ח': Present Perfect, עבר מול Present Perfect, Past Progressive, עתיד, משפטי תנאי, השוואות, פעלים מודאליים, כמתים, who/which/that, סביל (is made / was built), used to, כתיבת פסקה ומילות קישור, אוצר מילים Band II, גזירת מילים (un-, dis-, ‎-ful, ‎-less, ‎-tion) וארבעה קטעי Unseen ארוכים",
+   "desc_en": "Grade 8 English: Present Perfect, Past Simple vs Present Perfect, Past Progressive, future forms, the first conditional, comparatives, modals, quantifiers, relative pronouns, the passive (is made / was built), used to, paragraphs and connectors, Band II words, word building (un-, dis-, -ful, -less, -tion) and four longer Unseen passages",
+   "tags": [
+    "Present Perfect",
+    "since / for",
+    "when / while",
+    "will / going to",
+    "If … will",
+    "Modals",
+    "who / which / that",
+    "Passive",
+    "used to",
+    "Connectors",
+    "Band II words",
+    "Word building",
+    "Unseen"
+   ],
+   "questions": 380,
+   "questions2": 93,
+   "chapters": 37,
+   "reading": 4,
+   "words": 59,
+   "samples": [
+    {
+     "q": "She ___ her homework, so she can watch TV.",
+     "e": "👧📓"
+    },
+    {
+     "q": "I haven't finished my project ___.",
+     "e": "📋⏳"
+    },
+    {
+     "q": "We ___ about the trip the day before yesterday.",
+     "e": "🗣️🧳"
+    }
+   ],
+   "status": "ready"
+  },
+  {
+   "id": "sci8",
+   "ver": "b5adbcc18a",
+   "subject": "מדעים",
+   "grade": 7,
+   "title": "מבנה החומר · חשמל ובטיחות · כוחות ותנועה · רבייה · אקולוגיה ואקלים · טכנולוגיה",
+   "desc": "יסודות ותרכובות, האטום, נוסחאות, הטבלה המחזורית, תגובות כימיות, זרם ומתח, מעגלים, הספק, בטיחות בחשמל, כוחות, חוקי ניוטון, מהירות וגרפים, רבייה והתפתחות, מארג מזון, גורמים בסביבה ויחסי גומלין, שינוי האקלים, תיכון הנדסי ומערכות טכנולוגיות",
+   "desc_en": "Elements and compounds, the atom, formulas, the periodic table, chemical reactions, current and voltage, circuits, power, electrical safety, forces, Newton's laws, speed and graphs, reproduction and development, food webs, environmental factors and interactions between organisms, climate change, engineering design and technological systems",
+   "tags": [
+    "יסודות ותרכובות",
+    "האטום",
+    "נוסחאות כימיות",
+    "טבלה מחזורית",
+    "תגובה כימית",
+    "מעגלים חשמליים",
+    "בטיחות בחשמל",
+    "כוחות",
+    "חוקי ניוטון",
+    "מהירות",
+    "רבייה",
+    "מארג מזון",
+    "יחסי גומלין",
+    "התאמות לסביבה",
+    "שינוי האקלים",
+    "תיכון הנדסי",
+    "מערכות טכנולוגיות"
+   ],
+   "questions": 390,
+   "questions2": 91,
+   "chapters": 37,
+   "reading": 1,
+   "words": 0,
+   "samples": [
+    {
+     "q": "יסוד הוא חומר הבנוי מ…",
+     "e": "🔵🔵"
+    },
+    {
+     "q": "באיזה זוג שני החומרים הם יסודות?",
+     "e": "💧🔩"
+    },
+    {
+     "q": "איפה נמצאים הפרוטונים?",
+     "e": "⚛️"
     }
    ],
    "status": "ready"

@@ -50,6 +50,11 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   ok(await p.evaluate(id => setDone(getSet(id)) === 'done', ids.A) && await p.evaluate(id => !setDone(getSet(id)), ids.B), `A finished (${ids.chA} chapters, ${wrongA.length} mistakes), B open (3 mistakes)`);
 
   console.log('3. "חדש!" – a parent who already knows the app');
+  // closing the intro (§1) already counts as seen – this parent went through the intro before focused practice was there:
+  // no news.focus in users/{uid}, nothing kept on the phone
+  ok(!!(await get(`users/${await p.evaluate(() => window.SFF_UID)}`) || {}).news?.focus, 'the parent\'s intro closed: "חדש!" counted as seen (users/{uid}.news.focus)');
+  await p.evaluate(() => { localStorage.removeItem('sff_news_focus'); window.SFF_NEWS = {}; });
+  await fetch(`${DOCS}/users/${await p.evaluate(() => window.SFF_UID)}?updateMask.fieldPaths=news`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: {} }) });
   p = await parent(c1, { wait: 6500 });
   const nw = await p.evaluate(() => { const e = document.getElementById('focusNew'); return e ? e.innerText.replace(/\s+/g, ' ') : null; });
   ok(nw && /חדש!/.test(nw) && /תרגול ממוקד/.test(nw) && /נועה/.test(nw) && [...wrongA, ...wrongB].filter(w => nw.includes(w)).length >= 2, '"חדש!" with נועה\'s real mistakes: ' + (nw || '').slice(0, 110));

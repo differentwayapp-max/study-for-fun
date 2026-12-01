@@ -776,7 +776,7 @@ body.ingame #gSheet.show{position:fixed;left:10px;right:10px;bottom:calc(10px + 
 .kidhero .who h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cartab{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .cardots.tabsmode{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-inline:14px;scroll-padding-inline:14px}
-.nokid{display:flex;align-items:center;gap:12px;padding:12px 16px}.nokid>div{flex:1;min-width:0}.nokid b{display:block}
+.kwait .btn{margin:0 auto}
 button.wchip{font:inherit;cursor:pointer}
 .popmenu .wfq,.popmenu .wfa{display:block;unicode-bidi:plaintext}.popmenu .wfa{color:var(--ok);font-weight:600;margin-top:4px}
 #vMe h3 .hint::after{content:""}
@@ -1639,6 +1639,11 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       const hk=(location.hash.match(/^#kid-([A-Za-z0-9-]+)$/)||[])[1];
       const k=hk||q.get('k')||LSx.getItem('sff_lock');
       if(f&&t&&LSx.getItem('sff_unlock')!=='1'){          // (a parent who previewed and left kid mode is not a kid device)
+        /* another kid's link on this phone (another kid, family or a new link): nothing of the kid before is shown – the owner's
+           video 30.11: a new link showed the previous kid's home, the logo again, and only then the new kid */
+        const pf=LSx.getItem('sff_fam'), pt=LSx.getItem('sff_tok'), pk=LSx.getItem('sff_lock');
+        if(q.get('f')&&q.get('t')&&(pf||pt)&&(pf!==f||pt!==t||(k&&pk&&pk!==k))){
+          ['sff_kids','sff_sets','sff_history','sff_data_fam','sff_lock'].forEach(x=>LSx.removeItem(x)); try{ sessionStorage.removeItem('sff_view'); }catch(e){} }
         LSx.setItem('sff_fam',f); LSx.setItem('sff_tok',t); if(k) LSx.setItem('sff_lock',k);
         const want=`/?f=${encodeURIComponent(f)}&t=${encodeURIComponent(t)}${k?`&k=${encodeURIComponent(k)}`:''}${k?`#kid-${k}`:''}`;
         if(location.pathname+location.search+location.hash!==want) window.history.replaceState(null,'',want);
@@ -3490,9 +3495,12 @@ const CAR_POS={};   // the card each carousel was on, kept while its screen is h
 const CAR_BUSY={}, CAR_PEND={};
 function renderCar(id, slides, labels){
   const el0=$(id), sig=slides.join('\u0001')+'\u0002'+(labels||[]).join('\u0001');
-  if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null) return;
+  if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null){ clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id]; return; }   /* already on the screen: an older one waiting is dropped */
   if(CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700) && el0.children.length){
     CAR_PEND[id]=[slides,labels]; clearTimeout(CAR_PEND[id+'t']); CAR_PEND[id+'t']=setTimeout(()=>{ const a=CAR_PEND[id]; delete CAR_PEND[id]; CAR_BUSY[id]=0; if(a) renderCar(id,a[0],a[1]); },750); return; }
+  /* drawn now: a render still waiting from before is older – never let it come back over this one (a kid's phone showed its
+     practice, then "searching…" again for a second, then the practice – the owner's report 30.11: "strange jumps") */
+  clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id];
   el0.dataset.sig=sig;
   el0.ontouchstart=()=>{ CAR_BUSY[id]=Infinity; }; el0.ontouchend=el0.ontouchcancel=()=>{ CAR_BUSY[id]=Date.now(); };
   const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0); delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
@@ -3501,7 +3509,10 @@ function renderCar(id, slides, labels){
   dots.innerHTML=slides.map((_,i)=>labels&&labels[i]!=null?`<button class="cartab ${i?'':'on'}" onclick="carGo('${id}',${i})">${labels[i]}</button>`:`<i class="${i?'':'on'}" onclick="carGo('${id}',${i})"></i>`).join('');
   dots.classList.toggle('tabsmode',!!labels);
   dots.parentElement.classList.toggle('one',slides.length<2);
-  el.onscroll=()=>{ if(!el.offsetParent) return; if(CAR_BUSY[id]!==Infinity) CAR_BUSY[id]=Date.now(); const i=carIndex(id), n=el.children.length; CAR_POS[id]=i; [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  /* busy = a person moving it (a finger, a trackpad, the arrows / name tabs) and the glide after it – never the app's own scroll
+     here below: it once made every new drawing wait 750 ms behind the one before (an old card stayed while the data was in) */
+  el.onwheel=()=>{ CAR_BUSY[id]=Date.now(); };
+  el.onscroll=()=>{ if(!el.offsetParent) return; if(CAR_BUSY[id] && CAR_BUSY[id]!==Infinity && Date.now()-CAR_BUSY[id]<700) CAR_BUSY[id]=Date.now(); const i=carIndex(id), n=el.children.length; CAR_POS[id]=i; [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
     dots.children[i]?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     const hd=dots.parentElement; hd.querySelector('.arrow.nx')?.toggleAttribute('disabled',i>=n-1); hd.querySelector('.arrow.pv')?.toggleAttribute('disabled',i<=0); };
   const k=Math.max(0,Math.min(keep,slides.length-1)); CAR_POS[id]=k; if(k>0){ el.children[k].scrollIntoView({block:'nearest',inline:'center'}); } else el.scrollLeft=0;
@@ -3510,7 +3521,7 @@ function renderCar(id, slides, labels){
 function carIndex(id){ const el=$(id), r=el.getBoundingClientRect(), mid=r.left+r.width/2; let best=0, bd=1e9;
   [...el.children].forEach((c,i)=>{ const b=c.getBoundingClientRect(), d=Math.abs(b.left+b.width/2-mid); if(d<bd){ bd=d; best=i; } }); return best; }
 const CAR_WANT={};
-function carGo(id,i){ const el=$(id), n=el.children.length; i=Math.max(0,Math.min(n-1,i)); CAR_POS[id]=i; el.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); $(id+'Dots')?.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'}); }
+function carGo(id,i){ const el=$(id), n=el.children.length; i=Math.max(0,Math.min(n-1,i)); CAR_POS[id]=i; CAR_BUSY[id]=Date.now(); el.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); $(id+'Dots')?.children[i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'}); }
 function carStep(id,d){ carGo(id, carIndex(id)+d); }
 
 /* ---------- visual helpers ---------- */
@@ -3784,11 +3795,13 @@ function kidKick(){
 }
 function renderKidSets(){
   renderCompCards();
-  if(!kidById(activeKid)) activeKid=kids[0]?.id||null;
+  /* a kid's phone is its own kid's only: while that kid is not in the list yet (an old copy of the family), "searching…" –
+     never the first kid of the list and its practice (the owner's video 30.11: a sibling's home first) */
+  if(locked()) activeKid=LOCK; else if(!kidById(activeKid)) activeKid=kids[0]?.id||null;
   const me=kidById(activeKid);
   $('whoami').innerHTML = kids.length>1 ? kids.map(k=>`<button class="${k.id===activeKid?'on':''}" onclick="activeKid='${k.id}';renderKidSets()">${avatarHtml(k,34)}${esc(kidName(k))}</button>`).join('') : '';
   $('meBar').classList.toggle('hidden',!me); if(me) $('meBar').innerHTML=`${avatarHtml(me,52)}<span>${esc(kidName(me))}</span><span class="pen">✎</span>`;
-  const mine = me ? kidSets(me) : sets;
+  const mine = me ? kidSets(me) : locked() ? [] : sets;
   kidAsgBar(window.SFF_KID_DEVICE&&me?me:null);
   $('focusCard').innerHTML=focusCardFor(me); fillQuotaLines();
   // a kid's phone never shows the example: it says what is happening (and how far the connection got)
@@ -3796,8 +3809,9 @@ function renderKidSets(){
   if(!mine.length && locked()){
     const T0=window.__sffWaitT0||(window.__sffWaitT0=Date.now()), early=Date.now()-T0<12000;
     const ver=document.querySelector('meta[name=sff-ver]')?.content||'', waiting=!window.__sffCloudErr && (!window.__sffDone || (!window.__setsFresh && early));   // a new phone: not "no practice" before the server answered
+    if(waiting) $('meBar').classList.add('hidden');   /* the name comes with the practice – not a moment before it, pushing the card down */
     if(waiting && !window.__sffWaitTick){ window.__sffWaitTick=setTimeout(()=>{ window.__sffWaitTick=0; rerender(); },12500); }
-    renderCar('subCar',[`<div class="card herocard center nokid">
+    renderCar('subCar',[`<div class="card herocard center kwait">
       <div style="font-size:3.4em">${waiting?'⏳':'📭'}</div>
       <h2 style="margin:6px 0">${waiting?'מחפשים את התרגולים שלך…':'עוד אין כאן תרגול'}</h2>
       <p class="sub" style="margin:0 0 12px">${waiting?'רגע אחד':(me?`ההורה עוד לא הוסיף/ה תרגול ל${esc(kidName(me))}`:'הטלפון עוד לא מחובר לילד/ה – פתחו את הלינק מההורה')}</p>
@@ -5604,7 +5618,7 @@ async function cloudInit(){
   if(isClassMode()) classCloud();
   if(window.SFF_ROLE==='tutor'){ tutorCloud(); ME&&ME.id().then(watchBuilds).catch(()=>{}); return; }
   DB.doc('fam/kids').onSnapshot(snap=>{
-    CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
+    CLOUD_SEEN=true; maybeKidIntro();   /* the kid's first open: the intro before the home is drawn – not over it a moment later (Android, 1.12) */
     const remote=snap.exists?(snap.data().list||[]):[];
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
@@ -6167,6 +6181,9 @@ function introEnd(){ $('intro')?.remove(); setTimeout(toastFlush,250);
     if(f==='introTutor') window.SFF_INTRO_TUTOR=true; else window.SFF_INTRO_TEACHER=true;
     try{ localStorage.setItem(f==='introTutor'?'sff_intro_tutor':'sff_intro_teacher','1'); }catch(e){} window.__sffIntroField&&window.__sffIntroField(f); r&&r(); return; }
   if(IN.kid){ try{ localStorage.setItem('sff_kid_intro','1'); }catch(e){} return; }
+  /* the parent's series shows focused practice (main) – "חדש! תרגול ממוקד" never comes after it (it popped up right after the
+     intro and on the next open – the owner's report 30.11: "screens that are not wanted") */
+  if((IN.list||[]).includes('main')) focusNewSeen();
   try{ localStorage.setItem('sff_intro_done','1'); }catch(e){} window.__sffOnbDone&&window.__sffOnbDone(); }
 
 // right after the sign-in screen: a plain cover (no flash of the app), until the account says whether the intro comes
@@ -6929,7 +6946,7 @@ function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)
 function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
 function classKidCloud(me){
-  DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; setTimeout(maybeKidIntro,600);
+  DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; maybeKidIntro();
     const remote=snap.exists?(snap.data().list||[]):[];
     kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; });
     saveKidsLocal(); applyLock(); rerender(); },e=>{ const m='kid: '+(e&&(e.code||e.message)); deniedErr(e)?kidPhoneGone(m):showCloudErr(m); });
@@ -7037,7 +7054,13 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
     // a new version takes over → reload once, unless a game is running (then on the next screen change)
     const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadSW||reloaded) return;
-      const go=()=>{ if(reloaded) return; reloaded=true; location.reload(); };
+      /* the page itself always comes from the network – a new service worker taking over right after the page opened (a phone
+         that kept the one before) is no reason to reload it: only when the page really is older than the site (the owner's
+         video 30.11: a kid's link opened, the home, the logo again, the home again) */
+      const go=async()=>{ if(reloaded) return;
+        try{ const mine=document.querySelector('meta[name=sff-ver]')?.content, r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});
+          if(r.ok&&mine&&(await r.json()).v===mine) return; }catch(e){}
+        if(reloaded) return; reloaded=true; location.reload(); };
       if(document.getElementById('vGame')?.classList.contains('hidden')!==false) go();
       else { const t=setInterval(()=>{ if(document.getElementById('vGame').classList.contains('hidden')){ clearInterval(t); go(); } },1000); }
     });

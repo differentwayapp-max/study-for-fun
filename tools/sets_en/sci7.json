@@ -658,10 +658,10 @@
    "x": "New substances form – it can't be undone"
   },
   {
-   "he": "איזה שינוי הוא כימי?",
+   "he": "איזה מהם שינוי כימי?",
    "a": "שריפת נייר",
-   "h": "10232dd5",
-   "q": "Which of these changes is chemical?",
+   "h": "0d01b67c",
+   "q": "Which of these is a chemical change?",
    "o": [
     "Burning paper",
     "Tearing paper",
@@ -1005,30 +1005,34 @@
    "x": "No contact with water and oxygen – no rust"
   },
   {
-   "he": "איפה מסמר ברזל יחליד הכי מהר?",
-   "a": "במים מלוחים",
-   "h": "bf3f48d9",
-   "q": "Where will an iron nail rust fastest?",
+   "he": "בניסוי חלודה מרתיחים את המים ומכסים אותם בשמן. למה?",
+   "a": "להוציא את האוויר",
+   "h": "4c4a16d4",
+   "q": "In a rust experiment, the water is boiled and covered with oil. Why?",
    "o": [
-    "In salt water",
-    "In oil",
-    "In dry air",
-    "Sealed and dry"
+    "To remove the air",
+    "To heat the nail",
+    "To clean the nail",
+    "To add oxygen"
    ],
-   "x": "Water and salt speed up rusting"
+   "x": "No dissolved air left, and the oil keeps new air out"
   },
   {
-   "he": "תגובה בכלי סגור. מה קורה למסה הכוללת?",
-   "a": "המסה נשמרת",
-   "h": "79694878",
-   "q": "A reaction in a closed container. What happens to the total mass?",
+   "he": "⁦30⁩ גרם סודה ו-⁦100⁩ גרם חומץ בכלי סגור. כמה גרם אחרי התגובה?",
+   "a": "130 גרם",
+   "h": "3f2e79ba",
+   "q": "30 g of baking soda and 100 g of vinegar in a closed container. Mass after the reaction?",
    "o": [
-    "Mass stays the same",
-    "Mass increases",
-    "Mass decreases",
-    "Mass disappears"
+    "130 g",
+    "100 g",
+    "70 g",
+    "120 g"
    ],
-   "x": "The reactants' mass equals the products' mass"
+   "x": "In a closed container nothing escapes: 30 + 100",
+   "sc": {
+    "0": "Soda: 30 g",
+    "1": "Vinegar: 100 g"
+   }
   },
   {
    "he": "המגיבים בכלי סגור שקלו כמו בכרטיס. כמה שוקלים התוצרים?",
@@ -1215,17 +1219,21 @@
    "x": "The magnet attracts the iron but not the sand"
   },
   {
-   "he": "איך מקבלים מלח בחזרה ממי ים?",
-   "a": "אידוי המים",
-   "h": "ae74038d",
-   "q": "How do you get salt back from seawater?",
+   "he": "מאדים ⁦2⁩ ליטר מי ים (⁦35⁩ גרם מלח בליטר). כמה מלח יישאר?",
+   "a": "70 גרם",
+   "h": "8d11de47",
+   "q": "2 litres of seawater (35 g of salt per litre) evaporate. How much salt is left?",
    "o": [
-    "Evaporating the water",
-    "Filtering",
-    "A magnet",
-    "Cooling"
+    "70 g",
+    "35 g",
+    "37 g",
+    "17.5 g"
    ],
-   "x": "The water evaporates and the salt is left behind"
+   "x": "The water evaporates, the salt stays: 35 × 2 = 70",
+   "sc": {
+    "1": "2 litres",
+    "2": "35 g per litre"
+   }
   },
   {
    "he": "האם אפשר לסנן מלח מתוך מי מלח?",
@@ -1267,17 +1275,17 @@
    "x": "That is why they can be separated"
   },
   {
-   "he": "שמן ומים בכוס. מה קורה?",
-   "a": "השמן צף למעלה",
-   "h": "ee26ff29",
-   "q": "Oil and water in a cup. What happens?",
+   "he": "איך מפרידים שמן ממים?",
+   "a": "במשפך מפריד",
+   "h": "c84e1893",
+   "q": "How do you separate oil from water?",
    "o": [
-    "The oil floats up",
-    "They mix together",
-    "The oil sinks",
-    "The water floats"
+    "A separating funnel",
+    "Filtering",
+    "A magnet",
+    "Stirring"
    ],
-   "x": "Oil doesn't mix with water and floats on it"
+   "x": "The oil floats; the water is let out from below"
   },
   {
    "he": "איזו תערובת אפשר להפריד במסננת?",
@@ -1392,17 +1400,23 @@
    "x": "The same solute in much more solvent"
   },
   {
-   "he": "מה לא יימס במים?",
-   "a": "חול",
-   "h": "d3bbf068",
-   "q": "What will not dissolve in water?",
+   "he": "לפי הטבלה, כמה מלח לכל היותר יימס ב-⁦50⁩ מ״ל מים?",
+   "a": "18 גרם",
+   "h": "f7548e71",
+   "q": "By the table, at most how much salt dissolves in 50 ml of water?",
    "o": [
-    "Sand",
-    "Sugar",
-    "Salt",
-    "Juice powder"
+    "18 g",
+    "36 g",
+    "72 g",
+    "50 g"
    ],
-   "x": "Sand sinks and does not dissolve"
+   "x": "Half the water – half the salt: 36 ÷ 2 = 18",
+   "sc": {
+    "0": "Water",
+    "1": "100 ml",
+    "2": "Salt",
+    "3": "36 g"
+   }
   },
   {
    "he": "בלי לחמם – מה עוזר לסוכר להימס מהר יותר?",
@@ -1457,17 +1471,17 @@
    "x": "If it falls, its height turns into motion"
   },
   {
-   "he": "קשת מתוחה לפני הירי. איזו אנרגיה אגורה בה?",
+   "he": "ילד בנקודה הנמוכה בטרמפולינה. איזו אנרגיה אגורה בבד המתוח?",
    "a": "אלסטית",
-   "h": "92b56aea",
-   "q": "A bow is drawn, ready to shoot. What energy is stored in it?",
+   "h": "10cca88f",
+   "q": "A child at the lowest point on a trampoline. What energy is stored in the stretched fabric?",
    "o": [
     "Elastic",
     "Kinetic",
-    "Thermal",
+    "Electrical",
     "Sound"
    ],
-   "x": "A stretched or squeezed object stores elastic energy"
+   "x": "The stretched fabric stores energy and bounces the child"
   },
   {
    "he": "לפי הכרטיס – באיזה מזון אגורה יותר אנרגיה כימית?",
@@ -2257,17 +2271,17 @@
    "x": "Until both objects are at the same temperature"
   },
   {
-   "he": "כפית מתכת בתה חם התחממה כולה. איך עבר החום?",
+   "he": "כפית מתכת בתה חם התחממה כולה. איך נקרא סוג המעבר?",
    "a": "הולכה",
-   "h": "9e4205d9",
-   "q": "A metal spoon in hot tea got hot all over. How did heat travel?",
+   "h": "de82e2ec",
+   "q": "A metal spoon in hot tea got hot all over. What is this kind of heat transfer called?",
    "o": [
     "Conduction",
     "Convection",
     "Radiation",
     "Insulation"
    ],
-   "x": "Heat passed through the metal, particle to particle"
+   "x": "Heat passed through the metal from particle to particle"
   },
   {
    "he": "בחדר, אוויר חם עולה ואוויר קר יורד. איך נקרא המעבר?",
@@ -2322,15 +2336,15 @@
    "x": "Hot water rises, and cold water sinks"
   },
   {
-   "he": "ליד מדורה הפנים חמות, אבל הגב קר. למה?",
+   "he": "ליד מדורה, מה מהבאים מסביר שהפנים חמות והגב קר?",
    "a": "קרינה פוגעת מלפנים",
-   "h": "61dcc599",
-   "q": "Near a campfire your face is warm, but your back is cold. Why?",
+   "h": "0a7a1974",
+   "q": "By a campfire, which of these explains a warm face and a cold back?",
    "o": [
     "Radiation hits the front",
-    "Convection from everywhere",
+    "Convection from all sides",
     "Conduction through the legs",
-    "Fire uses up oxygen"
+    "The fire uses oxygen"
    ],
    "x": "Radiation travels in a straight line from the fire"
   },
@@ -2387,17 +2401,17 @@
    "x": "Metals are good conductors of heat"
   },
   {
-   "he": "למה ידיות של סירים עשויות לרוב פלסטיק?",
-   "a": "פלסטיק מבודד חום",
-   "h": "a247efc7",
-   "q": "Why are pot handles usually made of plastic?",
+   "he": "בניסוי: כפות עץ, פלסטיק ומתכת במים חמים. מה המשתנה הבלתי תלוי?",
+   "a": "סוג החומר",
+   "h": "c45b23ab",
+   "q": "Wooden, plastic and metal spoons in hot water. What is the independent variable?",
    "o": [
-    "Plastic insulates heat",
-    "Plastic conducts heat",
-    "Plastic is pretty",
-    "Plastic is heavy"
+    "The material",
+    "The water temperature",
+    "The handle's heat",
+    "The spoon's length"
    ],
-   "x": "That way the handle doesn't get hot in your hand"
+   "x": "The researcher chooses spoons of different materials"
   },
   {
    "he": "למה מעיל מחמם אותנו בחורף?",
@@ -2610,10 +2624,10 @@
    "h": "1aa9a8fa",
    "q": "Equal amounts of water at 20°C and 60°C are mixed. What is the temperature?",
    "o": [
-    "⁦40°C⁩",
-    "⁦80°C⁩",
-    "⁦20°C⁩",
-    "⁦60°C⁩"
+    "40°C",
+    "80°C",
+    "20°C",
+    "60°C"
    ],
    "x": "Equal amounts – the temperature is halfway: (20 + 60) ÷ 2 = 40"
   },
@@ -2661,20 +2675,20 @@
    }
   },
   {
-   "he": "לחמם 2 ליטר מים במקום ליטר – כמה אנרגיה צריך?",
+   "he": "לחמם 2 ליטר מים במקום ליטר, לאותה טמפרטורה – כמה אנרגיה צריך?",
    "a": "פי 2",
-   "h": "9384e6dc",
-   "q": "Heating 2 L of water instead of 1 L – how much energy is needed?",
+   "h": "547606e5",
+   "q": "Heating 2 litres of water instead of 1, to the same temperature – how much energy?",
    "o": [
     "Twice as much",
-    "The same amount",
+    "The same",
     "Half",
     "4 times as much"
    ],
    "x": "Twice the water – twice the particles to heat",
    "sc": {
-    "1": "1 L",
-    "2": "2 L"
+    "1": "1 litre",
+    "2": "2 litres"
    }
   },
   {
@@ -2723,8 +2737,8 @@
    "q": "A cup of hot tea is left on the table. What temperature will it reach?",
    "o": [
     "Room temperature",
-    "⁦0°C⁩",
-    "⁦100°C⁩",
+    "0°C",
+    "100°C",
     "Hotter than the room"
    ],
    "x": "The tea cools until it matches the room's temperature",
@@ -3053,17 +3067,17 @@
    }
   },
   {
-   "he": "איזה רכיב קשיח קיים רק בתא צמח?",
+   "he": "איזה מהם יש בתא צמח ואין בתא בעל חיים?",
    "a": "דופן התא",
-   "h": "f196e597",
-   "q": "Which rigid part is found only in plant cells?",
+   "h": "3d5d8558",
+   "q": "Which of these is in a plant cell but not in an animal cell?",
    "o": [
     "The cell wall",
     "The nucleus",
     "The cell membrane",
     "The cytoplasm"
    ],
-   "x": "Only plant cells have this rigid layer"
+   "x": "An animal cell has no cell wall"
   },
   {
    "he": "איזה רכיב שולט בפעולות התא ומכיל חומר תורשתי?",
@@ -3201,12 +3215,12 @@
    "h": "511ae5f2",
    "q": "An eyepiece ×10 and an objective lens ×40. What is the magnification?",
    "o": [
-    "⁦400⁩",
-    "⁦50⁩",
-    "⁦40⁩",
-    "⁦4000⁩"
+    "400",
+    "50",
+    "40",
+    "4000"
    ],
-   "x": "⁦10×40=400⁩"
+   "x": "10×40=400"
   },
   {
    "he": "עינית ⁦×10⁩ ועדשה ⁦×4⁩. מה ההגדלה?",
@@ -3214,12 +3228,12 @@
    "h": "281d48d0",
    "q": "An eyepiece ×10 and an objective lens ×4. What is the magnification?",
    "o": [
-    "⁦40⁩",
-    "⁦14⁩",
-    "⁦400⁩",
-    "⁦4⁩"
+    "40",
+    "14",
+    "400",
+    "4"
    ],
-   "x": "⁦10×4=40⁩"
+   "x": "10×4=40"
   },
   {
    "he": "מי ראה לראשונה תאים, בפיסת שעם?",
@@ -3589,17 +3603,17 @@
    "x": "About 37 trillion cells"
   },
   {
-   "he": "מה תפקיד הלב?",
-   "a": "להזרים דם בגוף",
-   "h": "051c5d80",
-   "q": "What is the heart's job?",
+   "he": "למה דופן החדר השמאלי עבה מזו של החדר הימני?",
+   "a": "מזרים לכל הגוף",
+   "h": "aa94efa4",
+   "q": "Why is the left ventricle's wall thicker than the right one's?",
    "o": [
-    "Pumping blood",
-    "Breathing air",
-    "Digesting food",
-    "Thinking"
+    "Supplies the whole body",
+    "Gets more oxygen",
+    "Stores more blood",
+    "Protects from blows"
    ],
-   "x": "The heart is a pump that moves blood around the body"
+   "x": "The left sends blood to the whole body, the right only to the lungs"
   },
   {
    "he": "כמה חללים יש בלב האדם?",
@@ -3607,10 +3621,10 @@
    "h": "ffb1a797",
    "q": "How many chambers does the human heart have?",
    "o": [
-    "⁦4⁩",
-    "⁦2⁩",
-    "⁦3⁩",
-    "⁦1⁩"
+    "4",
+    "2",
+    "3",
+    "1"
    ],
    "x": "Two atria and two ventricles"
   },
@@ -3628,17 +3642,17 @@
    "x": "Each heartbeat pushes blood through the arteries"
   },
   {
-   "he": "באילו כלי דם יש מסתמים שמונעים זרימה אחורה?",
+   "he": "באילו כלי דם יש מסתמים?",
    "a": "ורידים",
-   "h": "96cef08d",
-   "q": "Which blood vessels have valves that stop blood flowing backward?",
+   "h": "23382ec5",
+   "q": "Which blood vessels have valves?",
    "o": [
     "Veins",
     "Arteries",
     "Capillaries",
     "The windpipe"
    ],
-   "x": "Valves in the veins help blood return to the heart"
+   "x": "Valves in veins help blood return to the heart"
   },
   {
    "he": "באילו כלי דם עוברים חמצן ומזון אל התאים?",
@@ -3792,17 +3806,17 @@
    "x": "Digested food passes into the blood"
   },
   {
-   "he": "מה מוביל הדם מהתאים אל הריאות?",
-   "a": "פחמן דו-חמצני",
-   "h": "d46d4710",
-   "q": "What does blood carry from the cells to the lungs?",
+   "he": "איזה כלי דם מוביל דם דל בחמצן מהלב לריאות?",
+   "a": "עורק הריאה",
+   "h": "0af0e1b9",
+   "q": "Which blood vessel carries oxygen-poor blood from the heart to the lungs?",
    "o": [
-    "Carbon dioxide",
-    "Oxygen",
-    "Food",
-    "Urine"
+    "Pulmonary artery",
+    "Pulmonary vein",
+    "Aorta",
+    "Vena cava"
    ],
-   "x": "It leaves the body when we breathe out"
+   "x": "An artery leaves the heart, even with oxygen-poor blood"
   },
   {
    "he": "במחזור הדם הקטן – הדם זורם בין הלב ל…",
@@ -3904,17 +3918,17 @@
    }
   },
   {
-   "he": "למה עדיף לנשום דרך האף?",
-   "a": "האף מסנן ומחמם",
-   "h": "bdc5217b",
-   "q": "Why is it better to breathe through the nose?",
+   "he": "מה עושים הריסים בקנה הנשימה?",
+   "a": "מסלקים ריר ואבק",
+   "h": "582b624d",
+   "q": "What do the cilia in the windpipe do?",
    "o": [
-    "It filters and warms",
-    "The nose is smaller",
-    "The mouth gets tired",
-    "There's no difference"
+    "Remove mucus and dust",
+    "Warm the air",
+    "Move oxygen to blood",
+    "Close the windpipe"
    ],
-   "x": "Hairs and mucus in the nose trap dust and germs"
+   "x": "The cilia move the dirty mucus upwards"
   },
   {
    "he": "למה יש בריאות מיליוני נאדיות קטנות?",
@@ -3930,17 +3944,17 @@
    "x": "More surface – more oxygen passes into the blood"
   },
   {
-   "he": "מה קורה לבית החזה בשאיפה?",
-   "a": "מתרחב",
-   "h": "c0cf134a",
-   "q": "What happens to the chest when you breathe in?",
+   "he": "בשאיפה הסרעפת יורדת. מה קורה ללחץ האוויר בריאות?",
+   "a": "נעשה נמוך יותר",
+   "h": "a9f4785a",
+   "q": "When we breathe in, the diaphragm moves down. What happens to the air pressure in the lungs?",
    "o": [
-    "It expands",
-    "It contracts",
+    "It gets lower",
+    "It gets higher",
     "It doesn't change",
-    "It cools down"
+    "It becomes zero"
    ],
-   "x": "The chest grows and air flows into the lungs"
+   "x": "The volume grows, the pressure drops, and air comes in"
   },
   {
    "he": "מה שומר על קנה הנשימה פתוח תמיד?",
@@ -4055,7 +4069,7 @@
    "o": [
     "About 16%",
     "About 21%",
-    "⁦0%⁩",
+    "0%",
     "About 4%"
    ],
    "x": "The body uses only part of the oxygen breathed in",
@@ -4433,17 +4447,17 @@
    "x": "Oxygen is a product of photosynthesis, not a raw material"
   },
   {
-   "he": "אילו חומרים נוצרים בפוטוסינתזה?",
+   "he": "אילו שני חומרים נוצרים בפוטוסינתזה?",
    "a": "סוכר וחמצן",
-   "h": "45f892ba",
-   "q": "Which substances are produced in photosynthesis?",
+   "h": "eba6da56",
+   "q": "Which two substances are made in photosynthesis?",
    "o": [
     "Sugar and oxygen",
     "Water and light",
     "Oxygen and water",
     "Sugar and carbon dioxide"
    ],
-   "x": "The plant builds sugar and releases oxygen into the air"
+   "x": "The plant builds sugar and gives off oxygen"
   },
   {
    "he": "מאיפה מגיע הפחמן הדו-חמצני לפוטוסינתזה?",
@@ -4595,13 +4609,13 @@
   {
    "he": "האם יש מיטוכונדריות גם בתאי צמח?",
    "a": "כן, הצמח נושם",
-   "h": "6ec17b8c",
+   "h": "43176f07",
    "q": "Do plant cells also have mitochondria?",
    "o": [
     "Yes, plants respire",
     "No, only chloroplasts",
     "Only in flowers",
-    "Only in winter"
+    "Only in the stem"
    ],
    "x": "Every living cell respires, plant cells too"
   },
@@ -4741,17 +4755,17 @@
    }
   },
   {
-   "he": "למה מציעים כמה רעיונות לפתרון ולא רק אחד?",
-   "a": "לבחור את הטוב",
-   "h": "c4c7b17a",
-   "q": "Why suggest several ideas for a solution, not just one?",
+   "he": "מתכננים ילקוט. איזו מהן דרישה שאפשר לבדוק במדידה?",
+   "a": "נושא 10 ק״ג",
+   "h": "d720e877",
+   "q": "Designing a school bag. Which of these requirements can be checked by measuring?",
    "o": [
-    "To choose the best",
-    "To waste time",
-    "Three are required",
-    "To build them all"
+    "Carries 10 kg",
+    "Very pretty",
+    "Easy to use",
+    "Modern and cool"
    ],
-   "x": "Compare the options and choose by the requirements"
+   "x": "The weight the bag carries can be measured"
   },
   {
    "he": "דגם ראשון של מוצר, שבונים כדי לבדוק אותו, נקרא…",
@@ -4936,17 +4950,17 @@
    "x": "Copper conducts electricity well"
   },
   {
-   "he": "מאיזה חומר עושים את העטיפה של כבל חשמל?",
-   "a": "פלסטיק",
-   "h": "13751d14",
-   "q": "What material is the covering of an electric cable made of?",
+   "he": "כבל לתנור חם: איזו מהן חשובה בעטיפה שלו?",
+   "a": "עמידות בחום",
+   "h": "a201688e",
+   "q": "A cable for a hot oven: which of these matters in its covering?",
    "o": [
-    "Plastic",
-    "Copper",
-    "Aluminum",
-    "Iron"
+    "Heat resistance",
+    "A light colour",
+    "Great softness",
+    "Electrical conductivity"
    ],
-   "x": "Plastic insulates and protects us from electric shock"
+   "x": "The covering must insulate and not melt in the heat"
   },
   {
    "he": "צריך חומר חזק וזול. לפי הטבלה – איזה מתאים?",
@@ -5180,12 +5194,12 @@
    "h": "3de99e33",
    "q": "A ×15 eyepiece and a ×10 objective lens. What is the magnification?",
    "o": [
-    "⁦150⁩",
-    "⁦25⁩",
-    "⁦1500⁩",
-    "⁦15⁩"
+    "150",
+    "25",
+    "1500",
+    "15"
    ],
-   "x": "⁦15×10=150⁩"
+   "x": "15×10=150"
   },
   {
    "he": "רקמת עצם היא חלק ממערכת…",
@@ -5214,17 +5228,17 @@
    "x": "In arteries, the heart pushes blood at high pressure"
   },
   {
-   "he": "מה מוביל חמצן מהריאות אל התאים?",
-   "a": "הדם",
-   "h": "f05b453e",
-   "q": "What carries oxygen from the lungs to the cells?",
+   "he": "בתאי הדם האדומים, איזה חומר קושר חמצן?",
+   "a": "המוגלובין",
+   "h": "dac23a47",
+   "q": "In red blood cells, which substance binds oxygen?",
    "o": [
-    "The blood",
-    "The muscles",
-    "The nerves",
-    "The bones"
+    "Haemoglobin",
+    "Plasma",
+    "Platelets",
+    "Glucose"
    ],
-   "x": "Blood passes through the lungs and picks up oxygen"
+   "x": "Haemoglobin binds oxygen in the lungs and releases it in the cells"
   },
   {
    "he": "איזה חלק בצמח קולט מים מהאדמה?",

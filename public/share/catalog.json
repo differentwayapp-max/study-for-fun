@@ -373,67 +373,6 @@
    ]
   },
   {
-   "id": "math7",
-   "ver": "07bd1d7fcc",
-   "subject": "מתמטיקה",
-   "grade": 6,
-   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
-   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
-   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
-   "tags": [
-    "מספרים מכוונים",
-    "ביטויים אלגבריים",
-    "כינוס איברים",
-    "חוק הפילוג",
-    "משוואות",
-    "בעיות מילוליות",
-    "מערכת צירים",
-    "פונקציות וגרפים",
-    "חזקות ושורשים",
-    "יחס",
-    "שטחים",
-    "זוויות"
-   ],
-   "questions": 338,
-   "chapters": 32,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
-     "e": "-6 ? -11",
-     "q_en": "Which is greater?"
-    },
-    {
-     "q": "⁦-4·(-6) = ?⁩",
-     "e": "-4·(-6)= ?",
-     "q_en": "-4·(-6) = ?"
-    },
-    {
-     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
-     "e": "2x + 1x = 3",
-     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 7 – Full year",
-   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
-   "tags_en": [
-    "Positive and negative numbers",
-    "Algebraic expressions",
-    "Combining like terms",
-    "The distributive law",
-    "Equations",
-    "Word problems",
-    "The coordinate plane",
-    "Functions and graphs",
-    "Powers and roots",
-    "Ratio",
-    "Area",
-    "Angles"
-   ]
-  },
-  {
    "id": "math8",
    "ver": "7938a35f6e",
    "subject": "מתמטיקה",
@@ -871,79 +810,6 @@
    ]
   },
   {
-   "id": "sci7-materials",
-   "ver": "8ed03ba357",
-   "subject": "מדעים",
-   "grade": 6,
-   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
-   "desc": "העולם המופלא של החומרים – פרק ראשון: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
-   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
-   "tags": [
-    "חומר וגוף",
-    "נפח",
-    "חישוב נפח",
-    "משורה",
-    "מ״ל וליטר",
-    "מסה",
-    "מאזניים",
-    "גז",
-    "משקל",
-    "ניוטון",
-    "צפיפות",
-    "ציפה ושקיעה",
-    "מכשירי מדידה",
-    "המרות",
-    "מצבי צבירה",
-    "משתנים",
-    "תכנון ניסוי",
-    "גרפים וטבלאות"
-   ],
-   "questions": 305,
-   "chapters": 30,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
-     "e": "🌳💺",
-     "q_en": "A chair is made of wood. Which is the object here?"
-    },
-    {
-     "q": "הרכב, מקור ותכונות – כך מתארים…",
-     "e": "🔬",
-     "q_en": "Composition, source and properties – these describe…"
-    },
-    {
-     "q": "מה מהבאים מגדיר נפח?",
-     "e": "📦",
-     "q_en": "Which of these defines volume?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Science – Grade 7 – Materials, volume and mass",
-   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
-   "tags_en": [
-    "Materials and objects",
-    "Volume",
-    "Calculating volume",
-    "Graduated cylinder",
-    "mL and liters",
-    "Mass",
-    "Balances",
-    "Gas",
-    "Weight",
-    "Newtons",
-    "Density",
-    "Floating and sinking",
-    "Measuring instruments",
-    "Conversions",
-    "States of matter",
-    "Variables",
-    "Planning an experiment",
-    "Graphs and tables"
-   ]
-  },
-  {
    "id": "en3",
    "ver": "378eee29ff",
    "subject": "אנגלית",
@@ -1143,136 +1009,6 @@
    ]
   },
   {
-   "id": "en6",
-   "ver": "2f40075c13",
-   "subject": "אנגלית",
-   "grade": 5,
-   "title": "Grammar · Past Simple · Time · Band I words · Reading",
-   "desc": "אנגלית לכיתה ו' – חיזוק Band I: Present Simple מול Progressive, can, there is, have got, רבים, כינויי גוף ושייכות, מילות יחס, שאלות, Past Simple (was/were, ‎-ed, פעלים חריגים, didn't, Did?), this/that/these/those, ציווי, תיאור אנשים, בגדים, אמירת השעה, אוצר מילים, כתיבה וארבעה קטעי קריאה",
-   "desc_en": "Grade 6 English, consolidating Band I: Present Simple vs Progressive, can, there is, have got, plurals, pronouns, prepositions, questions, the Past Simple (was/were, -ed, irregular verbs, didn't, Did?), this/that/these/those, commands, describing people, clothes, telling the time, Band I words, writing and four reading passages",
-   "tags": [
-    "Present Simple / Progressive",
-    "can · there is",
-    "have got",
-    "Plurals",
-    "Pronouns",
-    "Prepositions",
-    "Questions",
-    "Past Simple",
-    "this / these",
-    "Commands",
-    "Describing people",
-    "Clothes",
-    "Telling the time",
-    "Band I words",
-    "Writing",
-    "Reading"
-   ],
-   "questions": 460,
-   "chapters": 44,
-   "reading": 4,
-   "words": 107,
-   "samples": [
-    {
-     "q": "Look! The baby ___.",
-     "e": "👶😴",
-     "q_en": "Look! The baby ___."
-    },
-    {
-     "q": "___ your sister playing the piano now?",
-     "e": "👧🎹",
-     "q_en": "___ your sister playing the piano now?"
-    },
-    {
-     "q": "Fish ___ swim, but they can't walk.",
-     "e": "🐟",
-     "q_en": "Fish ___ swim, but they can't walk."
-    }
-   ],
-   "status": "ready",
-   "name_en": "English – Grade 6",
-   "title_en": "Grammar · Past Simple · Time · Band I words · Reading",
-   "tags_en": [
-    "Present Simple / Progressive",
-    "can · there is",
-    "have got",
-    "Plurals",
-    "Pronouns",
-    "Prepositions",
-    "Questions",
-    "Past Simple",
-    "this / these",
-    "Commands",
-    "Describing people",
-    "Clothes",
-    "Telling the time",
-    "Band I words",
-    "Writing",
-    "Reading"
-   ]
-  },
-  {
-   "id": "en7",
-   "ver": "8f86777ac3",
-   "subject": "אנגלית",
-   "grade": 6,
-   "title": "Past · Future · Comparing · Adverbs · Modals · Band II words · Unseen",
-   "desc": "אנגלית לכיתה ז' – כל השנה: Past Simple ו-Past Progressive, will ו-going to, השוואות, as … as, תארי פועל, too ו-enough, פעלים מודאליים, כמתים, מילות קישור, אוצר מילים Band II וארבעה קטעי Unseen",
-   "desc_en": "Grade 7 English, the whole year: Past Simple and Past Progressive, will and going to, comparatives and superlatives, as … as, adverbs, too and enough, modals, quantifiers, connectors, Band II words and four Unseen passages",
-   "tags": [
-    "Past Simple",
-    "Past Progressive",
-    "will / going to",
-    "Comparatives",
-    "as … as",
-    "Adverbs",
-    "too / enough",
-    "Modals",
-    "Quantifiers",
-    "Connectors",
-    "Band II words",
-    "Unseen"
-   ],
-   "questions": 372,
-   "chapters": 35,
-   "reading": 4,
-   "words": 58,
-   "samples": [
-    {
-     "q": "Yesterday I ___ my room.",
-     "e": "🧹🛏️",
-     "q_en": "Yesterday I ___ my room."
-    },
-    {
-     "q": "Which day is in the past?",
-     "e": "📅⬅️",
-     "q_en": "Which day is in the past?"
-    },
-    {
-     "q": "Past of bring?",
-     "e": "🎒bring → ?",
-     "q_en": "Past of bring?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "English – Grade 7",
-   "title_en": "Past · Future · Comparing · Adverbs · Modals · Band II words · Unseen",
-   "tags_en": [
-    "Past Simple",
-    "Past Progressive",
-    "will / going to",
-    "Comparatives",
-    "as … as",
-    "Adverbs",
-    "too / enough",
-    "Modals",
-    "Quantifiers",
-    "Connectors",
-    "Band II words",
-    "Unseen"
-   ]
-  },
-  {
    "id": "en8",
    "ver": "684f030e72",
    "subject": "אנגלית",
@@ -1332,55 +1068,6 @@
     "Connectors",
     "Band II words",
     "Word building",
-    "Unseen"
-   ]
-  },
-  {
-   "id": "en7-nov26",
-   "ver": "7edcdd4d22",
-   "subject": "אנגלית",
-   "grade": 6,
-   "title": "Present Simple · Weather & Nature",
-   "desc": "דקדוק, 112 מילים מהדף וקטע קריאה",
-   "desc_en": "Grammar, 112 worksheet words and a reading passage",
-   "tags": [
-    "Present Simple",
-    "has / does",
-    "always / never",
-    "Weather",
-    "Nature",
-    "Unseen"
-   ],
-   "questions": 178,
-   "chapters": 13,
-   "reading": 1,
-   "words": 112,
-   "samples": [
-    {
-     "q": "She ___ to school.",
-     "e": "👧🏫",
-     "q_en": "She ___ to school."
-    },
-    {
-     "q": "What is falling?",
-     "e": "🌧️",
-     "q_en": "What is falling?"
-    },
-    {
-     "q": "She ___ like snow.",
-     "e": "👧❄️",
-     "q_en": "She ___ like snow."
-    }
-   ],
-   "status": "ready",
-   "name_en": "English – Present Simple + Words",
-   "title_en": "Present Simple · Weather & Nature",
-   "tags_en": [
-    "Present Simple",
-    "has / does",
-    "always / never",
-    "Weather",
-    "Nature",
     "Unseen"
    ]
   },
@@ -1759,64 +1446,6 @@
    ]
   },
   {
-   "id": "heb7",
-   "ver": "0a58f9a90a",
-   "subject": "עברית / לשון",
-   "grade": 6,
-   "title": "הבנת הנקרא · סיכום · טיעון · תחביר · פיסוק · שורשים ובניינים · משקלים · סמיכות · שם המספר · משלב",
-   "desc": "ארבעה קטעי קריאה (טיעון ומידע), סיכום וסיכום ממזג, כתיבת טיעון, חלקי המשפט, סוגי משפטים, מילות קישור, שורשים וגזרות, בניינים, משקלים, שם המספר, מילות יחס בנטייה, משלב לשון, פיסוק (מירכאות, ציטוט וקו מפריד) וסמיכות ונטיית השם",
-   "desc_en": "Four reading passages (argument and information), summary and merged summary, argument writing, parts of the sentence, sentence types, connectors, roots and verb groups, binyanim, noun patterns, number words, inflected prepositions, register, punctuation (quotation marks, quoting and the dash) and construct state with possessive endings",
-   "tags": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "חלקי המשפט",
-    "מחובר ומורכב",
-    "מילות קישור",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "סמיכות"
-   ],
-   "questions": 321,
-   "chapters": 31,
-   "reading": 4,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה משאירים מגוף הטקסט בסיכום?",
-     "e": "📄➡️"
-    },
-    {
-     "q": "במה שונה סיכום ממזג מסיכום רגיל?",
-     "e": "📝סיכום ממזג"
-    },
-    {
-     "q": "באיזה חלק בטקסט טיעוני מוצגות הסוגיה והעמדה?",
-     "e": "🗣️📄"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Hebrew Language – Grade 7",
-   "title_en": "Reading comprehension · Summary · Argument · Syntax · Punctuation · Roots and binyanim · Noun patterns · Construct state · Number words · Register",
-   "tags_en": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "חלקי המשפט",
-    "מחובר ומורכב",
-    "מילות קישור",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "סמיכות"
-   ]
-  },
-  {
    "id": "heb8",
    "ver": "109f96d15d",
    "subject": "עברית / לשון",
@@ -2080,11 +1709,11 @@
   },
   {
    "id": "math7-nov26",
-   "ver": "7392171b0d",
+   "ver": "50d021b242",
    "subject": "מתמטיקה",
    "grade": 6,
    "title": "מערכת צירים · מספרים מכוונים · זוויות",
-   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות · לפי עמודי הספר",
+   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות",
    "desc_en": "Coordinates, absolute value, signed numbers, angles",
    "tags": [
     "מערכת צירים",
@@ -2130,8 +1759,245 @@
    ]
   },
   {
+   "id": "heb7",
+   "ver": "010eb78503",
+   "subject": "עברית / לשון",
+   "grade": 6,
+   "title": "הבנת הנקרא · סיכום · טיעון · תחביר · פיסוק · שורשים ובניינים · משקלים · סמיכות · שם המספר · משלב",
+   "desc": "ארבעה קטעי קריאה (טיעון ומידע), סיכום וסיכום ממזג, כתיבת טיעון, חלקי המשפט, סוגי משפטים, מילות קישור, שורשים וגזרות, בניינים, משקלים, שם המספר, מילות יחס בנטייה, משלב לשון, פיסוק (מירכאות, ציטוט וקו מפריד) וסמיכות ונטיית השם",
+   "desc_en": "Four reading passages (argument and information), summary and merged summary, argument writing, parts of the sentence, sentence types, connectors, roots and verb groups, binyanim, noun patterns, number words, inflected prepositions, register, punctuation (quotation marks, quoting and the dash) and construct state with possessive endings",
+   "tags": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "חלקי המשפט",
+    "מחובר ומורכב",
+    "מילות קישור",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "סמיכות"
+   ],
+   "questions": 321,
+   "chapters": 31,
+   "reading": 4,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה משאירים מגוף הטקסט בסיכום?",
+     "e": "📄➡️"
+    },
+    {
+     "q": "במה שונה סיכום ממזג מסיכום רגיל?",
+     "e": "📝סיכום ממזג"
+    },
+    {
+     "q": "באיזה חלק בטקסט טיעוני מוצגות הסוגיה והעמדה?",
+     "e": "🗣️📄"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Hebrew Language – Grade 7",
+   "title_en": "Reading comprehension · Summary · Argument · Syntax · Punctuation · Roots and binyanim · Noun patterns · Construct state · Number words · Register",
+   "tags_en": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "חלקי המשפט",
+    "מחובר ומורכב",
+    "מילות קישור",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "סמיכות"
+   ]
+  },
+  {
+   "id": "en7",
+   "ver": "1bc522dfa7",
+   "subject": "אנגלית",
+   "grade": 6,
+   "title": "Past · Future · Comparing · Adverbs · Modals · Band II words · Unseen",
+   "desc": "אנגלית לכיתה ז' – כל השנה: Past Simple ו-Past Progressive, will ו-going to, השוואות, as … as, תארי פועל, too ו-enough, פעלים מודאליים, כמתים, מילות קישור, אוצר מילים Band II וארבעה קטעי Unseen",
+   "desc_en": "Grade 7 English, the whole year: Past Simple and Past Progressive, will and going to, comparatives and superlatives, as … as, adverbs, too and enough, modals, quantifiers, connectors, Band II words and four Unseen passages",
+   "tags": [
+    "Past Simple",
+    "Past Progressive",
+    "will / going to",
+    "Comparatives",
+    "as … as",
+    "Adverbs",
+    "too / enough",
+    "Modals",
+    "Quantifiers",
+    "Connectors",
+    "Band II words",
+    "Unseen"
+   ],
+   "questions": 372,
+   "chapters": 35,
+   "reading": 4,
+   "words": 58,
+   "samples": [
+    {
+     "q": "Yesterday I ___ my room.",
+     "e": "🧹🛏️",
+     "q_en": "Yesterday I ___ my room."
+    },
+    {
+     "q": "Which day is in the past?",
+     "e": "📅⬅️",
+     "q_en": "Which day is in the past?"
+    },
+    {
+     "q": "Past of bring?",
+     "e": "🎒bring → ?",
+     "q_en": "Past of bring?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "English – Grade 7",
+   "title_en": "Past · Future · Comparing · Adverbs · Modals · Band II words · Unseen",
+   "tags_en": [
+    "Past Simple",
+    "Past Progressive",
+    "will / going to",
+    "Comparatives",
+    "as … as",
+    "Adverbs",
+    "too / enough",
+    "Modals",
+    "Quantifiers",
+    "Connectors",
+    "Band II words",
+    "Unseen"
+   ]
+  },
+  {
+   "id": "en7-nov26",
+   "ver": "277904edf5",
+   "subject": "אנגלית",
+   "grade": 6,
+   "title": "Start of grade 7 review · Present Simple · Words",
+   "desc": "חזרה לתחילת כיתה ז': Present Simple (has, does, don't, שאלות, always / never), כ-110 מילים (מזג אוויר, טבע ומקומות, פעולות, תיאור) וקטע קריאה",
+   "desc_en": "Start of grade 7 review: Present Simple (has, does, don't, questions, always / never), about 110 words (weather, nature and places, actions, describing words) and a reading passage",
+   "tags": [
+    "Present Simple",
+    "has / does",
+    "always / never",
+    "Weather",
+    "Nature",
+    "Unseen"
+   ],
+   "questions": 178,
+   "chapters": 13,
+   "reading": 1,
+   "words": 112,
+   "samples": [
+    {
+     "q": "She ___ to the pool every Monday.",
+     "e": "👧🏊‍♀️",
+     "q_en": "She ___ to the pool every Monday."
+    },
+    {
+     "q": "What is falling?",
+     "e": "🌧️",
+     "q_en": "What is falling?"
+    },
+    {
+     "q": "She ___ like snow.",
+     "e": "👧❄️",
+     "q_en": "She ___ like snow."
+    }
+   ],
+   "status": "ready",
+   "name_en": "English – Present Simple + Words",
+   "title_en": "Present Simple · Weather & Nature",
+   "tags_en": [
+    "Present Simple",
+    "has / does",
+    "always / never",
+    "Weather",
+    "Nature",
+    "Unseen"
+   ]
+  },
+  {
+   "id": "en6",
+   "ver": "6fa926b61d",
+   "subject": "אנגלית",
+   "grade": 5,
+   "title": "Grammar · Past Simple · Time · Band I words · Reading",
+   "desc": "אנגלית לכיתה ו' – חיזוק Band I: Present Simple מול Progressive, can, there is, have got, רבים, כינויי גוף ושייכות, מילות יחס, שאלות, Past Simple (was/were, ‎-ed, פעלים חריגים, didn't, Did?), this/that/these/those, ציווי, תיאור אנשים, בגדים, אמירת השעה, אוצר מילים, כתיבה וארבעה קטעי קריאה",
+   "desc_en": "Grade 6 English, consolidating Band I: Present Simple vs Progressive, can, there is, have got, plurals, pronouns, prepositions, questions, the Past Simple (was/were, -ed, irregular verbs, didn't, Did?), this/that/these/those, commands, describing people, clothes, telling the time, Band I words, writing and four reading passages",
+   "tags": [
+    "Present Simple / Progressive",
+    "can · there is",
+    "have got",
+    "Plurals",
+    "Pronouns",
+    "Prepositions",
+    "Questions",
+    "Past Simple",
+    "this / these",
+    "Commands",
+    "Describing people",
+    "Clothes",
+    "Telling the time",
+    "Band I words",
+    "Writing",
+    "Reading"
+   ],
+   "questions": 460,
+   "chapters": 44,
+   "reading": 4,
+   "words": 107,
+   "samples": [
+    {
+     "q": "Look! The baby ___.",
+     "e": "👶😴",
+     "q_en": "Look! The baby ___."
+    },
+    {
+     "q": "___ your sister playing the piano now?",
+     "e": "👧🎹",
+     "q_en": "___ your sister playing the piano now?"
+    },
+    {
+     "q": "Fish ___ swim, but they can't walk.",
+     "e": "🐟",
+     "q_en": "Fish ___ swim, but they can't walk."
+    }
+   ],
+   "status": "ready",
+   "name_en": "English – Grade 6",
+   "title_en": "Grammar · Past Simple · Time · Band I words · Reading",
+   "tags_en": [
+    "Present Simple / Progressive",
+    "can · there is",
+    "have got",
+    "Plurals",
+    "Pronouns",
+    "Prepositions",
+    "Questions",
+    "Past Simple",
+    "this / these",
+    "Commands",
+    "Describing people",
+    "Clothes",
+    "Telling the time",
+    "Band I words",
+    "Writing",
+    "Reading"
+   ]
+  },
+  {
    "id": "sci7",
-   "ver": "67c6bb7abe",
+   "ver": "a639d4cb23",
    "subject": "מדעים",
    "grade": 6,
    "title": "מודל חלקיקי · שינוי כימי · אנרגיה · חום · התא · הובלה ונשימה · טכנולוגיה",
@@ -2196,6 +2062,140 @@
     "Cellular respiration",
     "Engineering design",
     "Technological systems"
+   ]
+  },
+  {
+   "id": "sci7-materials",
+   "ver": "e3c05210b4",
+   "subject": "מדעים",
+   "grade": 6,
+   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
+   "desc": "חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
+   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
+   "tags": [
+    "חומר וגוף",
+    "נפח",
+    "חישוב נפח",
+    "משורה",
+    "מ״ל וליטר",
+    "מסה",
+    "מאזניים",
+    "גז",
+    "משקל",
+    "ניוטון",
+    "צפיפות",
+    "ציפה ושקיעה",
+    "מכשירי מדידה",
+    "המרות",
+    "מצבי צבירה",
+    "משתנים",
+    "תכנון ניסוי",
+    "גרפים וטבלאות"
+   ],
+   "questions": 305,
+   "chapters": 30,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
+     "e": "🌳💺",
+     "q_en": "A chair is made of wood. Which is the object here?"
+    },
+    {
+     "q": "הרכב, מקור ותכונות – כך מתארים…",
+     "e": "🔬",
+     "q_en": "Composition, source and properties – these describe…"
+    },
+    {
+     "q": "מה מהבאים מגדיר נפח?",
+     "e": "📦",
+     "q_en": "Which of these defines volume?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Science – Grade 7 – Materials, volume and mass",
+   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
+   "tags_en": [
+    "Materials and objects",
+    "Volume",
+    "Calculating volume",
+    "Graduated cylinder",
+    "mL and liters",
+    "Mass",
+    "Balances",
+    "Gas",
+    "Weight",
+    "Newtons",
+    "Density",
+    "Floating and sinking",
+    "Measuring instruments",
+    "Conversions",
+    "States of matter",
+    "Variables",
+    "Planning an experiment",
+    "Graphs and tables"
+   ]
+  },
+  {
+   "id": "math7",
+   "ver": "c95f579997",
+   "subject": "מתמטיקה",
+   "grade": 6,
+   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
+   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
+   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
+   "tags": [
+    "מספרים מכוונים",
+    "ביטויים אלגבריים",
+    "כינוס איברים",
+    "חוק הפילוג",
+    "משוואות",
+    "בעיות מילוליות",
+    "מערכת צירים",
+    "פונקציות וגרפים",
+    "חזקות ושורשים",
+    "יחס",
+    "שטחים",
+    "זוויות"
+   ],
+   "questions": 338,
+   "chapters": 32,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
+     "e": "-6 ? -11",
+     "q_en": "Which is greater?"
+    },
+    {
+     "q": "⁦-4·(-6) = ?⁩",
+     "e": "-4·(-6)= ?",
+     "q_en": "-4·(-6) = ?"
+    },
+    {
+     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
+     "e": "2x + 1x = 3",
+     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Math – Grade 7 – Full year",
+   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
+   "tags_en": [
+    "Positive and negative numbers",
+    "Algebraic expressions",
+    "Combining like terms",
+    "The distributive law",
+    "Equations",
+    "Word problems",
+    "The coordinate plane",
+    "Functions and graphs",
+    "Powers and roots",
+    "Ratio",
+    "Area",
+    "Angles"
    ]
   }
  ]

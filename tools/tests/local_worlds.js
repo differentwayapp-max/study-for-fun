@@ -71,8 +71,8 @@ const MAP = async (p, o) => p.evaluate(async o => {
     // the picker: from the top bar button, 6 worlds, a choice → saved in the kid's profile; the phone's back closes it
     const pk = await p.evaluate(async () => { const k = kidById('k1'); k.world = null; renderRoad(); document.getElementById('worldBtn').click(); await new Promise(r => setTimeout(r, 120));
       const cards = [...document.querySelectorAll('#wGrid .wc')].map(c => c.innerText.replace(/\s+/g, ' ').trim()), on = document.querySelector('#wGrid .wc.on')?.dataset.w;
-      document.querySelector('#wGrid .wc[data-w="sea"]').click(); let body = null; const orig = window.pushProgress; window.pushProgress = id => { const kk = kidById(id); body = { world: cleanWorld(kk.world) }; orig(id); };
-      document.getElementById('wGo').click(); window.pushProgress = orig; await new Promise(r => setTimeout(r, 120));
+      document.querySelector('#wGrid .wc[data-w="sea"]').click(); let body = null; const orig = window.pushWorld; window.pushWorld = kk => { body = { world: cleanWorld(kk.world) }; orig(kk); };
+      document.getElementById('wGo').click(); window.pushWorld = orig; await new Promise(r => setTimeout(r, 120));
       const map = document.querySelector('#rdMap svg').dataset.world, local = JSON.parse(localStorage.getItem('sff_kids')).find(x => x.id === 'k1').world;
       document.getElementById('worldBtn').click(); await new Promise(r => setTimeout(r, 80)); const open = !!document.getElementById('wPick'); window.history.back(); await new Promise(r => setTimeout(r, 300));
       return { cards, on, body, map, local, open, closed: !document.getElementById('wPick'), btn: document.getElementById('worldBtn').innerText.trim(), dark: document.getElementById('rdMap').classList.contains('wdark') }; });
@@ -89,7 +89,24 @@ const MAP = async (p, o) => p.evaluate(async o => {
       progDocs([{ id: 'k1', data: () => ({ history: [], profile: { nick: null, avatar: null, world: 'dino' } }) }]); const w1 = k.world;
       progDocs([{ id: 'k1', data: () => ({ history: [], profile: { world: 'nope' } }) }]); const w2 = k.world; IS_OWNER = was; return { w1, w2 }; });
     ok(parent.w1 === 'dino' && parent.w2 === null, `${lang}: progress/{kid}.profile.world reaches the other phones (dino), an unknown world is ignored`);
-    if (OUT) { await p.evaluate(() => { kidById('k1').world = 'princess'; document.getElementById('worldBtn').click(); }); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/world_picker_${lang}.png` }); }
+    // the kid's settings (the parent's edit form): "עיצוב המסלול" → the same picker; the choice shows on the row, and an adult's phone
+    // writes only profile.world (a merge – never the kid's history / name / picture), the kid's own phone its whole progress
+    const kf = await p.evaluate(async () => { const k = kidById('k1'); k.world = null; go('kids'); resetKidForm(); const added = !!document.getElementById('kfWorld');
+      editKid('k1'); await new Promise(r => setTimeout(r, 120)); const b0 = document.getElementById('kfWorld')?.innerText.replace(/\s+/g, ' ').trim();
+      const writes = []; const realDB = DB; DB = { collection: c => ({ doc: d => ({ set: (body, opt) => { writes.push({ c, d, body, opt }); return Promise.resolve(); } }) }) };
+      document.getElementById('kfWorld').click(); await new Promise(r => setTimeout(r, 120)); const on = document.querySelector('#wGrid .wc.on')?.dataset.w;
+      document.querySelector('#wGrid .wc[data-w="space"]').click(); document.getElementById('wGo').click(); await new Promise(r => setTimeout(r, 1000));   // (the carousel holds a redraw up to 750 ms while it moves)
+      const b1 = document.getElementById('kfWorld')?.innerText.replace(/\s+/g, ' ').trim(), still = document.getElementById('kfTitle')?.innerText.trim(), closed = !document.getElementById('wPick');
+      window.SFF_KID_DEVICE = true; k.world = 'sea'; pushWorld(k); await new Promise(r => setTimeout(r, 100)); window.SFF_KID_DEVICE = false;
+      DB = realDB; resetKidForm(); return { added, b0, on, b1, still, closed, world: k.world, writes: JSON.parse(JSON.stringify(writes)) }; });
+    const w0 = kf.writes[0] || {}, w1 = kf.writes[1] || {};
+    ok(!kf.added && kf.b0 && kf.on === 'dragon' && kf.closed && kf.b1 && kf.b1 !== kf.b0 && /חלל|Space/.test(kf.b1) && kf.still,
+      `${lang}: the kid's settings – "${kf.b0}" → the picker → "${kf.b1}" on the row, the form stays open (not on a new kid's form)`);
+    ok(kf.writes.length === 2 && w0.c === 'progress' && w0.d === 'k1' && JSON.stringify(w0.body) === '{"profile":{"world":"space"}}' && w0.opt && w0.opt.merge
+      && w1.body && Array.isArray(w1.body.history) && w1.body.profile.world === 'sea' && !w1.opt,
+      `${lang}: an adult's phone writes only profile.world (merge); the kid's phone its whole progress`);
+    if (OUT) { await p.evaluate(() => { kidById('k1').world = 'dino'; go('kids'); editKid('k1'); }); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/world_settings_${lang}.png` }); }
+    if (OUT) { await p.evaluate(() => { kidById('k1').world = 'princess'; openRoad(sets[0].id); document.getElementById('worldBtn').click(); }); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/world_picker_${lang}.png` }); }
     await p.close();
   }
   console.log(JSON.stringify({ fails: fails.length })); await b.close(); process.exit(fails.length ? 1 : 0);

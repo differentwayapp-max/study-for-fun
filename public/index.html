@@ -1113,6 +1113,12 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .chrow.done .no{background:var(--mint)}
 
 /* picture scenes */
+.scancard{border:var(--line);border-radius:18px;background:#F3F0FF;padding:12px 14px;margin:0 0 14px}
+.scancard>b{display:block;margin-bottom:2px}.scancard .hint{margin:2px 0 8px}
+.scanchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.scanchip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:.95em;color:var(--ink);max-width:100%}
+.scanchip button{border:0;background:none;font:inherit;color:var(--ink);padding:0 0 0 2px;cursor:pointer;min-width:24px;min-height:24px}
+.scanchip.add{border-style:dashed;cursor:pointer}
 .scene{position:relative;container-type:size;width:100%;aspect-ratio:16/10;max-height:46vh;background:#EAF4FF;border:var(--line);border-radius:22px;overflow:hidden;margin:0 auto 16px}
 .scene .ground{position:absolute;inset:auto 0 0 0;height:16%;background:#D9EFCF;border-top:2px solid #B9D9A9}
 .scene span{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap}
@@ -1264,6 +1270,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <div class="wstep hidden" data-step="2">
         <h2>נושאים למבחן</h2>
         <p class="hint" style="margin:0 0 8px">נושא בכל שורה</p>
+        <p class="hint" style="margin:0 0 8px" id="wTopicsOpt">📄 יש דפי עבודה או מבחן לדוגמה? אפשר להשאיר ריק – בשלב הבא מעלים אותם, ונזהה מהם את הנושאים.</p>
         <textarea id="fTopics" style="min-height:170px" placeholder="Present Simple&#10;Past Simple&#10;There is / There are"></textarea>
       </div>
 
@@ -1290,6 +1297,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 
       <div class="wstep hidden" data-step="4">
         <h2>מוכן ✨</h2>
+        <div id="wScan" class="scancard hidden" role="region" aria-live="polite"></div>
         <div class="summary" id="wSummary"></div>
         <h3 style="margin-top:20px">הגדרות</h3>
         <div class="defaults">
@@ -2447,7 +2455,7 @@ let W={step:1,kidId:null,subject:null,edited:{}};
 const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','היסטוריה','אחר'];
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){
-  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,edited:{},chapters:null,chKey:'',chEdited:{}};
+  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,edited:{},chapters:null,chKey:'',chEdited:{},scan:null};
   ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value='');
   images=[]; renderThumbs(); ['srcLink','srcText','wKidQuick'].forEach(id=>$(id).classList.add('hidden'));
   document.querySelectorAll('.defin').forEach(i=>i.classList.add('hidden'));
@@ -2637,10 +2645,58 @@ function wizGo(d){
   if(d>0){
     if(W.step===1 && !W.kidId && !isClassMode()) return wizErr('בחרו לאיזה ילד התרגול (או הוסיפו ילד חדש).');
     if(W.step===1 && !W.subject) return wizErr('בחרו מקצוע.');
-    if(W.step===2 && !$('fTopics').value.trim()) return wizErr('כתבו לפחות נושא אחד למבחן.');
+    if(W.step===3) return wizToSummary();
   }
   W.step=Math.max(1,Math.min(4,W.step+d)); wizRender(); window.scrollTo(0,0);
 }
+/* the topics from the pages: the parent may leave the topics empty and upload sample pages – before the summary the pages
+   are read once here (the scan step: one small AI call), the topics it found fill the list (the summary shows them, to
+   remove / edit), and its answer goes with the build (input.scan) – the server does not read the pages again. A parent who
+   wrote topics sees what the pages have beyond them ("+ add"). */
+const wizTopics=()=>$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean);
+const wizHasMat=()=>(canImages&&images.length>0)||!!$('fText').value.trim();
+const wizScanKey=()=>[W.subject,(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
+const wizScanOk=()=>!!(W.scan&&W.scan.key===wizScanKey());
+async function wizToSummary(){
+  const has=wizHasMat(), auto=W.scan&&W.scan.auto&&[W.scan.detected.join('\n'),W.scan.list].includes($('fTopics').value.trim());   // still just what an earlier scan filled in
+  if(!wizTopics().length&&!has) return wizErr('כתבו לפחות נושא אחד בשלב הקודם, או העלו דפי דוגמה – ונזהה מהם את הנושאים.');
+  if(has&&sample&&!wizScanOk()){
+    const own=auto?[]:wizTopics(), k=kidById(W.kidId)||{grade:+((window.SFF_CLASS||{}).grade)||0}, btn=$('wNext'), was=btn.textContent;
+    btn.disabled=true; btn.textContent='🔎 קוראים את הדפים…'; $('wBack').disabled=true;
+    try{
+      const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
+      const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
+      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),files:canImages?images.length:0,auto:!own.length};
+      if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
+    }catch(e){
+      W.scan=null; logFail('scan:wizard',e,W.subject);
+      if(['light','family_budget','budget','teacher_budget'].includes(e&&e.code)){ if(!own.length) return wizErr('אי אפשר לקרוא את הדפים החודש – כתבו את הנושאים בשלב הקודם.'); }
+      else if(!own.length) return wizErr('לא הצלחנו לקרוא את הדפים – נסו שוב, או כתבו את הנושאים בשלב הקודם.');
+    }finally{ btn.disabled=false; btn.textContent=was; $('wBack').disabled=false; }
+  }
+  if(!wizTopics().length) return wizErr('כתבו לפחות נושא אחד בשלב הקודם.');
+  W.step=4; wizRender(); window.scrollTo(0,0);
+}
+function wizScanCard(){
+  const el=$('wScan'); if(!el) return; const sc=wizScanOk()&&W.scan, tp=wizTopics();
+  if(!sc){ el.classList.add('hidden'); return; }
+  const more=sc.detected.filter(t=>!tp.includes(t)), auto=sc.auto&&[sc.detected.join('\n'),sc.list].includes(tp.join('\n'));   // edited in the text box: the parent's own list
+  if(auto){
+    el.innerHTML=`<b>🔎 הנושאים שזיהינו בדפים</b><p class="hint">מהם נבנים הפרקים. אפשר להסיר נושא, או לתקן ולהוסיף.</p>
+      <div class="scanchips">${tp.map((t,i)=>`<span class="scanchip" dir="auto">${esc(t)}${tp.length>1?`<button type="button" onclick="wizTopicDel(${i})" aria-label="הסרה">✕</button>`:''}</span>`).join('')}</div>
+      ${more.length?`<div class="scanchips">${more.map(t=>`<button type="button" class="scanchip add" dir="auto" onclick='wizTopicAdd(${esc(JSON.stringify(t))})'>＋ ${esc(t)}</button>`).join('')}</div>`:''}
+      ${sc.styles?`<p class="hint" dir="auto">📝 ${esc(sc.styles)}</p>`:''}
+      <button type="button" class="linkbtn" onclick="W.step=2;wizRender();window.scrollTo(0,0)">✎ עריכת הנושאים</button>`;
+  } else if(more.length){
+    el.innerHTML=`<b>🔎 בדפים מצאנו גם</b><p class="hint">נושאים שלא ברשימה שלכם – להוסיף?</p>
+      <div class="scanchips">${more.map(t=>`<button type="button" class="scanchip add" dir="auto" onclick='wizTopicAdd(${esc(JSON.stringify(t))})'>＋ ${esc(t)}</button>`).join('')}</div>`;
+  } else { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+}
+function wizTopicDel(i){ const tp=wizTopics(); if(tp.length<2) return; tp.splice(i,1); $('fTopics').value=tp.join('\n'); wizKeepAuto(); wizSummary(); }   // it comes back as "＋" (still found in the pages)
+function wizTopicAdd(t){ const tp=wizTopics(); if(tp.includes(t)) return; if(tp.length>=MAX_TOPICS) return toast(`עד ${MAX_TOPICS} נושאים בתרגול אחד`); tp.push(t); $('fTopics').value=tp.join('\n'); wizKeepAuto(); wizSummary(); }
+// still "the pages' topics" after a tap on the summary (an edit in the text box makes them the parent's own)
+function wizKeepAuto(){ if(W.scan&&W.scan.auto) W.scan.list=wizTopics().join('\n'); }
 function editDef(id){ const i=$(id); i.classList.toggle('hidden'); if(!i.classList.contains('hidden')) i.focus(); }
 ['fRound','fGoal','fCount'].forEach(id=>document.addEventListener('input',e=>{ if(e.target.id===id){ W.edited[id]=true; wizSummary(); } }));
 function chCount(i,d){ const ch=W.chapters[i]; ch.count=Math.max(5,Math.min(20,ch.count+d)); W.chEdited[i]=true; wizSummary(); }
@@ -2666,7 +2722,7 @@ function wizSummary(){
   if(!W.edited.fGoal) $('fGoal').value=g.goal;
   $('dRoundVal').textContent=round; $('dRoundWhy').textContent='';
   $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why;
-  $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`;
+  $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
   $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
 }
@@ -2938,6 +2994,7 @@ async function build(){
   if(I.topics.length>MAX_TOPICS) return no(`עד ${MAX_TOPICS} נושאים בתרגול אחד – אפשר לבנות עוד תרגול לשאר.`);
   if(!I.kidId) return no('בחרו ילד/ה בשלב הראשון.');
   I.skip=poolSkip(I.kidId);
+  const scanned=wizScanOk()&&!W.reinf; if(scanned) I.scan={detected_topics:W.scan.detected,styles:W.scan.styles,difficulty:W.scan.difficulty,files:W.scan.files};
   const src=I.reinf&&getSet(I.reinf); if(src) I.mat=reinfMat(src, I.topics);   // a focused build: only the source's own words / facts
 
   buildSteps(); $('buildErr').classList.add('hidden'); $('buildBack').classList.add('hidden');
@@ -2946,7 +3003,7 @@ async function build(){
   $('lMascot').innerHTML=mascot('happy',(kidById(I.kidId)||{}).color||'#2F6BFF');
   CUR_BUILD='send'; show('vBuild'); wakeOn();
   let r;
-  try{ r=await window.__sffAI.submit(I, canImages?images.map(i=>i.blob):[]); }
+  try{ r=await window.__sffAI.submit(I, canImages&&!scanned?images.map(i=>i.blob):[]); }   // the pages were read already: not sent again
   catch(e){
     wakeOff(); if(CUR_BUILD!=='send') return; CUR_BUILD=null;
     if(['quota','budget','family_budget','teacher_budget','need_students'].includes(e?.code)){ show('vForm'); showQuotaErr(e); return; }
@@ -4408,7 +4465,12 @@ function sceneItems(sc){ return sc.flatMap(it=>{ if(!PIC_CH.test(it.e)) return [
   if(g.length<2) return [it]; const n=g.length, s=Math.min(it.s,125/n), step=Math.min(92/n,s/1.6*1.35), c=Math.min(Math.max(it.x,4+step*(n-1)/2),96-step*(n-1)/2);
   return g.map((e,j)=>({e,x:+(c+(j-(n-1)/2)*step).toFixed(1),y:it.y,s})); }); }
 function sceneHtml(sc, cls=''){ return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
-  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" style="left:${it.x}%;top:${it.y}%;font-size:${it.s}cqh">${esc(it.e)}</span>`; }).join('')}</div>`; }
+  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
+// a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
+// the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
+const txEm=it=>[...String(it.e)].length*.62+.9;
+const txSize=it=>`min(${it.s}cqh,${(92/txEm(it)).toFixed(2)}cqw)`;
+const txX=it=>{ const half=Math.min(46,it.s*.625*txEm(it)/2); return +Math.min(Math.max(it.x,4+half),96-half).toFixed(1); };
 function picOf(q, cls){ q=qv(q); if(Array.isArray(q.scene)&&q.scene.length) return sceneHtml(q.scene, cls); return q.emoji?`<div class="pic" aria-hidden="true">${esc(q.emoji)}</div>`:''; }
 
 /* --- 1. multiple choice with a quest path --- */

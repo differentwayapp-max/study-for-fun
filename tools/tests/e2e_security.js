@@ -62,6 +62,8 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t1, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 200, "Noa's phone joins with Noa's link");
   ok(await write(d, `families/${fam}/progress/k2`, { history: [], profile: { nick: 'x' } }) === 403, "Noa's phone cannot overwrite Ben's progress");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [{ at: 1, setId: 's', n: 1, right: 1 }], profile: { nick: 'Noa' } }) === 200, "Noa's phone saves Noa's progress");
+  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, mem: { r: 0, s: { s: { abc: '2.20000' } } } }) === 200, "…with its per-question memory (mem)");
+  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, other: 1 }) === 403, "…but no other field");
   ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t2, kid: 'k2', at: Date.now() }) === 200, "the phone can be moved to Ben with Ben's link");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403, '…and then no longer writes Noa');
 

@@ -70,7 +70,12 @@
   "📖 Unseen: One Week Without Screens": "📖 Unseen: One Week Without Screens",
   "חזרה כללית": "General review"
  },
- "texts": {},
+ "texts": {
+  "30": "",
+  "31": "",
+  "32": "",
+  "33": ""
+ },
  "questions": [
   {
    "he": "Yesterday I ___ my room.",
@@ -229,17 +234,17 @@
    "x": "last week = בשבוע שעבר"
   },
   {
-   "he": "I ___ TV last night.",
+   "he": "I ___ the whole film last night, but I didn't like it.",
    "a": "watched",
-   "h": "0467b549",
-   "q": "I ___ TV last night.",
+   "h": "e3b0bb62",
+   "q": "I ___ the whole film last night, but I didn't like it.",
    "o": [
     "watched",
     "watch",
     "watches",
     "watching"
    ],
-   "x": "last night → watched"
+   "x": "last night → past: watched"
   },
   {
    "he": "Which is NOT a past verb?",
@@ -463,17 +468,17 @@
    "x": "make – made"
   },
   {
-   "he": "Yesterday we ___ to the beach by bus.",
+   "he": "Last summer we ___ to Eilat by train.",
    "a": "went",
-   "h": "d51c8b12",
-   "q": "Yesterday we ___ to the beach by bus.",
+   "h": "a5f808ba",
+   "q": "Last summer we ___ to Eilat by train.",
    "o": [
     "went",
     "go",
     "goes",
     "gone"
    ],
-   "x": "yesterday → went"
+   "x": "last summer → past: went"
   },
   {
    "he": "She ___ a letter last week.",
@@ -489,17 +494,17 @@
    "x": "last week → wrote"
   },
   {
-   "he": "I ___ a strange dream last night.",
-   "a": "had",
-   "h": "d7ca7853",
-   "q": "I ___ a strange dream last night.",
+   "he": "I ___ asleep in front of the TV last night.",
+   "a": "fell",
+   "h": "01b2fc65",
+   "q": "I ___ asleep in front of the TV last night.",
    "o": [
-    "had",
-    "have",
-    "has",
-    "haved"
+    "fell",
+    "felt",
+    "fall",
+    "falled"
    ],
-   "x": "last night → had"
+   "x": "fall – fell; fell asleep = started sleeping"
   },
   {
    "he": "They ___ all the pizza – the box is empty!",
@@ -723,17 +728,17 @@
    "x": "it → wasn't"
   },
   {
-   "he": "I ___ very tired last night, so I slept early.",
+   "he": "I ___ very tired last night, so I went to bed early.",
    "a": "was",
-   "h": "8039a387",
-   "q": "I ___ very tired last night, so I slept early.",
+   "h": "7f9e3edf",
+   "q": "I ___ very tired last night, so I went to bed early.",
    "o": [
     "was",
     "were",
     "did",
     "am"
    ],
-   "x": "I → was"
+   "x": "I ← was"
   },
   {
    "he": "___ you and your friends enjoy the trip yesterday?",
@@ -905,17 +910,17 @@
    "x": "they → were + ing"
   },
   {
-   "he": "She was ___ a letter.",
-   "a": "writing",
-   "h": "6773c736",
-   "q": "She was ___ a letter.",
+   "he": "She was ___ a message to her friend.",
+   "a": "sending",
+   "h": "33f29256",
+   "q": "She was ___ a message to her friend.",
    "o": [
-    "writing",
-    "write",
-    "wrote",
-    "writes"
+    "sending",
+    "send",
+    "sent",
+    "sends"
    ],
-   "x": "was + a verb with -ing"
+   "x": "was + verb with -ing"
   },
   {
    "he": "What ___ you doing at noon yesterday?",
@@ -1167,12 +1172,12 @@
   {
    "he": "They said yes! They ___ come to the party.",
    "a": "will",
-   "h": "ab56dbb1",
+   "h": "0ea69e2f",
    "q": "They said yes! They ___ come to the party.",
    "o": [
     "will",
     "are",
-    "did",
+    "were",
     "was"
    ],
    "x": "They agreed + future → will"
@@ -1724,17 +1729,17 @@
    "x": "An elephant is heavier than a cat → not as light as"
   },
   {
-   "he": "This test was as ___ as last week's test.",
+   "he": "This test was as ___ as last week's. Again, everyone got 100.",
    "a": "easy",
-   "h": "e27b4ac4",
-   "q": "This test was as ___ as last week's test.",
+   "h": "baa2c32b",
+   "q": "This test was as ___ as last week's. Again, everyone got 100.",
    "o": [
     "easy",
     "easier",
     "easiest",
     "easily"
    ],
-   "x": "Between as and as → a plain adjective"
+   "x": "Between as … as → the plain adjective"
   },
   {
    "he": "\"as fast as\" means:",
@@ -2478,10 +2483,10 @@
    "x": "Ability now → can"
   },
   {
-   "he": "Which is more polite: ___ you help me?",
+   "he": "Which of these is more polite: ___ you help me?",
    "a": "Could",
-   "h": "d944a3ff",
-   "q": "Which is more polite: ___ you help me?",
+   "h": "e23aa67c",
+   "q": "Which of these is more polite: ___ you help me?",
    "o": [
     "Could",
     "Must",
@@ -2855,10 +2860,10 @@
    "x": "Negative, nothing is left → any"
   },
   {
-   "he": "I don't have ___ money – not even one shekel.",
+   "he": "I don't have ___ money. My wallet is empty!",
    "a": "any",
-   "h": "51618e84",
-   "q": "I don't have ___ money – not even one shekel.",
+   "h": "356b80c7",
+   "q": "I don't have ___ money. My wallet is empty!",
    "o": [
     "any",
     "some",
@@ -2881,17 +2886,17 @@
    "x": "A small number + countable → a few"
   },
   {
-   "he": "Add only ___ salt to the soup.",
+   "he": "Which of these fits? Add only ___ salt to the soup.",
    "a": "a little",
-   "h": "739b83f7",
-   "q": "Add only ___ salt to the soup.",
+   "h": "54a9f510",
+   "q": "Which of these fits? Add only ___ salt to the soup.",
    "o": [
     "a little",
     "a few",
     "many",
     "any"
    ],
-   "x": "A small amount + uncountable → a little"
+   "x": "A small amount, uncountable → a little"
   },
   {
    "he": "Can I have ___ tea and ___ cookies, please?",
@@ -2933,10 +2938,10 @@
    "x": "a little + uncountable (milk)"
   },
   {
-   "he": "There aren't ___ eggs in the fridge.",
+   "he": "There aren't ___ eggs, so I can't bake a cake.",
    "a": "any",
-   "h": "fa435037",
-   "q": "There aren't ___ eggs in the fridge.",
+   "h": "8fee2df2",
+   "q": "There aren't ___ eggs, so I can't bake a cake.",
    "o": [
     "any",
     "some",
@@ -2959,30 +2964,30 @@
    "x": "time is uncountable → much"
   },
   {
-   "he": "I like tea ___ coffee.",
+   "he": "Which of these adds another idea?",
    "a": "and",
-   "h": "22d7698a",
-   "q": "I like tea ___ coffee.",
+   "h": "22fbf3c0",
+   "q": "Which of these adds another idea?",
    "o": [
     "and",
     "but",
     "so",
     "because"
    ],
-   "x": "Adding one more thing → and"
+   "x": "and adds another idea"
   },
   {
-   "he": "The sun was shining, ___ the water was cold. (אבל)",
+   "he": "The sun was shining, ___ the water was cold.",
    "a": "but",
-   "h": "1910d090",
-   "q": "The sun was shining, ___ the water was cold. (אבל)",
+   "h": "b4bcfe74",
+   "q": "The sun was shining, ___ the water was cold.",
    "o": [
     "but",
-    "and",
+    "or",
     "so",
     "because"
    ],
-   "x": "but = אבל (contrast)"
+   "x": "but shows a contrast"
   },
   {
    "he": "I'm hungry, ___ I'm making a sandwich.",
@@ -3024,17 +3029,17 @@
    "x": "A result → so"
   },
   {
-   "he": "We stayed home ___ it was raining.",
+   "he": "The match was cancelled ___ the field was full of water.",
    "a": "because",
-   "h": "6e23ce0e",
-   "q": "We stayed home ___ it was raining.",
+   "h": "71e709ec",
+   "q": "The match was cancelled ___ the field was full of water.",
    "o": [
     "because",
     "so",
     "but",
-    "however"
+    "although"
    ],
-   "x": "A reason → because"
+   "x": "The reason for cancelling → because"
   },
   {
    "he": "He is rich, ___ he isn't happy.",
@@ -3076,17 +3081,20 @@
    "x": "because = כי (reason)"
   },
   {
-   "he": "Which word shows a result?",
+   "he": "Which English word shows a result?",
    "a": "so",
-   "h": "66aa5869",
-   "q": "Which word shows a result?",
+   "h": "cb583d52",
+   "q": "Which English word shows a result?",
    "o": [
     "so",
     "because",
     "but",
     "and"
    ],
-   "x": "so = לכן → a result"
+   "x": "so → a result",
+   "sc": {
+    "0": "result"
+   }
   },
   {
    "he": "___ it was cold, we went swimming.",
@@ -3830,17 +3838,17 @@
    "x": "להגן = protect"
   },
   {
-   "he": "אנרגיה סולארית = ___ energy",
+   "he": "Energy from the sun = ___ energy",
    "a": "solar",
-   "h": "4ba9286c",
-   "q": "אנרגיה סולארית = ___ energy",
+   "h": "e555957e",
+   "q": "Energy from the sun = ___ energy",
    "o": [
     "solar",
     "wind",
     "water",
     "nuclear"
    ],
-   "x": "סולארי = מהשמש = solar"
+   "x": "solar = of the sun"
   },
   {
    "he": "Animals that may disappear are ___.",
@@ -3973,17 +3981,17 @@
    "x": "יער = forest"
   },
   {
-   "he": "Plastic bags are bad for the ___ – the world around us.",
+   "he": "Plastic is bad for the ___ around us.",
    "a": "environment",
-   "h": "d422f387",
-   "q": "Plastic bags are bad for the ___ – the world around us.",
+   "h": "00bc55f1",
+   "q": "Plastic is bad for the ___ around us.",
    "o": [
     "environment",
     "energy",
     "entrance",
     "oxygen"
    ],
-   "x": "שקיות פלסטיק פוגעות בסביבה"
+   "x": "Plastic bags harm the environment"
   },
   {
    "he": "אשפה, זבל = ?",
@@ -3999,17 +4007,17 @@
    "x": "אשפה = rubbish"
   },
   {
-   "he": "Global warming makes the Earth ___.",
-   "a": "warmer",
-   "h": "5e14373f",
-   "q": "Global warming makes the Earth ___.",
+   "he": "Because of global warming, ice in the Arctic ___.",
+   "a": "melts",
+   "h": "f714208a",
+   "q": "Because of global warming, ice in the Arctic ___.",
    "o": [
-    "warmer",
-    "colder",
-    "smaller",
-    "cleaner"
+    "melts",
+    "freezes",
+    "grows",
+    "builds"
    ],
-   "x": "warming → חם יותר = warmer"
+   "x": "Warmer → the ice melts"
   },
   {
    "he": "Don't ___ water! Close the tap.",
@@ -4571,10 +4579,10 @@
    "x": "My mother was keeping it in her drawer"
   },
   {
-   "he": "What did the writer play with the brother?",
+   "he": "What did the writer play in the evening?",
    "a": "a board game",
-   "h": "3c1260f6",
-   "q": "What did the writer play with the brother?",
+   "h": "396c3c5f",
+   "q": "What did the writer play in the evening?",
    "o": [
     "a board game",
     "football",
@@ -4650,11 +4658,11 @@
   },
   {
    "he": "What is the main idea of the text?",
-   "a": "a screen-free week",
-   "h": "1c483f2b",
+   "a": "a week offline",
+   "h": "8616ce26",
    "q": "What is the main idea of the text?",
    "o": [
-    "a screen-free week",
+    "a week offline",
     "a new phone",
     "a board game",
     "a trip abroad"
@@ -4805,10 +4813,10 @@
    "x": "Not allowed → mustn't"
   },
   {
-   "he": "I ___ ride a bike when I was six.",
+   "he": "My grandpa ___ run fast when he was young.",
    "a": "could",
-   "h": "94bb6c67",
-   "q": "I ___ ride a bike when I was six.",
+   "h": "60f66e00",
+   "q": "My grandpa ___ run fast when he was young.",
    "o": [
     "could",
     "can",

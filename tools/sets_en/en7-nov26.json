@@ -34,10 +34,10 @@
  },
  "questions": [
   {
-   "he": "She ___ to school.",
+   "he": "She ___ to the pool every Monday.",
    "a": "goes",
-   "h": "87266ccb",
-   "q": "She ___ to school.",
+   "h": "80ad3bc2",
+   "q": "She ___ to the pool every Monday.",
    "o": [
     "go",
     "goes",
@@ -112,17 +112,17 @@
    "x": "it → rains"
   },
   {
-   "he": "Dad ___ TV at night.",
+   "he": "Grandpa ___ the news every evening.",
    "a": "watches",
-   "h": "f32d94bf",
-   "q": "Dad ___ TV at night.",
+   "h": "82b5cecc",
+   "q": "Grandpa ___ the news every evening.",
    "o": [
     "watch",
     "watches",
     "watchs",
     "watching"
    ],
-   "x": "After ch, add -es"
+   "x": "After ch we add -es"
   },
   {
    "he": "I ___ up at seven.",
@@ -450,17 +450,17 @@
    "x": "we → don't"
   },
   {
-   "he": "My dog doesn't ___ trees.",
+   "he": "My dog doesn't ___ up trees.",
    "a": "climb",
-   "h": "d5b5ce0f",
-   "q": "My dog doesn't ___ trees.",
+   "h": "6aa613b4",
+   "q": "My dog doesn't ___ up trees.",
    "o": [
     "climb",
     "climbs",
     "climbing",
     "climbed"
    ],
-   "x": "After doesn't → verb without -s"
+   "x": "After doesn't → no -s"
   },
   {
    "he": "Dad ___ wear a scarf.",
@@ -608,13 +608,13 @@
   {
    "he": "כדור הארץ = ?",
    "a": "planet Earth",
-   "h": "4fcda989",
+   "h": "e02189c3",
    "q": "כדור הארץ = ?",
    "o": [
     "planet Earth",
-    "ground",
-    "sea",
-    "city"
+    "the moon",
+    "the sun",
+    "a city"
    ],
    "x": "כדור הארץ = planet Earth"
   },
@@ -1100,17 +1100,17 @@
    "x": "לבדוק = check"
   },
   {
-   "he": "I ___ when my alarm rings.",
+   "he": "I ___ and open my eyes.",
    "a": "wake up",
-   "h": "53be07f0",
-   "q": "I ___ when my alarm rings.",
+   "h": "0022775f",
+   "q": "I ___ and open my eyes.",
    "o": [
     "wake up",
     "lie down",
     "get on",
     "hang out"
    ],
-   "x": "wake up = להתעורר"
+   "x": "wake up = stop sleeping"
   },
   {
    "he": "מסוכן = ?",
@@ -1362,26 +1362,26 @@
   {
    "he": "Who is he?",
    "a": "farmer",
-   "h": "3c8e2430",
+   "h": "2de7c7e0",
    "q": "Who is he?",
    "o": [
     "farmer",
     "sailor",
     "fan",
-    "city"
+    "pilot"
    ],
    "x": "חקלאי = farmer"
   },
   {
    "he": "Who is he?",
    "a": "sailor",
-   "h": "c72ce2c3",
+   "h": "09996579",
    "q": "Who is he?",
    "o": [
     "sailor",
     "farmer",
     "fan",
-    "problem"
+    "pilot"
    ],
    "x": "מלח = sailor"
   },
@@ -1558,17 +1558,17 @@
    "x": "לבלות = hang out"
   },
   {
-   "he": "We ___ time together.",
+   "he": "How do you ___ your weekends?",
    "a": "spend",
-   "h": "9802e628",
-   "q": "We ___ time together.",
+   "h": "4395b31d",
+   "q": "How do you ___ your weekends?",
    "o": [
     "spend",
     "set",
     "stay",
     "fall"
    ],
-   "x": "spend time = לבלות זמן"
+   "x": "spend the weekend = pass the time"
   },
   {
    "he": "לתכנן תוכניות = ?",
@@ -1844,17 +1844,17 @@
    "x": "בעיה = problem"
   },
   {
-   "he": "She ___ a dog.",
+   "he": "Noa ___ long curly hair.",
    "a": "has",
-   "h": "dc35c5ba",
-   "q": "She ___ a dog.",
+   "h": "2becdc2c",
+   "q": "Noa ___ long curly hair.",
    "o": [
     "has",
     "have",
     "haves",
     "having"
    ],
-   "x": "she → has (not haves)"
+   "x": "Noa = she → has (not haves)"
   },
   {
    "he": "My dad ___ the dishes.",
@@ -1896,17 +1896,17 @@
    "x": "Does → No, he doesn't"
   },
   {
-   "he": "Do you ski? No, I ___.",
+   "he": "Do they ski? No, they ___.",
    "a": "don't",
-   "h": "1d851632",
-   "q": "Do you ski? No, I ___.",
+   "h": "61520d02",
+   "q": "Do they ski? No, they ___.",
    "o": [
     "don't",
     "doesn't",
-    "am not",
+    "aren't",
     "not"
    ],
-   "x": "Do you → No, I don't"
+   "x": "Do they ← No, they don't"
   },
   {
    "he": "100%: I ___ walk to school.",

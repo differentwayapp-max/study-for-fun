@@ -12,10 +12,11 @@ const get = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bearer
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const errs = [];
-  const open = async () => {
+  const open = async (sub = 'gradeowner', seed = null) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
     p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = { sub: 'gradeowner', email: 'gradeowner@test.local', email_verified: true, name: 'טליה' }; localStorage.setItem('sff_lang', 'he'); });
+    await p.addInitScript(([sub, seed]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = { sub, email: sub + '@test.local', email_verified: true, name: 'טליה' }; localStorage.setItem('sff_lang', 'he');
+      if (seed && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } }, [sub, seed]);
     await p.goto(APP, { waitUntil: 'load' }); await p.waitForTimeout(2500);
     if (await p.$('#fbGo')) await p.click('#fbGo');
     await p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p.waitForTimeout(1500);
@@ -36,6 +37,14 @@ const get = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bearer
     const s = await get(`families/${fam}/sets/sOld`); const g = s.fields && s.fields.set.mapValue.fields.grade; cset = g ? +g.integerValue : null; }
   ok(cloud === 7, `the cloud's kid is grade ${cloud} now (written by the parent's phone)`);
   ok(cset === 7, `the cloud's set is grade ${cset} now`);
+  // a phone with an older local list (a second adult, or the same parent on a tablet) never overwrites the cloud when it opens:
+  // the cloud has k1 in grade 2 (another adult changed it), this phone still keeps grade 1 – the cloud stays 2
+  const C0 = await open('gradeowner2'); const fam2 = await C0.p.evaluate(() => window.__sffFamily.famId); await C0.c.close();
+  await put(`families/${fam2}/fam/kids`, { list: [{ id: 'k1', name: 'נועה', grade: 2, color: '#FF5C8A' }] });
+  const C = await open('gradeowner2', { sff_kids: JSON.stringify([{ id: 'k1', name: 'נועה', grade: 1, color: '#FF5C8A' }]), sff_data_fam: fam2, sff_fam: fam2 });
+  await C.p.waitForTimeout(5000);
+  const d2 = await get(`families/${fam2}/fam/kids`); const g2 = d2.fields && +d2.fields.list.arrayValue.values[0].mapValue.fields.grade.integerValue;
+  ok(g2 === 2, `a phone with an older local list (grade 1) opens: the cloud keeps the other adult's grade (${g2})`);
   ok(!errs.length, `no page errors ${errs.slice(0, 2).join(' | ')}`);
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

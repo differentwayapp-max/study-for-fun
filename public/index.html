@@ -5767,8 +5767,8 @@ async function cloudInit(){
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
     else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
-    const fixG=kidGrades() || remote.some(r=>r&&(r.grade!==gradeIx(r.grade) || (kidById(r.id)||{}).grade!==r.grade));
-    if(fixG&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix (the cloud may still hold a higher grade)
+    const fixG=kidGrades() || remote.some(r=>r&&r.grade!==gradeIx(r.grade));   // only when the cloud itself holds a grade above ח' – a phone's older local list never overwrites another adult's change
+    if(fixG&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix
     saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{

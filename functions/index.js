@@ -572,6 +572,22 @@ exports.adminUsers = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   } while (token && parents.length < 5000);
   // how many new practice sets each account built this month (a number only)
   await Promise.all(parents.map(async p => { try { p.builds = (await db.doc(`families/${p.uid}/usage/${month}`).get()).data()?.builds || 0; } catch (_) { p.builds = 0; } }));
+  // the terms' approval of each parent (users/{uid}.terms, written only by acceptTerms) and whether the intro was seen – the
+  // account documents in batches of 100; from consentLog only a count, the first and the last approval (its app and sign-in kind)
+  for (let i = 0; i < parents.length; i += 100) {
+    const part = parents.slice(i, i + 100), docs = await db.getAll(...part.map(p => db.doc(`users/${p.uid}`)));
+    docs.forEach((d, j) => { const x = d.exists ? d.data() : {}, t = x.terms;
+      part[j].terms = t && typeof t === 'object' ? { v: String(t.v || '').slice(0, 20), privacy: String(t.privacy || '').slice(0, 20), at: +t.at || 0 } : null;
+      part[j].intro = !!x.intro; });
+  }
+  for (let i = 0; i < parents.length; i += 50) await Promise.all(parents.slice(i, i + 50).map(async p => {
+    const c = db.collection(`users/${p.uid}/consentLog`);
+    try { const [n, f, l] = await Promise.all([c.count().get(), c.orderBy('at').limit(1).get(), c.orderBy('at', 'desc').limit(1).get()]);
+      const fd = f.docs[0] && f.docs[0].data(), ld = l.docs[0] && l.docs[0].data();
+      p.consents = n.data().count; p.firstAt = fd ? +fd.at || 0 : 0; p.lastAt = ld ? +ld.at || 0 : 0;
+      p.lastApp = ld ? (ld.app === 'teach' ? 'teach' : 'family') : ''; p.lastProvider = ld ? String(ld.provider || '').slice(0, 30) : '';
+    } catch (_) { p.consents = 0; p.firstAt = p.lastAt = 0; p.lastApp = p.lastProvider = ''; }
+  }));
   parents.sort((a, b) => b.last - a.last);
   // the question bank: how many questions it holds now, and this month's numbers (bankAfterBuild)
   let bank = {};

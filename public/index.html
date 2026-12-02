@@ -789,6 +789,11 @@ button.wchip{font:inherit;cursor:pointer}
 .workbox{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border:2px solid #9B8CFF;border-radius:16px;background:#F1EDFF}
 .workbox.done{border-color:#9B8CFF;background:#FFF8E1}.workbox.err{border-color:#E9A23B;background:#FFF2DD}.workbox>div{flex:1}
 .ring.sm{width:28px;height:28px;border-radius:50%;border:4px solid #E3E8F5;border-top-color:#2F6BFF;border-right-color:#F2A63B;animation:ldSpin .8s linear infinite;flex:none}
+.uq{width:100%;margin:12px 0 4px}.ulist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ucard{display:block;width:100%;text-align:start;background:#fff;border:var(--line);border-radius:16px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.ucard .uwho{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.ucard .hint{font-size:.8em;overflow-wrap:anywhere}.ucard .uterm{margin:6px 0 2px;font-size:.9em}
+.uok{color:#0B6B4A;font-weight:700}.ustat{font:inherit;cursor:pointer;border:var(--line)}.ustat.on{background:#FFE3EA}
+.urow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed #E3E1F2;font-size:.92em}.urow b{text-align:end;overflow-wrap:anywhere}
 .utab{width:100%;margin-top:12px;font-size:.9em}.utab td{vertical-align:top;padding:8px 4px;border-top:1px dashed #E3E1F2}.utab .hint{font-size:.8em;overflow-wrap:anywhere}.utab td:first-child{width:48%}
 .errrow{padding:8px 4px;border-bottom:1px dashed #E3E1F2}.errrow .hint{word-break:break-word;font-size:.8em}
 .pfoot{display:flex;justify-content:center;align-items:center;gap:10px;margin:28px 0 8px;font-size:.85em;color:var(--ink2)}
@@ -1751,6 +1756,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
 const PRIVACY_VERSION = '2026-12-01'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
   const isKid = !!(W.SFF_KID_DEVICE && LS.getItem('sff_fam') && LS.getItem('sff_tok'));
@@ -2640,13 +2646,54 @@ function bankStats(k){ if(!k||k.live==null) return '';
     <div class="stat"><b>${usd(k.usd)}</b><span>היה נחסך החודש (מתוך ${usd(k.cost)})</span></div>
     <div class="stat"><b>${k.skipped}</b><span>לא נכנסו (קשורות למשפחה)</span></div><div class="stat"><b>${k.out}</b><span>יצאו (ההורה שינה או מחק)</span></div>`; }
 async function openUsers(){
-  show('vUsers'); $('uStats').innerHTML=''; document.querySelector('#vUsers h2').textContent='👥 משתמשים רשומים'; document.querySelector('#vUsers .hint').textContent='רק פרטי החשבון: שם, אימייל ותאריכים. בלי ילדים, תרגולים או התקדמות.'; $('uList').innerHTML='<p class="center">⏳</p>';
+  show('vUsers'); $('uStats').innerHTML=''; document.querySelector('#vUsers h2').textContent='👥 משתמשים רשומים'; document.querySelector('#vUsers .hint').textContent='רק פרטי החשבון: שם, אימייל, תאריכים ומועד אישור התנאים. בלי ילדים, תרגולים או התקדמות.'; $('uList').innerHTML='<p class="center">⏳</p>';
   let d; try{ d=await window.__sffAdminUsers(); }catch(e){ $('uList').innerHTML=`<p class="notice err">⚠️ ${esc(e.message||e)}</p>`; return; }
   const P=d.parents||[], now=Date.now(), wk=now-7*864e5, dt=t=>t?new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'}):'–';
-  $('uStats').innerHTML=`<div class="stat"><b>${P.length}</b><span>הורים רשומים</span></div><div class="stat"><b>${P.filter(p=>p.created>=wk).length}</b><span>חדשים השבוע</span></div>
-    <div class="stat"><b>${P.filter(p=>p.last>=wk).length}</b><span>פעילים השבוע</span></div><div class="stat"><b>${d.kidDevices||0}</b><span>טלפונים של ילדים</span></div>`+bankStats(d.bank);
-  $('uList').innerHTML=`<table class="utab"><thead><tr><th>שם</th><th>הצטרפות</th><th>כניסה אחרונה</th><th>תרגולים החודש</th></tr></thead><tbody>${P.map(p=>`<tr><td><b dir="auto">${esc(p.name||'–')}</b><div class="hint" dir="ltr">${esc(p.email)}</div></td><td>${dt(p.created)}</td><td>${dt(p.last)}</td><td>${p.builds||0}</td></tr>`).join('')}</tbody></table>`;
+  U={P, q:'', only:false, kids:d.kidDevices||0, bank:d.bank};
+  uRender();
 }
+// the accounts list: a card per parent (a narrow phone never scrolls sideways), the terms' approval, a search, "without approval"
+let U={P:[], q:'', only:false};
+const uDT=t=>t?new Date(t).toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+const uD=t=>t?new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'}):'–';
+const uApp=a=>a==='teach'?'מורים':a==='family'?'משפחה':'';
+function uTerms(p){
+  if(!p.terms) return `<span class="pill bad">⚠️ לא אושר</span>`;
+  const old=p.terms.v!==window.SFF_TERMS_V;
+  return `<span class="uok">✓ <span dir="ltr">${uDT(p.terms.at)}</span></span>${old?` <span class="pill warn">גרסה ישנה – יאושר שוב בכניסה הבאה</span>`:''}
+    <div class="hint"><span>גרסה</span> <bdi dir="ltr">${esc(p.terms.v)}</bdi> · <span>פרטיות</span> <bdi dir="ltr">${esc(p.terms.privacy)}</bdi></div>`; }
+function uRender(){
+  const P=U.P, now=Date.now(), wk=now-7*864e5, no=P.filter(p=>!p.terms).length, q=U.q.trim().toLowerCase();
+  $('uStats').innerHTML=`<div class="stat"><b>${P.length}</b><span>הורים רשומים</span></div><div class="stat"><b>${P.filter(p=>p.created>=wk).length}</b><span>חדשים השבוע</span></div>
+    <div class="stat"><b>${P.filter(p=>p.last>=wk).length}</b><span>פעילים השבוע</span></div><div class="stat"><b>${U.kids}</b><span>טלפונים של ילדים</span></div>
+    <button class="stat ustat${U.only?' on':''}" id="uNoTerms" onclick="U.only=!U.only;uRender()" aria-pressed="${U.only}"><b>${no}</b><span>⚠️ בלי אישור</span></button>`+bankStats(U.bank);
+  const L=P.map((p,i)=>({p,i})).filter(({p})=>(!U.only||!p.terms)&&(!q||String(p.email||'').toLowerCase().includes(q)||String(p.name||'').toLowerCase().includes(q)));
+  const keep=$('uQ')&&document.activeElement===$('uQ');
+  $('uList').innerHTML=`<input id="uQ" class="uq" type="search" placeholder="חיפוש לפי מייל או שם" value="${esc(U.q)}" oninput="U.q=this.value;uRender()" autocomplete="off">
+    <div class="ulist">${L.length?L.map(({p,i})=>`<button class="ucard" onclick="uOpen(${i})">
+      <div class="uwho"><b dir="auto">${esc(p.name||'–')}</b><span class="hint" dir="ltr">${esc(p.email)}</span></div>
+      <div class="hint"><span>הצטרפות</span> ${uD(p.created)} · <span>כניסה אחרונה</span> ${uD(p.last)} · <span>תרגולים החודש</span> ${p.builds||0}</div>
+      <div class="uterm"><span class="hint">אישור תנאים:</span> ${uTerms(p)}</div>
+      <div class="hint">${p.consents?`<span>${sffTx2(`${p.consents} אישורים`)}</span> · <span>האחרון:</span> <span>${uApp(p.lastApp)}</span> · <bdi dir="ltr">${esc(p.lastProvider||'')}</bdi>`:'<span>אין אישורים ביומן</span>'} · <span>${p.intro?'הסברים: נראו':'הסברים: לא נראו'}</span></div>
+    </button>`).join(''):'<p class="hint center">אין תוצאות</p>'}</div>`;
+  if(keep){ const e=$('uQ'); e.focus(); try{ e.setSelectionRange(e.value.length,e.value.length); }catch(x){} }
+}
+// one parent's details: a sheet from the bottom (the phone's back closes it)
+function uOpen(i){ const p=U.P[i]; if(!p) return;
+  let d=$('uDlg'); if(!d){ d=document.createElement('div'); d.id='uDlg'; d.className='fnew hidden'; d.onclick=e=>{ if(e.target===d) uClose(); }; document.body.appendChild(d); }
+  const row=(k,v)=>`<div class="urow"><span class="hint">${k}</span><b>${v}</b></div>`;
+  d.innerHTML=`<div class="hsheet" role="dialog" aria-modal="true"><span class="hgrip" aria-hidden="true"></span>
+    <div class="hhead"><b dir="auto">${esc(p.name||'–')}</b><button class="hx" onclick="uClose()" aria-label="סגירה">✕</button></div>
+    <div class="hint" dir="ltr" style="text-align:start">${esc(p.email)}</div>
+    ${row('אישור תנאים',p.terms?`✓ <span dir="ltr">${uDT(p.terms.at)}</span>`:'⚠️ לא אושר')}
+    ${p.terms?row('גרסת התנאים',`<bdi dir="ltr">${esc(p.terms.v)}</bdi>${p.terms.v!==window.SFF_TERMS_V?' <span class="pill warn">גרסה ישנה</span>':''}`)+row('גרסת הפרטיות',`<bdi dir="ltr">${esc(p.terms.privacy)}</bdi>`):''}
+    ${row('אישורים ביומן',String(p.consents||0))}
+    ${p.firstAt?row('אישור ראשון',`<span dir="ltr">${uDT(p.firstAt)}</span>`):''}
+    ${p.lastAt?row('אישור אחרון',`<span dir="ltr">${uDT(p.lastAt)}</span> · <span>${uApp(p.lastApp)}</span> · <bdi dir="ltr">${esc(p.lastProvider||'')}</bdi>`):''}
+    ${row('מסכי ההסברים',p.intro?'נראו':'לא נראו')}
+    ${row('הצטרפות',`<span dir="ltr">${uDT(p.created)}</span>`)}${row('כניסה אחרונה',`<span dir="ltr">${uDT(p.last)}</span>`)}${row('תרגולים החודש',String(p.builds||0))}</div>`;
+  const was=!d.classList.contains('hidden'); d.classList.remove('hidden'); if(!was) ovOpen('user',()=>uClose(true)); }
+function uClose(fromBack){ const d=$('uDlg'); if(!d||d.classList.contains('hidden')) return; slideAway(d); d.classList.add('hidden'); if(!fromBack) ovDrop('user'); }
 /* ---------- catalog suggestions: a parent offers a practice set → an admin checks and approves ---------- */
 async function suggestToCatalog(){ const set=curSet; if(!set||!window.__sffRoot) return;
   if(!(await askSure({ico:'📤',title:'להציע את התרגול לקטלוג?',text:'נבדוק אותו, ואם יתאים הוא יופיע בקטלוג לכל ההורים. בלי שם הילד ובלי פרטים אישיים.',yes:'שליחה'}))) return;

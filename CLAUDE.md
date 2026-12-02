@@ -68,6 +68,7 @@ Skills: `.claude/skills/build-practice-set` (all the rules for writing a set) an
 User guide + terms: edit `tools/docs/{guide,terms}-{he,en}.md`, then `python3 -I tools/build_docs.py` → `public/guide.html`, `public/terms.html`.
 When the terms change, update the date in terms-*.md AND `TERMS_VERSION` in index.html – every adult then approves once again.
 The privacy policy's date goes in `PRIVACY_VERSION` (recorded with each approval; a change alone asks nothing again).
+The admin's accounts list (☰ → משתמשים, `openUsers` / `adminUsers`) shows each parent's approval: `adminUsers` reads `users/{uid}` (terms, intro) in batches of 100 and from `consentLog` only a count, the first and the latest (its app and sign-in kind) – never clientAt or a uid to the phone; a card per parent (`uRender`: ✓ date + version / "גרסה ישנה" when `v !== SFF_TERMS_V` / "⚠️ לא אושר"), a search by email or name, a "⚠️ בלי אישור" counter that filters, the details in a sheet (`uOpen`, the phone's back closes it). An admin's phone still cannot read anyone's consentLog (rules). Test: `e2e_users.js` (with functions), `e2e_security.js` §8.
 Approval: ONCE per adult, after the sign-in (no tick box on the sign-in screen); recorded by the server only (`acceptTerms`):
 `users/{uid}.terms = {v, privacy, at}` + one line per approval in `users/{uid}/consentLog` (versions, server time, app, sign-in
 provider) – the phone cannot write either (rules). Offline: `sff_terms_pending`, recorded on the next open. Test: `e2e_terms.js`.

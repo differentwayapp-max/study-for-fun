@@ -15,10 +15,47 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
   ok(/permission/.test(denied), 'a regular parent is refused (' + denied + ')');
   const adm = await open('talia', 'differentway.app@gmail.com', 'טליה');
   await adm.click('#menuBtn'); await adm.waitForTimeout(300); await adm.click('text=משתמשים רשומים'); await adm.waitForTimeout(2500);
-  const rows = await adm.evaluate(() => [...document.querySelectorAll('.utab tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ')));
+  const rows = await adm.evaluate(() => [...document.querySelectorAll('.ucard')].map(r => r.innerText.replace(/\s+/g, ' ')));
   const stats = await adm.evaluate(() => document.getElementById('uStats').innerText.replace(/\s+/g, ' '));
   ok(rows.length === 2 && rows.some(r => r.includes('dana@t.local')), 'admin sees the 2 parent accounts');
   ok(/1 טלפונים של ילדים/.test(stats), 'kid phones are counted, not listed: ' + stats);
   ok(!(await adm.evaluate(() => document.getElementById('vUsers').innerText)).includes('יואב'), 'no kid names on the screen');
+  // the terms' approval: A approved (this version), B never, C an old version – written as acceptTerms writes them
+  const FS = 'http://127.0.0.1:8080/v1/projects/study-for-fun-7b03c/databases/(default)/documents';
+  const enc = x => typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x } : Number.isInteger(x) ? { integerValue: String(x) } : { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, enc(v)])) } };
+  const put = (path, o) => fetch(`${FS}/${path}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)])) }) });
+  const pA = await open('amir', 'amir@t.local', 'אמיר'), pB = await open('bina', 'bina@t.local', 'בינה'), pC = await open('carmel', 'carmel@t.local', 'כרמל');
+  const [uA, uB, uC] = await Promise.all([pA, pB, pC].map(p => p.evaluate(() => window.SFF_UID)));
+  const TV = await adm.evaluate(() => window.SFF_TERMS_V), t1 = Date.UTC(2026, 10, 25, 9, 30), t2 = Date.UTC(2026, 11, 1, 18, 5);
+  await put(`users/${uA}`, { terms: { v: TV, privacy: '2026-12-01', at: t2 }, intro: t2 });
+  await put(`users/${uA}/consentLog/a1`, { terms: '2026-11-01', privacy: '2026-11-01', at: t1, app: 'family', provider: 'google.com', clientAt: 1 });
+  await put(`users/${uA}/consentLog/a2`, { terms: TV, privacy: '2026-12-01', at: t2, app: 'family', provider: 'google.com', clientAt: 2 });
+  await put(`users/${uB}`, { other: 'x' }).then(() => fetch(`${FS}/users/${uB}`, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } }));
+  await put(`users/${uC}`, { terms: { v: '2020-01-01', privacy: '2020-01-01', at: t1 } });
+  await put(`users/${uC}/consentLog/c1`, { terms: '2020-01-01', privacy: '2020-01-01', at: Date.now() + 36e5, app: 'teach', provider: 'password' });   // the latest (a test sign-in already approved once)
+  await adm.evaluate(() => openUsers()); await adm.waitForFunction(() => document.querySelectorAll('.ucard').length >= 5, null, { timeout: 20000 });
+  const card = m => adm.evaluate(m => { const c = [...document.querySelectorAll('.ucard')].find(x => x.innerText.includes(m)); return c ? c.innerText.replace(/\s+/g, ' ') : ''; }, m);
+  const cA = await card('amir@t.local'), cB = await card('bina@t.local'), cC = await card('carmel@t.local');
+  ok(/✓/.test(cA) && cA.includes(TV) && /[3-9] אישורים/.test(cA) && /משפחה/.test(cA) && /google\.com/.test(cA) && /הסברים: נראו/.test(cA) && !/גרסה ישנה/.test(cA), 'A: ✓ with the date, the version, its approvals (+1 from the test sign-in; family · google.com), the intro seen: ' + cA);
+  ok(/⚠️ לא אושר/.test(cB) && /הסברים: לא נראו/.test(cB), 'B: "⚠️ לא אושר": ' + cB);
+  ok(/גרסה ישנה/.test(cC) && /מורים/.test(cC) && /password/.test(cC), 'C: an old version is marked, the latest approval from the teachers\' app: ' + cC);
+  const st = await adm.evaluate(() => { const b = document.getElementById('uNoTerms'); return { n: +b.querySelector('b').textContent, no: U.P.filter(p => !p.terms).length }; });
+  ok(st.n === st.no && st.n >= 1, `the "without approval" counter: ${st.n}`);
+  const onlyNo = await adm.evaluate(async () => { document.getElementById('uNoTerms').click(); await new Promise(r => setTimeout(r, 100)); const t = [...document.querySelectorAll('.ucard')].map(c => c.innerText);
+    document.getElementById('uNoTerms').click(); return { all: t.every(x => /לא אושר/.test(x)), b: t.some(x => x.includes('bina@t.local')), a: t.some(x => x.includes('amir@t.local')) }; });
+  ok(onlyNo.all && onlyNo.b && !onlyNo.a, 'a tap on the counter shows only those without approval (B, not A)');
+  await adm.fill('#uQ', 'bina'); await adm.waitForTimeout(200);
+  const found = await adm.evaluate(() => [...document.querySelectorAll('.ucard')].map(c => c.innerText.includes('bina@t.local')));
+  ok(found.length === 1 && found[0], 'a search by email finds B only');
+  await adm.fill('#uQ', ''); await adm.waitForTimeout(200);
+  // a tap opens the details (first / latest approval); the phone's back closes them
+  const det = await adm.evaluate(async () => { const i = U.P.findIndex(p => p.email === 'amir@t.local'); uOpen(i); await new Promise(r => setTimeout(r, 300)); return document.getElementById('uDlg').innerText.replace(/\s+/g, ' '); });
+  ok(/אישור ראשון/.test(det) && /אישור אחרון/.test(det) && /אישורים ביומן [3-9]/.test(det) && /25\.11\.26/.test(det), 'the details: the first and the latest approval: ' + det.slice(0, 160));
+  await adm.goBack(); await adm.waitForTimeout(400);
+  ok(await adm.evaluate(() => document.getElementById('uDlg').classList.contains('hidden') && !document.getElementById('vUsers').classList.contains('hidden')), "the phone's back closes the details, the list stays");
+  const priv = await adm.evaluate(() => JSON.stringify(U.P));
+  ok(!/clientAt|"uid"/.test(priv), 'nothing more reaches the phone: no uid, no clientAt');
+  const wide = await adm.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  ok(wide, 'the list never scrolls sideways at 360 px');
   await adm.screenshot({ path: OUT + '/users.png' }); await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

@@ -1731,6 +1731,9 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   })();
 </script>
 <script type="module">
+/* the whole module runs inside an async function: no await at its top level – Chrome before 89 refuses a top-level await,
+   and then NONE of this runs (no sign-in, no cloud: the app shows only what the phone saved; the Google Play app on an old Android, 2.12) */
+(async () => {
   const cfg = window.SFF_FIREBASE_CONFIG, V = window.SFF_FIREBASE_SDK || '10.14.1';
   const base = `https://www.gstatic.com/firebasejs/${V}/`;
   const W = window, LS = W.localStorage;
@@ -2306,6 +2309,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       };
     });
   }
+})();
 </script>
 <style>
   #fbLogin{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#fff;display:grid;place-items:center;padding:20px}

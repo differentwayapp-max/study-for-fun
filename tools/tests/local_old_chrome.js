@@ -12,7 +12,8 @@ const { chromium } = require('playwright');
 const PORT = process.env.PORT || 8765, APP = `http://localhost:${PORT}/`;
 const W = 360, H = 740;
 const old = t => t.replace(/(inset(-inline(-start|-end)?)?):/g, 'x-$1:').replace(/:has\(/g, ':xhas(').replace(/aspect-ratio:/g, 'x-aspect-ratio:')
-  .replace(/(\d|\}|')cq([hwi])(?=[,)'\s;"`])/g, '$1xq$2');
+  .replace(/(\d|\}|')cq([hwi])(?=[,)'\s;"`])/g, '$1xq$2')
+  .replace('<script type="module">', '<script>');   // no top-level await before Chrome 89: as a plain script, a top-level await is a syntax error – the whole sign-in would never run
 (async () => {
   const b = await chromium.launch(); let fails = 0;
   const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
@@ -38,6 +39,8 @@ const old = t => t.replace(/(inset(-inline(-start|-end)?)?):/g, 'x-$1:').replace
     const cover = async (sel, what) => { const r = await p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect();
       return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; }, sel);
       ok(r && r.x === 0 && r.y === 0 && r.w === W && r.h === H, `${lang}: ${what} covers the screen (${JSON.stringify(r)})`); };
+    // the main script ran (Firebase, the sign-in): not just what the phone saved
+    ok(await p.evaluate(() => !!window.__sffStage && typeof window.__sffResolve === 'function'), `${lang}: the main script runs (stage: ${await p.evaluate(() => window.__sffStage)})`);
     // the sign-in (the terms' approval uses the same #fbLogin), and no "רגע…" over it
     await cover('#fbLogin', 'the sign-in');
     ok(await p.evaluate(() => { const e = document.getElementById('sffLoad'); return !e || getComputedStyle(e).display === 'none' || !document.documentElement.classList.contains('booting'); }), `${lang}: no "רגע…" over the sign-in`);

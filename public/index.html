@@ -4747,7 +4747,7 @@ function matchStart(){
   G.mplan=matchPlan(G.qs, q=>short.has(q)); G.mtparts=G.mplan;   // (a round is a list of questions now)
   matchRound(); }
 function matchRound(){
-  const R0=G.mplan[G.round], slice=R0.qs, L=isListen(G.set); $('burst')?.replaceChildren();   /* the last round's confetti never flies over the new questions */
+  const R0=G.mplan[G.round], slice=R0.qs, L=isListen(G.set); { const bu=$('burst'); if(bu) bu.innerHTML=''; }   /* not replaceChildren – Chrome 86+ */   /* the last round's confetti never flies over the new questions */
   const rep=slice.map((q,qi)=>slice.findIndex(x=>ansKey(x)===ansKey(q)));   // the pill of each question: the first one with its answer
   const own=slice.map((q,qi)=>qi).filter(qi=>rep[qi]===qi), d=matchDistractors(slice, G.mchq, 4-own.length);
   const tray=shuffle([...own.map(qi=>({qi,a:String(qv(slice[qi]).options[slice[qi].answer])})), ...d.map((a,k)=>({d:k,a}))]); while(tray.length<4) tray.push({empty:true});

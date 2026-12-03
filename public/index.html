@@ -729,7 +729,7 @@ html[dir=ltr] .vin-f{animation-name:vinB}html[dir=ltr] .vin-b{animation-name:vin
    (a test sets them), the bars' real heights measured into --hh / --nh – every screen's padding and anything pinned to a bar
    is worked out from them, never from fixed numbers */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-header{position:fixed!important;top:0;left:0;right:0;margin:0!important;height:calc(58px + var(--sat));padding:var(--sat) 12px 0!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(56px,auto) 1fr minmax(56px,auto);align-items:center;gap:6px;
+header{position:fixed!important;top:0;left:0;right:0;margin:0!important;height:calc(58px + var(--sat));padding:var(--sat) 12px 0!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(56px,auto) minmax(0,1fr) minmax(56px,auto);align-items:center;gap:6px;
   background:var(--sky);border-bottom:1.5px solid rgba(27,42,74,.14);z-index:40}
 header .logo,header .tabs,#kidMe,#parentBack{display:none!important}
 #menuBtn{grid-column:1;justify-self:start}
@@ -879,8 +879,12 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
 .pick .box{flex:none;width:28px;height:28px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;color:transparent;font-weight:800}
 .pick.on{border-color:var(--ink);background:#EEF3FF}.pick.on .box{background:var(--ink);color:#fff}
-.pick .t{flex:1;font-weight:600}.pick .c{font-size:.85em;color:var(--ink2);white-space:nowrap}
-.pickgo{width:100%;justify-content:center;margin-top:14px;position:sticky;bottom:calc(var(--nh,70px) + 8px);z-index:5;box-shadow:0 4px 0 var(--ink),0 8px 22px rgba(27,42,74,.25)}
+.pick .t{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}.pick .c{font-size:.85em;color:var(--ink2);white-space:nowrap}@media (max-width:260px){.pick .c{white-space:normal;text-align:center;max-width:5.5em}}   /* a very narrow page (a large system font): the count wraps, the page never widens */
+.pickgo{width:100%;justify-content:center;margin-top:14px;position:sticky;bottom:calc(var(--nh,70px) + 8px);z-index:5;box-shadow:0 4px 0 var(--ink),0 8px 22px rgba(27,42,74,.25),0 0 0 8px #fff}
+/* the button sticks only inside .pickwrap (the topics and itself) – never over the set's title or the "tick the topics" row; a white ring
+   keeps the topics behind it from showing through; its text may take two lines (a large system font) – never cut */
+.pickwrap{position:relative}.btn.pickgo{white-space:normal;text-align:center;line-height:1.25;min-height:56px;height:auto}
+.btn.pickgo:disabled{opacity:1;background:#DCE3F5;color:#5B6785;box-shadow:0 2px 0 var(--ink),0 0 0 8px #fff}
 .soonc{border-style:dashed;box-shadow:none;background:#FBFAFF}
 .currl{margin:0;padding-inline-start:20px}.currl li{margin:3px 0;font-size:.95em}
 .curr{margin:2px 6px 8px}.curr summary{cursor:pointer;font-weight:600;color:var(--ink2)}.curr .currl{margin-top:6px}
@@ -3444,6 +3448,7 @@ function renderCatalog(){
   $('catKids').parentElement.classList.toggle('hidden',!kids.length);
   $('catGrades').innerHTML=GRADES.slice(0,MAX_GRADE+1).map((G,i)=>{ const n=L.filter(x=>x.grade===i&&x.status==='ready').length;
     return `<button role="tab" aria-selected="${i===g}" class="gbtn ${i===g?'on':''} ${n?'':'empty'}" onclick="CAT.grade=${i};CAT.subj='';renderCatalog()" aria-label="כיתה ${G}${n?`, ${n} תרגולים`:''}" translate="no">${EN()?i+1:G.replace(/'/,'')}${n?`<i class="n">${n}</i>`:''}</button>`; }).join('');
+  { const on=$('catGrades').querySelector('.gbtn.on'); if(on&&$('catGrades').scrollWidth>$('catGrades').clientWidth+1) on.scrollIntoView({block:'nearest',inline:'nearest'}); }   // a large font: the row scrolls, the kid's grade stays in view
   const cur=(CURR&&(EN()&&CURR.grades_en&&CURR.grades_en[g]||CURR.grades&&CURR.grades[g]))||{}, here=L.filter(x=>x.grade===g&&x.status==='ready');
   const ico=s=>{ const [c,i]=subjStyle(s), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c); return `<span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${i}</span>`; };
   const currList=(s,open)=>{ const t=cur[s]||[]; return t.length?`<details class="curr" ${open?'open':''}><summary>📋 מה לומדים בכיתה ${GRADES[g]} לפי התוכנית</summary><ul class="currl">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''; };
@@ -3466,9 +3471,9 @@ function renderCatalog(){
       <div class="catttl"><b dir="auto" translate="no">${esc(catTitle(x))}</b>${x.enrich?`<span class="enrtag">🌱 ${esc(sffTx('העשרה'))}</span>`:''}</div>
       ${x.enrich?`<p class="hint" style="margin:2px 0 8px">${esc(sffTx('לא חומר מבחן – משחקי שמיעה: הילד שומע מילה באנגלית ולוחץ על התמונה'))}</p>`:''}
       <div class="pickhd"><span>${x.enrich?'✔️ סמנו נושאים לתרגול':'✔️ סמנו את הנושאים שבמבחן'}</span><button class="linkbtn" onclick="catAll('${x.id}')">${P.size===p.topics.length?'ניקוי':'בחירת הכול'}</button></div>
-      <div class="picklist" role="group" aria-label="נושאים">${p.topics.map(t=>`<label class="pick ${P.has(t)?'on':''}"><input type="checkbox" ${P.has(t)?'checked':''} onchange='catToggle("${x.id}",${esc(JSON.stringify(t))},this.checked)'><span class="box" aria-hidden="true">✓</span><span class="t" dir="auto" translate="no">${esc(lbl(t,p))}</span><span class="c">${cnt(t)} שאלות</span></label>`).join('')}</div>
+      <div class="pickwrap"><div class="picklist" role="group" aria-label="נושאים">${p.topics.map(t=>`<label class="pick ${P.has(t)?'on':''}"><input type="checkbox" ${P.has(t)?'checked':''} onchange='catToggle("${x.id}",${esc(JSON.stringify(t))},this.checked)'><span class="box" aria-hidden="true">✓</span><span class="t" dir="auto" translate="no">${esc(lbl(t,p))}</span><span class="c">${cnt(t)} שאלות</span></label>`).join('')}</div>
       ${has?`<p class="hint" style="margin:10px 2px 0">✓ כבר אצל ${esc(k.name)}${Array.isArray(has.pick)?` · ${has.pick.length} נושאים`:''} – הוספה תעדכן את הנושאים</p>`:''}
-      <button class="btn big pickgo" ${P.size?'':'disabled'} onclick="catAdd('${x.id}')">${P.size?`＋ ${k?'הוספה ל'+esc(k.name):'הוספה'} · ${n} שאלות`:'👆 סמנו לפחות נושא אחד'}</button>
+      <button class="btn big pickgo" ${P.size?'':'disabled'} onclick="catAdd('${x.id}')">${P.size?`＋ ${k?'הוספה ל'+esc(k.name):'הוספה'} · ${n} שאלות`:'👆 סמנו לפחות נושא אחד'}</button></div>
       <button class="linkbtn" style="display:block;margin:10px auto 0" onclick="shareCatalog('${x.id}')">💌 להזמין חברים עם התרגול הזה</button>
     </div>`; };
   $('catList').innerHTML=`<button class="linkbtn catback" onclick="CAT.subj='';renderCatalog()">‹ כל המקצועות</button>

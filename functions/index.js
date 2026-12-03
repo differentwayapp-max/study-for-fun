@@ -570,6 +570,8 @@ function phoneLabel(ua) {
 exports.pairOpen = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function pairOpen(request) {
   const auth = signedIn(request);
   if (auth.token.firebase?.sign_in_provider !== 'anonymous') throw new HttpsError('permission-denied', 'not_a_kid_phone', { reason: 'not_a_kid_phone' });   // an adult's account never becomes a kid's phone
+  // a phone that was disconnected lost its account, but its sign-in lives on for up to an hour: it gets a new one first
+  if (!(await require('firebase-admin/auth').getAuth().getUser(auth.uid).catch(e => e && e.code === 'auth/user-not-found' ? null : true))) throw new HttpsError('permission-denied', 'not_a_kid_phone', { reason: 'not_a_kid_phone' });
   const raw = request.rawRequest || {}, ip = String((raw.headers && raw.headers['x-forwarded-for']) || raw.ip || '').split(',')[0].trim();
   await pairLimit(`p_${auth.uid}`, PAIR_PER_PHONE);
   if (ip) await pairLimit(`i_${sha(ip).slice(0, 24)}`, PAIR_PER_IP);

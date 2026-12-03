@@ -72,13 +72,16 @@
     // the phone waits to be connected: a code from the server, shown as a barcode; its own wait document says when an adult approved
     function pair() {
       return new Promise(resolve => {
-        let asked = false, done = false, ui = null, timer = null;
+        let asked = false, done = false, ui = null, timer = null, again = true;
         const look = async () => { if (done || !asked) return; let j = null; try { j = await call('GET', 'pairWait/' + uid); } catch (e) { return; }
           const d = j && j.fields ? decF(j.fields) : null;
           if (d && d.ok && d.fam && d.kid && !done) { done = true; clearInterval(timer); ui.close(); W.__sffPair = null; resolve({ fam: d.fam, kid: d.kid }); } };
         const ask = async () => {
           try { const r = await fn('pairOpen', {}); W.__sffPair = { uid, code: r.code }; asked = true; ui.code(r.code, r.exp); }
-          catch (e) { asked = true; ui.error(/too_many/.test(String(e.code)) ? 'many' : 'net'); }
+          catch (e) {
+            // the phone's sign-in is gone (it was disconnected – its account deleted): a new one, once
+            if (again && /not_a_kid_phone|UNAUTHENTICATED|401/.test(String(e.code))) { again = false; try { LS.removeItem('sff_rest_rt'); idToken = null; await signIn(); W.__sffPair = { uid }; return ask(); } catch (x) {} }
+            asked = true; ui.error(/too_many/.test(String(e.code)) ? 'many' : 'net'); }
           look();
         };
         W.__sffPair = { uid };

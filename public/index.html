@@ -1867,7 +1867,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         try { const r = (await open({})).data; W.__sffPair = { uid: u.uid, code: r.code }; asked = true; ui.code(r.code, r.exp); check(); }
         catch (e) { const c = String((e.details && e.details.reason) || e.code || e.message || '');
           // the phone's sign-in is gone (it was disconnected – its account deleted): a new one, once
-          if (again && /unauthenticated|token|user-not-found|not_a_kid_phone|internal/i.test(c)) { again = false;
+          if (again && /unauthenticated|token|user-not-found|not_a_kid_phone/i.test(c)) { again = false;
             try { await A.signOut(auth); } catch (x) {} try { u = (await A.signInAnonymously(auth)).user; watch(); W.__sffPair = { uid: u.uid }; return ask(); } catch (x) {} }
           asked = true; ui.error(/too_many/.test(c) ? 'many' : 'net'); check(); }
       };

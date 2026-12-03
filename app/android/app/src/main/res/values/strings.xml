@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SFF בדיקות</string>
+    <string name="title_activity_main">SFF בדיקות</string>
+    <string name="package_name">app.dway.studyforfun.dev</string>
+    <string name="custom_url_scheme">app.dway.studyforfun.dev</string>
+</resources>

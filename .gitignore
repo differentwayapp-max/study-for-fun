@@ -18,3 +18,7 @@ undefined/
 e2e_home.png
 e2e_map.png
 functions/build-core.js
+
+# the packed app (app/): its screens are built from public/ (tools/build_app.sh), never kept
+app/www/
+app/.cache/

@@ -1,0 +1,33 @@
+# The packed app (app/ – docs/full-app-prompt.md): a DEBUG build of the TEST app (app.dway.studyforfun.dev, "SFF בדיקות"),
+# which talks only to the staging project. It installs beside the store app and never replaces it.
+# Nothing is uploaded to a store and nothing is deployed: the APK is kept as this run's artifact (Actions → the run → Artifacts).
+name: App (test build)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['big/full-app']
+    paths: ['app/**', 'public/**', 'tools/build_app.sh', '.github/workflows/app-debug.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Pack the screens (public/ → app/www) and sync
+        run: tools/build_app.sh --sync
+      - name: Build the debug APK
+        working-directory: app/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: The key's fingerprints (for the staging project's Android app)
+        working-directory: app/android
+        run: keytool -list -v -keystore sff-debug.keystore -storepass android | grep -E 'SHA1|SHA256'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sff-test-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

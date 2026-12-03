@@ -13,6 +13,38 @@
     if(!ok){ try{ Object.defineProperty(window,name,{value:memStore(),configurable:true}); }catch(e){} window.SFF_NO_STORAGE=(window.SFF_NO_STORAGE||'')+name[0]; }
   });
 })();
+/* The packed app (app/ – the screens are inside the app, docs/full-app-prompt.md): tools/build_app.sh writes SFF_PACKED,
+   SFF_PUBLIC (the site's address), SFF_APPVER (this build's number) and SFF_STORE before this script; the page's own address
+   is then https://localhost. On the site none of them exists and the three helpers do exactly what the code did before:
+     pubUrl(path) – a link that LEAVES the app (a kid's link, an invitation, WhatsApp, a QR): always the site's address;
+     netUrl(path) – content that stays on the site (the catalog and its sets, version.json);
+     netGet(path) – fetch(netUrl(path)); in the app the last answer is kept, so with no network the saved copy is shown
+                    (then the catalog.json packed with the app), and SFF_NET_OLD says so. */
+(function(){
+  var PK=window.SFF_PACKED===true&&typeof window.SFF_PUBLIC==='string'&&/^https:\/\//.test(window.SFF_PUBLIC); window.SFF_PACKED=PK;
+  var PUB=PK?window.SFF_PUBLIC.replace(/\/+$/,''):'';
+  window.pubUrl=function(p){ return (PK?PUB:location.origin)+(p||''); };
+  window.netUrl=function(p){ return PK?PUB+p:p; };
+  if(!PK){ window.netGet=function(p,o){ return fetch(p,o); }; return; }
+  var KEEP='sff-net', ok200=function(t){ return new Response(t,{status:200}); };
+  function nativeGet(url){ var C=window.Capacitor, H=C&&C.Plugins&&C.Plugins.CapacitorHttp;   /* the phone's own request: the site sends no CORS headers */
+    if(!H||!(C.isNativePlatform&&C.isNativePlatform())) return fetch(url,{cache:'no-store'}).then(function(r){ return r.text().then(function(t){ return {ok:r.ok,status:r.status,text:t}; }); });
+    return H.get({url:url,responseType:'text',headers:{'Cache-Control':'no-cache'}}).then(function(r){ return {ok:r.status>=200&&r.status<300,status:r.status,text:typeof r.data==='string'?r.data:JSON.stringify(r.data)}; }); }
+  window.netGet=function(p){ var key=String(p).split('?')[0], keep=key.indexOf('/share/')===0;
+    return nativeGet(PUB+p).then(function(r){
+      if(!r.ok) return new Response('',{status:r.status>=400&&r.status<600?r.status:502});
+      window.SFF_NET_OLD=false;
+      if(keep){ try{ caches.open(KEEP).then(function(c){ return c.put(key,ok200(r.text)); }).catch(function(){}); }catch(e){} }
+      return ok200(r.text);
+    },function(err){                                    /* no network: the copy kept last time, else the one packed with the app */
+      if(!keep) throw err;
+      var saved; try{ saved=caches.open(KEEP).then(function(c){ return c.match(key); }).catch(function(){}); }catch(e){ saved=Promise.resolve(); }
+      return saved.then(function(m){ return m||(key==='/share/catalog.json'?fetch(key).then(function(r){ return r.ok?r:null; },function(){ return null; }):null); })
+        .then(function(m){ if(!m) throw err;
+          if(!window.SFF_NET_OLD){ window.SFF_NET_OLD=true; try{ window.toast&&window.toast('📴 אין חיבור לרשת – מוצג העותק השמור'); }catch(e){} }
+          return m; });
+    }); };
+})();
 </script>
 <meta name="sff-ver" content="sff-v192">
 <script src="/i18n.js?v=sff-v192"></script>
@@ -64,7 +96,7 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
   if(T){ document.title='Study for fun · מורים';   /* English mode: "SFF Teachers" (i18n.js) */ document.documentElement.classList.add('teachapp','booting'); }   /* "booting": nothing half-made shows until the group is in */
   try{ var q=new URLSearchParams(location.search), kid=!T&&((q.get('f')&&q.get('t'))||/^#kid-/.test(location.hash));
   if(!kid&&!T){ try{ kid=!!(localStorage.getItem('sff_fam')&&localStorage.getItem('sff_tok')&&localStorage.getItem('sff_unlock')!=='1'); }catch(e){} }
-  if(!kid){ var l=document.createElement('link'); l.rel='manifest'; l.href=T?'/teach.webmanifest':'/manifest.webmanifest'; document.head.appendChild(l); }
+  if(!kid&&!window.SFF_PACKED){ var l=document.createElement('link'); l.rel='manifest'; l.href=T?'/teach.webmanifest':'/manifest.webmanifest'; document.head.appendChild(l); }
   /* the two apps share this phone's storage: what one app kept is never shown by the other (a class's students as "kids") */
   try{ var LSx=localStorage, da=LSx.getItem('sff_data_app'); if(!kid&&da&&da!==window.SFF_APP){ ['sff_kids','sff_sets','sff_history','sff_data_fam'].forEach(function(k){ LSx.removeItem(k); }); }
     if(!kid) LSx.setItem('sff_data_app', window.SFF_APP);
@@ -1735,7 +1767,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
    and then NONE of this runs (no sign-in, no cloud: the app shows only what the phone saved; the Google Play app on an old Android, 2.12) */
 (async () => {
   const cfg = window.SFF_FIREBASE_CONFIG, V = window.SFF_FIREBASE_SDK || '10.14.1';
-  const base = `https://www.gstatic.com/firebasejs/${V}/`;
+  const base = window.SFF_PACKED ? '/vendor/firebase/' : `https://www.gstatic.com/firebasejs/${V}/`;   // the packed app carries the SDK (tools/build_app.sh): no request to gstatic, and it opens with no network
   const W = window, LS = W.localStorage;
   const TEACH = W.SFF_APP === 'teach', ACT = TEACH ? 'sff_active_teach' : 'sff_active_fam';   /* each app remembers its own open space */
 const APPLE_SIGNIN=false; // the WEB's Apple button: true once the Apple provider in Firebase has a Services ID + key (Apple Developer account). The iPhone app shows it always.
@@ -2010,7 +2042,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         if (TEACH && W.SFF_WORLD === 'private') document.documentElement.classList.add('wpriv'); }
       W.SFF_TUTOR_WAIT = cur.role === 'tutor' && !cur.tv;      // invited before the tutor view existed: the parent opens the app once
       let token = cur.token;
-      W.SFF_APP_URL = `${location.origin}/?f=${famId}&t=${token}`;
+      W.SFF_APP_URL = pubUrl(`/?f=${famId}&t=${token}`);
       // 4. family management (rules decide what each role may really do)
       W.__sffFamily = {
         famId, famName: cur.name,
@@ -2022,11 +2054,11 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           const fr = F.doc(fdb, `families/${famId}`), fs = await F.getDoc(fr);
           let t = ((fs.exists() && fs.data().kidTokens) || {})[kid];
           if (!t) { t = rnd(16); await F.updateDoc(fr, new F.FieldPath('kidTokens', kid), t); }
-          return `${location.origin}/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`;
+          return pubUrl(`/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`);
         },
         invite: async (role, name, kids) => { const code = rnd(8); await F.setDoc(F.doc(fdb, `families/${famId}/invites/${code}`), { role, name: name || '', kids: kids || [], by: uid, exp: Date.now() + 7 * 864e5, used: false });
           if (role === 'tutor' && W.tutorViewOf) await F.setDoc(F.doc(fdb, `families/${famId}/tutorView/${code}`), W.tutorViewOf(kids || []));
-          return `${location.origin}${role === 'tutor' ? '/teach' : '/'}?invite=${famId}.${code}`; },
+          return pubUrl(`${role === 'tutor' ? '/teach' : '/'}?invite=${famId}.${code}`); },
         remove: async muid => { const m = await F.getDoc(F.doc(fdb, `families/${famId}/members/${muid}`)).catch(() => null);
           await F.deleteDoc(F.doc(fdb, `families/${famId}/members/${muid}`));
           if (m && m.exists() && m.data().role === 'tutor' && m.data().invite) await F.deleteDoc(F.doc(fdb, `families/${famId}/tutorView/${m.data().invite}`)).catch(() => {}); },
@@ -2041,7 +2073,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           const t = rnd(16); await F.updateDoc(F.doc(fdb, `families/${famId}`), new F.FieldPath('kidTokens', kid), t);
           const ds = await F.getDocs(F.query(F.collection(fdb, `families/${famId}/devices`), F.where('kid', '==', kid)));
           await Promise.all(ds.docs.map(d => F.deleteDoc(d.ref)));
-          return { url: `${location.origin}/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`, devices: ds.size }; },
+          return { url: pubUrl(`/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`), devices: ds.size }; },
         leave: async () => { await F.deleteDoc(F.doc(fdb, `families/${famId}/members/${uid}`)); await F.setDoc(F.doc(fdb, `users/${uid}`), { fams: F.arrayRemove(famId) }, { merge: true }); LS.removeItem(ACT); W.sffSoftReload('רגע…'); },
         // a teacher who is also a parent: the own family, made now (a teacher gets none at sign-in)
         addOwnFamily: async () => { const own = F.doc(fdb, `families/${uid}`);
@@ -2288,7 +2320,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         try { LS.setItem('sff_link_mail', JSON.stringify({ mail, at: Date.now() })); } catch (e) {}
         try {
           const { getAuth, sendSignInLinkToEmail } = await import(base + 'firebase-auth.js');
-          await sendSignInLinkToEmail(getAuth(), mail, { url: location.origin + W.SFF_HOME + '?mail=1', handleCodeInApp: true });
+          await sendSignInLinkToEmail(getAuth(), mail, { url: pubUrl(W.SFF_HOME + '?mail=1'), handleCodeInApp: true });
           el.querySelector('#fbEmail').innerHTML = `<div class="notice ok"><b>📬 שלחנו קישור ל-<span dir="ltr">${mail.replace(/[<>&"]/g, '')}</span></b><div>פותחים את המייל <b>בטלפון הזה</b> ולוחצים על הקישור. לא הגיע? בודקים בספאם.</div></div>`;
           err.textContent = '';
         } catch (e) { err.textContent = '⚠️ ' + (e.code || e.message); }
@@ -2313,6 +2345,11 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
 </script>
 <style>
   #fbLogin{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#fff;display:grid;place-items:center;padding:20px}
+  /* the packed app's "צריך לעדכן": over everything, nothing behind it can be reached */
+  #appUpd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#fff;display:grid;place-items:center;padding:24px;text-align:center}
+  #appUpd .aubox{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
+  #appUpd .auic{font-size:54px;line-height:1} #appUpd h2{margin:0;font-family:var(--display)} #appUpd p{margin:0 0 6px;color:var(--mut,#5b6478)}
+  #appUpd .btn{justify-content:center;min-width:180px;text-decoration:none}
   #fbLogin .fbbox{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
   #fbLogin img{width:min(70vw,300px)}
   #fbLogin .fbq{margin:0;font-family:var(--display)}
@@ -2547,7 +2584,7 @@ let READY_CAT=null, READY_T=0;
 async function readyCard(){
   const el=$('wReady'); if(!el) return; const k=kidById(W.kidId), key=(W.kidId||'')+'|'+(W.subject||''), t=++READY_T;
   if(W.step!==1||!k||!W.subject||(W.noReady||[]).includes(key)){ el.classList.add('hidden'); return; }
-  if(!READY_CAT){ try{ const r=await fetch('/share/catalog.json'); READY_CAT=r.ok?((await r.json()).sets||[]):[]; }catch(e){ READY_CAT=[]; } }
+  if(!READY_CAT){ try{ const r=await netGet('/share/catalog.json'); READY_CAT=r.ok?((await r.json()).sets||[]):[]; }catch(e){ READY_CAT=[]; } }
   const have=new Set(sets.filter(s=>s.kidId===k.id&&s.src).map(s=>String(s.src).replace(/_/g,'-')));
   const L=READY_CAT.filter(x=>x.status==='ready'&&x.grade===k.grade&&x.subject===W.subject&&!have.has(x.id)).slice(0,3);
   if(!L.length){ el.classList.add('hidden'); return; }
@@ -3319,7 +3356,7 @@ function openShare(){
   const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
   $('shareCode').value='SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   const code=s.src?String(s.src).replace(/_/g,'-'):'';
-  $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=`${location.origin}/?add=${encodeURIComponent(code)}`;
+  $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=pubUrl(`/?add=${encodeURIComponent(code)}`);
   $('shareBox').classList.remove('hidden'); $('shareMsg').textContent='';
 }
 async function copyText(t,msgId){ try{ await navigator.clipboard.writeText(t); $(msgId).textContent='הועתק ✓'; }catch(e){ $(msgId).textContent='סמנו והעתיקו ידנית'; } }
@@ -3332,7 +3369,7 @@ async function loadShare(raw){
   raw=String(raw||'').trim();
   const short=raw.match(/^(?:SFF1@)?([A-Za-z0-9-]{3,60})$/);
   if(short && /^fs-/.test(short[1]) && window.__sffRoot){ const d=await window.__sffRoot.get('catalogCode', short[1].slice(3)); raw=d&&d.code?String(d.code):''; }
-  else if(short && !raw.startsWith('SFF1:')){ const r=await fetch(`/share/${short[1]}.txt?t=${Date.now()}`); raw=r.ok?(await r.text()).trim():''; }
+  else if(short && !raw.startsWith('SFF1:')){ const r=await netGet(`/share/${short[1]}.txt?t=${Date.now()}`); raw=r.ok?(await r.text()).trim():''; }
   if(!raw.startsWith('SFF1:')) throw 0;
   const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));
   // test-level questions (lvl 2) are kept apart from the start – clean() drops the field, and a regular game must never get them
@@ -3409,7 +3446,7 @@ async function openCatalog(kidId){
   loadCurriculum().then(()=>{ if(!$('vCat').classList.contains('hidden')) renderCatalog(); });
   if(kidId&&kidId!==CAT.kid){ CAT.grade=null; CAT.subj=''; CAT.pick={}; }
   CAT.kid=kidId||CAT.kid||(kids[0]&&kids[0].id)||null; show('vCat'); $('catList').innerHTML=skelCat();
-  try{ const r=await fetch(`/share/catalog.json?t=${Date.now()}`); CAT.list=r.ok?((await r.json()).sets||[]):[]; }catch(e){ CAT.list=CAT.list||[]; }
+  try{ const r=await netGet(`/share/catalog.json?t=${Date.now()}`); CAT.list=r.ok?((await r.json()).sets||[]):[]; }catch(e){ CAT.list=CAT.list||[]; }
   try{ const more=window.__sffRoot?await window.__sffRoot.list('catalog'):[];   // approved suggestions – a plain id and clean shapes only
     CAT.list=CAT.list.concat(more.filter(x=>/^[A-Za-z0-9_-]{1,40}$/.test(String(x.id))).map(x=>({id:'fs-'+x.id, status:'ready', ver:String(x.ver||'').slice(0,40),
       subject:String(x.subject||'').slice(0,60), grade:gradeIx(x.grade), title:String(x.title||'').slice(0,80), desc:String(x.desc||'').slice(0,200),
@@ -3419,7 +3456,7 @@ async function openCatalog(kidId){
 }
 const CAT_SUBJ=['מתמטיקה','עברית / לשון','מדעים','אנגלית'];
 let CURR=null;
-async function loadCurriculum(){ if(CURR) return CURR; try{ const r=await fetch('/share/curriculum.json'); CURR=r.ok?await r.json():{grades:{}}; }catch(e){ CURR={grades:{}}; } return CURR; }
+async function loadCurriculum(){ if(CURR) return CURR; try{ const r=await netGet('/share/curriculum.json'); CURR=r.ok?await r.json():{grades:{}}; }catch(e){ CURR={grades:{}}; } return CURR; }
 // keep only the topics the parent ticked (chapters renumbered; a mixed review chapter left with < 4 questions is dropped)
 function pickTopics(p, pick){
   if(!Array.isArray(pick)||!pick.length) return p;
@@ -3488,7 +3525,7 @@ async function autoUpdateSets(){
   if(!IS_OWNER && DB) return;                           // only the parent's app writes; kids get it through the sync
   const mine=sets.filter(s=>s.src&&s.shared&&s.kidId&&!s.edited);   // a set the parent edited stays as they made it
   if(!sets.some(s=>s.src)) return;
-  let cat; try{ const r=await fetch(`/share/catalog.json?t=${Date.now()}`); cat=r.ok?(await r.json()).sets||[]:[]; }catch(e){ return; }
+  let cat; try{ const r=await netGet(`/share/catalog.json?t=${Date.now()}`); cat=r.ok?(await r.json()).sets||[]:[]; }catch(e){ return; }
   let n=0, fixed=0;
   // once: a catalog set saved with the kid's grade instead of its content's (before 1.12) gets its own grade back
   sets.forEach(s=>{ if(!s.src) return; const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!Number.isInteger(e.grade)) return;
@@ -6027,6 +6064,7 @@ async function wipeLocal(){
   try{ sessionStorage.clear(); }catch(e){}
   const S=window.__sffFS; if(S){ try{ await S.F.terminate(S.fdb); }catch(e){} try{ await S.F.clearIndexedDbPersistence(S.fdb); }catch(e){} }
   try{ if(indexedDB.databases) for(const d of await indexedDB.databases()) if(d.name&&/^firestore\//.test(d.name)) indexedDB.deleteDatabase(d.name); }catch(e){}
+  if(window.SFF_PACKED){ try{ await caches.delete('sff-net'); }catch(e){} }   // the packed app's kept copies of the catalog (netGet)
 }
 /* delete the parent's account and all family data */
 function openDelAcc(){ const g=(window.SFF_FAMS||[]).some(f=>f.kind==='class');
@@ -6144,7 +6182,7 @@ async function leaveFamily(){ if(await askSure({ico:'🚪',title:'לצאת מה�
 function openPracticeShare(set){
   const code=set.src?String(set.src).replace(/_/g,'-'):'';
   let url;
-  if(code) url=`${location.origin}/?add=${encodeURIComponent(code)}`;
+  if(code) url=pubUrl(`/?add=${encodeURIComponent(code)}`);
   else { curSet=set; openShare(); url=$('shareCode').value; $('shareBox').classList.add('hidden'); }
   const [c,ico]=subjStyle(set.subject); $('shIco').textContent=ico; $('shIco').style.background=c;
   $('shWhat').textContent=`${set.subject} · כיתה ${GRADES[set.grade]}`;
@@ -6706,7 +6744,7 @@ async function joinStatusPage(o){
   const body=$('jBody')||joinShell(); body.innerHTML='<p class="center">⏳</p>';
   let s; try{ s=await window.__sffJoin.status({classId:o.classId, reqId:o.reqId, statusKey:o.key}); }
   catch(e){ body.innerHTML=`<div class="card center"><div style="font-size:2.4em">🔗</div><h2>${esc(sffT?sffT(joinErrTxt(e.code)):joinErrTxt(e.code))}</h2></div>`; return; }
-  const me=`${location.origin}/?req=${o.classId}.${o.reqId}.${o.key}`, head=`<div class="hint">🧑‍🏫 ${esc(s.teacher||'')} · ${esc(s.name||'')}</div>`;
+  const me=pubUrl(`/?req=${o.classId}.${o.reqId}.${o.key}`), head=`<div class="hint">🧑‍🏫 ${esc(s.teacher||'')} · ${esc(s.name||'')}</div>`;
   const keep=`<div class="jkeep"><b>📌 שמרו את הקישור האישי הזה</b><div class="hint">בו תראו מתי המורה אישר/ה, ומשם אפשר לבטל.</div>
     <input type="text" readonly class="tinyurl" value="${esc(me)}" dir="ltr"><div class="actions" style="justify-content:center">
     <a class="btn wa small" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(me)}">💬 לשלוח לעצמי בוואטסאפ</a>
@@ -6715,7 +6753,7 @@ async function joinStatusPage(o){
   if(s.status==='pending') main=`<div class="jstat wait"><div class="big">⏳</div><h2>ממתין לאישור המורה</h2><p class="sub">הבקשה ל${esc(s.kidName)} התקבלה. כשהמורה יאשר/תאשר – יופיע כאן הקישור של הילד/ה.</p>
       <button class="btn ghost small" onclick="joinStatusPage(${esc(JSON.stringify(o))})">🔄 בדיקה שוב</button></div>${keep}
       <button class="linkbtn danger" style="margin-top:14px" onclick="joinRevoke(${esc(JSON.stringify(o))},true)">ביטול הבקשה</button>`;
-  else if(s.status==='approved' && s.token){ const kl=`${location.origin}/?f=${o.classId}&t=${s.token}&k=${encodeURIComponent(s.kidId)}#kid-${s.kidId}`;
+  else if(s.status==='approved' && s.token){ const kl=pubUrl(`/?f=${o.classId}&t=${s.token}&k=${encodeURIComponent(s.kidId)}#kid-${s.kidId}`);
     main=`<div class="jstat ok"><div class="big">✅</div><h2>המורה אישר/ה</h2><p class="sub">זה הקישור האישי של ${esc(s.kidName)} לקבוצה. פותחים אותו בטלפון של הילד/ה – בלי סיסמה.</p>
       <input type="text" readonly class="tinyurl" value="${esc(kl)}" dir="ltr" id="jKidLink">
       <a class="btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(`${s.kidName}, זה הקישור שלך לתרגול 🎮\n${kl}`)}">💬 שליחה לילד/ה בוואטסאפ</a>
@@ -7148,7 +7186,7 @@ function thNewGroup(){ const C=window.SFF_CLASS||{}, pend=CLS.reqs.filter(r=>r.s
   const s2=pend.length>0||studs.length>0, s3=hasAsg, n=1+(s2?1:0)+(s3?1:0);
   const step=(i,done,t,body)=>`<div class="thstep ${done?'done':''}"><span class="thsn">${done?'✓':`<bdi>${i}</bdi>`}</span><div class="thsb"><b>${t}</b>${body||''}</div></div>`;
   const rec=(READY_CAT||[]).filter(x=>x.subject===C.subject||!C.subject).sort((a,b)=>Math.abs((+a.grade||0)-(+C.grade||0))-Math.abs((+b.grade||0)-(+C.grade||0))).slice(0,3);
-  if(!READY_CAT) fetch('/share/catalog.json').then(r=>r.ok?r.json():{sets:[]}).then(j=>{ READY_CAT=j.sets||[]; rerender(); }).catch(()=>{ READY_CAT=[]; });
+  if(!READY_CAT) netGet('/share/catalog.json').then(r=>r.ok?r.json():{sets:[]}).then(j=>{ READY_CAT=j.sets||[]; rerender(); }).catch(()=>{ READY_CAT=[]; });
   return `<div class="thopen"><div class="thtx"><h2>${3-n===0?'הכול מוכן':3-n===1?'עוד צעד אחד והכיתה מתרגלת':'עוד 2 צעדים והכיתה מתרגלת'}</h2>
       <div class="thprog" aria-label="${n}/3"><span style="width:${n/3*100}%"></span></div><span class="thdate">${fT(`${n} מתוך 3`)}</span></div></div>
     <div class="thsec">${step(1,true,'פתחת את הקבוצה')}
@@ -7162,7 +7200,7 @@ function thNewGroup(){ const C=window.SFF_CLASS||{}, pend=CLS.reqs.filter(r=>r.s
 let TH_LINK=null;
 async function thLinkFill(){ const C=window.SFF_CLASS||{};
   try{ if(!TH_LINK) TH_LINK=await cls().link({action:'get'}); }catch(e){ return; }
-  const url=`${location.origin}/?join=${window.__sffFamily.famId}.${TH_LINK.code}`; window.__thUrl=url;
+  const url=pubUrl(`/?join=${window.__sffFamily.famId}.${TH_LINK.code}`); window.__thUrl=url;
   const msg=`${EN()?'Hello parents 👋':'שלום הורים 👋'}\n${EN()?`To join "${C.name}" in Study for fun, open the link, read the letter and sign:`:`כדי להצטרף לקבוצה "${C.name}" ב-Study for fun, פתחו את הקישור, קראו את המכתב וחתמו:`}\n${url}`;
   if($('thWa')) $('thWa').href='https://wa.me/?text='+encodeURIComponent(msg); if($('thQR')&&!$('thQR').innerHTML) qrInto($('thQR'), url); }
 function thCopy(){ if(window.__thUrl) navigator.clipboard?.writeText(window.__thUrl).then(()=>toast('✓ הועתק')); }
@@ -7261,7 +7299,7 @@ function kidAsgBar(me){ const el=$('asgBar'); if(!el) return; const A=me?sets.fi
 async function inviteStudents(action){
   tDialog('<p class="center">⏳</p>');
   let L; try{ L=await cls().link({action:action||'get'}); }catch(e){ tDialog(`<p>⚠️ ${esc(e.code||e.message||'')}</p>`); return; }
-  const C=window.SFF_CLASS||{}, url=`${location.origin}/?join=${window.__sffFamily.famId}.${L.code}`;
+  const C=window.SFF_CLASS||{}, url=pubUrl(`/?join=${window.__sffFamily.famId}.${L.code}`);
   const msg=`${EN()?'Hello parents 👋':'שלום הורים 👋'}\n${EN()?`To join our group "${C.name}" in Study for fun, please open the link, read the letter and sign:`:`כדי להצטרף לקבוצה "${C.name}" ב-Study for fun, פתחו את הקישור, קראו את המכתב וחתמו:`}\n${url}`;
   tDialog(`<h2>📨 הזמנת תלמידים</h2><p class="sub">קישור אחד לכל ההורים בקבוצה. כל הורה קורא את מכתב ההסכמה, חותם/ת, ואתם מאשרים כל בקשה.</p>
     <div id="tQR" class="tqr"></div>
@@ -7307,7 +7345,7 @@ async function openKidLink(id){ const k=kidById(id); if(!k) return; $('linkDlg')
   $('klFor').textContent=`לטלפון של ${k.name} בלבד · בלי סיסמה`;
   $('klUrl').value='⏳'; $('klWa').removeAttribute('href'); $('klMsg').textContent=''; $('linkDlg').classList.remove('hidden');
   let url;
-  try{ url=window.__sffFamily&&window.__sffFamily.kidLink ? await window.__sffFamily.kidLink(k.id) : `${window.SFF_APP_URL||location.origin+'/'}#kid-${k.id}`; }
+  try{ url=window.__sffFamily&&window.__sffFamily.kidLink ? await window.__sffFamily.kidLink(k.id) : `${window.SFF_APP_URL||pubUrl('/')}#kid-${k.id}`; }
   catch(e){ $('klUrl').value=''; $('klMsg').textContent='⚠️ רק ההורה שפתח את המשפחה יכול ליצור קישור'; $('klWa').classList.add('hidden'); return; }
   $('klWa').classList.remove('hidden');
   $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, here's your practice link 🎮\n${url}`:`${k.name}, זה הקישור שלך לתרגול 🎮\n${url}`);
@@ -7377,6 +7415,7 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
 <script>
   // a newer version on the site → reload once (not during a game). Works even when the page stayed open for days.
   (function(){
+    if(window.SFF_PACKED) return;   // the packed app: its screens come with the app – no reload, no service worker; "צריך לעדכן" below
     const mine=document.querySelector('meta[name=sff-ver]')?.content;
     async function check(){
       try{
@@ -7394,7 +7433,7 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
     setInterval(check,10*60*1000);
   })();
-  if('serviceWorker' in navigator){
+  if('serviceWorker' in navigator && !window.SFF_PACKED){
     // a new version takes over → reload once, unless a game is running (then on the next screen change)
     const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadSW||reloaded) return;
@@ -7410,6 +7449,33 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
     });
     window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').then(r=>{ setInterval(()=>r.update().catch(()=>{}),30*60*1000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update().catch(()=>{}); }); }).catch(()=>{}));
   }
+  /* The packed app – "צריך לעדכן": the site's version.json may say `minApp`, the lowest app build the server still works with
+     (SFF_APPVER = this build's number). An older app shows ONE screen with a button to the store and goes no further – not in
+     the middle of a game (then right after it). No network / no minApp → the app goes on as usual. */
+  (function(){
+    if(!window.SFF_PACKED) return;
+    function cover(){
+      if(document.getElementById('appUpd')) return;
+      const L=(window.SFF_LANG&&SFF_LANG()==='en'), d=document.createElement('div'); d.id='appUpd'; d.setAttribute('role','alertdialog');
+      d.innerHTML=`<div class="aubox"><div class="auic">⬆️</div><h2>${L?'A new version is ready':'יש גרסה חדשה'}</h2>
+        <p>${L?'To keep going, the app needs an update.':'כדי להמשיך צריך לעדכן את האפליקציה.'}</p>
+        <a class="btn" id="appUpdGo" href="${String(window.SFF_STORE||'').replace(/"/g,'')}" target="_blank" rel="noopener noreferrer">${L?'Update':'לעדכון'}</a></div>`;
+      document.body.appendChild(d); document.documentElement.classList.add('covered');
+    }
+    async function check(){
+      try{
+        const r=await netGet('/version.json?t='+Date.now()); if(!r.ok) return;
+        const min=+((await r.json()).minApp), mine=+window.SFF_APPVER;
+        if(!(min>0)||!(mine>0)||mine>=min) return;
+        const g=document.getElementById('vGame');
+        if(g&&!g.classList.contains('hidden')){ const t=setInterval(()=>{ if(g.classList.contains('hidden')){ clearInterval(t); cover(); } },1000); return; }
+        cover();
+      }catch(e){}
+    }
+    window.addEventListener('load',()=>setTimeout(check,800));
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
+    setInterval(check,30*60*1000);
+  })();
 </script>
 <script>
 /* the iPhone app only (apple/): a kid's phone is offered ONE daily reminder to practise (a notification from the phone

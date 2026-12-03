@@ -1779,7 +1779,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-01'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-03'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -6468,7 +6468,7 @@ Object.assign(INTRO,{
     <div class="icard" style="margin-top:22px;gap:10px;padding:14px"><div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#4A4870">${IC.sv('#4A4870',16,IC.report)}דוח להורים של מאיה כ.</div>
       <div style="background:#F4F7FC;border-radius:14px;padding:12px;font-size:13px;line-height:1.55">מאיה תרגלה 5 ימים השבוע וקיבלה 4 כוכבים ב-<span translate="no">Unit 4</span>. היא שולטת באוצר המילים של הבית. כדאי לחזק בבית: מילות שאלה (<span translate="no">where, which</span>).</div>
       <div style="display:flex;gap:8px"><span style="flex:1;border:2px solid #D5DEF2;border-radius:12px;padding:9px;text-align:center;font-size:13px;font-weight:700">עריכה</span><span style="flex:2;background:#14A774;color:#fff;border-radius:12px;padding:9px;text-align:center;font-size:13px;font-weight:700">שליחה בוואטסאפ</span></div></div>`
-      :'<p>כל הורה חותם/ת על הסכמה, מקבל/ת קישור אישי לילד ויכול/ה לבטל אותה בכל רגע</p>'}
+      :'<p>כל הורה חותם/ת על הסכמה, מחבר/ת את הטלפון של הילד/ה ויכול/ה לבטל אותה בכל רגע</p>'}
     <div class="icard" style="margin-top:14px;background:#0E2E22;color:#fff;gap:9px;font-size:13px;padding:14px">
       ${it(IC.shield0,'תלמידים לא רואים זה את זה')}${it(IC.person,'הורה רואה רק את הילד שלו')}${it(IC.lines,'שם פרטי ואות – בלי אימייל ובלי תמונות')}${it(IC.noad,'בלי פרסומות ובלי רכישות')}</div>`}; },
   s6:()=>{ const pv=IN.mode==='private', P=iPal(pv);
@@ -6732,7 +6732,7 @@ async function sffJoinPage(o){
       <div class="sigtools"><button class="linkbtn" id="jClear" type="button">🧽 ניקוי החתימה</button></div>
       <button class="btn big" id="jSend" type="button" style="width:100%;justify-content:center;margin-top:14px">שליחה למורה</button>
       <div class="hint" id="jErr" style="margin-top:8px;color:var(--bad)"></div>
-      <p class="hint" style="margin:8px 0 0">אחרי השליחה תקבלו קישור אישי לבדיקת הסטטוס. המורה יאשר/תאשר את הבקשה, ואז יופיע הקישור של הילד/ה.</p></div>`;
+      <p class="hint" style="margin:8px 0 0">אחרי השליחה תקבלו קישור אישי לבדיקת הסטטוס. המורה יאשר/תאשר את הבקשה, ואז מחברים משם את הטלפון של הילד/ה.</p></div>`;
   $('jLetter').appendChild(letterHtml(L, info.teacher, info.name));
   const sig=sigPad($('jSig')); $('jClear').onclick=()=>sig.clear();
   $('jSend').onclick=async()=>{ const err=m=>{ $('jErr').textContent=window.sffT?sffT(m):m; };
@@ -6813,7 +6813,7 @@ function teacherBody(only){
   const list=studs.length?`<div class="tsec"><h3>🧒 התלמידים (${studs.length})</h3>${studs.map(k=>{ const c=CLS.consents[k.id]||{}, b=CBADGE[c.status]||['',''];
       return `<button class="tstud" onclick="tStudent('${esc(k.id)}')">${avatarHtml(k,36)}<b><bdi>${esc(k.name)}</bdi></b><span class="cbadge c-${esc(c.status||'')}">${b[0]} ${b[1]}</span></button>`; }).join('')}</div>`
     :`<div class="tempty"><div style="font-size:2.4em">👋</div><b>עוד אין תלמידים</b>
-      <p class="sub">שולחים להורים קישור אחד, הם מאשרים את ההשתתפות של הילד/ה, ואתם מאשרים כל בקשה. רק אחרי האישור נפתח לתלמיד/ה קישור אישי.</p></div>`;
+      <p class="sub">שולחים להורים קישור אחד, הם מאשרים את ההשתתפות של הילד/ה, ואתם מאשרים כל בקשה. רק אחרי האישור ההורה מחבר/ת את הטלפון של התלמיד/ה.</p></div>`;
   if(only) return reqs+list+`<div class="actions" style="justify-content:center;margin-top:14px"><button class="btn big" onclick="inviteStudents()">📨 הזמנת תלמידים</button></div>`;
   return teacherAttention()+(trStudents().length?teacherAssignments():'')+reqs+list+`<div class="actions" style="justify-content:center;margin-top:14px"><button class="btn big" onclick="inviteStudents()">📨 הזמנת תלמידים</button></div>`; }
 function fillSigs(root){ (root||document).querySelectorAll('img[data-sig]').forEach(im=>{ const id=im.dataset.sig, r=CLS.reqs.find(x=>x.id===id)||null;
@@ -6839,7 +6839,7 @@ function tStudent(kid){ const k=kidById(kid), c=CLS.consents[kid]||{}; if(!k) re
       <button class="btn" onclick="tClose();openKidLink('${esc(kid)}')">📱 חיבור הטלפון</button>
       <button class="btn ghost danger" onclick="tRemove('${esc(kid)}')">הוצאה מהקבוצה</button></div>`);
   const ims=[...$('tDlg').querySelectorAll('img.tsig')]; ps.filter(p=>p.sig).forEach((p,i)=>{ if(ims[i]&&String(p.sig).startsWith('data:image/png;base64,')) ims[i].src=p.sig; }); tNoteLoad(kid); }
-async function tRemove(kid){ const k=kidById(kid); if(!(await askSure({ico:'🗑',title:`להוציא את ${k?k.name:''} מהקבוצה?`,text:'הקישור של התלמיד/ה יפסיק לעבוד, וההתקדמות בקבוצה תימחק.',yes:'הוצאה',no:'ביטול',danger:true}))) return;
+async function tRemove(kid){ const k=kidById(kid); if(!(await askSure({ico:'🗑',title:`להוציא את ${k?k.name:''} מהקבוצה?`,text:'הטלפון של התלמיד/ה ינותק, וההתקדמות בקבוצה תימחק.',yes:'הוצאה',no:'ביטול',danger:true}))) return;
   await tCall('revoke',{kidId:kid}).then(tClose,()=>{}); }
 function tDialog(html){ let d=$('tDlg'); if(!d){ d=document.createElement('div'); d.id='tDlg'; d.onclick=e=>{ if(e.target===d) tClose(); }; document.body.appendChild(d); }
   d.innerHTML=`<div class="card herocard tdlg"><div class="tdtop"><button class="linkbtn tback" onclick="tBack()">› חזרה</button><button class="btn ghost small" onclick="tClose()" aria-label="סגירה">✕</button></div>${html}</div>`; d.classList.remove('hidden'); }
@@ -7216,7 +7216,7 @@ function thNewGroup(){ const C=window.SFF_CLASS||{}, pend=CLS.reqs.filter(r=>r.s
   return `<div class="thopen"><div class="thtx"><h2>${3-n===0?'הכול מוכן':3-n===1?'עוד צעד אחד והכיתה מתרגלת':'עוד 2 צעדים והכיתה מתרגלת'}</h2>
       <div class="thprog" aria-label="${n}/3"><span style="width:${n/3*100}%"></span></div><span class="thdate">${fT(`${n} מתוך 3`)}</span></div></div>
     <div class="thsec">${step(1,true,'פתחת את הקבוצה')}
-      ${step(2,s2,'מזמינים את ההורים',`<div class="thinv"><div id="thQR" class="tqr" aria-label="QR"></div><ol class="hint"><li>ההורה קורא/ת את המכתב</li><li>ממלא/ת וחותמ/ת</li><li>את/ה מאשר/ת – והילד/ה מקבל/ת קישור</li></ol></div>
+      ${step(2,s2,'מזמינים את ההורים',`<div class="thinv"><div id="thQR" class="tqr" aria-label="QR"></div><ol class="hint"><li>ההורה קורא/ת את המכתב</li><li>ממלא/ת וחותמ/ת</li><li>את/ה מאשר/ת – וההורה מחבר/ת את הטלפון של הילד/ה</li></ol></div>
         <div class="actions"><a class="btn small wa" id="thWa" target="_blank" rel="noopener noreferrer" href="#">שליחה בוואטסאפ</a><button class="btn ghost small" onclick="thCopy()">העתקת הקישור</button></div>
         <span class="hint">הקישור פתוח 30 יום · אפשר לסגור או להחליף אותו בכל רגע</span><button class="linkbtn" onclick="inviteStudents()">ניהול הקישור ›</button>`)}
       ${step(3,s3,'משימה ראשונה – מוכנה עוד לפני שהתלמידים מצטרפים',`${rec.map(x=>`<button class="threc" onclick="asgOpen();ASG.mode='cat';asgFromCatalog('${esc(x.id)}')"><b translate="no" dir="auto">${esc(catTitle(x))}</b><span class="hint">${fT(`${x.subject} · כיתה ${GRADES[+x.grade||0]}`)}</span></button>`).join('')}

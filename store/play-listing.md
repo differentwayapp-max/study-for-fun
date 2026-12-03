@@ -4,6 +4,7 @@
 | שדה | מה לרשום |
 |---|---|
 | שם האפליקציה | Study for fun |
+| שם המפתח (Developer name) | D-WAY Apps ("D-WAY" כבר תפוס ב-Play) |
 | שפת ברירת מחדל | עברית (iw-IL) |
 | אפליקציה או משחק | אפליקציה |
 | חינמית או בתשלום | חינמית |
@@ -30,7 +31,7 @@ Study for fun – למידה חוויתית של מקצועות הליבה: אנ
 התרגול הסתיים? האפליקציה בונה לבד תרגול רק מהטעויות של הילד – בחינם, בלחיצה. התרגול הממוקד מחכה לילד ראשון, וההורה רואה מה כבר תוקן ומה עוד לחזק.
 
 👨‍👩‍👧 כל המשפחה מלווה
-אפשר לשתף בן/בת זוג, סבא וסבתא או מורה פרטי במעקב ההתקדמות ובחיזוק.
+אפשר לשתף בן/בת זוג, סבא וסבתא במעקב ההתקדמות ובחיזוק.
 
 🗓️ תרגול לפי החומר ועד יום המבחן
 התרגול נבנה לפי החומר הספציפי של המבחן, והמפה מחלקת את הפרקים עד תאריך המבחן.
@@ -44,7 +45,7 @@ by D-WAY
 ## English (optional second language)
 Short: Playful learning in English, math, language and science – tailored to the test material and date.
 
-Full: Study for fun turns test prep into a game. The parent picks a practice set and the test date. The kid gets a map of every chapter until test day, with a different game at every station: picture questions, memory, matching and spelling with spoken English words. Chapters with 70%+ earn a star; the rest stay open for another try. "What I know" shows what to strengthen. Parents follow each kid's progress and can invite other adults – a partner, grandparents or a private tutor; siblings compete for stars on a friendly leaderboard.
+Full: Study for fun turns test prep into a game. The parent picks a practice set and the test date. The kid gets a map of every chapter until test day, with a different game at every station: picture questions, memory, matching and spelling with spoken English words. Chapters with 70%+ earn a star; the rest stay open for another try. "What I know" shows what to strengthen. Parents follow each kid's progress and can invite other adults – a partner or grandparents; siblings compete for stars on a friendly leaderboard.
 
 🎯 Focused practice – exactly what's missing: when a set is done, the app builds a practice set from the kid's mistakes only – free, in one tap. It waits for the kid first, and the parent sees what's fixed.
 
@@ -53,19 +54,23 @@ Full: Study for fun turns test prep into a game. The parent picks a practice set
 ---
 
 ## טופס "Data safety"
+> גרסת החנות היא למשפחות בלבד (28.11): אין בה כניסה לאפליקציית המורים, וקישורים של מורים (הצטרפות לקבוצה, טלפון של תלמיד) מציגים רק "ההצטרפות לקבוצות של מורים תיפתח בקרוב" – לא נאסף בהם כלום. לכן אין בטופס שורות על מורים (הערות, חתימת הסכמה, בקשת הצטרפות). כשהמורים יחזרו – להחזיר אותן.
 | שאלה | תשובה |
 |---|---|
-| האם האפליקציה אוספת או משתפת מידע? | כן, אוספת. לא משתפת עם צד שלישי |
+| האם האפליקציה אוספת או משתפת מידע? | כן, אוספת. לא משתפת עם צד שלישי (ספקי שירות שמעבדים בשבילנו – Firebase, שירות ה-AI – לא נחשבים "שיתוף" בטופס) |
 | מוצפן בהעברה? | כן |
 | אפשר לבקש מחיקה? | כן (בתוך האפליקציה + הקישור למעלה) |
 | **מידע אישי → שם** | נאסף: שם פרטי של הילד (ההורה מקליד) ושם ההורה מחשבון Google. מטרה: פעולת האפליקציה. חובה |
 | **מידע אישי → אימייל** | נאסף: אימייל ההורה (כניסה עם Google). מטרה: ניהול חשבון. חובה |
 | **פעילות באפליקציה** | נאסף: תוצאות משחקים והתקדמות. מטרה: פעולת האפליקציה. חובה |
 | **מזהי מכשיר** | לא (כניסה אנונימית של Firebase בטלפון של הילד לא נחשבת מזהה פרסומי) |
-| מיקום, אנשי קשר, תמונות, אודיו | לא |
+| **תמונות וסרטונים + קבצים ומסמכים** | נאסף: צילומים וקבצים של חומר המבחן שההורה מעלה כדי לבנות תרגול. **מעובד באופן זמני (Processed ephemerally)** – נקרא בשרת (ובשירות ה-AI שבונה את השאלות) ונמחק, לא נשמר. מטרה: פעולת האפליקציה. רשות |
+| **פעילות באפליקציה → תוכן אחר שהמשתמש יצר** | נאסף: דיווח על תקלה או על שאלה (הטקסט שהמשתמש כותב). מטרה: תמיכה / פעולת האפליקציה. רשות |
+| מיקום, אנשי קשר, אודיו | לא |
 
 ## "Target audience and content"
-- גילאים: 6–8, 9–12, 13–15, 16–17 + הורים (18+).
+- גילאים: 6–8, 9–12, 13–15 + הורים (18+). האפליקציה לכיתות א'–ח' בלבד (כיתה ח' ≈ גיל 13–14), לכן בלי 16–17.
+  - **לבעלים:** לשנות את זה גם ב-Play Console → App content → Target audience (להוריד את 16–17).
 - כי יש ילדים מתחת ל-13, האפליקציה נכנסת ל-**Families policy**. אצלנו זה בסדר:
   - אין פרסומות ואין SDK של פרסום.
   - ילד לא נכנס עם Google, רק עם קישור.
@@ -85,7 +90,14 @@ Full: Study for fun turns test prep into a game. The parent picks a practice set
 גוגל צריכים להיכנס לאפליקציה. בוחרים: "All or some functionality is restricted" ורושמים:
 "Parent area: sign in with any Google account. A sample practice set is in the catalog (📚). Kid view: from the parent area, open a kid → 'Kid link'."
 
+## מפתח העלאה ובנייה
+- מפתח ההעלאה (27.11): `studyforfun-upload.jks`, alias `upload`, SHA-256 `DF:D0:93:…:6A:D7` – נשמר אצל הבעלים (לא ב-git). לשים אותו ואת `upload.properties` ב-`android/keys/`.
+- בנייה בלי Android Studio: Android SDK (platform 36) + `ANDROID_HOME`, ואז `cd android && gradle bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. בכל גרסה חדשה להעלות את `versionCode` ב-`android/app/build.gradle`.
+- Google חותמים מחדש (Play App Signing): את ה-SHA-256 של "App signing key" (Play Console → Test and release → App integrity) להוסיף ל-`public/.well-known/assetlinks.json` ולפרוס – אחרת האפליקציה נפתחת עם שורת כתובת.
+
 ## בדיקה סגורה (Closed testing) – חשבון אישי
+> ההחלטה (27.11): מתחילים בחשבון אישי, כי העסק נרשם רק בינואר. אחרי הרישום: D-U-N-S → חשבון עסקי ב-Play Console → העברת האפליקציה (App transfer) לחשבון העסקי. שם החבילה, המשתמשים והדירוגים נשארים.
+
 1. Testing → Closed testing → Create track.
 2. Testers: מוסיפים רשימה של **12 כתובות Gmail לפחות** (כתובות של חשבון Google בטלפון האנדרואיד).
 3. מעלים את הקובץ study-for-fun-1.0.0.aab → Review → Start rollout.
@@ -102,3 +114,7 @@ Full: Study for fun turns test prep into a game. The parent picks a practice set
 - כל טענה בתמונות נבדקה מול הקוד. משנים טקסט ב-`INTRO` ב-index.html (ובתרגום ב-i18n.js) ומריצים שוב את הסקריפט.
 
 ⚠️ כשייפתח תשלום על תרגולים נוספים (קרדיטים ב-startBuild): לעדכן כאן את "בלי רכישות" בתיאור ובאנגלית ("no in-app purchases"), ובטופס IARC "רכישות דיגיטליות? כן". במסך 5 כתוב "בלי רכישות", ובמסך 4 של ההיכרות "בלי רכישות לילד" – זה נשאר נכון, כי התשלום הוא רק אצל ההורה.
+
+## תוכן שנוצר ב-AI (מדיניות AI-Generated Content)
+- תרגולים חדשים נבנים ב-AI (Claude) מהחומר שההורה מעלה; תרגולי הקטלוג נכתבו ונבדקו מראש.
+- דיווח מתוך האפליקציה: 🚩 בכל שאלה במשחק (דיווח על שאלה שגויה או לא מתאימה – נבדק ומתוקן), ו-☰ → "דיווח על תקלה או רעיון". שניהם נשמרים אצלנו (☰ → דיווחים מהמשתמשים).

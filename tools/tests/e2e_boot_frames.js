@@ -15,7 +15,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const slow = async p => { if (!process.env.SLOW) return; const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 1.5e6 / 8 * 10, uploadThroughput: 750e3 / 8 * 10 }); };
   const ctx = async (who, name, onb) => { const c = await b.newContext({ viewport: { width: 360, height: 740 } }); c.on('page', p => slow(p).catch(() => {}));
-    await c.addInitScript(([g, o]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; if (o) window.SFF_TEST_ONB = true; localStorage.setItem('sff_lang', 'he'); },
+    await c.addInitScript(([g, o]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; window.SFF_TEACH_LINKS = true;   /* the teacher's way between the two apps (off in the store version) */ if (o) window.SFF_TEST_ONB = true; localStorage.setItem('sff_lang', 'he'); },
       [{ sub: who, email: who + '@t.local', email_verified: true, name }, !!onb]); return c; };
   // what the screen shows now – a short label of each visible part
   const frame = p => p.evaluate(() => { const vis = el => { if (!el || !el.isConnected) return false; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return el.getBoundingClientRect().height > 0; };
@@ -26,6 +26,9 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     const it = document.getElementById('intro'); if (it) out.push('INTRO:' + (it.dataset.key || ''));
     for (const v of ['vPlaces', 'vKids', 'vStats', 'vFamily', 'vTStud', 'vTAsg', 'vTLes', 'vKid', 'vCat', 'vReview']) { const e = document.getElementById(v); if (e && !e.classList.contains('hidden') && vis(e)) out.push(v); }
     const kc = document.getElementById('kidCar'); if (kc && vis(kc)) { const c = kc.querySelector('.thhome') ? (kc.querySelector('.thstep') ? 'home:new' : kc.querySelector('.thdots') ? 'home:school' : 'home:private') : kc.querySelector('.thome') ? 'home:oldteacher' : kc.innerText.trim() ? 'kids:' + kc.innerText.trim().split('\n')[0].slice(0, 18) : 'kids:empty'; out.push(c); }
+    const demo = [...document.querySelectorAll('.demotag')].filter(vis); if (demo.length) out.push('DEMO:' + demo[0].innerText.trim().slice(0, 30));
+    const kidHome = document.getElementById('vKid'); if (kidHome && vis(kidHome)) out.push('kidSets:' + [...kidHome.querySelectorAll('.kcard,.setcard,.prow,.ksets button')].filter(vis).length + ':' + (kidHome.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    const road = document.getElementById('vRoad'); if (road && !road.classList.contains('hidden') && vis(road)) out.push('vRoad:' + document.querySelectorAll('#rdMap .st').length);
     const t = document.getElementById('topTitle'); if (t && vis(t)) out.push('T:' + t.innerText.trim().slice(0, 18));
     const nav = document.getElementById('bNav'); if (nav && vis(nav)) out.push('NAV:' + [...nav.querySelectorAll('button')].filter(vis).map(x => x.innerText.replace(/\s+/g, '')).join('|'));
     const dl = [...document.querySelectorAll('.dlgwrap:not(.hidden), #tDlg:not(.hidden)')].filter(vis); if (dl.length) out.push('DLG');
@@ -65,6 +68,41 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   await P.goto(APP); await P.waitForSelector('#fbGo'); await P.click('#fbGo'); await P.waitForFunction(() => window.SFF_ROLE, null, { timeout: 30000 }); await P.waitForTimeout(1500);
   await P.evaluate(() => document.getElementById('intro')?.remove()); await P.evaluate(() => { kids.push({ id: 'k1', name: 'נועה', grade: 3, color: '#FF5C8A' }); saveKids(); }); await P.waitForTimeout(2000); await P.close();
   const P2 = await pc.newPage(); const s2 = await record(P2, APP, 'parent_reopen', () => window.SFF_ROLE && !document.getElementById('vKids').classList.contains('hidden') && /נועה/.test(document.getElementById('kidCar').innerText));
+  // a kid's link opened on a new phone (the owner's report, 29.11: a strange screen first, and "no practice" before the practice)
+  const kl = await P2.evaluate(async () => { const s = applyImport(await loadShare('en3'), kidById('k1')).set; store.save(); await new Promise(r => setTimeout(r, 2500));
+    return { url: await window.__sffFamily.kidLink('k1'), id: s.id }; });
+  const kc = await b.newContext({ viewport: { width: 360, height: 740 } }); kc.on('page', p => slow(p).catch(() => {}));
+  await kc.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
+  const K = await kc.newPage(); const s9 = await record(K, kl.url, 'kid_link_first_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo) && !document.getElementById('intro'), async p => { await p.evaluate(() => document.querySelector('#intro .iskip')?.click()); });
+  // once the practice is up, "searching…" never comes back (a render queued while the carousel was busy came back over it – 30.11)
+  const back = await K.evaluate(async () => { let seen = false; const t0 = Date.now(); while (Date.now() - t0 < 2500) { if (/מחפשים את התרגולים/.test($('subCar').innerText)) seen = true; await new Promise(r => setTimeout(r, 40)); } return seen; });
+  ok(!back, 'kid_link_first_open: the practice stays – "searching…" never comes back after it');
+  const race = await K.evaluate(async () => { const id = 'subCar', keep = $(id).innerHTML;
+    CAR_BUSY[id] = Date.now(); renderCar(id, ['<div id="carOld">old</div>']);            // busy: queued
+    CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);                     // drawn now
+    await new Promise(r => setTimeout(r, 1000)); const r1 = !!$('carNew') && !$('carOld');
+    CAR_BUSY[id] = Date.now(); renderCar(id, ['<div id="carOld">old</div>']); CAR_BUSY[id] = 0; renderCar(id, ['<div id="carNew">new</div>']);   // the same as on the screen
+    await new Promise(r => setTimeout(r, 1000)); const r2 = !!$('carNew') && !$('carOld');
+    CAR_BUSY[id] = 0; renderCar(id, ['<div id="carA">a</div>']); renderCar(id, ['<div id="carB">b</div>']); const r3 = !!$('carB');   // no finger on it: the newer one at once
+    renderKidSets(); return r1 && r2 && r3; });
+  ok(race, 'renderCar: a render queued while busy never comes back over a newer one; with no finger on it, a new one shows at once');
+  const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
+  // a kid's first open with the kid's explanation screens (as on a real phone – Android, 1.12: the home, then the screens over it)
+  const ic = await b.newContext({ viewport: { width: 360, height: 740 } }); ic.on('page', p => slow(p).catch(() => {}));
+  await ic.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_ONB = 1; localStorage.setItem('sff_lang', 'he'); });
+  const KI = await ic.newPage(); const s12 = await record(KI, kl.url, 'kid_first_open_intro', () => !!document.getElementById('intro'));
+  const i12 = s12.findIndex(x => /INTRO:/.test(x)), home = s12.slice(0, i12 < 0 ? s12.length : i12).filter(x => /אנגלית|🗺️/.test(x));
+  ok(i12 >= 0 && !home.length, `kid_first_open_intro: the kid's screens come before the home – never over it ${home.length ? '– first: ' + home.slice(0, 2).join(' | ') : ''}`);
+  await ic.close();
+  // the same phone, now another kid's link (the owner's video, 30.11: the kid before showed first, the logo again, then the new kid)
+  await K.close();   /* what this phone kept is from before שולה was added (as on the owner's phone) */
+  const kl2 = await P2.evaluate(async () => { kids.push({ id: 'k2', name: 'שולה', grade: 5, color: '#7A5CFF' }); saveKids(); const id = applyImport(await loadShare('math4'), kidById('k2')).set.id; store.save();
+    for (let i = 0; i < 100 && !getSet(id)?.cloud; i++) await new Promise(r => setTimeout(r, 200));   /* in the cloud */ return window.__sffFamily.kidLink('k2'); });
+  const K3 = await kc.newPage(); { const c = await kc.newCDPSession(K3); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 2e6, uploadThroughput: 1e6 }); }   /* a phone's network: the server's answer comes late */
+  const s11 = await record(K3, kl2, 'kid_link_other_kid', () => { const m = kidById(activeKid); return window.SFF_KID_DEVICE && m && m.id === 'k2' && kidSets(m).some(x => !x.demo) && /מתמטיקה/.test(document.getElementById('subCar').innerText); });
+  const old = s11.filter(x => /נועה|אנגלית/.test(x));
+  ok(!old.length && /שולה.*מתמטיקה/.test(s11[s11.length - 1]), `kid_link_other_kid: never the kid before (נועה) – only שולה ${old.length ? '– seen: ' + old.slice(0, 3).join(' | ') : ''}`);
+  ok(await K3.evaluate(() => LOCK === 'k2' && activeKid === 'k2' && localStorage.getItem('sff_lock') === 'k2'), '…and the phone is שולה\'s now (locked to her)');
   // a fresh sign-in at the teachers' app (a new phone)
   const nc = await ctx('bootT', 'דנה לוי'), N = await nc.newPage();
   const s3 = await record(N, APP + 'teach', 'teacher_signin', () => window.SFF_ROLE && document.querySelector('.thhome'), async p => { if (await p.$('#fbLogin #fbGo')) await p.click('#fbLogin #fbGo'); });
@@ -75,6 +113,10 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const fc = await ctx('bootP', 'טליה', true), F = await fc.newPage();
   const s6 = await record(F, APP, 'parent_signin_intro', () => !!document.getElementById('intro'), async p => { if (await p.$('#fbLogin #fbGo')) await p.click('#fbLogin #fbGo'); });
   await F.waitForSelector('#intro', { timeout: 15000 }).catch(() => {});
+  await F.evaluate(() => document.querySelector('#intro .iskip')?.click()); await F.waitForTimeout(6000);
+  ok(!(await F.$('#focusNew')), 'after the parent\'s explanation screens: no "חדש! תרגול ממוקד" (the screens showed it)');
+  const F2 = await fc.newPage(); await F2.goto(APP); await F2.waitForFunction(() => window.SFF_ROLE, null, { timeout: 30000 }); await F2.waitForTimeout(6000);
+  ok(!(await F2.$('#focusNew')), '…nor when the app opens again');
   const bad = (seen, okRe) => seen.filter(x => !okRe.test(x.replace(/^\s*\d+ ms\s+/, '')));
   // a teacher signing in with the explanation screens on (as on a real phone – the owner's report 28.11: stuck on a cover, then a half-made app)
   const tn = await ctx('bootNewT', 'רונית', true), TN = await tn.newPage(); TN.on('pageerror', e => console.log('    page error:', e.message));
@@ -106,5 +148,8 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const b4 = bad(s4, /^(|\(navigating\)|SPLASH.*|LOAD:.*|LOGIN:האפליקציה למשפחות.*)$/); ok(!b4.length, `teacher_opens_family_app: the loading screen, then the choice ${b4.length ? '– also: ' + b4.slice(0, 4).join(' | ') : ''}`);
   const b6 = bad(s6, /^(|\(navigating\)|SPLASH.*|LOAD:.*|LOGIN:.*|INTRO:.*)$/); ok(!b6.length && s6.some(x => /INTRO:/.test(x)) && !s6.some(x => /onbWait/.test(x)), `parent_signin_intro: the loading screen, then the explanation screens ${b6.length ? '– also: ' + b6.slice(0, 4).join(' | ') : ''}`);
   const b3 = bad(s2, /^(|\(navigating\)|SPLASH.*|LOAD:.*|SOFT.*|.*kids:נועה.*)$/); ok(!b3.length, `parent_reopen: only the loading screen, then the kids ${b3.length ? '– also: ' + b3.slice(0, 4).join(' | ') : ''}`);
+  const kb = s => s.filter(x => /DEMO|עוד אין כאן תרגול|עוד אין תרגול/.test(x));
+  ok(!kb(s9).length, `kid_link_first_open: never the example or "no practice" before the kid's own practice ${kb(s9).length ? '– seen: ' + kb(s9).slice(0, 4).join(' | ') : ''}`);
+  ok(!kb(s10).length, `kid_link_second_open: the same ${kb(s10).length ? '– seen: ' + kb(s10).slice(0, 4).join(' | ') : ''}`);
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

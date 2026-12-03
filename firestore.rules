@@ -6,7 +6,7 @@ rules_version = '2';
 //   inviteToken, name            secret inside every kid link · the family's display name
 //   /fam/kids                    the list of kids
 //   /sets/{setId}                practice sets (questions, chapters …)
-//   /progress/{kidId}            a kid's games, trophies, chosen name and picture
+//   /progress/{kidId}            a kid's games, trophies, chosen name and picture, and the per-question memory (mem)
 //   /devices/{uid}               a kid's phone/tablet (anonymous sign-in) that opened a kid link: { token, kid, at }
 //                                kidTokens.{kidId} in the family document = the secret of that kid's link
 //   /members/{uid}               another adult in the family: { role: admin | helper | tutor, name, kids[], invite }
@@ -106,6 +106,8 @@ service cloud.firestore {
     }
     // the server log (written only by the server): app admins read and clear it
     match /serverLog/{id} { allow read, delete: if appAdmin(); }
+    // the weekly exports (functions/index.js: runBackup) – written only by the server, read only by the app admins
+    match /backups/{id} { allow read: if appAdmin(); allow write: if false; }
     match /bugLimits/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
@@ -117,7 +119,7 @@ service cloud.firestore {
       allow create: if google() && autoId(id) && request.resource.data.by == request.auth.uid
         && request.resource.data.keys().hasOnly(['by','byName','at','subject','grade','topics','chapters','questions','code'])
         && str(request.resource.data.byName, 60) && str(request.resource.data.subject, 60)
-        && request.resource.data.grade is int && request.resource.data.grade >= 0 && request.resource.data.grade <= 11
+        && request.resource.data.grade is int && request.resource.data.grade >= 0 && request.resource.data.grade <= 7
         && request.resource.data.chapters is int && request.resource.data.questions is int
         && request.resource.data.topics is list && request.resource.data.topics.size() <= 30
         && request.resource.data.at is number
@@ -131,7 +133,12 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read, write: if google() && request.auth.uid == uid;
+      // the adult's own document – except `terms` (which versions were approved, when): only the server writes it (acceptTerms)
+      allow read, delete: if google() && request.auth.uid == uid;
+      allow create: if google() && request.auth.uid == uid && !('terms' in request.resource.data);
+      allow update: if google() && request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['terms']);
+      // every approval of the terms / the privacy policy – written by the server only, never changed
+      match /consentLog/{id} { allow read: if google() && request.auth.uid == uid; allow write: if false; }
     }
 
     match /families/{familyId} {
@@ -198,7 +205,7 @@ service cloud.firestore {
         allow read: if isFull(familyId) || tutorHas(familyId, kidId)
           || (isDevice(familyId) && (!isClass(familyId) || deviceKid(familyId) == kidId));                   // a group: its own only
         allow write: if (isFull(familyId) || tutorHas(familyId, kidId) || (isDevice(familyId) && deviceKid(familyId) in [null, kidId]))
-          && request.resource.data.keys().hasOnly(['history', 'profile']);
+          && request.resource.data.keys().hasOnly(['history', 'profile', 'mem']);
         allow delete: if isAdmin(familyId);
       }
 

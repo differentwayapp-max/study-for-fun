@@ -61,8 +61,8 @@ You can build a practice set from the test material itself.
 
 - At the bottom of the catalog, tap **Build from your own material**.
 - Choose a kid and a subject, and add a test date if there is one.
-- Write the topics, one per line.
-- Upload a photo of worksheets or a PDF file.
+- Write the topics, one per line – or leave them empty if you have sample pages.
+- Upload a photo of worksheets or a PDF file. With no topics, the app reads the pages and finds the topics in them; the last screen shows them, and you can remove, add or edit.
 - Tap **Build the practice set**.
 
 Building takes about 5–15 minutes. Wait only until the material is sent (a few seconds); then you can close the app and turn the screen off – the build goes on, and the practice set will appear on the kid's card when it is ready.
@@ -104,6 +104,8 @@ Riddles and letter order are writing games, so they appear at one station only o
 
 During a game there is read aloud of the question 🔊, "💡 Why?" with an explanation after answering, and 🚩 to report a mistake in a question.
 
+The sound button at the top of a game has three states, like a phone's ring switch: 🔊 sound and vibration → 📳 vibration only → 🔇 silent. A phone with no vibration (an iPhone, for example) has only 🔊 / 🔇.
+
 ### Rewards
 
 - ⭐ A star for every chapter passed with 70% or more.
@@ -140,8 +142,8 @@ A finished practice set moves to a separate section, **✓ Finished practice set
 
 ## 👨‍👩‍👧 Family & adults
 
-- You can invite another adult: a partner, a grandparent, a private tutor.
-- Roles: manager (everything), helper (sees progress and adds practice sets), tutor (chosen kids only).
+- You can invite another adult: a partner or a grandparent.
+- Roles: manager (everything), helper (sees progress and adds practice sets).
 - The invitation is sent on WhatsApp or copied, and is valid for 7 days.
 
 ## 🏅 Competition between the kids

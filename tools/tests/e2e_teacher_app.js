@@ -13,7 +13,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const errs = [];
   const ctx = async (who, name, lang = 'he') => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-    await c.addInitScript(([g, l]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', l); },
+    await c.addInitScript(([g, l]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; window.SFF_TEACH_LINKS = true;   /* the ways between the two apps (off in the store version) */ localStorage.setItem('sff_lang', l); },
       [{ sub: who, email: who + '@test.local', email_verified: true, name }, lang]); return c; };
   const page = async (c, url) => { const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(url, { waitUntil: 'load' }); return p; };
   const ready = (p, f = () => window.SFF_ROLE) => p.waitForFunction(f, null, { timeout: 25000 }).then(() => p.waitForTimeout(2500));
@@ -35,7 +35,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   ok(!L.kid && !L.teach && L.go && /Google/.test(L.goTxt) && L.q === 'כניסה למורים' && L.back === '/', 'sign-in: one card (no kid, no parent), "כניסה למורים", a link back to the family app');
   await T.screenshot({ path: `${OUT}/ta_login_he.png` });
   const man = await (await fetch(APP + 'teach.webmanifest')).json();
-  ok(man.start_url === '/teach' && man.scope === '/teach' && man.id === '/teach' && /מורים/.test(man.name), 'teach.webmanifest: start /teach, its own id');
+  ok(man.start_url === '/teach' && man.scope === '/teach' && man.id === '/teach' && man.name === 'SFF Teachers', 'teach.webmanifest: start /teach, its own id, named "SFF Teachers"');
   await T.click('#fbGo'); await T.waitForSelector('#tsClass', { timeout: 20000 });
   ok(await T.evaluate(() => document.getElementById('tsFam')?.getAttribute('href') === '/'), 'the first-group screen: "a parent? to the family app"');
   await T.screenshot({ path: `${OUT}/ta_setup_he.png` });

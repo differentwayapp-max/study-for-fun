@@ -58,7 +58,7 @@ PIC = {"alligator": "🐊", "black": "⚫", "brown": "", "blue": "🔵", "bird":
        "tiger": "🐅", "under": ""}
 HEB = {"alligator": "תנין", "black": "שחור", "blue": "כחול", "bird": "ציפור", "cat": "חתול", "dog": "כלב", "elephant": "פיל",
        "fish": "דג", "fly": "לעוף", "green": "ירוק", "giraffe": "ג'ירפה", "lion": "אריה", "ladybird": "פרת משה רבנו", "monkey": "קוף",
-       "orange": "כתום", "octopus": "תמנון", "purple": "סגול", "red": "אדום", "run": "לרוץ", "swim": "לשחות", "sleep": "לישון", "tiger": "נמר",
+       "orange": "כתום", "octopus": "תמנון", "purple": "סגול", "red": "אדום", "run": "לרוץ", "swim": "לשחות", "sleep": "לישון", "tiger": "טיגריס",
        "brown": "חום", "drink": "לשתות", "eat": "לאכול", "jump": "לקפוץ", "cut": "לגזור", "gray": "אפור", "in": "בתוך", "in front of": "לפני", "next to": "ליד", "on": "על", "on top of": "על גבי", "over": "מעל", "between": "בין", "under": "מתחת"}
 def first_letter(lo, hi):
     out, pool = [], ["alligator", "black", "cat", "dog", "elephant", "fish", "green", "jump", "lion", "monkey", "orange",
@@ -99,7 +99,7 @@ C.append(("Animals", [AN], [
  (AN, "It hunts mice.", ["cat", "fish", "giraffe", "elephant"], 0, "חתול = cat", "🐭"),
  (AN, "It has a big mane. (רעמה)", ["lion", "tiger", "monkey", "dog"], 0, "אריה = lion", TXT("Roar!")),
  (AN, "What is this?", ["alligator", "fish", "elephant", "octopus"], 0, "תנין = alligator", "🐊"),
- (AN, "What is this?", ["tiger", "lion", "cat", "giraffe"], 0, "נמר (טיגריס) = tiger", "🐅"),
+ (AN, "What is this?", ["tiger", "lion", "cat", "giraffe"], 0, "טיגריס = tiger", "🐅"),
  (AN, "It has feathers.", ["bird", "fish", "ladybird", "monkey"], 0, "ציפור = bird", "🥚"),
  (AN, "What is this?", ["ladybird", "bird", "octopus", "cat"], 0, "פרת משה רבנו = ladybird", "🐞"),
  (AN, "It eats bananas.", ["monkey", "giraffe", "lion", "dog"], 0, "קוף = monkey", "🍌"),
@@ -148,7 +148,7 @@ C.append(("Missing letter", [ML], [
  (ML, "f_sh (דג)", ["i", "a", "e", "u"], 0, "f-i-s-h = fish", [("🐟", 50, 52, 56)]),
  (ML, "b_rd (ציפור)", ["i", "o", "u", "e"], 0, "b-i-r-d = bird", [("🐦", 50, 52, 56)]),
  (ML, "l_on (אריה)", ["i", "e", "a", "u"], 0, "l-i-o-n = lion", [("🦁", 50, 52, 56)]),
- (ML, "ti_er (נמר)", ["g", "j", "q", "p"], 0, "t-i-g-e-r = tiger", [("🐅", 50, 52, 56)]),
+ (ML, "ti_er (טיגריס)", ["g", "j", "q", "p"], 0, "t-i-g-e-r = tiger", [("🐅", 50, 52, 56)]),
  (ML, "monk_y (קוף)", ["e", "a", "i", "o"], 0, "monkey = קוף", [("🐒", 50, 52, 56)]),
  (ML, "elep_ant (פיל)", ["h", "k", "n", "f"], 0, "elephant = פיל", [("🐘", 50, 52, 56)]),
  (ML, "j_mp (לקפוץ)", ["u", "a", "o", "i"], 0, "j-u-m-p = jump", [("🤸", 50, 52, 56)]),

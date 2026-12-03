@@ -10,7 +10,10 @@ const { onCall: onCallRaw, HttpsError } = require('firebase-functions/v2/https')
 // The app admins' server log (serverLog, read in the app: ☰ → ניהול האפליקציה → יומן שרת): failures, slow calls
 // (a timeout at 540 s cannot write anything – a call over 7 minutes is the warning) and model fallbacks.
 // No prompt text and no personal data; at most 500 entries a day, so nobody can flood it.
+// a log keeps the error's code and its message without document paths (families/…/… carries ids)
+const noPaths = m => String(m || '').replace(/\b(families|users|teachers|bugLimits|joinLimits)\/[^\s'"`,)]+/g, '$1/…');
 async function serverLog(entry) {
+  if (entry && entry.msg) entry = { ...entry, msg: noPaths(entry.msg).slice(0, 300) };
   try {
     const d = getFirestore(), cnt = d.doc(`meta/serverlog_${new Date().toISOString().slice(0, 10)}`);
     const ok = await d.runTransaction(async t => { const c = await t.get(cnt), n = (c.exists && c.data().n) || 0; if (n >= 500) return false; t.set(cnt, { n: n + 1 }, { merge: true }); return true; });
@@ -34,7 +37,7 @@ const onCall = (opts, fn) => onCallRaw(opts, async (req) => {
         // only into the caller's own family: the owner, or a member (a stranger's famId writes nothing)
         const member = fam === uid || (await getFirestore().doc(`families/${fam}/members/${uid}`).get()).exists;
         if (member) await getFirestore().collection(`families/${fam}/errlog`).add({ at: Date.now(), where: 'server:' + name, code: String(e.code || e.name || 'error'),
-        msg: String(e.message || e).slice(0, 300), subject: '', ver: 'server', by: '' }); } catch (_) {}
+        msg: noPaths(e.message || e).slice(0, 300), subject: '', ver: 'server', by: '' }); } catch (_) {}
     }
     throw e;
   }
@@ -210,9 +213,11 @@ exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxIns
   const d = request.data || {};
   const teach = d.teach === 'private' ? 'private' : d.teach === 'class' ? 'class' : null;
   const name = typeof d.name === 'string' ? d.name.replace(/[<>]/g, '').trim().slice(0, 40) : '';
-  const grade = Number.isInteger(d.grade) && d.grade >= 0 && d.grade <= 11 ? d.grade : null;
+  const grade = Number.isInteger(d.grade) && d.grade >= 0 && d.grade <= 7 ? d.grade : null;
   const subject = typeof d.subject === 'string' ? d.subject.replace(/[<>]/g, '').trim().slice(0, 40) : '';
   if (!teach || !name || grade === null) throw new HttpsError('invalid-argument', 'bad_input');
+  // the group's school year: the year whose 1.9 deletes its students – this school year or the next (in July–August: the next)
+  const yrs = schoolYearsAt(Date.now()), yearEnds = yrs.choices.includes(d.yearEnds) ? d.yearEnds : yrs.def;
   const tref = db.doc(`teachers/${auth.uid}`), cref = db.collection('families').doc();      // a random 20-character id
   const tok = () => require('crypto').randomBytes(18).toString('hex');
   await db.runTransaction(async tx => {
@@ -220,26 +225,97 @@ exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxIns
     if (have.length >= MAX_CLASSES) throw new HttpsError('resource-exhausted', 'class_limit', { reason: 'class_limit', max: MAX_CLASSES });
     // the teacher's name is shown to the parents on the consent page; fam/info is all a student's phone reads of the group
     const teacherName = String(auth.token.name || (auth.token.email || '').split('@')[0] || '').replace(/[<>]/g, '').slice(0, 60);
-    tx.set(cref, { kind: 'class', ownerUid: auth.uid, teacherName, teach, name, grade, subject, inviteToken: tok(), kidTokens: {}, createdAt: Date.now() });
+    tx.set(cref, { kind: 'class', ownerUid: auth.uid, teacherName, teach, name, grade, subject, inviteToken: tok(), kidTokens: {}, createdAt: Date.now(), yearEnds });
     tx.set(db.doc(`families/${cref.id}/fam/info`), { kind: 'class', teacher: teacherName, name, grade, subject });
     tx.set(tref, { classes: FieldValue.arrayUnion(cref.id), at: Date.now() }, { merge: true });
     tx.set(db.doc(`users/${auth.uid}`), { classes: FieldValue.arrayUnion(cref.id), roles: FieldValue.arrayUnion('teacher'), teach, worlds: FieldValue.arrayUnion(teach === 'private' ? 'private' : 'school') }, { merge: true });
   });
-  return { classId: cref.id };
+  return { classId: cref.id, yearEnds };
 });
 
 // A teacher's group goes: everything in it (students, progress, consents, requests, sets), and it leaves the teacher's
 // count (teachers/{uid}) and list (users/{uid}.classes) – only here, so the count of 10 always comes down with it.
+// the kid phones of a family or a group: their anonymous sign-in accounts (devices/{uid} – the document id is the phone's uid)
+async function deviceUids(famPath) { return (await db.collection(`${famPath}/devices`).select().get()).docs.map(d => d.id); }
+async function deleteAuthUsers(uids) {
+  const { getAuth } = require('firebase-admin/auth'); let failed = 0;
+  for (let i = 0; i < uids.length; i += 1000) { const r = await getAuth().deleteUsers(uids.slice(i, i + 1000)); failed += r.failureCount; }
+  if (failed) throw new Error(`auth users not deleted: ${failed}`);
+}
+// a whole group goes (deleteClass, deleteAccount): its documents, its students' phones' accounts, and it leaves the teacher's
+// count (teachers/{uid}) and list (users/{uid}.classes) – the one place for it, so the count of 10 always comes down with it
+async function wipeClass(id, ownerUid) {
+  const ref = db.doc(`families/${id}`), phones = await deviceUids(ref.path);
+  await db.recursiveDelete(ref);
+  await Promise.all(['req', 'read'].map(k => db.doc(`joinLimits/g_${id}_${k}`).delete()));
+  await deleteAuthUsers(phones);
+  await db.doc(`teachers/${ownerUid}`).set({ classes: FieldValue.arrayRemove(id), at: Date.now() }, { merge: true });
+  await db.doc(`users/${ownerUid}`).set({ classes: FieldValue.arrayRemove(id) }, { merge: true });
+  return phones.length;
+}
 exports.deleteClass = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function deleteClass(request) {
   const auth = parentOnly(request);
   const id = request.data && request.data.classId;
   if (typeof id !== 'string' || !/^[A-Za-z0-9]{20}$/.test(id)) throw new HttpsError('invalid-argument', 'Missing group.');
   const ref = db.doc(`families/${id}`), f = await ref.get();
   if (!f.exists || f.data().kind !== 'class' || f.data().ownerUid !== auth.uid) throw new HttpsError('permission-denied', 'Not your group.');
-  await db.recursiveDelete(ref);
-  await db.doc(`teachers/${auth.uid}`).set({ classes: FieldValue.arrayRemove(id), at: Date.now() }, { merge: true });
-  await db.doc(`users/${auth.uid}`).set({ classes: FieldValue.arrayRemove(id) }, { merge: true });
+  await wipeClass(id, auth.uid);
   return { ok: true };
+});
+
+/* The terms of use + the privacy policy: an adult approves them ONCE (and again only when a version changes). The record is
+   the server's: users/{uid}.terms = { v, privacy, at } – the versions approved last – and users/{uid}/consentLog/{auto},
+   one line per approval that is never changed: which version of each, when (the server's clock), in which app, how they
+   signed in (and the phone's own time, for reference). Only the server writes them (firestore.rules); the adult reads them. */
+const VER_OK = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+exports.acceptTerms = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function acceptTerms(request) {
+  const auth = parentOnly(request), d = request.data || {};
+  if (!VER_OK(d.terms) || !VER_OK(d.privacy)) throw new HttpsError('invalid-argument', 'bad_version');
+  const now = Date.now(), app = d.app === 'teach' ? 'teach' : 'family', clientAt = Number.isFinite(d.clientAt) ? Math.round(d.clientAt) : null;
+  const u = db.doc(`users/${auth.uid}`), b = db.batch();
+  b.set(u, { terms: { v: d.terms, privacy: d.privacy, at: now } }, { merge: true });
+  b.set(u.collection('consentLog').doc(), { terms: d.terms, privacy: d.privacy, at: now, app, provider: String(auth.token.firebase?.sign_in_provider || ''), clientAt });
+  await b.commit();
+  return { at: now };
+});
+
+/* Deleting an account – everything of this adult, on the server (the phone may not delete most of it): the own family with
+   all in it (kids, sets, progress, phones, invitations, builds, usage, billing…) and its kids' phones' sign-in accounts; every
+   group this adult teaches (as deleteClass); the teacher's record and quota; the account's own document; the memberships in
+   other families (as a helper / a private tutor); the limits; bug reports and catalog suggestions they sent. Only when all of
+   that went is the sign-in account deleted – a failure stops here and says so, nothing is left orphaned behind a deleted login.
+   The sign-in must be recent (RECENT_LOGIN_MIN): the phone signs in again first. */
+const RECENT_LOGIN_MIN = 10;
+async function deleteWhere(col, field, val) {
+  let n = 0;
+  for (;;) { const q = await db.collection(col).where(field, '==', val).limit(300).get(); if (q.empty) return n;
+    const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; }
+}
+exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', timeoutSeconds: 540, maxInstances: 5 }, async function deleteAccount(request) {
+  const auth = parentOnly(request), uid = auth.uid;
+  if (!(Date.now() / 1000 - (auth.token.auth_time || 0) < RECENT_LOGIN_MIN * 60)) throw new HttpsError('failed-precondition', 'recent_login', { reason: 'recent_login' });
+  const n = { classes: 0, phones: 0, memberships: 0, reports: 0 };
+  // 1. the groups this adult teaches (by the group's own ownerUid – also one missing from users/{uid}.classes)
+  for (const c of (await db.collection('families').where('ownerUid', '==', uid).get()).docs) { n.phones += await wipeClass(c.id, uid); n.classes++; }
+  // 2. the own family (its id is the uid) and its kids' phones
+  const own = db.doc(`families/${uid}`), ownPhones = await deviceUids(own.path);
+  await db.recursiveDelete(own);
+  await deleteAuthUsers(ownPhones); n.phones += ownPhones.length;
+  // 3. memberships in other families: the account's list of families, and every invitation this account used
+  const u = await db.doc(`users/${uid}`).get(), fams = new Set(((u.exists && u.data().fams) || []).filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(x)));
+  (await db.collectionGroup('invites').where('usedBy', '==', uid).get()).docs.forEach(d => fams.add(d.ref.parent.parent.id));
+  fams.delete(uid);
+  for (const f of fams) { const m = db.doc(`families/${f}/members/${uid}`); if ((await m.get()).exists) { await m.delete(); n.memberships++; } }
+  // 4. the teacher's record and quota, the account's document, the limits, what they sent the app's team
+  await db.recursiveDelete(db.doc(`teachers/${uid}`));
+  await db.recursiveDelete(db.doc(`users/${uid}`));
+  await Promise.all([db.doc(`bugLimits/${uid}`).delete(), db.doc(`joinLimits/${uid}`).delete()]);
+  n.reports = await deleteWhere('bugReports', 'by', uid) + await deleteWhere('catalogSuggestions', 'by', uid);
+  // 5. last: the sign-in account
+  const { getAuth } = require('firebase-admin/auth');
+  await getAuth().deleteUser(uid);
+  await serverLog({ fn: 'deleteAccount', kind: 'info', code: 'ok', msg: `groups ${n.classes} · phones ${n.phones} · memberships ${n.memberships} · reports ${n.reports}` });
+  return { ok: true, ...n };
 });
 
 /* ---------- parents' consent for a teacher's group (stage 2) ----------
@@ -252,6 +328,17 @@ exports.deleteClass = onCall({ region: 'europe-west1', invoker: 'public', maxIns
    (firestore.rules). The parent or the teacher can withdraw it (revokeConsent): the student's progress,
    phones and link go. Everything here is written by the server only. */
 const JOIN_DAYS = 30, MAX_STUDENTS = 40, MAX_PENDING = 60, REQ_PER_HOUR = 5;
+// per group too (not only per phone): new requests, and the pages a link opens (the letter, a parent's status)
+const GROUP_REQ_PER_HOUR = 20, GROUP_READS_PER_HOUR = 300;
+async function groupLimit(classId, kind, max) {
+  if (!classIdOk(classId)) return;
+  const ref = db.doc(`joinLimits/g_${classId}_${kind}`);
+  await db.runTransaction(async tx => { const l = await tx.get(ref), now = Date.now(), t = ((l.exists && l.data().t) || []).filter(x => now - x < 36e5);
+    if (t.length >= max) throw new HttpsError('resource-exhausted', 'too_many', { reason: 'too_many' });
+    tx.set(ref, { t: [...t, now] }); });
+}
+// App Check (only a real copy of the app may call these): ready, off until it is set up in the Firebase console (see CLAUDE.md)
+const APP_CHECK = false;
 const KID_COLORS = ['#2F6BFF', '#FF5C8A', '#24C78E', '#F2A63B', '#B9A7FF', '#14A774', '#E5484D'];
 const hex = n => require('crypto').randomBytes(n).toString('hex');
 const sha = s => require('crypto').createHash('sha256').update(String(s)).digest('hex');
@@ -259,10 +346,11 @@ const txt = (v, n) => typeof v === 'string' ? v.replace(/[<>]/g, '').replace(/\s
 const classIdOk = id => typeof id === 'string' && /^[A-Za-z0-9]{20}$/.test(id);
 const kidIdOk = id => typeof id === 'string' && /^[A-Za-z0-9_-]{2,40}$/.test(id);
 function signedIn(request) { if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.'); return request.auth; }
+// only the group's own teacher – not the app's admins (they have no way into a group's link, requests or consents)
 async function teacherOf(auth, classId) {
   if (!classIdOk(classId)) throw new HttpsError('invalid-argument', 'Missing group.');
   const ref = db.doc(`families/${classId}`), f = await ref.get();
-  if (!f.exists || f.data().kind !== 'class' || (f.data().ownerUid !== auth.uid && !isAdminUser(auth))) throw new HttpsError('permission-denied', 'Not your group.');
+  if (!f.exists || f.data().kind !== 'class' || f.data().ownerUid !== auth.uid) throw new HttpsError('permission-denied', 'Not your group.');
   return { ref, d: f.data() };
 }
 async function groupByLink(classId, code) {
@@ -289,11 +377,16 @@ function sigOk(sig) {
     return ink >= 30;
   } catch (_) { return false; }
 }
+// a request that is over (approved / rejected / withdrawn / revoked) keeps no names, no way to reach the parent, no signature
+// and not who sent it: only its status, when, the student it became, the key's hash (the parent's status page) and the letter's
+// version. The names live on in the student and the consent (approved), or nowhere (the rest).
+const REQ_STRIP = () => ({ parentName: FieldValue.delete(), kidName: FieldValue.delete(), contact: FieldValue.delete(), sig: FieldValue.delete(), by: FieldValue.delete() });
+const JOINREQ_PENDING_DAYS = 30, JOINREQ_DONE_DAYS = 90;
 function letterVOk(v) { return typeof v === 'string' && /^[0-9]{1,2}\.[0-9]{1,2}$/.test(v); }
 async function newStudent(tx, ref, d, kidName, consent) {
   const kidsRef = db.doc(`${ref.path}/fam/kids`), ks = await tx.get(kidsRef), list = (ks.exists && Array.isArray(ks.data().list)) ? ks.data().list : [];
   if (list.length >= MAX_STUDENTS) throw new HttpsError('resource-exhausted', 'class_full', { reason: 'class_full', max: MAX_STUDENTS });
-  const id = 'k' + hex(5), kid = { id, name: txt(kidName, 30), grade: Number.isInteger(d.grade) ? d.grade : 0, color: KID_COLORS[list.length % KID_COLORS.length] };
+  const id = 'k' + hex(5), kid = { id, name: txt(kidName, 30), grade: Number.isInteger(d.grade) ? core.gradeIx(d.grade) : 0, color: KID_COLORS[list.length % KID_COLORS.length] };
   return { id, kid, list, kidsRef, consent };
 }
 function writeStudent(tx, ref, s, withLink) {
@@ -320,14 +413,15 @@ exports.joinLink = onCall({ region: 'europe-west1', invoker: 'public', maxInstan
 });
 
 // what a parent sees before signing: the teacher, the group (a closed / old / wrong link: refused)
-exports.joinInfo = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function joinInfo(request) {
+exports.joinInfo = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function joinInfo(request) {
   signedIn(request); const { classId, code } = request.data || {};
+  await groupLimit(classId, 'read', GROUP_READS_PER_HOUR);
   const d = await groupByLink(classId, code);
   return { teacher: d.teacherName || '', name: d.name || '', grade: d.grade, subject: d.subject || '', teach: d.teach };
 });
 
 // a parent's request: the letter's version, the parent's and the kid's names, a way to reach them (optional), the signature
-exports.requestJoin = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function requestJoin(request) {
+exports.requestJoin = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function requestJoin(request) {
   const auth = signedIn(request); const r = request.data || {};
   const d = await groupByLink(r.classId, r.code);
   const parentName = txt(r.parentName, 60), kidName = txt(r.kidName, 30), contact = txt(r.contact, 80);
@@ -338,6 +432,7 @@ exports.requestJoin = onCall({ region: 'europe-west1', invoker: 'public', maxIns
   await db.runTransaction(async tx => { const l = await tx.get(lim), now = Date.now(), t = ((l.exists && l.data().t) || []).filter(x => now - x < 36e5);
     if (t.length >= REQ_PER_HOUR) throw new HttpsError('resource-exhausted', 'too_many', { reason: 'too_many' });
     tx.set(lim, { t: [...t, now] }); });
+  await groupLimit(r.classId, 'req', GROUP_REQ_PER_HOUR);
   const reqs = db.collection(`families/${r.classId}/joinReqs`);
   const waiting = (await reqs.where('status', '==', 'pending').count().get()).data().count;
   if (waiting >= MAX_PENDING) throw new HttpsError('resource-exhausted', 'too_many_waiting', { reason: 'too_many_waiting' });
@@ -347,13 +442,15 @@ exports.requestJoin = onCall({ region: 'europe-west1', invoker: 'public', maxIns
 });
 
 // the parent's own status page (with the secret key): waiting / approved (+ the kid's link) / rejected (+ why) / withdrawn
-exports.joinStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function joinStatus(request) {
+exports.joinStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function joinStatus(request) {
   signedIn(request); const { classId, reqId, statusKey } = request.data || {};
+  await groupLimit(classId, 'read', GROUP_READS_PER_HOUR);
   const nf = () => new HttpsError('not-found', 'not_found', { reason: 'not_found' });
   if (!classIdOk(classId) || typeof reqId !== 'string' || !/^[A-Za-z0-9]{20}$/.test(reqId) || typeof statusKey !== 'string') throw nf();
   const [q, f] = await Promise.all([db.doc(`families/${classId}/joinReqs/${reqId}`).get(), db.doc(`families/${classId}`).get()]);
   if (!q.exists || !f.exists || q.data().keyHash !== sha(statusKey)) throw nf();
-  const R = q.data(), F = f.data(), out = { status: R.status, kidName: R.kidName, parentName: R.parentName, teacher: F.teacherName || '', name: F.name || '', at: R.at, letterV: R.letterV };
+  const R = q.data(), F = f.data(), out = { status: R.status, kidName: R.kidName || '', parentName: R.parentName || '', teacher: F.teacherName || '', name: F.name || '', at: R.at, letterV: R.letterV };
+  if (R.status === 'approved' && R.kidId && !out.kidName) { const kp = await db.doc(`families/${classId}/kidpub/${R.kidId}`).get(); out.kidName = ((kp.exists && kp.data().list) || [])[0]?.name || ''; }   // (the request keeps no names once approved)
   if (R.status === 'rejected') out.reason = R.reason || '';
   if (R.status === 'approved' && R.kidId) { const tok = (F.kidTokens || {})[R.kidId]; if (tok) { out.kidId = R.kidId; out.token = tok; } }
   return out;
@@ -379,7 +476,7 @@ exports.approveJoin = onCall({ region: 'europe-west1', invoker: 'public', maxIns
       const s = await newStudent(tx, ref, f.data(), R.kidName, { status: 'digital', letterV: R.letterV, at: R.at, parentName: R.parentName, contact: R.contact || '', sig: R.sig, reqId, approvedBy: auth.uid, approvedAt: now, parents: [parent] });
       writeStudent(tx, ref, s, true); kidId = s.id;
     }
-    tx.update(qref, { status: 'approved', kidId, sig: FieldValue.delete(), doneAt: now });   // the signature stays with the consent only
+    tx.update(qref, { status: 'approved', kidId, doneAt: now, ...REQ_STRIP() });   // the names and the signature stay with the consent only
     return { kidId };
   });
 });
@@ -390,7 +487,7 @@ exports.rejectJoin = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   if (typeof reqId !== 'string' || !/^[A-Za-z0-9]{20}$/.test(reqId)) throw new HttpsError('invalid-argument', 'Missing request.');
   const qref = db.doc(`${ref.path}/joinReqs/${reqId}`), q = await qref.get();
   if (!q.exists || q.data().status !== 'pending') throw new HttpsError('failed-precondition', 'not_pending', { reason: 'not_pending' });
-  await qref.update({ status: 'rejected', reason: txt(reason, 200), sig: FieldValue.delete(), doneAt: Date.now() });   // a rejected signature is not kept
+  await qref.update({ status: 'rejected', reason: txt(reason, 200), doneAt: Date.now(), ...REQ_STRIP() });   // nothing of a rejected request is kept
   return { ok: true };
 });
 
@@ -401,6 +498,7 @@ async function dropStudent(classId, kidId, by) {
   const devs = await db.collection(`${ref.path}/devices`).where('kid', '==', kidId).get();
   const reqs = await db.collection(`${ref.path}/joinReqs`).where('kidId', '==', kidId).get();
   const sets = await db.collection(`${ref.path}/sets`).where('set.kidId', '==', kidId).get();   // the student's practice sets carry the name
+  const asg = await db.collection(`${ref.path}/sets`).where(new FieldPath('set', 'toMap', kidId), '==', true).get();   // assignments given to this student
   await db.runTransaction(async tx => {
     const kidsRef = db.doc(`${ref.path}/fam/kids`), ks = await tx.get(kidsRef);
     const list = ((ks.exists && ks.data().list) || []).filter(k => k && k.id !== kidId);
@@ -411,10 +509,13 @@ async function dropStudent(classId, kidId, by) {
     tx.delete(db.doc(`${ref.path}/sched/${kidId}`));               // the private group's fixed lessons
     devs.docs.forEach(d => tx.delete(d.ref));
     sets.docs.forEach(d => tx.delete(d.ref));
-    reqs.docs.forEach(d => tx.update(d.ref, { status: 'revoked', doneAt: now }));
+    asg.docs.forEach(d => { if (sets.docs.some(x => x.id === d.id)) return; const x = (d.data() || {}).set || {};
+      tx.update(d.ref, new FieldPath('set', 'toMap', kidId), FieldValue.delete(), ...(Array.isArray(x.to) ? ['set.to', FieldValue.arrayRemove(kidId)] : [])); });
+    reqs.docs.forEach(d => tx.update(d.ref, { status: 'revoked', doneAt: now, ...REQ_STRIP() }));
     tx.update(ref, new FieldPath('kidTokens', kidId), FieldValue.delete());
     tx.set(db.doc(`${ref.path}/consents/${kidId}`), { status: 'revoked', revokedBy: by, revokedAt: now });
   });
+  await deleteAuthUsers(devs.docs.map(d => d.id));                 // the student's phones' sign-in accounts
 }
 exports.revokeConsent = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function revokeConsent(request) {
   const auth = signedIn(request); const { classId, kidId, reqId, statusKey } = request.data || {};
@@ -423,7 +524,7 @@ exports.revokeConsent = onCall({ region: 'europe-west1', invoker: 'public', maxI
     const qref = db.doc(`families/${classId}/joinReqs/${reqId}`), q = await qref.get();
     if (!q.exists || q.data().keyHash !== sha(statusKey)) throw new HttpsError('not-found', 'not_found', { reason: 'not_found' });
     const R = q.data();
-    if (R.status === 'pending') { await qref.update({ status: 'withdrawn', sig: FieldValue.delete(), doneAt: Date.now() }); return { ok: true }; }
+    if (R.status === 'pending') { await qref.update({ status: 'withdrawn', doneAt: Date.now(), ...REQ_STRIP() }); return { ok: true }; }
     if (R.status !== 'approved' || !R.kidId) return { ok: true };
     await dropStudent(classId, R.kidId, 'parent');
     return { ok: true };
@@ -457,6 +558,7 @@ async function claimCall(admin, uid, famId, buildId) {
 exports.adminUsers = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 3 }, async function adminUsers(request) {
   const auth = parentOnly(request);
   if (!isAdminUser(auth)) throw new HttpsError('permission-denied', 'Admins only.');
+  await serverLog({ fn: 'adminUsers', kind: 'admin', code: 'ok', msg: `the accounts list was read by admin ${auth.uid}` });   // every look at the accounts list is kept
   const { getAuth } = require('firebase-admin/auth');
   const parents = [], month = monthKey(); let kidDevices = 0, token;
   do {
@@ -470,8 +572,189 @@ exports.adminUsers = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   } while (token && parents.length < 5000);
   // how many new practice sets each account built this month (a number only)
   await Promise.all(parents.map(async p => { try { p.builds = (await db.doc(`families/${p.uid}/usage/${month}`).get()).data()?.builds || 0; } catch (_) { p.builds = 0; } }));
+  // the terms' approval of each parent (users/{uid}.terms, written only by acceptTerms) and whether the intro was seen – the
+  // account documents in batches of 100; from consentLog only a count, the first and the last approval (its app and sign-in kind)
+  for (let i = 0; i < parents.length; i += 100) {
+    const part = parents.slice(i, i + 100), docs = await db.getAll(...part.map(p => db.doc(`users/${p.uid}`)));
+    docs.forEach((d, j) => { const x = d.exists ? d.data() : {}, t = x.terms;
+      part[j].terms = t && typeof t === 'object' ? { v: String(t.v || '').slice(0, 20), privacy: String(t.privacy || '').slice(0, 20), at: +t.at || 0 } : null;
+      part[j].intro = !!x.intro; });
+  }
+  for (let i = 0; i < parents.length; i += 50) await Promise.all(parents.slice(i, i + 50).map(async p => {
+    const c = db.collection(`users/${p.uid}/consentLog`);
+    try { const [n, f, l] = await Promise.all([c.count().get(), c.orderBy('at').limit(1).get(), c.orderBy('at', 'desc').limit(1).get()]);
+      const fd = f.docs[0] && f.docs[0].data(), ld = l.docs[0] && l.docs[0].data();
+      p.consents = n.data().count; p.firstAt = fd ? +fd.at || 0 : 0; p.lastAt = ld ? +ld.at || 0 : 0;
+      p.lastApp = ld ? (ld.app === 'teach' ? 'teach' : 'family') : ''; p.lastProvider = ld ? String(ld.provider || '').slice(0, 30) : '';
+    } catch (_) { p.consents = 0; p.firstAt = p.lastAt = 0; p.lastApp = p.lastProvider = ''; }
+  }));
   parents.sort((a, b) => b.last - a.last);
-  return { parents: parents.map(({ uid, ...p }) => p), kidDevices, month };
+  // the question bank: how many questions it holds now, and this month's numbers (bankAfterBuild)
+  let bank = {};
+  try { const m = (await db.doc(`meta/qbank_${month}`).get()).data() || {};
+    bank = { live: (await db.collection('qbank').where('live', '==', true).count().get()).data().count,
+      ...Object.fromEntries(['builds', 'qs', 'could', 'usd', 'cost', 'added', 'skipped', 'out'].map(k => [k, +m[k] || 0])) }; } catch (_) {}
+  return { parents: parents.map(({ uid, ...p }) => p), kidDevices, month, bank };
+});
+
+/* ---------- backups (app admins only) ----------
+   Three layers: Firestore's own point-in-time recovery (any minute of the last 7 days) and its managed backups (daily,
+   kept 14 days; weekly, kept 12 weeks) – both set up once with gcloud – plus a weekly export of Firestore AND of the
+   sign-in accounts (Firestore backups don't hold them) to the bucket <project>-backups (another EU region; its files are
+   deleted after 90 days – the privacy policy says so). Each export is a document in backups/{id} (only app admins read
+   it); a failure → serverLog (the red dot on ☰).
+   adminBackup (☰ → 🗄️ גיבויים): the setup as it really is (read from Google, nothing assumed), the exports, "back up
+   now", and restoring ONE family's content as it was at a minute of the last 7 days. */
+const BACKUP_EVERY_DAYS = 7;
+const projectId = () => process.env.GCLOUD_PROJECT || JSON.parse(process.env.FIREBASE_CONFIG || '{}').projectId;
+const backupBucket = () => process.env.BACKUP_BUCKET || `${projectId()}-backups`;
+const dbPath = () => `projects/${projectId()}/databases/(default)`;
+let fsAdminC; const fsAdmin = () => fsAdminC || (fsAdminC = new (require('@google-cloud/firestore').v1.FirestoreAdminClient)());
+const tsMs = t => t ? Number(t.seconds || 0) * 1000 + Math.round((t.nanos || 0) / 1e6) : 0;
+const errMsg = e => String((e && e.message) || e).slice(0, 300);
+const stampOf = (t = new Date()) => t.toISOString().replace(/[:.]/g, '-').slice(0, 19);      // 2026-11-27T01-30-00
+
+// one export: the whole Firestore (runs on in the background – refreshBackups follows it) + the sign-in accounts (a file)
+async function runBackup(kind, by) {
+  const id = stampOf(), ref = db.doc(`backups/${id}`), bucket = backupBucket(), out = {};
+  await ref.set({ at: Date.now(), kind, by: by || '', state: 'running', bucket });
+  try {
+    const [op] = await fsAdmin().exportDocuments({ name: dbPath(), outputUriPrefix: `gs://${bucket}/firestore/${id}`, collectionIds: [] });
+    out.op = op.name;
+  } catch (e) { out.fsErr = errMsg(e); }
+  try {
+    const { getAuth } = require('firebase-admin/auth'), users = []; let token;
+    do {
+      const page = await getAuth().listUsers(1000, token); token = page.pageToken;
+      for (const u of page.users) users.push({ uid: u.uid, email: u.email || null, emailVerified: !!u.emailVerified, displayName: u.displayName || null,
+        disabled: !!u.disabled, providers: u.providerData.map(p => ({ providerId: p.providerId, uid: p.uid, email: p.email || null, displayName: p.displayName || null })),
+        created: u.metadata.creationTime, lastSignIn: u.metadata.lastSignInTime, claims: u.customClaims || null });
+    } while (token);
+    const body = require('zlib').gzipSync(JSON.stringify({ at: Date.now(), project: projectId(), users }));
+    await require('firebase-admin/storage').getStorage().bucket(bucket).file(`auth/${id}.json.gz`).save(body, { contentType: 'application/gzip', resumable: false });
+    out.authUsers = users.length; out.authBytes = body.length;
+  } catch (e) { out.authErr = errMsg(e); }
+  out.state = out.fsErr ? 'failed' : 'running';                     // the Firestore export finishes later (refreshBackups)
+  await ref.set(out, { merge: true });
+  if (out.fsErr || out.authErr) await serverLog({ fn: 'backup', kind: 'error', code: out.fsErr ? 'firestore_export' : 'auth_export', msg: out.fsErr || out.authErr, ms: 0 });
+  return { id, ...out };
+}
+// follows the exports still running: done / failed (→ serverLog); one not done after 12 hours is failed
+async function refreshBackups() {
+  const q = await db.collection('backups').where('state', '==', 'running').limit(20).get();
+  for (const d of q.docs) {
+    const b = d.data(), upd = {};
+    try {
+      if (!b.op) { if (Date.now() - (b.at || 0) > 600e3) Object.assign(upd, { state: 'failed', fsErr: 'no export was started' }); }
+      else {
+        const op = await fsAdmin().checkExportDocumentsProgress(b.op), m = op.metadata || {};
+        if (op.done) {
+          upd.end = tsMs(m.endTime) || Date.now();
+          upd.docs = Number((m.progressDocuments || {}).completedWork || 0); upd.bytes = Number((m.progressBytes || {}).completedWork || 0);
+          if (op.error) upd.fsErr = errMsg(op.error.message || JSON.stringify(op.error));
+          upd.state = (upd.fsErr || b.authErr) ? 'failed' : 'done';
+        } else if (Date.now() - (b.at || 0) > 12 * 36e5) Object.assign(upd, { state: 'failed', fsErr: 'the export did not finish in 12 hours' });
+      }
+    } catch (e) { if (Date.now() - (b.at || 0) > 12 * 36e5) Object.assign(upd, { state: 'failed', fsErr: errMsg(e) }); }
+    if (!upd.state) continue;
+    await d.ref.set(upd, { merge: true });
+    if (upd.state === 'failed' && upd.fsErr) await serverLog({ fn: 'backup', kind: 'error', code: 'firestore_export', msg: upd.fsErr, ms: 0 });
+  }
+}
+// every night (Israel time, after dailyClean at 03:17): follow the running exports; a new export when the last good one is
+// BACKUP_EVERY_DAYS old; the records of exports whose files are gone (90 days in the bucket) go too
+exports.backupData = require('firebase-functions/v2/scheduler').onSchedule(
+  { schedule: '20 4 * * *', timeZone: 'Asia/Jerusalem', region: 'europe-west1', retryCount: 0, timeoutSeconds: 540, memory: '512MiB' },
+  async () => {
+    await refreshBackups();
+    const last = (await db.collection('backups').orderBy('at', 'desc').limit(20).get()).docs.map(d => d.data()).find(b => b.state !== 'failed');
+    if (!last || Date.now() - (last.at || 0) > (BACKUP_EVERY_DAYS - 0.5) * 864e5) await runBackup('auto');
+    const old = await db.collection('backups').where('at', '<', Date.now() - 100 * 864e5).limit(100).get();
+    await Promise.all(old.docs.map(d => d.ref.delete()));
+  });
+
+// the setup as Google reports it: point-in-time recovery, delete protection, the managed backup schedules and backups, the bucket
+async function backupSetup() {
+  const s = {}, c = fsAdmin();
+  try { const [g] = await c.getDatabase({ name: dbPath() });
+    Object.assign(s, { location: g.locationId, pitr: g.pointInTimeRecoveryEnablement === 'POINT_IN_TIME_RECOVERY_ENABLED', earliest: tsMs(g.earliestVersionTime),
+      deleteProtection: g.deleteProtectionState === 'DELETE_PROTECTION_ENABLED' }); } catch (e) { s.dbErr = errMsg(e); }
+  try { const [list] = await c.listBackupSchedules({ parent: dbPath() });
+    s.schedules = list.map(x => ({ daily: !!x.dailyRecurrence, weekday: x.weeklyRecurrence ? x.weeklyRecurrence.day : null,
+      days: Math.round(Number((x.retention || {}).seconds || 0) / 86400) })); } catch (e) { s.schedErr = errMsg(e); }
+  try { const [list] = await c.listBackups({ parent: `projects/${projectId()}/locations/-` });
+    s.backups = list.filter(x => /\/databases\/\(default\)$/.test(x.database || '')).map(x => ({ state: x.state, snapshot: tsMs(x.snapshotTime), expire: tsMs(x.expireTime) }))
+      .sort((a, b) => b.snapshot - a.snapshot).slice(0, 10); } catch (e) { s.backupsErr = errMsg(e); }
+  try { const b = require('firebase-admin/storage').getStorage().bucket(backupBucket()), [m] = await b.getMetadata();
+    const del = ((m.lifecycle || {}).rule || []).find(r => r.action && r.action.type === 'Delete' && r.condition && r.condition.age);
+    s.bucket = { name: m.name, location: m.location, deleteAfterDays: del ? Number(del.condition.age) : 0,
+      publicBlocked: (m.iamConfiguration || {}).publicAccessPrevention === 'enforced' }; } catch (e) { s.bucketErr = errMsg(e); }
+  return s;
+}
+
+// Restoring one family (its owner's email or its id) as it was at a minute of the last 7 days (point-in-time recovery).
+// A parent's family only – never a teacher's group (below). Only the content: the family document, fam (the kids: fam/kids), sets, progress. Never who has access – members, devices,
+// invitations, tutorView and the kid links (kidTokens) stay as they are now, so a removed adult or a revoked kid link
+// never comes back – and never usage, billing or builds. A deleted account is never restored (the privacy policy).
+// Then fam/restore is marked: every open app of the family drops the copy it keeps on the phone and loads the restored
+// data (an app merges into its own copy otherwise, and would write the old data back). Undo: restore again to `undoAt`.
+const RESTORE_SUBS = ['fam', 'sets', 'progress'];
+const RESTORE_KEEP = ['kidTokens'];
+async function restoreFamily(d, by) {
+  const { getAuth } = require('firebase-admin/auth');
+  let famId = String(d.fam || '').trim();
+  if (famId.includes('@')) { try { famId = (await getAuth().getUserByEmail(famId)).uid; } catch (_) { throw new HttpsError('not-found', 'no_account', { reason: 'no_account' }); } }
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(famId)) throw new HttpsError('invalid-argument', 'bad_family', { reason: 'bad_family' });
+  // a teacher's group is never restored: its students are other families' kids, there by a parent's consent that may since
+  // have been withdrawn, and they go at the end of the school year (the privacy policy) – a restore must not bring them back
+  const cur = await db.doc(`families/${famId}`).get();
+  if (cur.exists && cur.data().kind === 'class') throw new HttpsError('failed-precondition', 'is_class', { reason: 'is_class' });
+  try { await getAuth().getUser(famId); } catch (_) { throw new HttpsError('failed-precondition', 'account_deleted', { reason: 'account_deleted' }); }
+  const at = Math.floor(Number(d.at) / 60000) * 60000;               // older than an hour, the past is read at whole minutes
+  if (!(at > Date.now() - 7 * 864e5 + 10 * 60000 && at <= Date.now() - 60000)) throw new HttpsError('invalid-argument', 'out_of_window', { reason: 'out_of_window' });
+  const fam = db.doc(`families/${famId}`), mark = db.doc(`families/${famId}/fam/restore`);   // the mark: every open app of the family drops its own copy
+  const readAll = async get => { const out = new Map(), f = await get(fam); if (f.exists) out.set(fam.path, f.data());
+    for (const s of RESTORE_SUBS) (await get(fam.collection(s))).docs.forEach(x => { if (x.ref.path !== mark.path) out.set(x.ref.path, x.data()); }); return out; };
+  const { Timestamp } = require('firebase-admin/firestore');
+  const then = await db.runTransaction(t => readAll(r => t.get(r)), { readOnly: true, readTime: Timestamp.fromMillis(at) });
+  if (!then.has(fam.path)) throw new HttpsError('failed-precondition', 'no_family_then', { reason: 'no_family_then' });
+  if (then.get(fam.path).kind === 'class') throw new HttpsError('failed-precondition', 'is_class', { reason: 'is_class' });
+  const start = Date.now(), now = await readAll(r => r.get());
+  const same = (a, b) => JSON.stringify(a, Object.keys(a || {}).sort()) === JSON.stringify(b, Object.keys(b || {}).sort());
+  const count = m => ({ kids: ((m.get(`${fam.path}/fam/kids`) || {}).list || []).length, sets: [...m.keys()].filter(p => p.includes('/sets/')).length,
+    progress: [...m.keys()].filter(p => p.includes('/progress/')).length });
+  const famThen = { ...then.get(fam.path) }, famNow = now.get(fam.path) || {};
+  for (const k of RESTORE_KEEP) { if (k in famNow) famThen[k] = famNow[k]; else delete famThen[k]; }
+  then.set(fam.path, famThen);
+  const write = [...then.keys()].filter(p => !now.has(p) || !same(then.get(p), now.get(p))), del = [...now.keys()].filter(p => !then.has(p));
+  const res = { famId, at, then: count(then), now: count(now), write: write.length, del: del.length };
+  if (!d.confirm) return res;
+  const bw = db.bulkWriter(); let failed = 0; bw.onWriteError(e => { if (e.failedAttempts < 3) return true; failed++; return false; });
+  write.forEach(p => bw.set(db.doc(p), then.get(p)));
+  del.forEach(p => bw.delete(db.doc(p)));
+  await bw.close();
+  await mark.set({ at: Date.now(), to: at });                          // the apps (parents' and kids' phones) take the restored data, never push their old copy back
+  await serverLog({ fn: 'adminBackup', kind: 'restore', code: failed ? 'partial' : 'ok',
+    msg: `family …${famId.slice(-4)} restored to ${new Date(at).toISOString().slice(0, 16)}Z by ${by}: ${write.length} written, ${del.length} deleted${failed ? `, ${failed} failed` : ''}`, ms: Date.now() - start });
+  return { ...res, done: true, failed, undoAt: Math.floor(start / 60000) * 60000 };
+}
+
+exports.adminBackup = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 2, timeoutSeconds: 540, memory: '512MiB' }, async function adminBackup(request) {
+  const auth = parentOnly(request);
+  if (!isAdminUser(auth)) throw new HttpsError('permission-denied', 'Admins only.');
+  const d = request.data || {};
+  if (d.action === 'status') {
+    try { await refreshBackups(); } catch (_) {}
+    const runs = (await db.collection('backups').orderBy('at', 'desc').limit(15).get()).docs.map(x => ({ id: x.id, ...x.data() }));
+    return { setup: await backupSetup(), runs, everyDays: BACKUP_EVERY_DAYS };
+  }
+  if (d.action === 'now') {
+    const last = (await db.collection('backups').orderBy('at', 'desc').limit(1).get()).docs[0];
+    if (last && last.data().state === 'running' && Date.now() - (last.data().at || 0) < 15 * 60000) throw new HttpsError('failed-precondition', 'running', { reason: 'running' });
+    return runBackup('manual', auth.token.email);
+  }
+  if (d.action === 'restore') return restoreFamily(d, auth.token.email);
+  throw new HttpsError('invalid-argument', 'Unknown action.');
 });
 
 // For the payment webhook (not exposed yet): add paid practice sets to a family.
@@ -509,7 +792,8 @@ function fakeAnswer(step, d) {
   const ctx = d.ctx || {}, topics = (ctx.topics || []).map(String);
   const q = (topic, k, tag) => ({ topic, question: `${tag} ${k + 1}`, options: [`נכון ${k + 1}`, `לא ${k + 1}א`, `לא ${k + 1}ב`, `לא ${k + 1}ג`], answer: 0,
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
-  if (step === 'scan') return { detected_topics: topics, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: [] };
+  if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
+    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)) }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) out.push(q(t, k, `${String(t).slice(0, 20)} · שאלה`));
     return { title: d.nameIt ? 'מדפי העבודה' : '', questions: out }; }
@@ -517,10 +801,11 @@ function fakeAnswer(step, d) {
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
   if (step === 'review') return { flags: (d.questions || []).filter(x => /!flag/.test(x.question) && !x.locked).map(x => ({ i: x.i, kind: 'clash', note: 'התנגשות' })) };
   if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: `תוקנה ${x.i}` } })) };
-  if (step === 'report') return { is_error: false, feedback: 'השאלה תקינה', category: 'none', corrected: null };
+  if (step === 'report') return { is_error: false, feedback: d.lang === 'en' ? 'The question is correct' : 'השאלה תקינה', category: 'none', corrected: null };
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
   if (step === 'select') return { picks: (d.groups || []).map(g => ({ topic: g.topic, i: (g.questions || []).map((x, k) => x.i ?? k) })) };
+  if (step === 'bank') return { drop: (d.questions || []).filter(x => /!private/.test(x.question)).map(x => ({ i: x.i, why: 'person' })) };
   return {};
 }
 
@@ -626,6 +911,7 @@ exports.ask = onCall(
     // the app's reachability check after a network failure (logFail): answers at once, not an error, nothing logged
     if (request.data && request.data.ping === true) return { json: { pong: true } };
     const { step: name, data = {}, images = [], famId, buildId } = request.data || {};
+    if (typeof name === 'string' && Object.prototype.hasOwnProperty.call(STEPS, name) && STEPS[name].server) throw new HttpsError('invalid-argument', 'Unknown step.');   // the server's own steps
     const json = await runStep({ admin: isAdminUser(auth), uid: auth.uid, famId, buildId, name, data, images, fake: request.data.fake === true });
     return { json };
   }
@@ -673,13 +959,18 @@ function cleanInput(x) {
   const kidId = str(x.kidId, 40, 'kidId', true); if (!/^[A-Za-z0-9_-]+$/.test(kidId)) bad('kidId');
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
-  return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, gi: int(x.gi, 0, 11, 'gi'), subject: str(x.subject, 60, 'subject', true),
+  return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
+    subject: str(x.subject, 60, 'subject', true),
     topics, perRound: int(x.perRound, 5, 20, 'perRound'), kidId, chapters, text: str(x.text, 8000, 'text'), link: str(x.link, 300, 'link'),
     pages: str(x.pages, 200, 'pages'), examDate, dailyGoal: int(x.dailyGoal, 1, 10, 'dailyGoal'),
     // a focused build (reinf): the source set's own questions of the weak topics – the only words / facts it may ask about
     mat: list(x.mat, 150, 200, 'mat'),
     // what the pool must not give this kid (the phone knows: its ready sets, the ready questions it got, what it answered correctly)
-    skip: { have: list(sk.have, 200, 60, 'skip'), used: list(sk.used, 4000, 80, 'skip'), solved: list(sk.solved, 6000, 16, 'skip') } };
+    skip: { have: list(sk.have, 200, 60, 'skip'), used: list(sk.used, 4000, 80, 'skip'), solved: list(sk.solved, 6000, 16, 'skip') },
+    // the pages already read on the phone (the scan step, before the summary – it found the topics): not read again here
+    scan: x.scan == null ? null : (typeof x.scan !== 'object' || Array.isArray(x.scan)) ? bad('scan')
+      : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
+        files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') } };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)
@@ -724,15 +1015,18 @@ async function closeBuild(famId, buildId, status, extra = {}) {
     const d = bd.data(), sc = await scopeOf(famId), usageRef = sc.usage(d.month);
     const refunds = (await tx.get(usageRef)).data()?.refunds || 0;
     const refund = status !== 'done' && d.calls <= 3 && d.kind !== 'admin' && refunds < REFUNDS_PER_MONTH;
-    tx.update(ref, { status, endedAt: Date.now(), refunded: refund, ...extra, ...(refund ? { resumable: false } : {}) });
+    tx.update(ref, { status, endedAt: Date.now(), refunded: refund, prog: bareProg(d.prog), ...extra, ...(refund ? { resumable: false } : {}) });
     if (refund) tx.set(usageRef, { refunds: FieldValue.increment(1), ...(d.kind === 'free' ? { builds: FieldValue.increment(-1) } : {}) }, { merge: true });
     if (refund && sc.cls && d.kind === 'free') tx.set(db.doc(`teachers/${sc.owner}`), { [sc.priv ? 'buildsPriv' : 'builds']: FieldValue.increment(-1) }, { merge: true });
     if (refund && d.kind === 'paid') tx.set(db.doc(`families/${famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
     return { refunded: refund, closed: true };
   });
 }
+// a build that is over keeps of its progress only each step's state – not the details (the scan describes the material)
+const bareProg = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).map(([k, v]) => [k, { s: (v && v.s) || '' }]));
 // the form and the log of a build that is over (they hold the parent's pasted text and the questions on their way)
 async function cleanBuild(ref) {
+  await ref.get().then(b => b.exists && b.data().status !== 'running' && b.data().prog ? ref.update({ prog: bareProg(b.data().prog) }) : null).catch(() => {});
   for (const sub of ['log', 'state']) {
     const docs = (await ref.collection(sub).listDocuments().catch(() => []));
     for (let k = 0; k < docs.length; k += 400) { const b = db.batch(); docs.slice(k, k + 400).forEach(d => b.delete(d)); await b.commit().catch(() => {}); }
@@ -754,7 +1048,7 @@ async function runQueue(famId, buildId, run) {
 }
 // a line in the family's failure log (the parent's ☰ → דיווחים, and the app admins) – no prompt text
 async function famErr(famId, where, code, msg) {
-  try { await db.collection(`families/${famId}/errlog`).add({ at: Date.now(), where, code: String(code).slice(0, 60), msg: String(msg || '').slice(0, 300), subject: '', ver: 'server', by: '' }); } catch (_) {}
+  try { await db.collection(`families/${famId}/errlog`).add({ at: Date.now(), where, code: String(code).slice(0, 60), msg: noPaths(msg).slice(0, 300), subject: '', ver: 'server', by: '' }); } catch (_) {}
 }
 
 // Start a new practice set (the older app, which runs the build itself): uses one of this month's free builds, or one paid credit.
@@ -796,13 +1090,19 @@ exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secret
     await checkBudget();
     await checkFamilyBudget(auth, famId);
     const isFake = FAKE_OK() && fake === true;
-    I.files = images.length;
+    // the pages were read on the phone already (I.scan): their answer goes into the log as the scan step – not asked again
+    const scanned = I.scan; delete I.scan;
+    if (scanned && images.length) throw new HttpsError('invalid-argument', 'bad_input: scan', { reason: 'bad_input', field: 'scan' });
+    I.files = scanned ? Math.max(scanned.files, I.text ? 0 : 1) : images.length;
     const t = await openBuild(auth, famId, I.subject, { srv: true, kidId: I.kidId, run: 1, prog: {},
       ...(isFake ? { fake: true, test: test && typeof test === 'object' ? JSON.parse(JSON.stringify(test)) : null } : {}) });
     const ref = buildRef(famId, t.buildId);
     try {
       await ref.collection('state').doc('input').set({ I: JSON.stringify(I) });
-      if (I.text || images.length) {
+      if (scanned) {
+        const { files, ...v } = scanned;
+        await logSet(ref, 0, 'scan', { ...v, missing_from_parent_list: v.detected_topics.filter(t => !I.topics.includes(t)) });
+      } else if (I.text || images.length) {
         const v = await runStep({ admin: t.kind === 'admin', uid: null, famId, buildId: t.buildId, name: 'scan', images, fake: isFake,
           data: { ctx: core.aiCtx(I.gi, I.subject, I.topics, { pages: I.pages, link: I.link }), text: I.text } });
         await logSet(ref, 0, 'scan', v);
@@ -848,7 +1148,8 @@ async function readyChapters(I, gi, subject) {
     let p;
     try { const r = await fetch(`${site}/share/${encodeURIComponent(x.id)}.txt`); const raw = r.ok ? (await r.text()).trim() : '';
       if (!raw.startsWith('SFF1:')) continue;
-      p = JSON.parse(Buffer.from(raw.slice(5), 'base64').toString('utf8')); p.qs = core.clean(p.questions, p.topics); if (!p.qs.length) continue; }
+      p = JSON.parse(Buffer.from(raw.slice(5), 'base64').toString('utf8'));
+      p.qs = core.clean((p.questions || []).filter(q => !q || q.lvl !== 2), p.topics); if (!p.qs.length) continue; }   // never a test-level question (lvl 2) in a regular chapter
     catch (_) { continue; }
     (p.chapters || []).forEach((c, ci) => { if (c && typeof c.text === 'string' && c.text.trim()) return;          // reading passages need their text
       const qs = p.qs.filter(q => q.ch === ci).map(q => ({ ...q, srcq: x.id + ':' + core.tkey(q.question) })).filter(q => !used.has(q.srcq) && !solved.has(core.tkey(q.question)));
@@ -876,6 +1177,124 @@ async function rememberPool(famId, kidId, qs) {
   await db.runTransaction(async tx => { const d = (await tx.get(ref)).data(); if (!d || !Array.isArray(d.list)) return;
     const list = d.list.map(k => k && k.id === kidId ? { ...k, cq: [...new Set([...(Array.isArray(k.cq) ? k.cq : []), ...add])].slice(-3000) } : k);
     tx.update(ref, { list }); }).catch(e => console.warn('rememberPool', e.message));
+}
+
+/* ---------- the question bank (stage 1: filled and measured – no build takes questions from it yet) ----------
+   After every server build that ended well:
+   1. bankMeasure – how much the bank could have given this build: the build's topics matched (Haiku) against the bank's topic
+      index of the same grade and subject; per chapter at most BANK_SHARE of its questions; the money is the build's own cost of
+      writing and checking (gen, pics, solve, review, fix) per question × those questions. Only in meta/qbank_<month>
+      (server and app admins; never on the build, which the family's phones read). Measured before this build's own questions go in.
+   2. bankAdd – the build's own questions that passed the checks go in, unless they are tied to the family: a ready catalog
+      question (srcq), a reported one, one with a name of the family's kids, or one the bank step (Haiku) leaves out (a real
+      person or place, the family's own material). A bank question keeps no family, kid, build or set id.
+   bankWatch: a question the parent later changes or deletes in the set it came from (or that a report replaced) leaves the bank.
+   Only the server reads or writes qbank / qbankIdx (firestore.rules: nobody else). The AI steps here are the app's cost, not
+   the family's (they never count on the family's budget or build calls). */
+const BANK_SHARE = I => (I.text || I.files || (Array.isArray(I.mat) && I.mat.length)) ? 0.5 : 0.7;
+const BANK_COST_STEPS = ['gen', 'pics', 'solve', 'review', 'fix'];
+const bankSubject = s => String(s || '').replace(/^🎯\s*/, '').trim().slice(0, 60);
+const bankTopicKey = t => core.tkey(String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
+const bankId = (gi, subject, question) => sha(`${gi}|${bankSubject(subject)}|${String(question).replace(/\s+/g, ' ').trim()}`).slice(0, 32);
+const bankIdx = (gi, subject) => db.doc(`qbankIdx/${gi}_${core.tkey(bankSubject(subject))}`);
+const bankMonth = () => db.doc(`meta/qbank_${monthKey()}`);
+const bankAsk = (name, data, fake) => runStep({ admin: true, uid: null, famId: null, buildId: null, name, data, fake });
+
+async function bankMeasure(I, set, b, fake) {
+  const ctx = core.aiCtx(set.grade, set.subject, I.topics);
+  const idx = (await bankIdx(set.grade, set.subject).get()).data() || {};
+  const T = Object.entries(idx.topics || {}).filter(([, v]) => v && v.n > 0).sort((x, y) => y[1].n - x[1].n).slice(0, 150);
+  const own = set.questions.filter(q => !core.isPool(q)), share = BANK_SHARE(I);
+  let could = 0;
+  if (T.length && own.length) {
+    const want = [...new Set(I.chapters.flatMap(c => c.topics))].slice(0, 40);
+    const m = await bankAsk('match', { ctx, want, pool: T.map(([k, v]) => ({ ref: k, title: String(v.t || '').slice(0, 120), topics: [String(v.t || '').slice(0, 120)] })) }, fake);
+    const refs = t => (((m && m.map) || []).find(x => x.topic === t) || {}).refs || [];
+    I.chapters.forEach((ch, ci) => {
+      const keys = new Set(ch.topics.flatMap(refs).filter(k => idx.topics[k]));
+      const have = [...keys].reduce((a, k) => a + (+idx.topics[k].n || 0), 0);
+      const inCh = set.questions.filter(q => (q.ch ?? 0) === ci), ready = inCh.filter(core.isPool).length;
+      could += Math.max(0, Math.min(have, Math.floor(inCh.length * share) - ready, inCh.length - ready));
+    });
+  }
+  const usd = BANK_COST_STEPS.reduce((a, s) => a + (+(b.steps && b.steps[s] && b.steps[s].usd) || 0), 0);
+  const saved = own.length ? Math.round(usd * could / own.length * 1e4) / 1e4 : 0;
+  return { could, of: own.length, usd: saved, cost: Math.round(usd * 1e4) / 1e4 };
+}
+
+async function bankAdd(famId, I, set, fake) {
+  const words = t => ' ' + String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+  let names = [];
+  try { names = ((await db.doc(`families/${famId}/fam/kids`).get()).data()?.list || []).map(k => String((k && k.name) || '').trim().toLowerCase()).filter(n => n.length > 1); } catch (_) {}
+  if (set.name) names.push(String(set.name).trim().toLowerCase());
+  // a kid's name in the question – or in its topic (the topic goes into the bank and its index too)
+  const named = q => { const w = words([q.topic, q.question, ...(q.options || []), q.explanation].join(' ')); return names.some(n => w.includes(' ' + n.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ')); };
+  const cand = set.questions.filter(q => !core.isPool(q) && !q.reported && Array.isArray(q.options) && q.options.length === 4 && !named(q));
+  const skipped0 = set.questions.filter(q => !core.isPool(q)).length - cand.length;
+  const ctx = core.aiCtx(set.grade, set.subject, I.topics), drop = new Set();
+  for (let k = 0; k < cand.length; k += 40) {
+    const part = cand.slice(k, k + 40), r = await bankAsk('bank', { ctx, questions: part.map((q, j) => core.qSend(q, k + j)) }, fake);
+    ((r && r.drop) || []).forEach(x => { const i = +x.i; if (Number.isInteger(i) && i >= k && i < k + part.length) drop.add(i); });
+  }
+  const keep = cand.filter((_, i) => !drop.has(i)), subject = bankSubject(set.subject), idxRef = bankIdx(set.grade, set.subject);
+  let added = 0;
+  for (let k = 0; k < keep.length; k += 100) {
+    const part = keep.slice(k, k + 100), refs = part.map(q => db.doc(`qbank/${bankId(set.grade, subject, q.question)}`));
+    await db.runTransaction(async tx => {
+      const snaps = await tx.getAll(...refs), idxAdd = {}; let n = 0;
+      snaps.forEach((s, j) => {
+        const q = part[j], tk = bankTopicKey(q.topic);
+        if (s.exists) { if (s.data().live) tx.update(refs[j], { seen: FieldValue.increment(1), last: Date.now() }); return; }   // known (or once taken out: stays out)
+        tx.set(refs[j], { gi: set.grade, subject, topic: String(q.topic || '').slice(0, 120), tk, live: true, at: Date.now(), seen: 1, fixed: !!q.fixed,
+          q: JSON.parse(JSON.stringify({ topic: q.topic, question: q.question, options: q.options, answer: q.answer, explanation: q.explanation || '', emoji: q.emoji || '', scene: q.scene || null, ...(q.core ? { core: true } : {}) })) });
+        const e = idxAdd[tk] || (idxAdd[tk] = { t: String(q.topic || '').slice(0, 120), n: 0 }); e.n++; n++;
+      });
+      if (n) tx.set(idxRef, { gi: set.grade, subject, topics: Object.fromEntries(Object.entries(idxAdd).map(([tk, e]) => [tk, { t: e.t, n: FieldValue.increment(e.n) }])) }, { merge: true });
+      added += n;
+    });
+  }
+  return { added, skipped: skipped0 + drop.size };
+}
+
+// after a build that ended well – never fails the build (its set is already with the family)
+// a question the parent changed (text, options, answer or explanation) or deleted in a set – or that a confirmed report
+// replaced – leaves the bank if it is there (and the count of its topic). A whole set deleted is not a sign. (No mark on the
+// set: a phone writes its own copy of a set back, so a mark could be lost – the bank is looked up by the question itself.)
+exports.bankWatch = require('firebase-functions/v2/firestore').onDocumentUpdated({ document: 'families/{famId}/sets/{setId}', region: 'europe-west1', maxInstances: 5, retry: false },
+  async ev => {
+    const a = ev.data.before.data()?.set, b = ev.data.after.data()?.set;
+    if (!a || !b || !Array.isArray(a.questions) || !Array.isArray(b.questions)) return;
+    const sig = q => JSON.stringify([q.options, q.answer, q.explanation || '']);
+    const now = new Map(b.questions.filter(q => q && q.question).map(q => [q.question, sig(q)]));
+    const gone = [...new Set(a.questions.filter(q => q && q.question && !core.isPool(q) && now.get(q.question) !== sig(q)).map(q => q.question))].slice(0, 200);
+    if (!gone.length) return;
+    const refs = gone.map(t => db.doc(`qbank/${bankId(a.grade, a.subject, t)}`)), idxRef = bankIdx(a.grade, a.subject);
+    let out = 0;
+    for (let k = 0; k < refs.length; k += 100) {
+      const part = refs.slice(k, k + 100);
+      await db.runTransaction(async tx => {
+        const snaps = await tx.getAll(...part), dec = {}; let n = 0;
+        snaps.forEach((s, j) => { if (!s.exists || !s.data().live) return; const tk = s.data().tk;
+          tx.update(part[j], { live: false, out: 'edited', outAt: Date.now() }); if (tk) dec[tk] = (dec[tk] || 0) + 1; n++; });
+        if (Object.keys(dec).length) tx.set(idxRef, { topics: Object.fromEntries(Object.entries(dec).map(([tk, d]) => [tk, { n: FieldValue.increment(-d) }])) }, { merge: true });
+        out += n;
+      });
+    }
+    if (out) await bankMonth().set({ out: FieldValue.increment(out) }, { merge: true });
+  });
+
+async function bankAfterBuild(famId, buildId, I, set, fake) {
+  try {
+    const b = (await buildRef(famId, buildId).get()).data() || {};
+    let m = { could: 0, of: 0, usd: 0, cost: 0 }, measured = true;
+    try { m = await bankMeasure(I, set, b, fake); } catch (e) { measured = false; console.warn(`bank measure ${buildId}: ${e.message}`); }   // the questions still go in
+    const a = await bankAdd(famId, I, set, fake);
+    const inc = FieldValue.increment;
+    await bankMonth().set({ builds: inc(measured ? 1 : 0), qs: inc(m.of), could: inc(m.could), usd: inc(m.usd), cost: inc(m.cost), added: inc(a.added), skipped: inc(a.skipped) }, { merge: true });
+  } catch (e) {
+    console.warn(`bank ${buildId}: ${e.message}`);
+    await serverLog({ fn: 'bank', kind: 'error', code: reasonOf(e).slice(0, 60), msg: String(e.message || e).slice(0, 300) }).catch(() => {});
+  }
 }
 
 // One run of a build: the log is replayed, new steps are asked until the set is done or this task's time is up.
@@ -928,6 +1347,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
       await rememberPool(famId, I.kidId, set.questions);
       await closeBuild(famId, buildId, 'done', { setId });
       await cleanBuild(ref);
+      await bankAfterBuild(famId, buildId, I, set, !!b.fake);
     } catch (e) {
       await progress.flush();
       if (e.code === 'yield') { await ref.update({ run: run + 1 }); await runQueue(famId, buildId, run + 1); return; }
@@ -944,19 +1364,129 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
 
 // Every 6 hours: the form and the log of a build that is over are deleted (a stopped build the parent never went back to,
 // or one past its 3 hours); a build still "running" after its 3 hours (its task chain was lost) is stopped.
-exports.cleanBuilds = require('firebase-functions/v2/scheduler').onSchedule({ schedule: 'every 6 hours', region: 'europe-west1', retryCount: 0 },
-  async () => {
-    const q = await db.collectionGroup('state').limit(500).get(), seen = new Set();
-    for (const d of q.docs) {
+// the builds' forms and logs (families/{f}/builds/{id}/state), page after page – never only the same first page
+async function cleanBuildLeftovers(now, page = 300) {
+  let last = null, n = 0; const seen = new Set();
+  for (;;) {
+    let q = db.collectionGroup('state').orderBy(FieldPath.documentId()).limit(page); if (last) q = q.startAfter(last);
+    const s = await q.get(); if (s.empty) break; last = s.docs[s.docs.length - 1];
+    for (const d of s.docs) {
       const ref = d.ref.parent.parent;                                // only families/{f}/builds/{id}/state – never anything else
       if (!ref || ref.parent.id !== 'builds' || !/^families\/[^/]+\/builds\/[^/]+$/.test(ref.path) || seen.has(ref.path)) continue; seen.add(ref.path);
       const b = (await ref.get()).data(), famId = ref.parent.parent && ref.parent.parent.id;
-      const old = !b || Date.now() - (b.at || 0) > BUILD_HOURS * 36e5;
+      const old = !b || now - (b.at || 0) > BUILD_HOURS * 36e5;
       if (b && b.status === 'running' && !old) continue;
       if (b && b.status === 'running' && famId) await closeBuild(famId, ref.id, 'failed', { err: 'build_closed', resumable: false });
-      if (!b || b.status !== 'failed' || old) await cleanBuild(ref);
+      if (!b || b.status !== 'failed' || old) { await cleanBuild(ref); n++; }
     }
-  });
+    if (s.size < page) break;
+  }
+  return n;
+}
+exports.cleanBuilds = require('firebase-functions/v2/scheduler').onSchedule({ schedule: 'every 6 hours', region: 'europe-west1', retryCount: 0, timeoutSeconds: 540 },
+  async () => { await cleanBuildLeftovers(Date.now()); });
+
+/* ---------- once a day: what is kept no longer than the privacy policy says ----------
+   dailyClean runs every cleaner below with today's time; testClean (the emulator only) runs them with a made-up time, so the
+   tests can check them. Each cleaner pages through all of it (never one fixed first page) and returns how many it removed;
+   the server log gets the numbers only. */
+// every document of a collection group older than `before` (by `field`), page after page
+async function* olderThan(group, field, before, page = 300) {
+  let last = null;
+  for (;;) {
+    let q = db.collectionGroup(group).where(field, '<', before).orderBy(field).limit(page);
+    if (last) q = q.startAfter(last);
+    const s = await q.get(); if (s.empty) return;
+    yield s.docs; last = s.docs[s.docs.length - 1];
+    if (s.size < page) return;
+  }
+}
+// join requests: one nobody handled goes after JOINREQ_PENDING_DAYS (its signature with it), one that is over after JOINREQ_DONE_DAYS
+async function cleanJoinReqs(now) {
+  let n = 0;
+  for await (const docs of olderThan('joinReqs', 'at', now - JOINREQ_PENDING_DAYS * 864e5)) {
+    const b = db.batch(); let k = 0;
+    for (const d of docs) { if (!/^families\/[^/]+\/joinReqs\/[^/]+$/.test(d.ref.path)) continue; const r = d.data();
+      if (r.status === 'pending' || (r.doneAt || r.at || 0) < now - JOINREQ_DONE_DAYS * 864e5) { b.delete(d.ref); k++; } }
+    if (k) await b.commit(); n += k;
+  }
+  return n;
+}
+/* The end of the school year: a group keeps its students only until the end of ITS school year – the privacy policy's promise
+   ("until the end of the school year, until the teacher closes the group or the consent is withdrawn – whichever is first").
+   Every group has a school year (yearEnds: the year whose SCHOOL_YEAR_END deletes its students), chosen when it opens – this
+   school year or the next; from YEAR_OPENED_BEFORE (1.7) the default is the next, so a group opened in the summer for the coming
+   year is not emptied on 1.9. From YEAR_NOTICE of that year the teacher sees it coming (the group's yearEnd – "on 1.9 the
+   students and their progress will be deleted – print a report before"); on its SCHOOL_YEAR_END the students go (wipeStudents)
+   and the group, with its own practice sets, goes on into the next school year. Nobody has to approve it. The dates: here only. */
+const SCHOOL_YEAR_END = '09-01', YEAR_NOTICE = '08-01', YEAR_OPENED_BEFORE = '07-01';
+const ilDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));   // "2026-09-01"
+const ilMidnight = (y, md) => { const t = Date.parse(`${y}-${md}T00:00:00Z`), off = (new Date(t).getTime() - Date.parse(new Date(t).toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' }) + ' UTC')); return t + off; };
+// a group's students and all about them go; the group, its link and its shared practice sets stay (no student in them)
+async function wipeStudents(classId, extra = {}) {
+  const ref = db.doc(`families/${classId}`), phones = await deviceUids(ref.path);
+  for (const sub of ['kidpub', 'consents', 'progress', 'devices', 'notes', 'sched', 'joinReqs', 'errlog']) await db.recursiveDelete(db.collection(`${ref.path}/${sub}`));
+  const sets = await db.collection(`${ref.path}/sets`).get(), b = db.batch();
+  sets.docs.forEach(d => { const x = (d.data() || {}).set || {};
+    if (x.kidId) b.delete(d.ref);                                                        // an old per-student set (it has the name)
+    else if (Array.isArray(x.to) || x.toMap) b.update(d.ref, { 'set.to': Array.isArray(x.to) ? [] : x.to || 'all', 'set.toMap': {} }); });
+  b.set(db.doc(`${ref.path}/fam/kids`), { list: [] });
+  b.update(ref, { kidTokens: {}, ...extra });
+  await b.commit();
+  await deleteAuthUsers(phones);
+}
+// the school year at a time: its end (the year of its 1.9), the two a new group may choose, and the default
+function schoolYearsAt(t) {
+  const [y, m, d] = ilDay(t).split('-'), md = `${m}-${d}`, cur = md >= SCHOOL_YEAR_END ? +y + 1 : +y;
+  return { cur, choices: [cur, cur + 1], def: md >= YEAR_OPENED_BEFORE && md < SCHOOL_YEAR_END ? cur + 1 : cur };
+}
+// a group's school year: its own (yearEnds, chosen when it opened), or – a group from before that – the default at its opening
+const groupYear = G => Number.isInteger(G.yearEnds) ? G.yearEnds : schoolYearsAt(G.createdAt || 0).def;
+async function cleanSchoolYear(now) {
+  let n = 0, last = null;
+  for (;;) {
+    let q = db.collection('families').where('kind', '==', 'class').orderBy(FieldPath.documentId()).limit(200); if (last) q = q.startAfter(last);
+    const s = await q.get(); if (s.empty) break; last = s.docs[s.docs.length - 1];
+    for (const g of s.docs) { const G = g.data(), end = groupYear(G), endAt = ilMidnight(end, SCHOOL_YEAR_END);
+      // on its 1.9: the students go, and the group goes on into the next school year
+      if (now >= endAt) { await wipeStudents(g.id, { yearEnds: end + 1, yearEnd: FieldValue.delete(), yearWiped: end }); n++; }
+      else if (now >= ilMidnight(end, YEAR_NOTICE) && G.yearEnd !== endAt) await g.ref.update({ yearEnd: endAt });   // the teacher is told
+    }
+    if (s.size < 200) break;
+  }
+  return n;
+}
+// a build's own document goes BUILD_KEEP_DAYS after it started (the quota and the refunds are counted in usage/, not here)
+const BUILD_KEEP_DAYS = 90;
+async function cleanOldBuilds(now) {
+  let n = 0;
+  for await (const docs of olderThan('builds', 'at', now - BUILD_KEEP_DAYS * 864e5)) {
+    for (const d of docs) { if (!/^families\/[^/]+\/builds\/[^/]+$/.test(d.ref.path) || d.data().status === 'running') continue; await db.recursiveDelete(d.ref); n++; }
+  }
+  return n;
+}
+// bug reports after BUGREPORT_DAYS, the server log after SERVERLOG_DAYS
+const BUGREPORT_DAYS = 180, SERVERLOG_DAYS = 90;
+async function deleteOlder(col, days, now) {
+  let n = 0;
+  for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
+    const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
+}
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
+async function cleanAll(now, only, o = {}) {
+  const out = {};
+  for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;
+    try { out[k] = await f(now, o); } catch (e) { out[k] = 'error'; await serverLog({ fn: 'dailyClean', kind: 'error', code: k, msg: String(e.message || e).replace(/families\/[^\s'"]+/g, 'families/…').slice(0, 200) }); } }
+  return out;
+}
+exports.dailyClean = require('firebase-functions/v2/scheduler').onSchedule({ schedule: '17 3 * * *', timeZone: 'Asia/Jerusalem', region: 'europe-west1', retryCount: 0, timeoutSeconds: 540 },
+  async () => { const r = await cleanAll(Date.now()); await serverLog({ fn: 'dailyClean', kind: 'info', code: 'ok', msg: Object.entries(r).map(([k, v]) => `${k} ${v}`).join(' · ') }); });
+// the tests only (the emulator): the same cleaning, with a made-up time
+exports.testClean = onCall({ region: 'europe-west1', invoker: 'public' }, async function testClean(request) {
+  if (!FAKE_OK()) throw new HttpsError('permission-denied', 'emulator only');
+  const d = request.data || {};
+  return cleanAll(Number.isFinite(d.now) ? d.now : Date.now(), Array.isArray(d.only) ? d.only : null, { page: Number.isInteger(d.page) && d.page > 0 ? d.page : undefined });
+});
 
 /* ---------- a user's bug report / idea → an email to the D-WAY team ----------
    The addresses live in adminConfig/main (only the app admins can read or write it, from the admin screen in the app);
@@ -982,7 +1512,7 @@ if (GMAIL_APP_PASSWORD) exports.mailBugReport = onDocumentCreated({ document: 'b
     const nodemailer = require('nodemailer');
     const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: from, pass: GMAIL_APP_PASSWORD.value().replace(/\s+/g, '') } });
     await tr.sendMail({ from: `Study for fun <${from}>`, to,
-      subject: `Study for fun – ${kind}${r.byName ? ' מ' + clean(r.byName, 40) : ''}`,
+      subject: `Study for fun – ${kind}`,                                       // (no name in the subject line)
       text: `${String(r.text || '').slice(0, 3000)}\n\n—\nסוג: ${kind}\nמסך: ${clean(r.where, 120)}\nגרסה: ${clean(r.ver, 20)}\nתפקיד: ${clean(r.role, 20)}\nמכשיר: ${clean(r.ua, 160)}\nזמן: ${new Date(r.at || Date.now()).toISOString()}` });
     await snap.ref.update({ mailed: Date.now() });
     console.log('mailBugReport: sent');
@@ -1003,7 +1533,7 @@ if (GMAIL_APP_PASSWORD) exports.mailServerAlerts = require('firebase-functions/v
     const to = String(cfg.reportMail || '').trim(), from = String(cfg.senderMail || to).trim();
     if (!MAIL_RE.test(to) || !MAIL_RE.test(from)) { console.log('mailServerAlerts: no address set'); return; }
     const clean = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
-    const name = { error: 'תקלות', slow: 'קריאות איטיות', fallback: 'מודל חלופי', budget: 'הוצאות AI' };
+    const name = { error: 'תקלות', slow: 'קריאות איטיות', fallback: 'מודל חלופי', budget: 'הוצאות AI', restore: 'שחזור משפחה' };
     const count = {}; rows.forEach(r => { count[r.kind] = (count[r.kind] || 0) + 1; });
     const lines = rows.slice(-60).map(r => `${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')}  ${clean(r.kind, 10)}  ${clean(r.fn, 20)}  ${clean(r.code, 40)}  ${clean(r.msg, 200)}`);
     const nodemailer = require('nodemailer');

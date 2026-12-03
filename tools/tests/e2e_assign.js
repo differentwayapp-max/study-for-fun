@@ -24,7 +24,7 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
   const errs = [];
   const ctx = async (o = {}) => { const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 740 } });
-    await c.addInitScript(([E, g, l]) => { window.SFF_REST_EMU = E; if (g) window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', l); }, [EMU, o.google || null, o.lang || 'he']); return c; };
+    await c.addInitScript(([E, g, l]) => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = E; if (g) window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', l); }, [EMU, o.google || null, o.lang || 'he']); return c; };
   const GOOGLE = { sub: 'teacherA4', email: 'teachera4@t.local', email_verified: true, name: 'דנה לוי' };
   const teacher = async (o = {}) => { const c = await ctx({ google: GOOGLE, ...o }), p = await c.newPage(); p.on('pageerror', e => errs.push('teacher: ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' ')));
     await p.goto(APP + 'teach', { waitUntil: 'load' }); await p.waitForSelector('#fbGo', { timeout: 20000 }); await p.click('#fbGo');   // the teachers' app
@@ -154,7 +154,7 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
     await p.evaluate(() => asgNext2()); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/a_step3_${tag}.png` });
     await p.evaluate(() => { tClose(); openWizard(null); W.subject = 'אנגלית'; wizRender(); }); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/a_quota_${tag}.png` });
     if (lang === 'en') { const qt = await p.evaluate(() => document.getElementById('quotaLine').innerText); ok(/You've used this month's 5 builds/.test(qt), `${tag}: the quota message in English – ${qt.trim()}`); }
-    await p.evaluate(() => go('kids'));
+    await p.evaluate(() => go('kids')); await p.waitForTimeout(300);   // the screen's slide in (≤ 220 ms) is over
     const wide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     const heb = lang === 'en' ? await p.evaluate(() => { const c = document.getElementById('tDlg').cloneNode(true); c.querySelectorAll('[translate="no"],bdi').forEach(x => x.remove()); return (c.innerText.match(/[^\n]*[֐-׿][^\n]*/g) || []); }) : [];
     ok(!wide && !heb.length, `${tag}: no sideways scroll${lang === 'en' ? ', no Hebrew left in the steps' + (heb.length ? ' – ' + heb.slice(0, 4).join(' | ') : '') : ''}`);

@@ -1,5 +1,5 @@
 # The iPhone app (apple/): built on a Mac in the cloud – nobody needs a Mac.
-#  - every change under apple/ (or by hand): a build for the simulator, to check that it builds
+#  - by hand only (the builds run on Codemagic – codemagic.yaml – while GitHub's Macs are not available): a build for the simulator
 #  - by hand with "upload: true": a signed build sent to App Store Connect / TestFlight.
 #    Needs the repository secrets (Settings → Secrets and variables → Actions):
 #    APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect → Users and Access → Integrations → API key, role App Manager)
@@ -10,8 +10,6 @@ on:
       upload: { description: 'Upload to TestFlight', type: boolean, default: false }
       build: { description: 'Build number (higher than the last upload)', type: string, default: '' }
       runner: { description: 'Mac runner (macos-15-intel when arm64 Macs are busy)', type: string, default: 'macos-15-intel' }
-  push:
-    paths: ['apple/**', '.github/workflows/ios.yml']
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-15' }}

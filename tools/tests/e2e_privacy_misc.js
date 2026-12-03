@@ -37,7 +37,7 @@ const call = async (fn, data, token) => { const r = await fetch(`${FN}/${fn}`, {
   const phone = await anon();
   await put(`families/${cid}/fam/kids`, { list: [{ id: 'st1', name: 'יונתן', grade: 3 }, { id: 'st2', name: 'מאיה', grade: 3 }] });
   for (const k of ['st1', 'st2']) { await put(`families/${cid}/consents/${k}`, { status: 'digital', at: 1 }); await put(`families/${cid}/kidpub/${k}`, { list: [{ id: k, name: k }] }); }
-  await put(`families/${cid}/devices/${phone.uid}`, { kid: 'st1', at: 1 });
+  await put(`families/${cid}/devices/${phone.uid}`, { kid: 'st1', at: 1, ua: 'Test phone', by: 'parent', v: 2 });
   await put(`families/${cid}/sets/a1`, { set: { id: 'a1', grp: 1, to: ['st1', 'st2'], toMap: { st1: true, st2: true }, ass: { by: 'x', at: 1 }, questions: [] } });
 
   console.log('1. the app admins and a teacher\'s group');

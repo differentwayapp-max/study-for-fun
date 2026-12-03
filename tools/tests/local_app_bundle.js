@@ -109,6 +109,8 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       const l = await p.evaluate(() => ({ add: pubUrl('/?add=abc'), root: pubUrl('/'), net: netUrl('/share/catalog.json'), origin: location.origin }));
       ok(l.origin === 'https://localhost' && l.add === 'https://study-for-fun-staging.web.app/?add=abc' && l.root === 'https://study-for-fun-staging.web.app/', 'pubUrl gives the site\'s address, not ' + l.origin);
       ok(l.net === 'https://study-for-fun-staging.web.app/share/catalog.json', 'netUrl gives the site\'s address');
+      const k = await p.evaluate(() => ({ pair: pairUrl('ABCD2345'), app: appUrl(), code: pairCodeOf(pairUrl('ABCD2345')) }));
+      ok(k.pair === 'https://study-for-fun-staging.web.app/?pair=ABCD2345' && k.code === 'ABCD2345' && k.app === 'https://study-for-fun-staging.web.app/', 'a kid phone\'s barcode and the download link carry the site\'s address');
     }
     await ctx.close();
   }

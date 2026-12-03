@@ -8,6 +8,7 @@
 // 6. nothing of this on a kid's phone or in a teacher's group; "סט חיזוק" nowhere (Hebrew / English).
 // Screenshots (OUT): the opening screen, the focus screen, "חדש!", the card's two states – Hebrew + English, 360.
 const { chromium } = require('playwright');
+const { kidOpen } = require('./_pair.js');
 const APP = 'http://localhost:8765/', OUT = process.env.OUT || require('os').tmpdir();
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`;
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
@@ -124,8 +125,7 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   ok(await p.evaluate(() => !/סט חיזוק/.test(document.body.innerText)), 'no "סט חיזוק" anywhere (progress screen, home)');
 
   console.log("8. not on a kid's phone, not in a teacher's group");
-  const link = await p.evaluate(() => window.__sffFamily.kidLink('k1'));
-  const kc = await ctx({}); const K = await kc.newPage(); K.on('pageerror', e => errs.push('kid: ' + e.message)); await K.goto(link, { waitUntil: 'load' });
+  const kc = await ctx({}); const K = await kc.newPage(); K.on('pageerror', e => errs.push('kid: ' + e.message)); await kidOpen(K, APP, p, 'k1');
   await K.waitForFunction(() => typeof sets !== 'undefined' && sets.filter(s => !s.demo).length > 0, null, { timeout: 25000 }).catch(() => {}); await K.waitForTimeout(6000);
   ok(await K.evaluate(() => !document.querySelector('#focusCard .fcard') && !document.getElementById('focusNew')), "the kid's phone: no card, no \"חדש!\"");
   await kc.close();

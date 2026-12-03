@@ -1,8 +1,9 @@
 /* Study for fun – backup connection for a kid's phone.
    Some phones can't run the Firebase library (e.g. iPhone "Lockdown Mode" blocks parts of the browser).
    This talks to the same Firebase services with plain fetch() – the same security rules apply:
-   anonymous sign-in → join the family once with the link's token → read the family's practice sets,
-   read/write only progress. Live updates are replaced by a short refresh every 45 seconds. */
+   anonymous sign-in → the phone is connected by an adult (it shows a barcode – the same screen as the app's, sffPairUI –
+   asks the server for the code and waits) → read the family's practice sets, read/write only progress.
+   Live updates are replaced by a short refresh every 45 seconds. */
 (function () {
   const W = window, LS = W.localStorage;
   W.__sffKR = 'loaded';
@@ -29,11 +30,12 @@
     : { mapValue: { fields: encF(x) } };
   const encF = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined).map(([k, v]) => [k, enc(v)]));
 
-  W.SFF_KID_REST = async function (cfg, famId, token) {
+  W.SFF_KID_REST = async function (cfg) {
     const EMU = W.SFF_REST_EMU;   // tests only: local Firebase emulators
     const KEY = cfg.apiKey, ROOT = `${EMU ? EMU.fs : 'https://firestore.googleapis.com'}/v1/projects/${cfg.projectId}/databases/(default)/documents`;
     const AUTH = EMU ? `${EMU.auth}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com';
     const STS = EMU ? `${EMU.auth}/securetoken.googleapis.com` : 'https://securetoken.googleapis.com';
+    const FN = EMU ? `${EMU.fn || 'http://127.0.0.1:5001'}/${cfg.projectId}/${W.SFF_FUNCTIONS_REGION || 'europe-west1'}` : `https://${W.SFF_FUNCTIONS_REGION || 'europe-west1'}-${cfg.projectId}.cloudfunctions.net`;
     let idToken = null, exp = 0, uid = null;
 
     async function signIn() {
@@ -59,18 +61,50 @@
       return r.status === 204 ? {} : r.json();
     }
 
-    // join the family once (same rule as the app: the device writes only {token, at})
+    // a Cloud Function, called as the app's library calls it
+    async function fn(name, data) {
+      if (!idToken || Date.now() > exp) await signIn();
+      const r = await fetch(`${FN}/${name}`, { method: 'POST', headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' }, body: JSON.stringify({ data: data || {} }), cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) { const e = new Error((j.error && j.error.message) || name + ' ' + r.status); e.code = (j.error && j.error.details && j.error.details.reason) || (j.error && j.error.status) || String(r.status); throw e; }
+      return j.result;
+    }
+    // the phone waits to be connected: a code from the server, shown as a barcode; its own wait document says when an adult approved
+    function pair() {
+      return new Promise(resolve => {
+        let asked = false, done = false, ui = null, timer = null, again = true;
+        const look = async () => { if (done || !asked) return; let j = null; try { j = await call('GET', 'pairWait/' + uid); } catch (e) { return; }
+          const d = j && j.fields ? decF(j.fields) : null;
+          if (d && d.ok && d.fam && d.kid && !done) { done = true; clearInterval(timer); ui.close(); W.__sffPair = null; resolve({ fam: d.fam, kid: d.kid }); } };
+        const ask = async () => {
+          try { const r = await fn('pairOpen', {}); W.__sffPair = { uid, code: r.code }; asked = true; ui.code(r.code, r.exp); }
+          catch (e) {
+            // the phone's sign-in is gone (it was disconnected – its account deleted): a new one, once
+            if (again && /not_a_kid_phone|UNAUTHENTICATED|401/.test(String(e.code))) { again = false; try { LS.removeItem('sff_rest_rt'); idToken = null; await signIn(); W.__sffPair = { uid }; return ask(); } catch (x) {} }
+            asked = true; ui.error(/too_many/.test(String(e.code)) ? 'many' : 'net'); }
+          look();
+        };
+        W.__sffPair = { uid };
+        ui = W.sffPairUI({ ask, adult: () => { done = true; clearInterval(timer); try { ['sff_pairing', 'sff_upd_at', 'sff_lock', 'sff_rest_rt'].forEach(k => LS.removeItem(k)); } catch (e) {} location.href = '/'; } });
+        timer = setInterval(look, 2500);
+      });
+    }
     W.__sffStage = 'rest-signin'; await signIn();
     W.__sffStage = 'rest-join';
-    const dev = `families/${famId}/devices/${uid}`;
-    const have = await call('GET', dev).catch(() => null);
-    const kid = LS.getItem('sff_lock');   // the link's token belongs to this kid – the phone joins as this kid's device
-    const join = kid ? { token, kid, at: Date.now() } : { token, at: Date.now() };
-    const haveKid = have && have.fields && have.fields.kid ? dec(have.fields.kid) : null;
-    if (!have) await call('PATCH', dev, { fields: encF(join) }, 'currentDocument.exists=false')
-      .catch(e => { W.__sffJoinErr = String(e.code || e.message); });
-    else if (kid && haveKid && haveKid !== kid) await call('PATCH', dev, { fields: encF(join) })
-      .catch(e => { W.__sffJoinErr = String(e.code || e.message); });
+    let famId = LS.getItem('sff_fam'), mode = W.SFF_KID_MODE || (famId && LS.getItem('sff_paired') === '1' ? 'paired' : 'pair');
+    if (mode === 'paired') {
+      // still connected? (the server's answer; no answer → the phone goes on as it is)
+      let have, ok = true; try { have = await call('GET', `families/${famId}/devices/${uid}`); } catch (e) { ok = false; }
+      if (ok && (!have || !have.fields || dec(have.fields.v) !== 2)) { mode = 'pair'; if (W.sffKidUnpaired) W.sffKidUnpaired(); }
+      else if (ok && have.fields.kid && dec(have.fields.kid) !== LS.getItem('sff_lock')) { if (W.sffKidPaired && W.sffKidPaired(famId, dec(have.fields.kid)) === 'reload') await new Promise(() => {}); }
+    }
+    if (mode !== 'paired') {
+      for (let i = 0; i < 200 && !W.sffPairUI; i++) await new Promise(r => setTimeout(r, 50));      // (the app's own script draws the screen)
+      W.__sffStage = 'rest-pair';
+      const r = await pair(); famId = r.fam;
+      if (W.sffKidPaired && W.sffKidPaired(r.fam, r.kid) === 'reload') await new Promise(() => {});
+      W.__sffStage = 'rest-join';
+    }
 
     const P = `families/${famId}/`;
     const wrapDoc = (id, data) => ({ id, exists: data != null, data: () => data, metadata: { fromCache: false, hasPendingWrites: false } });
@@ -115,10 +149,13 @@
   // starts when the page is read (not after every font/picture: Lockdown Mode blocks some of them); sooner when Lockdown is detected
   const startWatch = () => { W.__sffKR = 'armed'; setTimeout(async () => {
     W.__sffKR = 'fired';
-    if (W.__sffDone || !W.SFF_KID_DEVICE || !W.__sffResolve) { W.__sffKR = 'skip:' + (W.__sffDone ? 'done' : !W.SFF_KID_DEVICE ? 'notkid' : 'noresolve'); return; }
-    const fam = LS.getItem('sff_fam'), tok = LS.getItem('sff_tok'); if (!fam || !tok || !W.SFF_FIREBASE_CONFIG) return;
+    // not a kid's phone, and the app's own connection never started (its script cannot run here – e.g. Lockdown Mode): the app
+    // says so, with "אני ילד/ה" → the barcode screen through this backup (index.html: cloudInit, kidViaRest)
+    if (!W.__sffDone && !W.SFF_KID_DEVICE && !W.__sffStage && W.__sffResolve) { W.__sffKR = 'no-module'; W.__sffDone = true; W.__sffStage = 'no-module'; W.__sffResolve(null); return; }
+    if (W.__sffDone || W.__sffStage === 'pair' || !W.SFF_KID_DEVICE || !W.__sffResolve) { W.__sffKR = 'skip:' + (W.__sffDone ? 'done' : !W.SFF_KID_DEVICE ? 'notkid' : W.__sffStage === 'pair' ? 'pair' : 'noresolve'); return; }
+    if (!W.SFF_FIREBASE_CONFIG) return;
     W.__sffDone = true;
-    try { const api = await W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG, fam, tok); W.__sffVia = 'rest:watchdog(' + (W.__sffStage || 'no-module') + ')'; W.__sffResolve(api); }
+    try { const api = await W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG); W.__sffVia = 'rest:watchdog(' + (W.__sffStage || 'no-module') + ')'; W.__sffResolve(api); }
     catch (e) { W.__sffCloudErr = 'rest ' + (e && e.message || e); W.__sffResolve(null); }
   }, typeof WebAssembly === 'undefined' ? 1500 : 6000); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWatch); else startWatch();

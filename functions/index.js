@@ -11,7 +11,7 @@ const { onCall: onCallRaw, HttpsError } = require('firebase-functions/v2/https')
 // (a timeout at 540 s cannot write anything – a call over 7 minutes is the warning) and model fallbacks.
 // No prompt text and no personal data; at most 500 entries a day, so nobody can flood it.
 // a log keeps the error's code and its message without document paths (families/…/… carries ids)
-const noPaths = m => String(m || '').replace(/\b(families|users|teachers|bugLimits|joinLimits)\/[^\s'"`,)]+/g, '$1/…');
+const noPaths = m => String(m || '').replace(/\b(families|users|teachers|bugLimits|joinLimits|pairCodes|pairWait|pairLimits)\/[^\s'"`,)]+/g, '$1/…');
 async function serverLog(entry) {
   if (entry && entry.msg) entry = { ...entry, msg: noPaths(entry.msg).slice(0, 300) };
   try {
@@ -225,7 +225,7 @@ exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxIns
     if (have.length >= MAX_CLASSES) throw new HttpsError('resource-exhausted', 'class_limit', { reason: 'class_limit', max: MAX_CLASSES });
     // the teacher's name is shown to the parents on the consent page; fam/info is all a student's phone reads of the group
     const teacherName = String(auth.token.name || (auth.token.email || '').split('@')[0] || '').replace(/[<>]/g, '').slice(0, 60);
-    tx.set(cref, { kind: 'class', ownerUid: auth.uid, teacherName, teach, name, grade, subject, inviteToken: tok(), kidTokens: {}, createdAt: Date.now(), yearEnds });
+    tx.set(cref, { kind: 'class', ownerUid: auth.uid, teacherName, teach, name, grade, subject, inviteToken: tok(), createdAt: Date.now(), yearEnds });
     tx.set(db.doc(`families/${cref.id}/fam/info`), { kind: 'class', teacher: teacherName, name, grade, subject });
     tx.set(tref, { classes: FieldValue.arrayUnion(cref.id), at: Date.now() }, { merge: true });
     tx.set(db.doc(`users/${auth.uid}`), { classes: FieldValue.arrayUnion(cref.id), roles: FieldValue.arrayUnion('teacher'), teach, worlds: FieldValue.arrayUnion(teach === 'private' ? 'private' : 'school') }, { merge: true });
@@ -238,6 +238,7 @@ exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxIns
 // the kid phones of a family or a group: their anonymous sign-in accounts (devices/{uid} – the document id is the phone's uid)
 async function deviceUids(famPath) { return (await db.collection(`${famPath}/devices`).select().get()).docs.map(d => d.id); }
 async function deleteAuthUsers(uids) {
+  for (let i = 0; i < uids.length; i += 400) { const b = db.batch(); uids.slice(i, i + 400).forEach(u => b.delete(db.doc(`pairWait/${u}`))); await b.commit(); }   // (the phone's pairing record)
   const { getAuth } = require('firebase-admin/auth'); let failed = 0;
   for (let i = 0; i < uids.length; i += 1000) { const r = await getAuth().deleteUsers(uids.slice(i, i + 1000)); failed += r.failureCount; }
   if (failed) throw new Error(`auth users not deleted: ${failed}`);
@@ -323,10 +324,11 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
    with no account (anonymous sign-in), reads the letter, fills the form and signs with a finger → requestJoin keeps a
    pending request (families/{c}/joinReqs/{id}) and gives back a secret status key (the parent's own link
    /?req=<classId>.<id>.<key>; only its hash is kept). Only the teacher's approval (approveJoin) makes a student
-   (fam/kids + kidpub/{kid}), the consent (consents/{kid}, status 'digital') and the kid's link (kidTokens[kid]) – the
-   teacher never types in a student list, and there are no paper forms. Without such a consent no kid phone can join
-   (firestore.rules). The parent or the teacher can withdraw it (revokeConsent): the student's progress,
-   phones and link go. Everything here is written by the server only. */
+   (fam/kids + kidpub/{kid}) and the consent (consents/{kid}, status 'digital') – the teacher never types in a student
+   list, and there are no paper forms. The approved parent then connects the kid's phone from the status page (the
+   phone shows a barcode, the parent scans it – pairApprove with the status key). Without such a consent no kid phone
+   can be connected. The parent or the teacher can withdraw it (revokeConsent): the student's progress and
+   phones go. Everything here is written by the server only. */
 const JOIN_DAYS = 30, MAX_STUDENTS = 40, MAX_PENDING = 60, REQ_PER_HOUR = 5;
 // per group too (not only per phone): new requests, and the pages a link opens (the letter, a parent's status)
 const GROUP_REQ_PER_HOUR = 20, GROUP_READS_PER_HOUR = 300;
@@ -389,11 +391,10 @@ async function newStudent(tx, ref, d, kidName, consent) {
   const id = 'k' + hex(5), kid = { id, name: txt(kidName, 30), grade: Number.isInteger(d.grade) ? core.gradeIx(d.grade) : 0, color: KID_COLORS[list.length % KID_COLORS.length] };
   return { id, kid, list, kidsRef, consent };
 }
-function writeStudent(tx, ref, s, withLink) {
+function writeStudent(tx, ref, s) {
   tx.set(s.kidsRef, { list: [...s.list, s.kid] });
   tx.set(db.doc(`${ref.path}/kidpub/${s.id}`), { list: [s.kid] });
   tx.set(db.doc(`${ref.path}/consents/${s.id}`), s.consent);
-  if (withLink) tx.update(ref, new FieldPath('kidTokens', s.id), hex(16));
 }
 
 // the teacher's group link: get (made the first time), new (the old one stops working), close, open
@@ -441,7 +442,7 @@ exports.requestJoin = onCall({ region: 'europe-west1', invoker: 'public', maxIns
   return { reqId: ref.id, statusKey: key, teacher: d.teacherName || '', name: d.name || '' };
 });
 
-// the parent's own status page (with the secret key): waiting / approved (+ the kid's link) / rejected (+ why) / withdrawn
+// the parent's own status page (with the secret key): waiting / approved (+ the student's id: the page connects the kid's phone) / rejected (+ why) / withdrawn
 exports.joinStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function joinStatus(request) {
   signedIn(request); const { classId, reqId, statusKey } = request.data || {};
   await groupLimit(classId, 'read', GROUP_READS_PER_HOUR);
@@ -452,11 +453,12 @@ exports.joinStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   const R = q.data(), F = f.data(), out = { status: R.status, kidName: R.kidName || '', parentName: R.parentName || '', teacher: F.teacherName || '', name: F.name || '', at: R.at, letterV: R.letterV };
   if (R.status === 'approved' && R.kidId && !out.kidName) { const kp = await db.doc(`families/${classId}/kidpub/${R.kidId}`).get(); out.kidName = ((kp.exists && kp.data().list) || [])[0]?.name || ''; }   // (the request keeps no names once approved)
   if (R.status === 'rejected') out.reason = R.reason || '';
-  if (R.status === 'approved' && R.kidId) { const tok = (F.kidTokens || {})[R.kidId]; if (tok) { out.kidId = R.kidId; out.token = tok; } }
+  if (R.status === 'approved' && R.kidId) { out.kidId = R.kidId;
+    out.phones = (await db.collection(`families/${classId}/devices`).where('kid', '==', R.kidId).get()).docs.filter(d => d.data().v === 2).map(d => ({ uid: d.id, ua: d.data().ua || '', at: d.data().at || 0 })); }
   return out;
 });
 
-// the teacher approves: a new student (with the consent and the kid's link) – or one more parent of a student already there
+// the teacher approves: a new student (with the consent) – or one more parent of a student already there
 exports.approveJoin = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function approveJoin(request) {
   const auth = parentOnly(request); const { classId, reqId, attachTo } = request.data || {};
   const { ref } = await teacherOf(auth, classId);
@@ -474,7 +476,7 @@ exports.approveJoin = onCall({ region: 'europe-west1', invoker: 'public', maxIns
       tx.update(cref, { parents: FieldValue.arrayUnion(parent) }); kidId = attachTo;
     } else {
       const s = await newStudent(tx, ref, f.data(), R.kidName, { status: 'digital', letterV: R.letterV, at: R.at, parentName: R.parentName, contact: R.contact || '', sig: R.sig, reqId, approvedBy: auth.uid, approvedAt: now, parents: [parent] });
-      writeStudent(tx, ref, s, true); kidId = s.id;
+      writeStudent(tx, ref, s); kidId = s.id;
     }
     tx.update(qref, { status: 'approved', kidId, doneAt: now, ...REQ_STRIP() });   // the names and the signature stay with the consent only
     return { kidId };
@@ -491,7 +493,7 @@ exports.rejectJoin = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   return { ok: true };
 });
 
-// withdrawn – by the parent (the status key) or the teacher: the student's progress, phones and link go; a waiting request
+// withdrawn – by the parent (the status key) or the teacher: the student's progress and phones go; a waiting request
 // is simply withdrawn. The consent record keeps who and when, not the signatures.
 async function dropStudent(classId, kidId, by) {
   const ref = db.doc(`families/${classId}`), now = Date.now();
@@ -512,7 +514,6 @@ async function dropStudent(classId, kidId, by) {
     asg.docs.forEach(d => { if (sets.docs.some(x => x.id === d.id)) return; const x = (d.data() || {}).set || {};
       tx.update(d.ref, new FieldPath('set', 'toMap', kidId), FieldValue.delete(), ...(Array.isArray(x.to) ? ['set.to', FieldValue.arrayRemove(kidId)] : [])); });
     reqs.docs.forEach(d => tx.update(d.ref, { status: 'revoked', doneAt: now, ...REQ_STRIP() }));
-    tx.update(ref, new FieldPath('kidTokens', kidId), FieldValue.delete());
     tx.set(db.doc(`${ref.path}/consents/${kidId}`), { status: 'revoked', revokedBy: by, revokedAt: now });
   });
   await deleteAuthUsers(devs.docs.map(d => d.id));                 // the student's phones' sign-in accounts
@@ -534,6 +535,164 @@ exports.revokeConsent = onCall({ region: 'europe-west1', invoker: 'public', maxI
   await dropStudent(classId, kidId, 'teacher');
   return { ok: true };
 });
+
+/* ---------- connecting a kid's phone (like WhatsApp's "linked devices") ----------
+   No link and no secret that travels: the kid's phone (an anonymous sign-in) asks for a code (pairOpen) and shows it as a
+   barcode + 8 characters; a full adult of the family – the founding parent or an admin, never a helper or a tutor – scans or
+   types it in the app, sees which phone asked (pairLook) and approves (pairApprove). Only then the server writes
+   families/{f}/devices/{uid} = { kid, at, ua, by, v: 2 } – the rules let no phone write it, and a device doc without v: 2
+   (a phone that joined with the old kid link) opens nothing. A group: the approved parent does the same from the status page
+   (the request's key instead of an account), and only with a consent.
+   pairCodes/{sha(code)} – a code's hash → the phone that asked, 5 minutes, single use.
+   pairWait/{uid}        – what the phone itself reads: { exp } while it waits, then { ok, fam, kid } (kept while connected,
+                           so a phone that moves to another family leaves the one before).
+   pairLimits/{key}      – how often: a phone, an address (its hash), an adult, a family. */
+const PAIR_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
+const PAIR_LEN = 8, PAIR_MIN = 5, MAX_PHONES = 4, PAIR_OLD_DAYS = 30;
+const PAIR_PER_PHONE = 40, PAIR_PER_IP = 300, PAIR_TRIES_ADULT = 40, PAIR_TRIES_FAMILY = 80;   // an hour
+const pairCodeOk = c => typeof c === 'string' && c.length === PAIR_LEN && [...c].every(x => PAIR_ABC.includes(x));
+const pairNorm = c => typeof c === 'string' ? c.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+const pairBad = () => new HttpsError('failed-precondition', 'code_bad', { reason: 'code_bad' });   // wrong, used or expired – one answer
+async function pairLimit(key, max) {
+  const ref = db.doc(`pairLimits/${key}`);
+  await db.runTransaction(async tx => { const l = await tx.get(ref), now = Date.now(), t = ((l.exists && l.data().t) || []).filter(x => now - x < 36e5);
+    if (t.length >= max) throw new HttpsError('resource-exhausted', 'too_many', { reason: 'too_many' });
+    tx.set(ref, { t: [...t, now], at: now }); });
+}
+// the phone's short label, from the request itself (never text the phone sends): "Android · Chrome", "iPhone · Safari"
+function phoneLabel(ua) {
+  ua = String(ua || '');
+  const os = /iPad/.test(ua) ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Macintosh|Mac OS X/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : '';
+  const br = /EdgA?\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [os, br].filter(Boolean).join(' · ').slice(0, 40);
+}
+// the kid's phone asks for a code (a new one replaces the one before)
+exports.pairOpen = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function pairOpen(request) {
+  const auth = signedIn(request);
+  if (auth.token.firebase?.sign_in_provider !== 'anonymous') throw new HttpsError('permission-denied', 'not_a_kid_phone', { reason: 'not_a_kid_phone' });   // an adult's account never becomes a kid's phone
+  // a phone that was disconnected lost its account, but its sign-in lives on for up to an hour: it gets a new one first
+  if (!(await require('firebase-admin/auth').getAuth().getUser(auth.uid).catch(e => e && e.code === 'auth/user-not-found' ? null : true))) throw new HttpsError('permission-denied', 'not_a_kid_phone', { reason: 'not_a_kid_phone' });
+  const raw = request.rawRequest || {}, ip = String((raw.headers && raw.headers['x-forwarded-for']) || raw.ip || '').split(',')[0].trim();
+  await pairLimit(`p_${auth.uid}`, PAIR_PER_PHONE);
+  if (ip) await pairLimit(`i_${sha(ip).slice(0, 24)}`, PAIR_PER_IP);
+  const ua = phoneLabel(raw.headers && raw.headers['user-agent']), now = Date.now(), exp = now + PAIR_MIN * 60000;
+  const wref = db.doc(`pairWait/${auth.uid}`);
+  for (let i = 0; i < 4; i++) {
+    const code = Array.from({ length: PAIR_LEN }, () => PAIR_ABC[require('crypto').randomInt(PAIR_ABC.length)]).join(''), h = sha(code), cref = db.doc(`pairCodes/${h}`);
+    const ok = await db.runTransaction(async tx => {
+      const [c, w] = await Promise.all([tx.get(cref), tx.get(wref)]);
+      if (c.exists && c.data().exp > now) return false;                                   // (taken – another code)
+      const old = w.exists ? w.data() : {};
+      // still connected (the phone only lost its own mark)? only while its device doc is really there
+      const still = !!(old.ok && old.fam && /^[A-Za-z0-9_-]{6,128}$/.test(old.fam)) && (d => d.exists && d.data().v === 2 && d.data().kid === old.kid)(await tx.get(db.doc(`families/${old.fam}/devices/${auth.uid}`)));
+      if (old.h && old.h !== h) tx.delete(db.doc(`pairCodes/${old.h}`));
+      tx.set(cref, { uid: auth.uid, exp, at: now, ua });
+      tx.set(wref, { ...(still ? { ok: true, fam: old.fam, kid: old.kid, at: old.at || now } : { at: now }), h, exp });
+      return true; });
+    if (ok) return { code, exp, min: PAIR_MIN };
+  }
+  throw new HttpsError('unavailable', 'try_again', { reason: 'try_again' });
+});
+// who may connect a phone, and to which kid: a full adult of a family (its kid by id) – or, in a group, the approved parent
+// with the status key of the request (only that request's own student)
+async function pairWho(request) {
+  const auth = signedIn(request), d = request.data || {};
+  if (d.classId || d.statusKey) {
+    const nf = () => new HttpsError('not-found', 'not_found', { reason: 'not_found' });
+    if (!classIdOk(d.classId) || typeof d.reqId !== 'string' || !/^[A-Za-z0-9]{20}$/.test(d.reqId) || typeof d.statusKey !== 'string') throw nf();
+    await groupLimit(d.classId, 'read', GROUP_READS_PER_HOUR);
+    const q = await db.doc(`families/${d.classId}/joinReqs/${d.reqId}`).get();
+    if (!q.exists || q.data().keyHash !== sha(d.statusKey) || q.data().status !== 'approved' || !q.data().kidId) throw nf();
+    return { auth, famId: d.classId, kid: q.data().kidId, by: 'parent', cls: true, lim: [`r_${d.reqId}`, `f_${d.classId}`] };
+  }
+  parentOnly(request);
+  const famId = d.famId;
+  if (typeof famId !== 'string' || !/^[A-Za-z0-9_-]{6,128}$/.test(famId)) throw new HttpsError('invalid-argument', 'Missing family.');
+  const f = await db.doc(`families/${famId}`).get();
+  if (!f.exists || f.data().kind === 'class') throw new HttpsError('permission-denied', 'not_allowed', { reason: 'not_allowed' });
+  if (auth.uid !== famId) { const m = await db.doc(`families/${famId}/members/${auth.uid}`).get();
+    if (!m.exists || m.data().role !== 'admin') throw new HttpsError('permission-denied', 'not_allowed', { reason: 'not_allowed' }); }
+  return { auth, famId, kid: d.kid, by: auth.uid, cls: false, lim: [`a_${auth.uid}`, `f_${famId}`] };
+}
+async function pairTry(who) { await pairLimit(who.lim[0], PAIR_TRIES_ADULT); await pairLimit(who.lim[1], PAIR_TRIES_FAMILY); }
+// which phone asked: only its label and how long ago
+exports.pairLook = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function pairLook(request) {
+  const who = await pairWho(request), code = pairNorm((request.data || {}).code);
+  await pairTry(who);
+  if (!pairCodeOk(code)) throw pairBad();
+  const c = await db.doc(`pairCodes/${sha(code)}`).get(), now = Date.now();
+  if (!c.exists || c.data().exp < now) throw pairBad();
+  return { ua: c.data().ua || '', ago: Math.max(0, Math.round((now - c.data().at) / 1000)) };
+});
+exports.pairApprove = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function pairApprove(request) {
+  const who = await pairWho(request), code = pairNorm((request.data || {}).code), { famId, kid } = who;
+  await pairTry(who);
+  if (!kidIdOk(kid)) throw new HttpsError('invalid-argument', 'Missing kid.');
+  if (!pairCodeOk(code)) throw pairBad();
+  const fref = db.doc(`families/${famId}`), cref = db.doc(`pairCodes/${sha(code)}`), now = Date.now();
+  const out = await db.runTransaction(async tx => {
+    const c = await tx.get(cref);
+    if (!c.exists || c.data().exp < now) throw pairBad();
+    const phone = c.data().uid, wref = db.doc(`pairWait/${phone}`), dref = db.doc(`${fref.path}/devices/${phone}`);
+    const [w, kidsDoc, consent, phones] = await Promise.all([tx.get(wref), who.cls ? tx.get(db.doc(`${fref.path}/kidpub/${kid}`)) : tx.get(db.doc(`${fref.path}/fam/kids`)),
+      who.cls ? tx.get(db.doc(`${fref.path}/consents/${kid}`)) : null, tx.get(db.collection(`${fref.path}/devices`).where('kid', '==', kid))]);
+    if (!((kidsDoc.exists && kidsDoc.data().list) || []).some(k => k && k.id === kid)) throw new HttpsError('failed-precondition', 'no_kid', { reason: 'no_kid' });
+    if (who.cls && !(consent.exists && consent.data().status === 'digital')) throw new HttpsError('failed-precondition', 'no_consent', { reason: 'no_consent' });
+    const mine = phones.docs.filter(x => x.data().v === 2 && x.id !== phone);
+    if (mine.length >= MAX_PHONES) throw new HttpsError('resource-exhausted', 'too_many_phones', { reason: 'too_many_phones', max: MAX_PHONES });
+    const old = w.exists ? w.data() : {};
+    if (old.ok && old.fam && old.fam !== famId && /^[A-Za-z0-9_-]{6,128}$/.test(old.fam)) tx.delete(db.doc(`families/${old.fam}/devices/${phone}`));   // the phone leaves the family before
+    tx.set(dref, { kid, at: now, ua: c.data().ua || '', by: who.by, v: 2 });
+    tx.delete(cref);
+    tx.set(wref, { ok: true, fam: famId, kid, at: now });
+    return { ua: c.data().ua || '', phones: mine.length + 1 };
+  });
+  await serverLog({ fn: 'pairApprove', kind: 'info', code: 'paired', msg: `a kid phone was connected (${out.ua || '?'}) – ${out.phones} of ${MAX_PHONES}${who.cls ? ' · group' : ''}` });
+  return { ok: true, ...out, max: MAX_PHONES };
+});
+// one phone is disconnected: its device doc, its pairing record and its anonymous sign-in account
+exports.unpairDevice = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function unpairDevice(request) {
+  const who = await pairWho(request), phone = (request.data || {}).uid;
+  if (typeof phone !== 'string' || !/^[A-Za-z0-9_-]{6,128}$/.test(phone)) throw new HttpsError('invalid-argument', 'Missing phone.');
+  const dref = db.doc(`families/${who.famId}/devices/${phone}`), d = await dref.get();
+  if (!d.exists || (who.cls && d.data().kid !== who.kid)) throw new HttpsError('not-found', 'not_found', { reason: 'not_found' });
+  await dref.delete();
+  const w = await db.doc(`pairWait/${phone}`).get();
+  if (w.exists && (!w.data().ok || w.data().fam === who.famId)) await w.ref.delete();
+  // the phone's account goes only when it is an anonymous one that is in no other family (a phone that moved keeps working there)
+  try { const { getAuth } = require('firebase-admin/auth'); const u = await getAuth().getUser(phone);
+    const moved = w.exists && w.data().ok && w.data().fam !== who.famId;
+    if (!u.providerData.length && !moved) await getAuth().deleteUser(phone); } catch (_) {}
+  await serverLog({ fn: 'unpairDevice', kind: 'info', code: 'unpaired', msg: `a kid phone was disconnected (${d.data().ua || (d.data().v === 2 ? '?' : 'joined by the old link')})${who.cls ? ' · group' : ''}` });
+  return { ok: true };
+});
+// every night: codes and waits that are over; and, 30 days after the switch to pairing (the first night this ran), the
+// device docs of phones that joined with the old kid link and never paired again – with their anonymous accounts
+async function cleanPairing(now) {
+  let n = 0;
+  for (const col of ['pairCodes', 'pairWait', 'pairLimits']) {
+    const q = col === 'pairLimits' ? db.collection(col).where('at', '<', now - 2 * 36e5) : db.collection(col).where('exp', '<', now);
+    for (;;) { const s = await q.limit(400).get(), docs = s.docs.filter(d => col !== 'pairWait' || !d.data().ok); if (!s.size) break;
+      const b = db.batch(); docs.forEach(d => b.delete(d.ref)); s.docs.filter(d => !docs.includes(d)).forEach(d => b.update(d.ref, { exp: FieldValue.delete(), h: FieldValue.delete() }));
+      await b.commit(); n += docs.length; if (s.size < 400) break; }
+  }
+  const sw = db.doc('meta/pairSwitch'), m = await sw.get();
+  if (!m.exists) { await sw.set({ at: now }); return n; }
+  if (m.data().done || now - m.data().at < PAIR_OLD_DAYS * 864e5) return n;
+  let last = null, old = 0;
+  for (;;) { let q = db.collection('families').orderBy(FieldPath.documentId()).select().limit(200); if (last) q = q.startAfter(last);
+    const fs = await q.get(); if (!fs.size) break; last = fs.docs[fs.size - 1];
+    for (const f of fs.docs) { const s = await db.collection(`${f.ref.path}/devices`).get();
+    const gone = s.docs.filter(d => d.data().v !== 2);
+    if (gone.length) { const b = db.batch(); gone.forEach(d => b.delete(d.ref)); await b.commit();
+      const { getAuth } = require('firebase-admin/auth'), anon = [];
+      for (const d of gone) { try { const u = await getAuth().getUser(d.id); if (!u.providerData.length && !(await db.doc(`pairWait/${d.id}`).get()).data()?.ok) anon.push(d.id); } catch (_) {} }
+      if (anon.length) await getAuth().deleteUsers(anon);
+      old += gone.length; } }
+    if (fs.size < 200) break; }
+  await sw.set({ done: now, old }, { merge: true });
+  return n + old;
+}
 
 // Every AI call is part of a build (buildId) or a small edit counted in the monthly "light" calls.
 async function claimCall(admin, uid, famId, buildId) {
@@ -694,12 +853,12 @@ async function backupSetup() {
 
 // Restoring one family (its owner's email or its id) as it was at a minute of the last 7 days (point-in-time recovery).
 // A parent's family only – never a teacher's group (below). Only the content: the family document, fam (the kids: fam/kids), sets, progress. Never who has access – members, devices,
-// invitations, tutorView and the kid links (kidTokens) stay as they are now, so a removed adult or a revoked kid link
+// invitations, tutorView and the kid phones (devices) stay as they are now, so a removed adult or a disconnected phone
 // never comes back – and never usage, billing or builds. A deleted account is never restored (the privacy policy).
 // Then fam/restore is marked: every open app of the family drops the copy it keeps on the phone and loads the restored
 // data (an app merges into its own copy otherwise, and would write the old data back). Undo: restore again to `undoAt`.
 const RESTORE_SUBS = ['fam', 'sets', 'progress'];
-const RESTORE_KEEP = ['kidTokens'];
+const RESTORE_KEEP = [];
 async function restoreFamily(d, by) {
   const { getAuth } = require('firebase-admin/auth');
   let famId = String(d.fam || '').trim();
@@ -1431,7 +1590,7 @@ async function wipeStudents(classId, extra = {}) {
     if (x.kidId) b.delete(d.ref);                                                        // an old per-student set (it has the name)
     else if (Array.isArray(x.to) || x.toMap) b.update(d.ref, { 'set.to': Array.isArray(x.to) ? [] : x.to || 'all', 'set.toMap': {} }); });
   b.set(db.doc(`${ref.path}/fam/kids`), { list: [] });
-  b.update(ref, { kidTokens: {}, ...extra });
+  if (Object.keys(extra).length) b.update(ref, extra);
   await b.commit();
   await deleteAuthUsers(phones);
 }
@@ -1472,7 +1631,7 @@ async function deleteOlder(col, days, now) {
   for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
     const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
 }
-const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
 async function cleanAll(now, only, o = {}) {
   const out = {};
   for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;

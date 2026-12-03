@@ -56,7 +56,7 @@ const exists = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bea
   await T.p.evaluate(() => go('family')); await T.p.waitForTimeout(800); await T.p.screenshot({ path: `${OUT}/tutor_family_he.png` });
   ok(await T.p.evaluate(() => !/לשלוח ל/.test(document.getElementById('vFamily').innerText)), 'no "send the link" on the family screen for a tutor');
   await T.p.evaluate(() => openKidLink('k2')); await T.p.waitForTimeout(800);
-  ok(await T.p.evaluate(() => !document.getElementById('klUrl').value && document.getElementById('klNew').classList.contains('hidden')), 'no kid link and no "new link" for a tutor');
+  ok(await T.p.evaluate(() => document.getElementById('klSteps').classList.contains('hidden') && !!document.getElementById('klMsg').textContent && !document.querySelector('#klPhones .pphone')), 'a tutor cannot connect a phone (no scan, no phones list – only who can)');
   await T.p.evaluate(() => document.getElementById('linkDlg').classList.add('hidden'));
 
   console.log('3. the tutor builds a practice set for Ben (fake AI)');

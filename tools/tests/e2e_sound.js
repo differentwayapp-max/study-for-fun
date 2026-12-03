@@ -3,6 +3,7 @@
 // A kid's phone (normal and Lockdown-like REST) adds its result but cannot read the log; a parent sees it in 🧾 יומן תקלות.
 // Run inside the emulators (firestore, auth). OUT=dir for screenshots.
 const { chromium } = require('playwright');
+const { openKid } = require('./_pair.js');
 const OUT = process.env.OUT || require('os').tmpdir();
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`;
 const H = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
@@ -13,15 +14,15 @@ const logOf = async f => ((await (await fetch(`${DOCS}/families/${f}/errlog?page
   .map(d => Object.fromEntries(Object.entries(d.fields).map(([k, v]) => [k, Object.values(v)[0]])));
 const ARGS = { args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] };
 (async () => {
-  await put('families/FSND', { inviteToken: sv('OLD'), kidTokens: { mapValue: { fields: { k1: sv('TOKS') } } } });
+  await put('families/FSND', { inviteToken: sv('OLD') });
   await put('families/FSND/fam/kids', { list: { arrayValue: { values: [{ mapValue: { fields: { id: sv('k1'), name: sv('Ben'), grade: { integerValue: '6' }, color: sv('#2F6BFF') } } }] } } });
   const b = await chromium.launch(ARGS), errs = [];
   for (const mode of ['sdk', 'rest']) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...(mode === 'rest' ? { serviceWorkers: 'block' } : {}) }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
-    if (mode === 'rest') await p.route('http://localhost:8765/?**', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+    if (mode === 'rest') await p.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
     const before = (await logOf('FSND')).length;
-    await p.goto('http://localhost:8765/?f=FSND&t=TOKS#kid-k1', { waitUntil: 'load' }); await p.waitForTimeout(8000);
+    await openKid(p, 'http://localhost:8765/', 'FSND', 'k1', 40000); await p.waitForTimeout(6000);
     await p.evaluate(() => openSoundCheck()); await p.waitForFunction(() => window.__sffSoundLogged !== undefined, null, { timeout: 15000 });
     const note = await p.evaluate(() => document.querySelector('#moreDlg .moresheet').textContent);
     if (mode === 'sdk') await p.screenshot({ path: `${OUT}/sound_kid.png` });

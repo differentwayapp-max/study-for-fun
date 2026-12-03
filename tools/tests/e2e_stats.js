@@ -55,7 +55,7 @@ const GOOGLE = { sub: 'statsP', email: 'statsp@t.local', email_verified: true, n
   await p.waitForTimeout(800);
   const wa = await p.evaluate(() => { const a = document.getElementById('stRem_k2'); return a ? { href: a.getAttribute('href'), target: a.target } : null; });
   const msg = wa && decodeURIComponent((wa.href.split('text=')[1] || ''));
-  ok(wa && wa.href.startsWith('https://wa.me/?text=') && /\?f=[^&]+&t=[^&]+&k=k2/.test(msg) && /יואב/.test(msg) && wa.target === '_blank', 'the reminder: wa.me with יואב\'s own link – "' + (msg || '').split('\n')[0] + '"');
+  ok(wa && wa.href.startsWith('https://wa.me/?text=') && !/[?&](f|t|k)=/.test(msg) && /localhost:8765\/$/m.test(msg.trim()) && /יואב/.test(msg) && wa.target === '_blank', 'the reminder: wa.me for יואב, with the app\'s address and no personal link – "' + JSON.stringify(msg) + '"');
   const h1 = await p.evaluate(() => document.documentElement.scrollHeight);
   ok(h1 <= 1.5 * 844, `level 1 with 3 kids: ${h1}px (≤ 1.5 × 844)`);
   await p.click('.srange button:nth-child(2)'); await p.waitForTimeout(400); L = await L1();

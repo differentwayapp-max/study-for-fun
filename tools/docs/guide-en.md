@@ -19,31 +19,37 @@ The parent picks or builds the practice, and the kid plays. The parent sees the 
 
 ### Kid
 
-- The kid joins with a **personal link** the parent sends. No password, no email needed.
-- Open the link once on the kid's phone. From then on the app opens straight on that kid.
-- It's a good idea to add the app to the phone's home screen, to open it from an icon.
+- The kid downloads the app from the store (on an iPhone: open the site and add it to the home screen) and chooses **I'm a kid**. No password, no link, no email needed.
+- A **barcode** appears on the screen. The parent scans it from their own app – and the phone is connected to the kid.
+- You connect once. From then on the app opens straight on that kid.
 
 ## ☰ Side menu
 
 Tap ☰ to open the menu. Your name and family are at the top, and below them the items, grouped by topic:
 
-- **Family & practice** – **Family & adults** (the kids, their personal links and the adults in the family) and **Practice catalog** (ready practice sets by grade and subject).
+- **Family & practice** – **Family & adults** (the kids, connecting their phones and the adults in the family) and **Practice catalog** (ready practice sets by grade and subject).
 - **Help & support** – **User guide** (this guide) and **Report a problem or an idea** (send a note to the app team).
 - **Settings** – **Language**: switch between Hebrew and English. The questions themselves are not translated.
 - **Account & privacy** – **Privacy policy**, **Terms of use**, **Sign out** and **Delete account**.
 
-## 👧 Adding a kid and sending the link
+## 👧 Adding a kid and connecting the phone
 
 ### Adding a kid
 
 - On the kids screen, go to the **＋ Kid** card.
 - Type a first name, choose a grade and a colour, and tap **Save**.
 
-### Sending the personal link
+### Connecting the kid's phone
 
-- On the kid's card, tap 🔗.
-- Send it on WhatsApp or copy the link.
-- Each kid has their own link, and it saves progress for that kid only.
+1. **On the kid's phone:** download the app from the store and choose **I'm a kid**. A barcode and a code of 8 characters appear on the screen.
+2. **On your phone:** on the kid's card tap ⋯ → **📱 Connect a phone** → **📷 Scan the barcode**, and point the camera at the barcode. No camera? **⌨️ Type the code**.
+3. A question appears: "Connect this phone to …?" – approve, and the kid's phone enters by itself.
+
+- The code changes every 5 minutes and is good for one connection only.
+- You can connect **up to 4 phones** per kid. The **Connect a phone** window lists the connected phones, and each can be **disconnected**.
+- Only the parent who opened the family or a manager can connect and disconnect a phone.
+- Each phone saves progress only for the kid it is connected to.
+- **iPhone:** open the site in Safari, add it to the home screen (Share → "Add to Home Screen"), open it from the icon – and show the parent the barcode there.
 
 ## 📚 Practice from the catalog
 
@@ -152,8 +158,11 @@ In the practice set settings you can turn on **Competition between the kids**. K
 
 ## 🛠️ Common problems
 
-- **"This phone is not connected to a kid yet"** – open the personal link from the kid's card on the kid's phone.
-- **"This link is not active"** – the parent sends the link again from the kid's card.
+- **"An update is needed"** – the old personal links no longer work. Download the app from the store, choose **I'm a kid**, and the parent scans the barcode. The progress is kept.
+- **"This phone was disconnected"** – a parent disconnected the phone. Connect it again: the parent scans the barcode on the screen.
+- **"The code is wrong or has expired"** – the code changes every 5 minutes. Type the code shown on the kid's phone now.
+- **"Already 4 phones connected"** – disconnect one phone in the **Connect a phone** window, then connect the new one.
+- **The camera doesn't open** – allow the app to use the camera, or type the code.
 - **"Can't reach your practice sets"** – check the internet connection and try again.
 - **iPhone with Lockdown Mode** – in Safari: aA → Website Settings → turn off Lockdown Mode for this site.
 - **A build failed** – delete it on the card and try again.

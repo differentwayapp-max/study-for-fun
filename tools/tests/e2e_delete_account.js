@@ -38,7 +38,7 @@ const authUsers = async ids => ((await (await fetch(`${AUTH}/identitytoolkit.goo
   await p.waitForTimeout(3000);
   const kidPhone = await anon(), studPhone = await anon(), month = new Date().toISOString().slice(0, 7);
   const F = `families/${uid}`;
-  await put(`${F}/devices/${kidPhone.uid}`, { kid: 'k1', at: Date.now() });
+  await put(`${F}/devices/${kidPhone.uid}`, { kid: 'k1', at: Date.now(), ua: 'Test phone', by: uid, v: 2 }); await put(`pairWait/${kidPhone.uid}`, { ok: true, fam: uid, kid: 'k1', at: Date.now() });   // (as pairApprove writes them)
   await put(`${F}/invites/inv1`, { role: 'helper', kids: [], exp: Date.now() + 864e5, used: false });
   await put(`${F}/builds/b1`, { status: 'done', at: Date.now(), kidId: 'k1', subject: 'אנגלית', prog: { scan: { s: 'done', d: 'Unit 5 – שמות' } } });
   await put(`${F}/builds/b1/log/0`, { step: 'scan', out: '{}' });
@@ -46,7 +46,7 @@ const authUsers = async ids => ((await (await fetch(`${AUTH}/identitytoolkit.goo
   await put(`${F}/billing/main`, { credits: 2 });
   // the group this adult teaches
   const cid = 'DelGroupAbcdefghij01';
-  await put(`families/${cid}`, { kind: 'class', ownerUid: uid, teacherName: 'שירה כהן', teach: 'class', name: "ג'1", grade: 2, subject: 'אנגלית', inviteToken: 'x', kidTokens: { st1: 'tok' }, createdAt: Date.now() });
+  await put(`families/${cid}`, { kind: 'class', ownerUid: uid, teacherName: 'שירה כהן', teach: 'class', name: "ג'1", grade: 2, subject: 'אנגלית', inviteToken: 'x', createdAt: Date.now() });
   await put(`families/${cid}/fam/info`, { kind: 'class', teacher: 'שירה כהן', name: "ג'1", grade: 2 });
   await put(`families/${cid}/fam/kids`, { list: [{ id: 'st1', name: 'יונתן', grade: 2, color: '#2F6BFF' }] });
   await put(`families/${cid}/kidpub/st1`, { list: [{ id: 'st1', name: 'יונתן', grade: 2 }] });
@@ -54,7 +54,7 @@ const authUsers = async ids => ((await (await fetch(`${AUTH}/identitytoolkit.goo
   await put(`families/${cid}/joinReqs/ReqAbcdefghij0123456`, { status: 'pending', parentName: 'רון', kidName: 'מיה', at: Date.now(), keyHash: 'h' });
   await put(`families/${cid}/notes/st1`, { text: 'צריך עזרה בקריאה', at: Date.now() });
   await put(`families/${cid}/progress/st1`, { history: [] });
-  await put(`families/${cid}/devices/${studPhone.uid}`, { kid: 'st1', at: Date.now() });
+  await put(`families/${cid}/devices/${studPhone.uid}`, { kid: 'st1', at: Date.now(), ua: 'Test phone', by: 'parent', v: 2 }); await put(`pairWait/${studPhone.uid}`, { ok: true, fam: cid, kid: 'st1', at: Date.now() });
   await put(`teachers/${uid}`, { classes: [cid], at: Date.now() });
   await put(`teachers/${uid}/usage/${month}`, { builds: 1 });
   // a private tutor in family Q (joined by its invitation) and a helper in family R (only in the account's list)
@@ -68,7 +68,7 @@ const authUsers = async ids => ((await (await fetch(`${AUTH}/identitytoolkit.goo
   await put(`bugReports/repOther0000000000001`, { by: 'someoneElse', byName: 'אחר', at: 1, kind: 'bug', text: 'y' });
   await put(`catalogSuggestions/sugMine0000000000001`, { by: uid, byName: 'שירה כהן', at: 1, subject: 'אנגלית' });
   await put(`bugLimits/${uid}`, { at: 1 }); await put(`joinLimits/${uid}`, { t: [1] });
-  const gone = [F, `${F}/fam/kids`, `${F}/progress/k1`, `${F}/devices/${kidPhone.uid}`, `${F}/invites/inv1`, `${F}/builds/b1`, `${F}/builds/b1/log/0`, `${F}/usage/${month}`, `${F}/billing/main`,
+  const gone = [F, `${F}/fam/kids`, `${F}/progress/k1`, `${F}/devices/${kidPhone.uid}`, `pairWait/${kidPhone.uid}`, `pairWait/${studPhone.uid}`, `${F}/invites/inv1`, `${F}/builds/b1`, `${F}/builds/b1/log/0`, `${F}/usage/${month}`, `${F}/billing/main`,
     `families/${cid}`, `families/${cid}/fam/kids`, `families/${cid}/kidpub/st1`, `families/${cid}/consents/st1`, `families/${cid}/joinReqs/ReqAbcdefghij0123456`, `families/${cid}/notes/st1`, `families/${cid}/progress/st1`, `families/${cid}/devices/${studPhone.uid}`,
     `teachers/${uid}`, `teachers/${uid}/usage/${month}`, `users/${uid}`, `families/${Q}/members/${uid}`, `families/${R}/members/${uid}`,
     `bugReports/repMine00000000000001`, `catalogSuggestions/sugMine0000000000001`, `bugLimits/${uid}`, `joinLimits/${uid}`];
@@ -92,7 +92,7 @@ const authUsers = async ids => ((await (await fetch(`${AUTH}/identitytoolkit.goo
   ok(await exists(`families/${Q}`) && await exists(`families/${R}`) && await exists(`families/${Q}/invites/invQ`) && await exists('bugReports/repOther0000000000001'), 'the other families and someone else\'s report stay');
   await p.waitForTimeout(1200);
   const ls = await p.evaluate(() => { const o = {}; try { Object.keys(localStorage).filter(k => k.startsWith('sff_')).forEach(k => o[k] = localStorage.getItem(k)); } catch (e) {} return o; });
-  const leak = Object.entries(ls).filter(([k, v]) => /נועה|שירה|יונתן|delp@|en3|"id"/.test(v) || ['sff_data_fam', 'sff_active_fam', 'sff_errlog', 'sff_lock', 'sff_tok'].includes(k));
+  const leak = Object.entries(ls).filter(([k, v]) => /נועה|שירה|יונתן|delp@|en3|"id"/.test(v) || ['sff_data_fam', 'sff_active_fam', 'sff_errlog', 'sff_lock', 'sff_paired', 'sff_fam'].includes(k));
   ok(!leak.length, 'nothing of the account left in this browser (no names, sets, family): ' + JSON.stringify(ls).slice(0, 160));
   const log = await (await fetch(`${DOCS}/serverLog?pageSize=50`, { headers: OWNER })).json();
   const line = (log.documents || []).map(d => d.fields).find(f => f.fn && f.fn.stringValue === 'deleteAccount' && f.kind && f.kind.stringValue === 'info');

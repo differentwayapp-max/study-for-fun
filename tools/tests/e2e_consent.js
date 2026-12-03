@@ -64,18 +64,32 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await T.click('.treq .btn:not(.ghost)'); await T.waitForTimeout(2500);
   const kidsL = (await doc(`families/${cid}/fam/kids`)).list, kid = kidsL[0], C1 = await doc(`families/${cid}/consents/${kid.id}`), F = await doc(`families/${cid}`);
   ok(kidsL.length === 1 && kid.name === 'נועה כ.' && C1.status === 'digital' && C1.letterV === '0.91' && /^data:image/.test(C1.sig) && C1.reqId === rid && C1.approvedBy && C1.parentName === 'רונית כהן', 'a student with a digital consent (letter 0.9, the signature, who approved)');
-  ok(!!(F.kidTokens || {})[kid.id] && !!(await doc(`families/${cid}/kidpub/${kid.id}`)), "the kid's link and the kid's own record were made");
+  ok(!F.kidTokens && !!(await doc(`families/${cid}/kidpub/${kid.id}`)), "the kid's own record was made – and no link or token for the kid");
   const R1 = await doc(`families/${cid}/joinReqs/${rid}`);
   ok(!R1.sig && !R1.parentName && !R1.kidName && !('contact' in R1) && !R1.by && R1.status === 'approved' && R1.kidId === kid.id && R1.keyHash && R1.letterV && R1.doneAt, 'the approved request keeps no names, contact, signature or sender – only its status, the student, the key\'s hash, the letter\'s version, when');
   await T.waitForTimeout(800); await T.screenshot({ path: `${OUT}/c_students_he.png` });
-  await P1.p.reload({ waitUntil: 'load' }); await P1.p.waitForSelector('#jKidLink', { timeout: 20000 });
-  const kidLink = await P1.p.inputValue('#jKidLink');
-  ok(kidLink.includes(`?f=${cid}&t=${F.kidTokens[kid.id]}&k=${kid.id}`) && /נועה כ\./.test(await P1.p.textContent('#jBody')), 'the parent sees "approved", the kid\'s name (from the student) and the kid\'s link');
+  await P1.p.reload({ waitUntil: 'load' }); await P1.p.waitForSelector('#jScan', { timeout: 20000 });
+  ok(/נועה כ\./.test(await P1.p.textContent('#jBody')) && !(await P1.p.$('#jKidLink')) && await P1.p.evaluate(() => !/[?&]t=|[?&]f=/.test(document.getElementById('jBody').innerHTML.replace(/req=[^"&]*/g, '')) && /0/.test(document.querySelector('#jPhones b').textContent)),
+    'the parent sees "approved", the kid\'s name (from the student) and "connect the phone" (scan / type) – no link for the kid');
   await P1.p.screenshot({ path: `${OUT}/c_status_ok_he.png` });
 
   console.log('4. the kid joins and plays');
   await T.evaluate(async id => { applyImport(await loadShare('en4'), kidById(id)); }, kid.id); await T.waitForTimeout(2500);
-  const kc = await ctx(), K = await page(kc, kidLink, 'kid'); await K.waitForTimeout(7000);
+  // the kid's phone: the app → "אני ילד/ה" → a barcode; the parent scans it from the status page → "connect to נועה?" → yes
+  const kc = await ctx(), K = await page(kc, APP, 'kid'); await K.waitForSelector('#fbKid', { timeout: 25000 }); await K.click('#fbKid');
+  await K.waitForFunction(() => window.__sffPair && window.__sffPair.code, null, { timeout: 25000 });
+  const kcode = await K.evaluate(() => window.__sffPair.code), kuid = await K.evaluate(() => window.__sffPair.uid);
+  // a stranger with the code but without the request's key connects nothing; nor does another group's parent
+  await P1.p.evaluate(c => { window.SFF_TEST_SCAN = pairUrl(c); }, kcode); await P1.p.click('#jScan');
+  await P1.p.waitForFunction(() => !document.getElementById('sureDlg').classList.contains('hidden'), null, { timeout: 15000 });
+  ok(/לחבר את הטלפון הזה לנועה כ\./.test(await P1.p.textContent('#sureT')) && /ביקש להתחבר/.test(await P1.p.textContent('#sureP')), 'the parent scans the barcode from the status page: "' + (await P1.p.textContent('#sureT')) + '"');
+  ok(!(await doc(`families/${cid}/devices/${kuid}`)), 'nothing is connected before the "yes"');
+  await P1.p.click('#sureYes');
+  await K.waitForFunction(() => !window.__sffPairing && typeof kids !== 'undefined' && kids.length === 1 && sets.some(s => !s.demo), null, { timeout: 30000 }).catch(() => {}); await K.waitForTimeout(2500);
+  { const dv = await doc(`families/${cid}/devices/${kuid}`); ok(dv && dv.v === 2 && dv.kid === kid.id && dv.by === 'parent', 'the server connected the phone to the student (by the parent)'); }
+  await P1.p.waitForFunction(() => /1/.test((document.querySelector('#jPhones b') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
+  ok(await P1.p.evaluate(() => document.querySelectorAll('#jPhones .pphone').length === 1), 'the status page lists the connected phone');
+  await P1.p.screenshot({ path: `${OUT}/c_status_phone_he.png` });
   const ks = await K.evaluate(() => ({ kids: kids.map(k => k.name).join(), sets: sets.filter(s => !s.demo).length, err: document.getElementById('cloudErr') && !document.getElementById('cloudErr').classList.contains('hidden') }));
   ok(ks.kids === 'נועה כ.' && ks.sets === 1 && !ks.err, 'the kid\'s phone: only Noa, her practice set, no error ' + JSON.stringify(ks));
   await K.evaluate(() => { const s = sets.find(x => !x.demo); startGame(s, null, 'choice', 0); G.qs.forEach(q => G.res.push({ q, ok: true })); endGame(); }); await K.waitForTimeout(3000);
@@ -94,7 +108,7 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await T.fill('#sureIn', 'הילד לא בכיתה שלי'); await T.click('#sureYes'); await T.waitForTimeout(2500);
   await P3.p.reload({ waitUntil: 'load' }); await P3.p.waitForTimeout(3000);
   const t3 = await P3.p.textContent('#jBody');
-  ok(/המורה לא אישר\/ה/.test(t3) && /הילד לא בכיתה שלי/.test(t3) && !(await P3.p.$('#jKidLink')), 'rejected: the parent sees the reason, no link');
+  ok(/המורה לא אישר\/ה/.test(t3) && /הילד לא בכיתה שלי/.test(t3) && !(await P3.p.$('#jScan')), 'rejected: the parent sees the reason, nothing to connect');
   { const R3 = await doc(`families/${cid}/joinReqs/${rid3}`); ok(!R3.sig && !R3.parentName && !R3.kidName && !('contact' in R3) && !R3.by && R3.reason, "a rejected request keeps only its status and reason: no names, contact, signature"); }
   await P3.p.screenshot({ path: `${OUT}/c_status_no_he.png` });
 
@@ -135,11 +149,11 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await T.waitForTimeout(800); await T.screenshot({ path: `${OUT}/c_students2_he.png`, fullPage: true });
 
   console.log('8. withdrawing');
-  await P1.p.reload({ waitUntil: 'load' }); await P1.p.waitForSelector('#jKidLink', { timeout: 20000 });
+  await P1.p.reload({ waitUntil: 'load' }); await P1.p.waitForSelector('#jScan', { timeout: 20000 });
   P1.p.once('dialog', d => d.accept()); await P1.p.click('#jBody .linkbtn.danger'); await P1.p.waitForTimeout(400);
   await P1.p.click('#sureYes').catch(() => {}); await P1.p.waitForTimeout(3000);
-  ok((await doc(`families/${cid}/consents/${kid.id}`)).status === 'revoked' && !(await doc(`families/${cid}/progress/${kid.id}`)) && !((await doc(`families/${cid}`)).kidTokens || {})[kid.id]
-    && !(await list(`families/${cid}/devices`)).some(d => d.kid === kid.id), "the parent withdraws: consent revoked; the kid's progress, link and phone are gone");
+  ok((await doc(`families/${cid}/consents/${kid.id}`)).status === 'revoked' && !(await doc(`families/${cid}/progress/${kid.id}`))
+    && !(await list(`families/${cid}/devices`)).some(d => d.kid === kid.id), "the parent withdraws: consent revoked; the kid's progress and phone are gone");
   ok(/ההסכמה בוטלה/.test(await P1.p.textContent('#jBody')), 'the status page says so');
   await K.reload({ waitUntil: 'load' }); await K.waitForTimeout(7000);
   ok(await K.evaluate(() => !sets.filter(s => !s.demo).length), "the kid's phone no longer reaches the group");
@@ -187,7 +201,7 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
     ok(!heb.length && !wide, `${tag}: the join page – translated, fits the screen ${JSON.stringify(heb.slice(0, 3))}`);
     await p.click('#jSend'); await p.waitForSelector('#jBody .jstat', { timeout: 20000 }).catch(async e => { console.log('DEBUG', tag, await p.evaluate(() => { const c = document.getElementById('jSig'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; const r = c.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 60, r.top + 30); return [(document.getElementById('jErr') || {}).textContent, n, Math.round(r.top), Math.round(r.width), innerHeight, top && (top.id || top.className || top.tagName)]; })); throw e; }); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/c_status_wait_${tag}.png` });
     if (w === 360) { const id = p.url().split('?req=')[1].split('.')[1]; await T.evaluate(id => tApprove(id), id); await T.waitForTimeout(2500);
-      await p.reload({ waitUntil: 'load' }); await p.waitForSelector('#jKidLink', { timeout: 20000 }); await p.screenshot({ path: `${OUT}/c_status_ok_${tag}.png` });
+      await p.reload({ waitUntil: 'load' }); await p.waitForSelector('#jScan', { timeout: 20000 }); await p.screenshot({ path: `${OUT}/c_status_ok_${tag}.png` });
       if (lang === 'en') { const heb = await p.evaluate(() => [...document.querySelectorAll('#jBody h2, #jBody p, #jBody .btn, #jBody b')].map(e => e.textContent).filter(t => /[\u0590-\u05FF]{2,}/.test(t) && !/נועה|Noa/.test(t)));
         ok(!heb.length, 'English: the status page is translated ' + JSON.stringify(heb.slice(0, 3))); } }
     const sp = await page(c, reqUrl, 'shot2'); await sp.waitForTimeout(3500); await sp.screenshot({ path: `${OUT}/c_status_off_${tag}.png` });

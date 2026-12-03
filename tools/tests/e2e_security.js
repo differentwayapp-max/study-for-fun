@@ -46,34 +46,38 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   await p.evaluate(() => { kids.push({ id: 'k1', name: 'Noa', grade: 3, color: '#FF5C8A' }, { id: 'k2', name: 'Ben', grade: 5, color: '#2F6BFF' }); saveKids(); });
   await p.waitForTimeout(2500);
   const fam = await p.evaluate(() => window.__sffFamily.famId);
-  const link1 = new URL(await p.evaluate(() => window.__sffFamily.kidLink('k1')));
-  const link2 = new URL(await p.evaluate(() => window.__sffFamily.kidLink('k2')));
-  const famTok = new URL(await p.evaluate(() => window.SFF_APP_URL)).searchParams.get('t');
-  const t1 = link1.searchParams.get('t'), t2 = link2.searchParams.get('t');
+  // a phone is connected by the server only (pairApprove – the whole flow: e2e_pair.js); here: what the server writes, and the rules
+  const DEV = kid => ({ kid, at: Date.now(), ua: 'Test phone', by: fam, v: 2 });
 
-  console.log('4. kid links are per kid');
-  ok(link1.searchParams.get('k') === 'k1' && link1.hash === '#kid-k1' && t1 && t2 && t1 !== t2, 'each kid has an own link token');
-  ok(t1 === new URL(await p.evaluate(() => window.__sffFamily.kidLink('k1'))).searchParams.get('t'), 'the same kid gets the same link again');
-  const old = await user(null);
-  ok(await write(old, `families/${fam}/devices/${old.uid}`, { token: famTok, at: Date.now() }, '?currentDocument.exists=false') === 403, 'the old family-wide token no longer joins a new phone');
+  console.log('4. a kid phone: connected by the server only, to one kid');
+  ok(await p.evaluate(() => !window.__sffFamily.kidLink && !window.SFF_APP_URL) && !((await (await fetch(`${DOCS}/families/${fam}`, { headers: { Authorization: 'Bearer owner' } })).json()).fields || {}).kidTokens, 'no kid link and no token anywhere: not in the app, not in the family document');
   const fake = await user(null);
-  ok(await write(fake, `families/${fam}/devices/${fake.uid}`, { token: t1, kid: 'k2', at: Date.now() }, '?currentDocument.exists=false') === 403, "Noa's token cannot join as Ben");
-  const d = await user(null);
-  ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t1, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 200, "Noa's phone joins with Noa's link");
+  ok(await write(fake, `families/${fam}/devices/${fake.uid}`, DEV('k1'), '?currentDocument.exists=false') === 403 && await write(fake, `families/${fam}/devices/${fake.uid}`, { kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 403
+    && await write(fake, `families/${fam}/devices/${fake.uid}`, { token: 'guess', kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 403, 'a phone cannot connect itself (whatever it writes in its device document)');
+  ok(await write(fake, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'x' } }) === 403 && await fetch(`${DOCS}/families/${fam}/fam/kids`, { headers: fake.H }).then(r => r.status) === 403, '…and reads / writes nothing of the family');
+  const old = await user(null); await admin(`families/${fam}/devices/${old.uid}`, { kid: 'k1', at: Date.now() - 864e5 });           // a phone that joined with a link, before the switch
+  ok(await write(old, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403 && await fetch(`${DOCS}/families/${fam}/progress/k1`, { headers: old.H }).then(r => r.status) === 403
+    && await fetch(`${DOCS}/families/${fam}/fam/kids`, { headers: old.H }).then(r => r.status) === 403, 'a phone connected the old way (no v: 2) reads and writes nothing');
+  ok(await write(old, `families/${fam}/devices/${old.uid}`, { kid: 'k1', at: Date.now(), v: 2 }) === 403, '…and cannot upgrade itself');
+  const d = await user(null); await admin(`families/${fam}/devices/${d.uid}`, DEV('k1'));
+  ok(await fetch(`${DOCS}/families/${fam}/progress/k1`, { headers: d.H }).then(r => r.status) !== 403, "Noa's phone, connected by the server, reads");
   ok(await write(d, `families/${fam}/progress/k2`, { history: [], profile: { nick: 'x' } }) === 403, "Noa's phone cannot overwrite Ben's progress");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [{ at: 1, setId: 's', n: 1, right: 1 }], profile: { nick: 'Noa' } }) === 200, "Noa's phone saves Noa's progress");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, mem: { r: 0, s: { s: { abc: '2.20000' } } } }) === 200, "…with its per-question memory (mem)");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, other: 1 }) === 403, "…but no other field");
-  ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t2, kid: 'k2', at: Date.now() }) === 200, "the phone can be moved to Ben with Ben's link");
-  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403, '…and then no longer writes Noa');
+  ok(await write(d, `families/${fam}/devices/${d.uid}`, DEV('k2')) === 403 && await fetch(`${DOCS}/families/${fam}/devices/${d.uid}`, { method: 'DELETE', headers: d.H }).then(r => r.status) === 403, 'the phone cannot move itself to Ben, nor delete its device document');
+  await admin(`families/${fam}/devices/${d.uid}`, DEV('k2'));
+  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403 && await write(d, `families/${fam}/progress/k2`, { history: [], profile: { nick: 'Ben' } }) === 200, 'moved to Ben by the server: it no longer writes Noa');
+  ok(await fetch(`${DOCS}/pairCodes/x`, { headers: d.H }).then(r => r.status) === 403 && await fetch(`${DOCS}/pairWait/${fake.uid}`, { headers: d.H }).then(r => r.status) === 403 && await write(d, `pairWait/${d.uid}`, { ok: true, fam, kid: 'k1' }) === 403
+    && await fetch(`${DOCS}/pairLimits/p_${d.uid}`, { headers: d.H }).then(r => r.status) === 403, 'the pairing documents: no codes, no one else\'s wait document, nothing written by a phone');
 
   console.log('1. a kid phone cannot inject script through its name or picture');
   const k = await user(null);
-  await write(k, `families/${fam}/devices/${k.uid}`, { token: t1, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false');
+  await admin(`families/${fam}/devices/${k.uid}`, DEV('k1'));
   const evil = '<img src=x onerror="window.__PWNED=1">';
   const w = await write(k, `families/${fam}/progress/k1`, { history: [{ at: 2, setId: 's', kid: evil, subject: evil, n: 1, right: evil, mode: evil, qr: [evil], topics: { [evil]: { r: evil, n: 1 } } }],
     profile: { nick: evil, avatar: { type: 'emoji', value: evil } } });
-  ok(w === 200, 'malicious profile and game written (as an attacker with the link could)');
+  ok(w === 200, 'malicious profile and game written (as an attacker with a connected phone could)');
   await write(k, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa', avatar: { type: 'mascot', value: '"/><img src=x onerror="window.__PWNED=2">' } } });
   await p.waitForTimeout(3000); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(6000);
   await p.evaluate(() => { try { openKidLink('k1'); go('stats'); } catch (e) {} }); await p.waitForTimeout(1500);
@@ -97,7 +101,7 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     upd(`families/${fam}/invites/INV1`, { used: true, usedBy: a2.uid }, ['used', 'usedBy'])]) === 403, 'a second adult with the same invitation is refused');
   ok(await write(a3, `families/${fam}/members/${a3.uid}`, { role: 'tutor', name: 'T3', kids: ['k1'], invite: 'INV1', at: Date.now() }) === 403, '…also without the batch');
 
-  console.log('9. a tutor: only the kids of the invitation, never a link secret');
+  console.log('9. a tutor: only the kids of the invitation, never the family document or the phones');
   // a1 = the tutor of Noa (k1). The parent's data: a set for each kid, a tutor view for a1's invitation and one for another
   await admin(`families/${fam}/sets/sN`, { set: { id: 'sN', kidId: 'k1', name: 'Noa', subject: 'math', questions: [] } });
   await admin(`families/${fam}/sets/sB`, { set: { id: 'sB', kidId: 'k2', name: 'Ben', subject: 'math', questions: [] } });
@@ -108,9 +112,9 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   const query = (u, col, field, value) => fetch(`${DOCS}/families/${fam}:runQuery`, { method: 'POST', headers: u.H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }],
     ...(field ? { where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } } } : {}) } }) }).then(async r => r.ok ? ((await r.json())[0] || {}).document ? 'docs' : 'none' : r.status);
   const T = a1;
-  ok(await rd(T, `families/${fam}`) === 403, 'cannot read the family document (kidTokens, inviteToken)');
+  ok(await rd(T, `families/${fam}`) === 403, 'cannot read the family document');
   ok(await rd(T, `families/${fam}/fam/kids`) === 403, 'cannot read the kids list (fam/kids)');
-  ok(await rd(T, `families/${fam}/devices`) === 403 && await rd(T, `families/${fam}/devices/${d.uid}`) === 403, 'cannot read devices (their link tokens)');
+  ok(await rd(T, `families/${fam}/devices`) === 403 && await rd(T, `families/${fam}/devices/${d.uid}`) === 403, 'cannot read the kids\' phones (devices)');
   ok(await rd(T, `families/${fam}/invites`) === 403, 'cannot list invitations');
   ok(await rd(T, `families/${fam}/members`) === 403, 'cannot list the other adults');
   ok(await rd(T, `families/${fam}/members/${T.uid}`) === 200, '…reads its own membership');
@@ -132,8 +136,8 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   ok(await rd(T, `families/${fam}/tutorView/INV1`) === 200, 'reads its own tutor view');
   ok(await rd(T, `families/${fam}/tutorView/OTHER`) === 403, "cannot read another tutor's view");
   ok(await write(T, `families/${fam}/tutorView/INV1`, { famName: 'F', kids: [{ id: 'k2', name: 'Ben' }] }) === 403, 'cannot widen its own view');
-  ok(await write(T, `families/${fam}/devices/${T.uid}`, { token: 'guess', kid: 'k1', at: Date.now() }) === 403, 'cannot join as a kid device');
-  ok(await write(T, `families/${fam}`, { kidTokens: { k1: 'mine' } }, '?updateMask.fieldPaths=kidTokens.k1') === 403, 'cannot set a kid link');
+  ok(await write(T, `families/${fam}/devices/${T.uid}`, DEV('k1')) === 403, 'cannot join as a kid device');
+  ok(await write(T, `families/${fam}/devices/${d.uid}`, DEV('k1')) === 403 && await del(T, `families/${fam}/devices/${d.uid}`) === 403, 'cannot connect, move or disconnect a kid\'s phone');
   { const st = await user('stranger@t.local');
     ok(await rd(st, `families/${fam}/invites`) === 403, 'a stranger who knows the family id (it is in every kid link) cannot list invitations'); }
   // helpers and admins: as before
@@ -149,19 +153,13 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   await commit(ad, [upd(`families/${fam}/members/${ad.uid}`, { role: 'admin', name: 'A', kids: [], invite: 'INVA', at: Date.now() }), upd(`families/${fam}/invites/INVA`, { used: true, usedBy: ad.uid }, ['used', 'usedBy'])]);
   ok(await rd(ad, `families/${fam}`) === 200 && await rd(ad, `families/${fam}/invites`) === 200 && await rd(ad, `families/${fam}/tutorView/INV1`) === 200, 'an admin: everything, as before');
 
-  console.log('10. a new kid link: the old one stops working');
-  const kn = await user(null);
-  ok(await write(kn, `families/${fam}/devices/${kn.uid}`, { token: t1, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 200, "a phone joins with Noa's link");
-  ok(await rd(kn, `families/${fam}/progress/k1`) === 200, '…and reads');
-  const nl = await p.evaluate(async () => window.__sffFamily.newKidLink('k1'));
-  const t1n = new URL(nl.url).searchParams.get('t');
-  ok(t1n && t1n !== t1 && nl.devices >= 1, `a new link (${nl.devices} phone(s) disconnected)`);
-  ok(await rd(kn, `families/${fam}/progress/k1`) === 403 && await rd(kn, `families/${fam}/sets/sN`) === 403, 'the old phone lost its access');
-  ok(await write(kn, `families/${fam}/devices/${kn.uid}`, { token: t1, kid: 'k1', at: Date.now() }) === 403, 'the old link no longer joins');
-  const kn2 = await user(null);
-  ok(await write(kn2, `families/${fam}/devices/${kn2.uid}`, { token: t1n, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 200
-    && await rd(kn2, `families/${fam}/progress/k1`) === 200, 'the new link works');
-
+  console.log('10. a disconnected phone loses its access at once');
+  const kn = await user(null); await admin(`families/${fam}/devices/${kn.uid}`, DEV('k1'));
+  ok(await rd(kn, `families/${fam}/progress/k1`) === 200 && await rd(kn, `families/${fam}/sets/sN`) === 200, 'a connected phone reads its kid');
+  ok(await del(h, `families/${fam}/devices/${kn.uid}`) === 403, 'a helper cannot disconnect a phone');
+  ok(await del(ad, `families/${fam}/devices/${kn.uid}`) === 200, 'a manager disconnects it');
+  ok(await rd(kn, `families/${fam}/progress/k1`) === 403 && await rd(kn, `families/${fam}/sets/sN`) === 403 && await write(kn, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403, 'the phone lost its access');
+  ok(await write(kn, `families/${fam}/devices/${kn.uid}`, DEV('k1')) === 403, '…and cannot connect itself back');
 
   console.log('11. teachers\' groups');
   {
@@ -190,7 +188,7 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     ok(await rd2(tA, `families/${B}`) === 403 && await rd2(tA, `families/${B}/fam/kids`) === 403 && await write(tA, `families/${B}/fam/kids`, { list: [] }) === 403, "teacher A cannot read or write teacher B's group");
     ok(await rd2(par, `families/${A}`) === 403 && await rd2(par, `families/${A}/fam/kids`) === 403, 'a parent cannot read a group');
     ok(await write(tA, `families/${A}/invites/I1`, { role: 'admin', name: '', kids: [], by: tA.uid, exp: Date.now() + 864e5, used: false }) === 403, 'no other adults in a group (no invitations)');
-    ok(await write(anon, `families/${A}/devices/${anon.uid}`, { token: 'x', kid: 'k1', at: Date.now() }) === 403, 'no kid devices in a group yet (parents\' consent first)');
+    ok(await write(anon, `families/${A}/devices/${anon.uid}`, { kid: 'k1', at: Date.now(), v: 2 }) === 403, 'no kid devices in a group written by a phone');
     ok(await rd2(tA, `teachers/${tA.uid}`) === 200 && await rd2(tB, `teachers/${tA.uid}`) === 403 && await write(tA, `teachers/${tA.uid}`, { classes: [] }) === 403, "the server's group count: read by its teacher, written by no one");
     let last; for (let i = 0; i < 10; i++) last = await call(tA, 'createClass', { teach: 'class', name: 'g' + i, grade: 1 });
     ok(String(last) === 'ERR:class_limit', 'at most 10 groups a teacher: ' + JSON.stringify(last));
@@ -203,7 +201,7 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     const rd3 = (u, path) => fetch(`${DOCS}/${path}`, { headers: u.H }).then(r => r.status);
     const ok3 = st => st !== 403;
     const tc = await user('teacher12@t.local'), C = 'GrpTestAbcdefghij123';
-    await admin(`families/${C}`, { kind: 'class', ownerUid: tc.uid, name: 'G', grade: 3, kidTokens: { kA: 'TOKA', kP: 'TOKP', kB: 'TOKB' }, createdAt: Date.now() });
+    await admin(`families/${C}`, { kind: 'class', ownerUid: tc.uid, name: 'G', grade: 3, createdAt: Date.now() });
     await admin(`families/${C}/fam/info`, { kind: 'class', name: 'G', teacher: 'T' });
     await admin(`families/${C}/fam/kids`, { list: [{ id: 'kA', name: 'A' }, { id: 'kB', name: 'B' }, { id: 'kP', name: 'P' }] });
     await admin(`families/${C}/consents/kA`, { status: 'digital', letterV: '0.9' });
@@ -214,8 +212,10 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     await admin(`families/${C}/sets/sA`, { set: { id: 'sA', kidId: 'kA', questions: [] } }); await admin(`families/${C}/sets/sB`, { set: { id: 'sB', kidId: 'kB', questions: [] } });
     await admin(`families/${C}/joinReqs/R1abcdefghij12345678`, { parentName: 'X', kidName: 'Y', status: 'pending', keyHash: 'h' });
     const dP = await user(null), dA = await user(null), dX = await user(null);
-    ok(await write(dP, `families/${C}/devices/${dP.uid}`, { token: 'TOKP', kid: 'kP', at: Date.now() }, '?currentDocument.exists=false') === 403, 'a phone cannot join a group for a student with no consent (even with a link token)');
-    ok(await write(dA, `families/${C}/devices/${dA.uid}`, { token: 'TOKA', kid: 'kA', at: Date.now() }, '?currentDocument.exists=false') === 200, '…with a consent it joins');
+    ok(await write(dP, `families/${C}/devices/${dP.uid}`, DEV('kP'), '?currentDocument.exists=false') === 403 && await write(dA, `families/${C}/devices/${dA.uid}`, DEV('kA'), '?currentDocument.exists=false') === 403, 'a phone cannot join a group by itself – with or without a consent');
+    ok(String(await call(dA, 'pairApprove', { classId: C, reqId: 'R1abcdefghij12345678', statusKey: 'wrong', code: 'ABCDEFGH' })) === 'not_found' && String(await call(tc, 'pairApprove', { famId: C, kid: 'kA', code: 'ABCDEFGH' })) === 'not_allowed',
+      'only the approved parent (the request\'s key) connects a student\'s phone – not a wrong key, not the teacher as a family');
+    await admin(`families/${C}/devices/${dA.uid}`, DEV('kA'));                         // what pairApprove writes for a student with a consent
     ok(await rd3(dA, `families/${C}/fam/kids`) === 403, "a student's phone cannot read the students list (fam/kids)");
     ok(ok3(await rd3(dA, `families/${C}/fam/info`)) && ok3(await rd3(dA, `families/${C}/kidpub/kA`)) && await rd3(dA, `families/${C}/kidpub/kB`) === 403, '…reads the group name and its own student only');
     ok(await rd3(dA, `families/${C}/progress/kB`) === 403 && ok3(await rd3(dA, `families/${C}/progress/kA`)), "…its own progress, not a classmate's");

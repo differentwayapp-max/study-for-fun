@@ -8,6 +8,7 @@
 // 5. "תרגול מהטעויות" from the student's card is made of the student's real mistakes, as a personal assignment;
 // 6. a student's phone cannot write sets. Screenshots (OUT): the 3 steps, the student's home, the teacher's home – he/en, 360/320.
 const { chromium } = require('playwright');
+const { openKid } = require('./_pair.js');
 const APP = 'http://localhost:8765/', OUT = process.env.OUT || require('os').tmpdir();
 const FS = 'http://127.0.0.1:8080', AUTH = 'http://127.0.0.1:9099', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`;
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
@@ -34,8 +35,6 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
   console.log('1. a group with 4 approved students');
   const T0 = await teacher({ first: true }), T = T0.p;
   const cid = await T.evaluate(() => window.__sffFamily.famId);
-  const tokens = Object.fromEntries(KIDS.map(([id]) => [id, 'TOK' + id + 'x'.repeat(20)]));
-  await put(`families/${cid}`, { kidTokens: tokens }, ['kidTokens']);
   await put(`families/${cid}/fam/kids`, { list: KIDS.map(([id, name]) => ({ id, name, grade: 2, color: '#2F6BFF' })) });
   for (const [id, name] of KIDS) { await put(`families/${cid}/consents/${id}`, { status: 'digital', letterV: '0.9', at: Date.now(), parentName: 'הורה של ' + name });
     await put(`families/${cid}/kidpub/${id}`, { list: [{ id, name, grade: 2 }] }); }
@@ -73,8 +72,7 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
   ok(rev && rev.questions.every(q => q.core) && rev.questions.length > 0 && rev.ass.start > all.due && rev.to === 'all' && rev.questions.length < 44, `"core facts again in two weeks": ${rev && rev.questions.length} core questions, from ${rev && rev.ass.start}`);
 
   console.log("3. the students' phones");
-  const kidLink = id => `${APP}?f=${cid}&t=${tokens[id]}&k=${id}`;
-  const kidPage = async (id, o = {}) => { const c = await ctx(o), p = await c.newPage(); p.on('pageerror', e => errs.push(id + ': ' + e.message)); await p.goto(kidLink(id), { waitUntil: 'load' });
+  const kidPage = async (id, o = {}) => { const c = await ctx(o), p = await c.newPage(); p.on('pageerror', e => errs.push(id + ': ' + e.message)); await openKid(p, APP, cid, id, 40000);   // a student's phone, connected by the parent (tools/tests/_pair.js)
     await p.waitForFunction(() => typeof sets !== 'undefined' && sets.filter(s => !s.demo).length > 0, null, { timeout: 25000 }).catch(() => {}); await p.waitForTimeout(2500); return { c, p }; };
   const seen = async p => p.evaluate(() => ({ sets: sets.filter(s => !s.demo).map(s => s.id).sort(), mine: kidSets(kids[0]).map(s => s.id).sort(), bar: document.getElementById('asgBar').innerText.replace(/\s+/g, ' ') }));
   const K1 = await kidPage('k1'), K2 = await kidPage('k2'), K3 = await kidPage('k3');
@@ -86,7 +84,8 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
   ok(/מהמורה/.test(s1.bar) && /דנה לוי/.test(s1.bar) && /עד יום|עד /.test(s1.bar) && /0\/\d+/.test(s1.bar), 'the home screen: "📚 מהמורה דנה לוי – עד …" with progress – ' + s1.bar.slice(0, 80));
   await K2.p.screenshot({ path: `${OUT}/a_kid_he.png` });
   // the rules, asked directly: a student's phone reads only what is for it, and writes no set
-  const dev = await anon(); ok(await put(`families/${cid}/devices/${dev.uid}`, { token: tokens.k1, kid: 'k1', at: Date.now() }, null, dev.H, '?currentDocument.exists=false') === 200, '(a phone joins as נועה)');
+  const dev = await anon(); ok(await put(`families/${cid}/devices/${dev.uid}`, { kid: 'k1', at: Date.now(), v: 2 }, null, dev.H, '?currentDocument.exists=false') === 403, 'a phone cannot connect itself to a student');
+  await put(`families/${cid}/devices/${dev.uid}`, { kid: 'k1', at: Date.now(), ua: 'Test phone', by: 'parent', v: 2 });   // (the server connects it as נועה's)
   ok(typeof (await get(`families/${cid}/sets/${all.id}`, dev.H)) === 'object' && await get(`families/${cid}/sets/${pick.id}`, dev.H) === 403 && await get(`families/${cid}/sets/${one.id}`, dev.H) === 403,
     'rules: נועה\'s phone reads the assignment to all – not יונתן\'s or מאיה\'s, even asked directly');
   ok(await put(`families/${cid}/sets/x1`, { set: { id: 'x1', to: 'all', questions: [] } }, null, dev.H) === 403 && await put(`families/${cid}/sets/${all.id}`, { set: { id: all.id, to: 'all' } }, null, dev.H) === 403, '…and cannot write a set');

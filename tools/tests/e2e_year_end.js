@@ -9,8 +9,9 @@
 //    moves on to the next school year; running it again changes nothing;
 // 2. "🗑 מחיקת הקבוצה" in the group's settings (the teachers' app): a report to print first, then "for good?" – nothing of the
 //    group is left, the student's phone's sign-in account is deleted, the teacher is in another group;
-// 3. the student's phone, opened again: "the link is not active", and nothing of the group is left on it.
+// 3. the student's phone, opened again: "the phone was disconnected" + the barcode, and nothing of the group is left on it.
 const { chromium } = require('playwright');
+const { openKid } = require('./_pair.js');
 const APP = 'http://localhost:8765/', PROJ = 'study-for-fun-7b03c', OUT = process.env.OUT || require('os').tmpdir();
 const FS = 'http://127.0.0.1:8080', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`, AUTH = 'http://127.0.0.1:9099', FN = `http://127.0.0.1:5001/${PROJ}/europe-west1`;
 const EMU = { fs: FS, auth: AUTH };
@@ -64,15 +65,13 @@ const clean = async now => (await (await fetch(`${FN}/testClean`, { method: 'POS
   const g1 = await T.evaluate(() => window.__sffFamily.famId), uid = await T.evaluate(() => window.SFF_UID);
   const g2 = await T.evaluate(() => window.__sffNewClass({ teach: 'class', name: "ג'2 – חדשה", grade: 2, subject: 'אנגלית' }));
   const g3 = await T.evaluate(() => window.__sffNewClass({ teach: 'class', name: "ג'3 – למחיקה", grade: 2, subject: 'אנגלית' }));
-  // a student in a group: the list, the student's own record, the consent, the link; its phone opens the link
-  const student = async (cid, id, name) => { const tok = 'tok' + id;
+  // a student in a group: the list, the student's own record, the consent; its phone is connected by the parent
+  const student = async (cid, id, name) => {
     await put(`families/${cid}/fam/kids`, { list: [{ id, name, grade: 2, color: '#2F6BFF' }] });
     await put(`families/${cid}/kidpub/${id}`, { list: [{ id, name, grade: 2 }] });
     await put(`families/${cid}/consents/${id}`, { status: 'digital', parentName: 'הורה של ' + name, letterV: '0.91', at: Date.now() });
-    await put(`families/${cid}`, { kidTokens: { [id]: tok } }, ['kidTokens']);
     const kc = await ctx(), K = await kc.newPage(); K.on('pageerror', e => errs.push('kid: ' + e.message));
-    await K.goto(`${APP}?f=${cid}&t=${tok}&k=${id}#kid-${id}`, { waitUntil: 'load' }); await K.waitForFunction(n => typeof kids !== 'undefined' && kids.some(k => k.name === n), name, { timeout: 30000 }).catch(() => {});
-    const phone = (await (await fetch(`${DOCS}/families/${cid}/devices?pageSize=10`, { headers: OWNER })).json()).documents?.map(d => d.name.split('/').pop())[0];
+    const phone = await openKid(K, APP, cid, id, 40000); await K.waitForFunction(n => typeof kids !== 'undefined' && kids.some(k => k.name === n), name, { timeout: 30000 }).catch(() => {});
     return { K, phone }; };
 
   console.log('1. the end of the school year');
@@ -100,7 +99,7 @@ const clean = async now => (await (await fetch(`${FN}/testClean`, { method: 'POS
   r = await clean(Date.parse('2026-09-02T06:00:00Z'));
   const left = []; for (const p of [`families/${g1}/kidpub/st1`, `families/${g1}/consents/st1`, `families/${g1}/progress/st1`, `families/${g1}/devices/${s1.phone}`, `families/${g1}/notes/st1`, `families/${g1}/sched/st1`, `families/${g1}/joinReqs/ReqYearAbcdefghij012`, `families/${g1}/sets/sOld`]) if (await exists(p)) left.push(p.split('/').slice(2).join('/'));
   const G1b = await get(`families/${g1}`), A1 = (await get(`families/${g1}/sets/a1`)).set;
-  ok(r.schoolYear === 1 && !left.length && (await get(`families/${g1}/fam/kids`)).list.length === 0 && Object.keys(G1b.kidTokens || {}).length === 0, '2 September: the students and all about them are deleted ' + (left.length ? 'LEFT: ' + left.join(', ') : ''));
+  ok(r.schoolYear === 1 && !left.length && (await get(`families/${g1}/fam/kids`)).list.length === 0, '2 September: the students and all about them are deleted ' + (left.length ? 'LEFT: ' + left.join(', ') : ''));
   ok(!(await authUsers([s1.phone])).length, "…and the student's phone's sign-in account");
   ok(G1b.kind === 'class' && G1b.yearWiped === 2026 && G1b.yearEnds === 2027 && !G1b.yearEnd && A1 && A1.to.length === 0 && Object.keys(A1.toMap || {}).length === 0, 'the group and its assignment stay, with nobody in it – the group is now of 2026–2027');
   ok(!(await get(`families/${g2}`)).yearWiped && (await clean(Date.parse('2026-09-03T06:00:00Z'))).schoolYear === 0, 'the group opened in July (next year) is untouched; running it again changes nothing');
@@ -126,8 +125,8 @@ const clean = async now => (await (await fetch(`${FN}/testClean`, { method: 'POS
   console.log("3. the student's phone, opened again");
   await s3.K.reload({ waitUntil: 'load' }); await s3.K.waitForTimeout(8000);
   const kp = await s3.K.evaluate(() => { const e = document.getElementById('cloudErr'); const o = {}; Object.keys(localStorage).filter(k => k.startsWith('sff_')).forEach(k => o[k] = localStorage.getItem(k));
-    return { msg: e && !e.classList.contains('hidden') ? e.innerText : (document.getElementById('fbLogin') ? 'login' : ''), ls: o }; });
-  ok(/לא פעיל|login/.test(kp.msg) && !/מאיה|"st3"|tokst3/.test(JSON.stringify(kp.ls)), 'the link is not active, and nothing of the group is left on the phone: ' + Object.keys(kp.ls).join(', '));
+    return { cut: (document.getElementById('pairCut') || {}).innerText || '', code: !!document.getElementById('pairQR'), kids: kids.length, sets: sets.filter(x => !x.demo).length, ls: o }; });
+  ok(/נותק/.test(kp.cut) && kp.code && !kp.kids && !kp.sets && !/מאיה|"st3"|tokst3/.test(JSON.stringify(kp.ls)), '"הטלפון הזה נותק" + a barcode to connect again, and nothing of the group is left on the phone: ' + Object.keys(kp.ls).join(', '));
   await s3.K.screenshot({ path: `${OUT}/year_kid_gone.png` });
   ok(!errs.filter(e => !/permission|insufficient/i.test(e)).length, 'no page errors ' + JSON.stringify(errs.slice(0, 3)));
   await b.close();

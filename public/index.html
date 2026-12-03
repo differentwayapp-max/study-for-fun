@@ -5823,7 +5823,7 @@ const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 const lsSet=(k,v)=>{ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} };
 function hashKid(){ const m=(location.hash||'').match(/^#kid-([A-Za-z0-9-]+)$/); return m?m[1]:null; }
 let LOCK = hashKid() || lsGet('sff_lock');          // this device belongs to one child
-if(hashKid()) lsSet('sff_lock', hashKid());
+if(hashKid()&&lsGet('sff_paired')==='1') lsSet('sff_lock', hashKid());   // (only a connected phone keeps its kid – an address alone marks nothing)
 const locked=()=>!!LOCK && !IS_OWNER_PREVIEW_OFF();
 function IS_OWNER_PREVIEW_OFF(){ return lsGet('sff_unlock')==='1'; }
 // keep the sticky bars' height in a CSS variable (the map header sits below them)
@@ -7352,7 +7352,10 @@ function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true
 // a kid's phone that may no longer read its family / group (the link was replaced, the consent withdrawn, the group deleted):
 // nothing of it stays here – and the phone says the link is not active
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)
-function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
+function kidPhoneGone(msg){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true; rerender(); LOCK=null; activeKid=null;
+  wipeLocal().then(()=>lsSet('sff_pairing','cut'));                       // opened again: the barcode screen, saying the phone was disconnected
+  try{ window.history.replaceState(null,'','/'); }catch(e){}
+  const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
 // a kid's phone that was disconnected asks to be connected again: a new sign-in (the old one went with the disconnection), the barcode screen
 async function kidRePair(){ window.__sffDeleting=true; try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){} await wipeLocal(); lsSet('sff_pairing','cut'); location.href='/'; }
 // a browser where the app's main connection cannot run at all (no sign-in screen came up): a kid's phone goes through the backup connection

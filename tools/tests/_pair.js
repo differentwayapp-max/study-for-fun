@@ -14,7 +14,8 @@ const put = (path, obj) => fetch(`${DOCS}/${path}`, { method: 'PATCH', headers: 
 const del = path => fetch(`${DOCS}/${path}`, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } });
 
 // a context's pages start as a kid's phone on its way (the barcode screen) – before the first goto
-const KID_INIT = () => { try { if (!localStorage.getItem('sff_paired')) localStorage.setItem('sff_pairing', '1'); } catch (e) {} };
+// (once a phone: what the app does to its own marks later – connected, disconnected, taken back by a parent – is the app's)
+const KID_INIT = () => { try { if (localStorage.getItem('t_kid_phone')) return; localStorage.setItem('t_kid_phone', '1'); if (!localStorage.getItem('sff_paired') && !localStorage.getItem('sff_pairing')) localStorage.setItem('sff_pairing', '1'); } catch (e) {} };
 // the phone's own sign-in (its anonymous uid), once the barcode screen is up
 async function phoneUid(page, ms = 20000) {
   await page.waitForFunction(() => window.__sffPair && window.__sffPair.uid, null, { timeout: ms });
@@ -38,4 +39,10 @@ async function openKid(page, base, fam, kid, ms = 20000) {
   await page.goto(base, { waitUntil: 'load' });
   return pairKid(page, fam, kid, ms);
 }
-module.exports = { KID_INIT, phoneUid, approve, pairKid, openKid, put, del, enc, encF, DOCS };
+// the family of an adult's page
+const famOf = page => page.evaluate(() => window.__sffFamily.famId);
+// in place of "the parent makes a kid link and the phone opens it": a new phone opens the app and the parent's family connects it
+async function kidOpen(page, base, parentPage, kid, ms) { return openKid(page, base, await famOf(parentPage), kid, ms); }
+// for a test that watches the screen frame by frame: call it again and again – it approves once, when the barcode screen is up
+const approver = (fam, kid) => { let done = false; const f = async page => { if (done) return; const uid = await page.evaluate(() => window.__sffPair && window.__sffPair.uid).catch(() => null); if (!uid) return; done = true; f.uid = uid; await approve(uid, fam, kid); }; return f; };   // (f.uid: the phone, once approved)
+module.exports = { famOf, kidOpen, approver,  KID_INIT, phoneUid, approve, pairKid, openKid, put, del, enc, encF, DOCS };

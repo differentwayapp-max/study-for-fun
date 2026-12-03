@@ -1,5 +1,6 @@
 // Admin "registered users" screen (emulators incl. functions): admins see accounts only; others are refused.
 const { chromium } = require('playwright');
+const { kidOpen } = require('./_pair.js');
 const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never land in the repo */ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
@@ -9,8 +10,7 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
     await p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p.waitForTimeout(1500); return p; };
   const fam = await open('dana', 'dana@t.local', 'דנה כהן');
   await fam.evaluate(() => { kids.push({ id: 'k1', name: 'יואב', grade: 3, color: '#2F6BFF' }); saveKids(); }); await fam.waitForTimeout(1500);
-  const link = await fam.evaluate(() => window.__sffFamily.kidLink('k1'));
-  const kid = await (await b.newContext()).newPage(); await kid.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; }); await kid.goto(link); await kid.waitForTimeout(6000);
+  const kid = await (await b.newContext()).newPage(); await kid.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; }); await kidOpen(kid, 'http://localhost:8765/', fam, 'k1'); await kid.waitForTimeout(4000);
   const denied = await fam.evaluate(async () => { try { await window.__sffAdminUsers(); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
   ok(/permission/.test(denied), 'a regular parent is refused (' + denied + ')');
   const adm = await open('talia', 'differentway.app@gmail.com', 'טליה');

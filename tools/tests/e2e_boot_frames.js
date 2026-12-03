@@ -3,6 +3,7 @@
 // app again, a teacher signing in, a parent opening the family app again, a parent signing in. A frame is described by the
 // main thing visible (the view, its title, the bottom tabs, any overlay). OUT=dir: a strip of frames per case.
 const { chromium } = require('playwright');
+const { KID_INIT, approver, del } = require('./_pair.js');
 const APP = 'http://localhost:8765/', OUT = process.env.OUT || require('os').tmpdir();
 const DOCS = 'http://127.0.0.1:8080/v1/projects/study-for-fun-7b03c/databases/(default)/documents';
 const enc = v => v === null || v === undefined ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
@@ -70,10 +71,11 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const P2 = await pc.newPage(); const s2 = await record(P2, APP, 'parent_reopen', () => window.SFF_ROLE && !document.getElementById('vKids').classList.contains('hidden') && /נועה/.test(document.getElementById('kidCar').innerText));
   // a kid's link opened on a new phone (the owner's report, 29.11: a strange screen first, and "no practice" before the practice)
   const kl = await P2.evaluate(async () => { const s = applyImport(await loadShare('en3'), kidById('k1')).set; store.save(); await new Promise(r => setTimeout(r, 2500));
-    return { url: await window.__sffFamily.kidLink('k1'), id: s.id }; });
+    return { fam: window.__sffFamily.famId, id: s.id }; });
   const kc = await b.newContext({ viewport: { width: 360, height: 740 } }); kc.on('page', p => slow(p).catch(() => {}));
   await kc.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
-  const K = await kc.newPage(); const s9 = await record(K, kl.url, 'kid_link_first_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo) && !document.getElementById('intro'), async p => { await p.evaluate(() => document.querySelector('#intro .iskip')?.click()); });
+  const K = await kc.newPage(); await K.addInitScript(KID_INIT); const ap9 = approver(kl.fam, 'k1');   // a new kid's phone: the barcode screen, then the parent's "yes" (tools/tests/_pair.js)
+  const s9 = await record(K, APP, 'kid_link_first_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo) && !document.getElementById('intro'), async p => { await ap9(p); await p.evaluate(() => document.querySelector('#intro .iskip')?.click()); });
   // once the practice is up, "searching…" never comes back (a render queued while the carousel was busy came back over it – 30.11)
   const back = await K.evaluate(async () => { let seen = false; const t0 = Date.now(); while (Date.now() - t0 < 2500) { if (/מחפשים את התרגולים/.test($('subCar').innerText)) seen = true; await new Promise(r => setTimeout(r, 40)); } return seen; });
   ok(!back, 'kid_link_first_open: the practice stays – "searching…" never comes back after it');
@@ -86,22 +88,26 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     CAR_BUSY[id] = 0; renderCar(id, ['<div id="carA">a</div>']); renderCar(id, ['<div id="carB">b</div>']); const r3 = !!$('carB');   // no finger on it: the newer one at once
     renderKidSets(); return r1 && r2 && r3; });
   ok(race, 'renderCar: a render queued while busy never comes back over a newer one; with no finger on it, a new one shows at once');
-  const s10 = await record(K, kl.url, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
+  const s10 = await record(K, APP, 'kid_link_second_open', () => window.SFF_KID_DEVICE && sets.some(x => !x.demo));
   // a kid's first open with the kid's explanation screens (as on a real phone – Android, 1.12: the home, then the screens over it)
   const ic = await b.newContext({ viewport: { width: 360, height: 740 } }); ic.on('page', p => slow(p).catch(() => {}));
   await ic.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_ONB = 1; localStorage.setItem('sff_lang', 'he'); });
-  const KI = await ic.newPage(); const s12 = await record(KI, kl.url, 'kid_first_open_intro', () => !!document.getElementById('intro'));
+  const KI = await ic.newPage(); await KI.addInitScript(KID_INIT); const ap12 = approver(kl.fam, 'k1'); const s12 = await record(KI, APP, 'kid_first_open_intro', () => !!document.getElementById('intro'), ap12);
   const i12 = s12.findIndex(x => /INTRO:/.test(x)), home = s12.slice(0, i12 < 0 ? s12.length : i12).filter(x => /אנגלית|🗺️/.test(x));
   ok(i12 >= 0 && !home.length, `kid_first_open_intro: the kid's screens come before the home – never over it ${home.length ? '– first: ' + home.slice(0, 2).join(' | ') : ''}`);
   await ic.close();
-  // the same phone, now another kid's link (the owner's video, 30.11: the kid before showed first, the logo again, then the new kid)
+  // the same phone, now moved to another kid (the owner's video, 30.11: the kid before showed first, the logo again, then the new kid)
+  const KUID = ap9.uid;
   await K.close();   /* what this phone kept is from before שולה was added (as on the owner's phone) */
   const kl2 = await P2.evaluate(async () => { kids.push({ id: 'k2', name: 'שולה', grade: 5, color: '#7A5CFF' }); saveKids(); const id = applyImport(await loadShare('math4'), kidById('k2')).set.id; store.save();
-    for (let i = 0; i < 100 && !getSet(id)?.cloud; i++) await new Promise(r => setTimeout(r, 200));   /* in the cloud */ return window.__sffFamily.kidLink('k2'); });
+    for (let i = 0; i < 100 && !getSet(id)?.cloud; i++) await new Promise(r => setTimeout(r, 200));   /* in the cloud */ return 1; });
+  await del(`families/${kl.fam}/devices/${KUID}`); await del(`pairWait/${KUID}`);   // the parent disconnected the phone (a phone changes kid only this way now: disconnected, then connected again)
+  const ap11 = approver(kl.fam, 'k2');
   const K3 = await kc.newPage(); { const c = await kc.newCDPSession(K3); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 2e6, uploadThroughput: 1e6 }); }   /* a phone's network: the server's answer comes late */
-  const s11 = await record(K3, kl2, 'kid_link_other_kid', () => { const m = kidById(activeKid); return window.SFF_KID_DEVICE && m && m.id === 'k2' && kidSets(m).some(x => !x.demo) && /מתמטיקה/.test(document.getElementById('subCar').innerText); });
-  const old = s11.filter(x => /נועה|אנגלית/.test(x));
-  ok(!old.length && /שולה.*מתמטיקה/.test(s11[s11.length - 1]), `kid_link_other_kid: never the kid before (נועה) – only שולה ${old.length ? '– seen: ' + old.slice(0, 3).join(' | ') : ''}`);
+  const s11 = await record(K3, APP, 'kid_link_other_kid', () => { const m = kidById(activeKid); return window.SFF_KID_DEVICE && m && m.id === 'k2' && kidSets(m).some(x => !x.demo) && /מתמטיקה/.test(document.getElementById('subCar').innerText); }, ap11);
+  // (until the server answers, the phone still shows what it has – as on any open; from the barcode screen on, never the kid before)
+  const i11 = s11.findIndex(x => /LOGIN:/.test(x)), old = s11.slice(i11 < 0 ? 0 : i11).filter(x => /נועה|אנגלית/.test(x));
+  ok(i11 >= 0 && !old.length && /שולה.*מתמטיקה/.test(s11[s11.length - 1]), `kid_link_other_kid: disconnected → the barcode → connected to שולה: never the kid before (נועה) again ${old.length ? '– seen: ' + old.slice(0, 3).join(' | ') : ''}`);
   ok(await K3.evaluate(() => LOCK === 'k2' && activeKid === 'k2' && localStorage.getItem('sff_lock') === 'k2'), '…and the phone is שולה\'s now (locked to her)');
   // a fresh sign-in at the teachers' app (a new phone)
   const nc = await ctx('bootT', 'דנה לוי'), N = await nc.newPage();

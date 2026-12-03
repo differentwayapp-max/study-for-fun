@@ -69,7 +69,9 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
   try{ var LSx=localStorage, da=LSx.getItem('sff_data_app'); if(!kid&&da&&da!==window.SFF_APP){ ['sff_kids','sff_sets','sff_history','sff_data_fam'].forEach(function(k){ LSx.removeItem(k); }); }
     if(!kid) LSx.setItem('sff_data_app', window.SFF_APP);
     /* the family app with nothing kept yet: "רגע…" until the account opens (no empty family screen first) */
-    if(!T&&!kid&&(LSx.getItem('sff_kids')||'[]')==='[]'&&!/[?&](join|req|intro)=/.test(location.search)) document.documentElement.classList.add('booting'); }catch(e){}
+    if(!T&&!kid&&(LSx.getItem('sff_kids')||'[]')==='[]'&&!/[?&](join|req|intro)=/.test(location.search)) document.documentElement.classList.add('booting');
+    /* a kid's phone that is not connected yet: the same wait until its barcode screen is up (never an empty app first) */
+    if(!T&&kid&&!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1')) document.documentElement.classList.add('booting'); }catch(e){}
 }catch(e){} })();</script>
 <script src="/firebase-config.js?v=sff-v192"></script>
 <link rel="icon" href="data:image/png;base64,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">
@@ -1726,6 +1728,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       } else if(LSx.getItem('sff_pairing')){
         if(/^#kid-/.test(location.hash)) window.history.replaceState(null,'','/');
         window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='pair'; window.SFF_KID_UPD=LSx.getItem('sff_pairing')==='upd';
+        if(LSx.getItem('sff_pairing')==='cut') window.__sffWasCut=true;                  // an adult disconnected this phone – the barcode screen says so
       }
     }catch(e){}
   })();
@@ -1862,7 +1865,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     const kidPair = u => new Promise(resolve => {
       const open = httpsCallable(fns, 'pairOpen'); let off = null, asked = false, last = null, done = false, ui = null, again = true;
       const check = () => { const d = last; if (done || !asked || !d || !d.ok || !d.fam || !d.kid) return; done = true; if (off) off(); ui.close(); W.__sffPair = null; resolve({ fam: d.fam, kid: d.kid, user: u }); };
-      const watch = () => { if (off) off(); last = null; off = F.onSnapshot(F.doc(fdb, `pairWait/${u.uid}`), x => { last = x.exists() ? x.data() : null; check(); }, () => {}); };
+      const watch = () => { if (off) off(); last = null; off = F.onSnapshot(F.doc(fdb, `pairWait/${u.uid}`), { includeMetadataChanges: true }, x => { if (x.metadata && x.metadata.fromCache) return;   // only the server's word – never this phone's copy of an old "yes"
+          last = x.exists() ? x.data() : null; check(); }, () => {}); };
       const ask = async () => {
         try { const r = (await open({})).data; W.__sffPair = { uid: u.uid, code: r.code }; asked = true; ui.code(r.code, r.exp); check(); }
         catch (e) { const c = String((e.details && e.details.reason) || e.code || e.message || '');
@@ -1909,8 +1913,12 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       let fam = LS.getItem('sff_fam'), kid = LS.getItem('sff_lock');
       if (kidMode === 'paired') {
         // still connected? the server's answer (offline: the copy on this phone, or no answer – then the phone goes on as it is)
-        const d = await F.getDoc(F.doc(fdb, `families/${fam}/devices/${u.uid}`)).catch(() => null);
-        if (d && !(d.metadata && d.metadata.fromCache) && (!d.exists() || d.data().v !== 2)) { kidMode = 'pair'; if (W.sffKidUnpaired) W.sffKidUnpaired(); }
+        const d = await (F.getDocFromServer || F.getDoc)(F.doc(fdb, `families/${fam}/devices/${u.uid}`)).catch(() => null);   // (the server's own answer – not this phone's copy)
+        if (d && !(d.metadata && d.metadata.fromCache) && (!d.exists() || d.data().v !== 2)) { kidMode = 'pair'; document.documentElement.classList.add('booting');   // ("רגע…" over the kid's screens while they go)
+          if (W.sffKidUnpaired) W.sffKidUnpaired();
+          // nothing of the kid stays – this phone's copy of the family's data too (then a clean start, on the barcode screen)
+          let had = false; try { had = !!(indexedDB.databases && (await indexedDB.databases()).some(x => x.name && /^firestore\//.test(x.name))); } catch (e) {}
+          if (had) { try { await F.terminate(fdb); } catch (e) {} try { await F.clearIndexedDbPersistence(fdb); } catch (e) {} location.replace('/'); await new Promise(() => {}); } }
         else if (d && d.exists() && d.data().kid && d.data().kid !== kid) { kid = d.data().kid; if (W.sffKidPaired && W.sffKidPaired(fam, kid) === 'reload') await new Promise(() => {}); }   // moved to another kid of the family
       }
       if (kidMode === 'pair') {
@@ -2052,8 +2060,6 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         W.SFF_WORLD = cur.kind === 'class' ? (cur.cls && cur.cls.teach === 'private' ? 'private' : 'school') : cur.role === 'tutor' ? 'private' : '';
         if (TEACH && W.SFF_WORLD === 'private') document.documentElement.classList.add('wpriv'); }
       W.SFF_TUTOR_WAIT = cur.role === 'tutor' && !cur.tv;      // invited before the tutor view existed: the parent opens the app once
-      let token = cur.token;
-      W.SFF_APP_URL = `${location.origin}/?f=${famId}&t=${token}`;
       // 4. family management (rules decide what each role may really do)
       W.__sffFamily = {
         famId, famName: cur.name,
@@ -5949,6 +5955,7 @@ function rerender(){
 }
 function showCloudErr(msg){
   if(!window.SFF_KID_DEVICE) return;
+  document.documentElement.classList.remove('booting');
   const lockdown = typeof WebAssembly==='undefined';          // iPhone Lockdown Mode switches WebAssembly off
   const el=$('cloudErr'); if(!el) return;
   const denied=/permission/i.test(String(msg)+' '+(window.__sffJoinErr||''));
@@ -5961,7 +5968,7 @@ function showCloudErr(msg){
   el.classList.remove('hidden');
 }
 let CLOUD_SEEN=false;
-if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN&&!window.__sffPairing&&window.SFF_KID_MODE!=='pair') showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
+if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN&&!window.__sffPairing) showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
 async function cloudInit(){
   try{ DB=await window.claude?.use?.('db'); }catch(e){ DB=null; }
   if(!DB && window.__sffCloudErr) showCloudErr(window.__sffCloudErr);
@@ -7347,7 +7354,7 @@ function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)
 function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
 // a kid's phone that was disconnected asks to be connected again: a new sign-in (the old one went with the disconnection), the barcode screen
-async function kidRePair(){ window.__sffDeleting=true; try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){} await wipeLocal(); lsSet('sff_pairing','1'); location.href='/'; }
+async function kidRePair(){ window.__sffDeleting=true; try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){} await wipeLocal(); lsSet('sff_pairing','cut'); location.href='/'; }
 // a browser where the app's main connection cannot run at all (no sign-in screen came up): a kid's phone goes through the backup connection
 async function kidViaRest(){ const W=window; if(!W.SFF_KID_REST) return; document.getElementById('fbLogin')?.remove(); sffKidStart('pair'); W.__sffCloudErr=null;
   W.__sffReady=W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG).then(api=>{ W.__sffVia='rest:kid'; return api; }).catch(e=>{ W.__sffCloudErr='rest '+(e&&e.message||e); return null; });
@@ -7361,23 +7368,23 @@ const MAX_PHONES=4;
 // every address that leaves the app or goes into the barcode – one place (the packed app switches it to its public address)
 const pairUrl=code=>`${location.origin}/?pair=${code}`;
 const storeUrl=()=>'https://play.google.com/store/apps/details?id=app.dway.studyforfun';
-const appUrl=()=>window.SFF_APP_URL||location.origin+'/';
+const appUrl=()=>window.SFF_APP_URL||location.origin+'/';   // (the packed app sets its public address; never anything personal in it)
 const pairCodeOf=t=>{ const m=/[?&]pair=([A-Za-z0-9]{8})(?![A-Za-z0-9])/.exec(String(t||'')), c=(m?m[1]:String(t||'')).toUpperCase().replace(/[^A-Z0-9]/g,''); return c.length===8?c:null; };
 function sffKidStart(mode){ window.SFF_KID_DEVICE=true; if(mode==='pair'){ window.SFF_KID_MODE='pair'; if(!lsGet('sff_pairing')) lsSet('sff_pairing','1'); } }
 // an adult connected this phone to a kid. What the phone kept from before stays only when it is the same kid of the same family
 // (an old-way phone's games that were never sent – sent now, kidResend); anyone else's goes, with a clean start.
 function sffKidPaired(fam,kid){
-  const had=!!(lsGet('sff_history')||lsGet('sff_kids')||lsGet('sff_sets')), same=lsGet('sff_fam')===fam&&lsGet('sff_lock')===kid, drop=had&&!same;
+  const had=!!((lsGet('sff_fam')||lsGet('sff_data_fam'))&&(lsGet('sff_history')||lsGet('sff_kids')||lsGet('sff_sets'))), same=lsGet('sff_fam')===fam&&lsGet('sff_lock')===kid, drop=had&&!same;
   if(drop) window.sffDropData();
   lsSet('sff_fam',fam); lsSet('sff_lock',kid); lsSet('sff_paired','1'); lsSet('sff_data_fam',fam); ['sff_pairing','sff_upd_at','sff_unlock'].forEach(k=>lsSet(k,null));
   if(had&&same) lsSet('sff_resend','1');
   try{ window.history.replaceState(null,'','/#kid-'+kid); }catch(e){}
   if(drop){ location.reload(); return 'reload'; }
-  window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired'; window.SFF_KID_UPD=false; LOCK=kid; activeKid=kid;
+  window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired'; window.SFF_KID_UPD=false; LOCK=kid; activeKid=kid; document.documentElement.classList.remove('booting');
   try{ applyLock(); go('kid'); }catch(e){}
   return 'ok'; }
 // the server says this phone is no longer connected (an adult disconnected it): nothing of the kid stays, the barcode screen
-function sffKidUnpaired(){ kids=[]; sets=[]; history=[]; window.sffDropData(); LOCK=null; activeKid=null; lsSet('sff_pairing','1'); window.SFF_KID_MODE='pair'; window.__sffWasCut=true;
+function sffKidUnpaired(){ document.documentElement.classList.add('booting'); kids=[]; sets=[]; history=[]; window.sffDropData(); LOCK=null; activeKid=null; lsSet('sff_pairing','cut'); window.SFF_KID_MODE='pair'; window.__sffWasCut=true;
   try{ window.history.replaceState(null,'','/'); applyLock(); rerender(); }catch(e){} }
 // games this phone has and the family does not (a phone connected again to the same kid): sent once the family's data is here
 function kidResend(){ if(!window.SFF_KID_DEVICE||!DB||!LOCK||lsGet('sff_resend')!=='1'||!window.__setsGot||!window.__progGot||!kidById(LOCK)) return;

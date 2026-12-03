@@ -3,6 +3,7 @@
 // from the history). Also with the module script blocked (Lockdown Mode: kid-rest.js).
 // Usage: firebase emulators:exec --only firestore,auth … "node tools/tests/e2e_mem.js"
 const { chromium } = require('playwright'); const fs = require('fs');
+const { openKid } = require('./_pair.js');
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`;
 const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x }
   : typeof x === 'number' ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x }) : Array.isArray(x) ? { arrayValue: { values: x.map(enc) } } : { mapValue: { fields: encF(x) } };
@@ -13,14 +14,14 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const code = fs.readFileSync(__dirname + '/../../public/share/math4.txt', 'utf8').slice(5), p0 = JSON.parse(Buffer.from(code, 'base64').toString('utf8'));
   const set = { id: 's1', kidId: 'k1', name: 'Ben', grade: 3, subject: p0.subject, topics: p0.topics, questions: p0.questions, chapters: p0.chapters, examDate: '', dailyGoal: 2, perRound: 10, qa: {}, created: Date.now() };
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
-  for (const [mode, fam, tok] of [['sdk', 'FAMM1', 'TOKM1'], ['lockdown', 'FAMM2', 'TOKM2']]) {
-    await put(`families/${fam}`, { kidTokens: { k1: tok }, createdAt: Date.now() });
+  for (const [mode, fam] of [['sdk', 'FAMM1'], ['lockdown', 'FAMM2']]) {
+    await put(`families/${fam}`, { createdAt: Date.now() });
     await put(`families/${fam}/fam/kids`, { list: [{ id: 'k1', name: 'עדי', grade: 3, color: '#FF5C8A' }] });
     await put(`families/${fam}/sets/s1`, { set });
-    const phone = async () => { const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    const phone = async () => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...(mode === 'lockdown' ? { serviceWorkers: 'block' } : {}) }), p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
-      if (mode === 'lockdown') await p.route('http://localhost:8765/?**', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
-      await p.goto(`http://localhost:8765/?f=${fam}&t=${tok}#kid-k1`, { waitUntil: 'load' }); await p.waitForTimeout(8000); return { c, p, errs }; };
+      if (mode === 'lockdown') await p.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+      await openKid(p, 'http://localhost:8765/', fam, 'k1', 40000); await p.waitForTimeout(6000); return { c, p, errs }; };   // a new phone, connected by an adult (tools/tests/_pair.js)
     const A = await phone();
     // a game of chapter 1: the first question wrong, the rest right
     const keys = await A.p.evaluate(() => { const s = sets.find(x => !x.demo), qs = getChapters(s)[0].qs;

@@ -2,6 +2,7 @@
 // Run:  firebase emulators:exec --only firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_family.js"
 // (the app must be served on http://localhost:8765 – e.g. python3 -m http.server 8765 --directory public)
 const { chromium } = require('playwright');
+const { kidOpen } = require('./_pair.js');
 const APP = 'http://localhost:8765/';
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
@@ -69,10 +70,9 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   ok(await T.p.evaluate(() => window.__sffFamily.famId) === tutorUid, 'the removed tutor is back to her own family only');
 
   console.log('6. the kid\'s phone still works');
-  const link = await O.p.evaluate(() => window.__sffFamily.kidLink('k2'));
   const kc = await b.newContext({ viewport: { width: 390, height: 844 } }); const kp = await kc.newPage(); kp.on('pageerror', e => errs.push('kid: ' + e.message));
   await kp.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; });
-  await kp.goto(link, { waitUntil: 'load' }); await kp.waitForTimeout(7000);
+  await kidOpen(kp, 'http://localhost:8765/', O.p, 'k2'); await kp.waitForTimeout(6000);
   ok(await kp.evaluate(() => sets.filter(s => !s.demo).length) === 1, 'Ben\'s phone gets his practice set');
 
   console.log(errs.length ? 'page errors: ' + errs.join(' | ') : 'no page errors');

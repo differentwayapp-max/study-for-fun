@@ -7,6 +7,7 @@
 // 3. the fonts are the app's own (/fonts/…): Fredoka, Rubik and Varela Round load, nothing from Google Fonts; no wa.me link
 //    without noreferrer.
 const { chromium } = require('playwright');
+const { kidOpen } = require('./_pair.js');
 const APP = 'http://localhost:8765/', EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
@@ -36,10 +37,9 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const fonts = await P.evaluate(async () => { await document.fonts.ready;
     return { loaded: [...document.fonts].filter(x => x.status === 'loaded').map(x => x.family.replace(/"/g, '')),
       files: performance.getEntriesByType('resource').map(e => e.name).filter(n => /\.woff2/.test(n)).map(n => new URL(n).pathname) }; });
-  const link = await P.evaluate(() => window.__sffFamily.kidLink('k1'));
   const wa = await P.evaluate(() => { openKidLink('k1'); return [...document.querySelectorAll('a[href*="wa.me"]')].filter(a => !/noreferrer/.test(a.rel)).length; });
   await grab(P, 'parent');
-  const kc = await ctx(), K = await kc.newPage(); watch(K, 'kid'); await K.goto(link, { waitUntil: 'load' }); await K.waitForTimeout(6000); await grab(K, 'kid');
+  const kc = await ctx(), K = await kc.newPage(); watch(K, 'kid'); await kidOpen(K, APP, P, 'k1'); await K.waitForTimeout(5000); await grab(K, 'kid');
   const tc = await ctx({ sub: 'cspT', email: 'cspt@t.local', email_verified: true, name: 'מורה' }), T = await tc.newPage(); watch(T, 'teacher');
   await T.goto(APP + 'teach', { waitUntil: 'load' }); await T.waitForSelector('#fbGo'); await T.click('#fbGo'); await T.waitForSelector('#tsClass'); await T.click('#tsClass');
   await T.fill('#tsName', "ג'1"); await T.click('#tsGo'); await T.waitForFunction(() => window.SFF_KIND === 'class', null, { timeout: 25000 }); await T.waitForTimeout(1500);

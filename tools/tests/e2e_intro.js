@@ -7,6 +7,7 @@
 //    the next time: not again;
 // 3. a kid phone in Lockdown Mode (no storage, no WebAssembly): no intro and no error. OUT=dir for screenshots.
 const { chromium } = require('playwright');
+const { KID_INIT, pairKid } = require('./_pair.js');
 const OUT = process.env.OUT || require('os').tmpdir();
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`;
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
@@ -87,13 +88,16 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await p3.screenshot({ path: `${OUT}/intro_parent_en_last.png` });
 
   console.log('2. a kid phone');
-  await put('families/FAMI', { inviteToken: 'X', kidTokens: { k1: 'TOKI' }, createdAt: Date.now() });
+  await put('families/FAMI', { inviteToken: 'X', createdAt: Date.now() });
   await put('families/FAMI/fam/kids', { list: [{ id: 'k1', name: 'בן', grade: 3, color: '#2F6BFF' }] });
-  const kid = async (lockdown) => { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  const kid = async (lockdown) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...(lockdown ? { serviceWorkers: 'block' } : {}) }); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.addInitScript(([E, L]) => { window.SFF_REST_EMU = E; window.SFF_TEST_ONB = 1; if (!L) localStorage.setItem('sff_lang', 'he');
       if (L) { delete window.WebAssembly; for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { get() { throw new DOMException('denied', 'SecurityError'); }, configurable: true }); } }, [EMU, lockdown]);   // (on window itself: Chrome's own storage is not on the prototype)
-    if (lockdown) await p.route('http://localhost:8765/?**', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
-    await p.goto('http://localhost:8765/?f=FAMI&t=TOKI&k=k1#kid-k1', { waitUntil: 'load' }); await p.waitForTimeout(lockdown ? 10000 : 6000); return [c, p]; };
+    if (!lockdown) await p.addInitScript(KID_INIT);
+    if (lockdown) await p.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+    await p.goto('http://localhost:8765/', { waitUntil: 'load' });
+    if (lockdown) { await p.waitForSelector('#noSdkKid', { timeout: 40000 }); await p.click('#noSdkKid'); }   // no storage, no module script: "אני ילד/ה" → the barcode through the backup connection
+    await pairKid(p, 'FAMI', 'k1', 40000); await p.waitForTimeout(lockdown ? 7000 : 5000); return [c, p]; };
   const [kc, kp] = await kid(false);
   s = await shown(kp);
   ok(s && s.key === 'play' && s.n === 2, 'the kid gets the intro: 2 screens, starting with the game screen ' + JSON.stringify(s && { key: s.key, n: s.n }));

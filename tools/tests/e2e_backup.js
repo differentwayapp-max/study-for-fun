@@ -3,6 +3,7 @@
 // the kids come back as they were, the kid links (access) stay as they are now; an unknown account and a teacher's group are refused.
 // (The Google backup APIs and the bucket don't exist in the emulator: the setup rows show their errors there.)
 const { chromium } = require('playwright');
+const { famOf, approve, DOCS } = require('./_pair.js');
 const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never land in the repo */ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
@@ -20,8 +21,9 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
   const T = Date.now();
   await fam.waitForTimeout(2000);
   await fam.evaluate(() => { kids.push({ id: 'k2', name: 'נועה', grade: 5, color: '#F2A63B' }); saveKids(); removeSet('sA'); }); await fam.waitForTimeout(2500);   // a practice set deleted by mistake
-  const link2 = await fam.evaluate(() => window.__sffFamily.kidLink('k2'));
-  ok(/k2|kid/.test(link2), 'a kid link for kid 2 was made after the restore point');
+  // a phone connected to kid 2 after the restore point (what the server writes on "yes" – tools/tests/_pair.js)
+  const FAMID = await famOf(fam); await approve('phoneAfterRestorePoint000001', FAMID, 'k2');
+  ok(!!FAMID, 'a phone was connected to kid 2 after the restore point');
 
   const denied = await fam.evaluate(async () => { try { await window.__sffBackup({ action: 'status' }); return 'allowed'; } catch (e) { return String(e.code || e.message); } });
   ok(/permission/.test(denied), 'a regular parent is refused (' + denied + ')');
@@ -69,8 +71,8 @@ const OUT = process.env.OUT || require('os').tmpdir();   /* screenshots never la
   const raw2 = await (await fetch(`http://127.0.0.1:8080/v1/projects/study-for-fun-7b03c/databases/(default)/documents/families/${famId}/fam/kids`, { headers: { Authorization: 'Bearer owner' } })).json();
   const ids2 = ((raw2.fields || {}).list || {}).arrayValue?.values?.map(v => v.mapValue.fields.id.stringValue).join(',');
   ok(ids2 === 'k1', 'the next save from that app does not bring the old kid back: ' + ids2);
-  const tok = await fam.evaluate(() => window.__sffFamily.kidLink('k2'));
-  ok(tok === link2, 'the kid link made after the restore point is kept (access is never restored)');
+  const dv = await fetch(`${DOCS}/families/${FAMID}/devices/phoneAfterRestorePoint000001`, { headers: { Authorization: 'Bearer owner' } }).then(r => r.json());
+  ok(!!dv.fields && dv.fields.kid.stringValue === 'k2', 'the phone connected after the restore point is kept (access is never restored)');
   const log = await adm.evaluate(async () => (await window.__sffRoot.list('serverLog')).filter(r => r.kind === 'restore').length);
   ok(log === 1, 'the restore is in the server log');
   // English

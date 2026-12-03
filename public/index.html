@@ -2226,6 +2226,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
       el.querySelector('#fbGo').onclick = () => { pick('parent'); signIn(); };
       el.querySelector('#fbTeach').onclick = () => { location.href = '/teach'; };   /* teachers sign in in their own app */
       const signIn = async (which = 'google') => {
+        el.querySelector('#fbErr').textContent = '';
         try {
           const A = await import(base + 'firebase-auth.js'), { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential } = A;
           const cred = (W.SFF_REST_EMU && W.SFF_TEST_GOOGLE) ? null : await nativeCred(A, which);   // the iPhone app: the phone's own sheet
@@ -2234,7 +2235,7 @@ const PRIVACY_VERSION = '2026-11-28'; // the date at the top of privacy.html –
             : cred ? await signInWithCredential(getAuth(), cred)
             : await signInWithPopup(getAuth(), which === 'apple' ? appleProvider(A) : new GoogleAuthProvider());
           el.remove(); resolve(r.user);
-        } catch (e) { if (/cancel/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet – nothing to say
+        } catch (e) { if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet (Apple's sheet: AuthorizationError 1001) – nothing to say
           el.querySelector('#fbErr').textContent = '⚠️ ' + (e.code || e.message); }
       };
     });

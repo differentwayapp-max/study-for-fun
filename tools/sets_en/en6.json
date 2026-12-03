@@ -86,7 +86,12 @@
   "📖 Reading: The Lost Phone": "📖 Reading: The Lost Phone",
   "חזרה כללית": "General review"
  },
- "texts": {},
+ "texts": {
+  "39": "",
+  "40": "",
+  "41": "",
+  "42": ""
+ },
  "questions": [
   {
    "he": "Look! The baby ___.",
@@ -5032,14 +5037,14 @@
    "x": "can vs. can't → but"
   },
   {
-   "he": "We stayed at home ___ it was raining.",
+   "he": "Which of these fits? We stayed at home ___ it was raining.",
    "a": "because",
-   "h": "c3ad9453",
-   "q": "We stayed at home ___ it was raining.",
+   "h": "449e5076",
+   "q": "Which of these fits? We stayed at home ___ it was raining.",
    "o": [
     "because",
     "but",
-    "and",
+    "so",
     "or"
    ],
    "x": "The rain is the reason → because"

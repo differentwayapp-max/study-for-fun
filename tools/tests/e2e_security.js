@@ -62,6 +62,8 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t1, kid: 'k1', at: Date.now() }, '?currentDocument.exists=false') === 200, "Noa's phone joins with Noa's link");
   ok(await write(d, `families/${fam}/progress/k2`, { history: [], profile: { nick: 'x' } }) === 403, "Noa's phone cannot overwrite Ben's progress");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [{ at: 1, setId: 's', n: 1, right: 1 }], profile: { nick: 'Noa' } }) === 200, "Noa's phone saves Noa's progress");
+  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, mem: { r: 0, s: { s: { abc: '2.20000' } } } }) === 200, "…with its per-question memory (mem)");
+  ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' }, other: 1 }) === 403, "…but no other field");
   ok(await write(d, `families/${fam}/devices/${d.uid}`, { token: t2, kid: 'k2', at: Date.now() }) === 200, "the phone can be moved to Ben with Ben's link");
   ok(await write(d, `families/${fam}/progress/k1`, { history: [], profile: { nick: 'Noa' } }) === 403, '…and then no longer writes Noa');
 
@@ -320,6 +322,12 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
   const rules = fsr.readFileSync(pth.join(__dirname, '../../firestore.rules'), 'utf8'), sw = fsr.readFileSync(pth.join(__dirname, '../../public/sw.js'), 'utf8');
   ok(/function appAdmin\(\)[^}]*email_verified == true/.test(rules), 'appAdmin() requires a verified address');
   ok(sw.includes("if (url.pathname.startsWith('/share/')) return;"), 'the service worker never caches /share/ files');
+  // the terms' approvals log: only its own adult reads it – not even an app admin's phone (the admin screen gets it from adminUsers)
+  { const adm = (rules.match(/function appAdmin\(\)[^}]*\[\s*'([^']+)'/) || [])[1];
+    const A = await user(adm), P = await user('consent-owner@t.local'), rdx = (u, path) => fetch(`${DOCS}/${path}`, { headers: u.H }).then(r => r.status);
+    await admin(`users/${P.uid}/consentLog/c1`, { terms: '2026-11-21', privacy: '2026-12-01', at: 1, app: 'family', provider: 'google.com' });
+    ok(await rdx(A, `users/${P.uid}/consentLog/c1`) === 403, "an app admin's phone cannot read another adult's approvals log");
+    ok(await rdx(P, `users/${P.uid}/consentLog/c1`) === 200, '…its own adult can'); }
 
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();

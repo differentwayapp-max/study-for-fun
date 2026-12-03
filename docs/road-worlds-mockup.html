@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The approved mockup of "the kid's world" on the road map (plan: docs/road-worlds-plan.md). Open it in a browser. Not part of the app. -->
+<title>עולמות המסלול</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (kids' game), but a design review for the owner – playful phones on a calm page
+   IDEA the app's own road map, dressed as a world the kid picks
+   PICTURE three phones showing the same map in three worlds, live with one progress slider
+   COLOUR warm cream ground, the app's ink #1B2A4A, its orange #F2A63B; each world brings its own palette inside the phone
+   TYPE Rubik for everything (Hebrew)
+   LAYOUT title + slider on top, three phones in a row (a horizontal scroller on a phone), then the picker screen beside the rules */
+:root{color-scheme:light dark;--bg:light-dark(#FFF3D1,#14213A);--ink:light-dark(#1B2A4A,#F3EEDF);--soft:light-dark(#5B6785,#B9C1D6);--card:light-dark(#FFFFFF,#1D2C4B);--line:light-dark(#1B2A4A,#3A4B70);--or:#F2A63B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;font-weight:700}
+.lead{font-size:17px;max-width:62ch;margin:0;color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px;background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:12px 16px;max-width:640px}
+.ctl label{font-weight:700;white-space:nowrap}
+.ctl output{font-weight:800;font-size:20px;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.ctl small{color:var(--soft);flex-basis:100%;font-size:14px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--or);height:32px}
+.phones{display:flex;gap:28px;justify-content:center;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px}
+.ph{flex:0 0 320px;scroll-snap-align:center}
+.ph>h3{margin:0 0 10px;font-size:19px;text-align:center}
+.frame{width:320px;height:640px;border:3px solid #1B2A4A;border-radius:42px;background:#1B2A4A;padding:9px;box-shadow:0 8px 0 rgba(27,42,74,.25)}
+.scr{width:100%;height:100%;border-radius:33px;overflow:hidden;display:flex;flex-direction:column;background:#F4F7FF;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;background:#fff;border-bottom:2px solid #1B2A4A;color:#1B2A4A;font-weight:700;font-size:15px}
+.top .x{width:28px;height:28px;border-radius:50%;border:2px solid #1B2A4A;display:grid;place-items:center;font-size:13px}
+.top .wbtn{margin-inline-start:auto;border:2px solid #1B2A4A;border-radius:99px;padding:2px 9px;font-size:13px;background:#FFFBEF;cursor:pointer;font-family:inherit;color:#1B2A4A}
+.hdr{margin:8px 10px;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #1B2A4A;border-radius:16px;box-shadow:0 3px 0 #1B2A4A;padding:6px 8px;color:#1B2A4A}
+.hdr .ring{position:relative;width:44px;height:44px;flex:none}.hdr .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px}
+.hdr .tx{flex:1;line-height:1.25}.hdr .tx b{font-size:14px}.hdr .tx small{display:block;font-size:11px;color:#3c4a6b}
+.hdr .go{background:#1B2A4A;color:#fff;border-radius:12px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.map{flex:1;overflow-y:auto;margin:0 10px 10px;border:2px solid #1B2A4A;border-radius:20px;scrollbar-width:none}
+.map::-webkit-scrollbar{display:none}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:Rubik,sans-serif}
+.att{cursor:pointer}
+.att.sleep{opacity:.38;filter:grayscale(1)}
+.att .hop{transform-box:fill-box;transform-origin:50% 100%}
+.att.awake .hop{animation:bob 2.6s ease-in-out infinite}
+.att.pop .hop{animation:pop .6s ease}
+.fx{animation:fly .9s ease-out forwards;pointer-events:none}
+.st-now>circle:nth-child(2){animation:pulse 1.4s infinite;transform-box:fill-box;transform-origin:center}
+.goal.open .hop{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-8deg)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes fly{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.att .hop,.goal .hop,.st-now>circle,.fx{animation:none!important}}
+.two{display:grid;grid-template-columns:340px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pick{padding:14px 14px 16px;display:flex;flex-direction:column;height:100%;background:#FFFBEF;color:#1B2A4A}
+.pick h4{margin:6px 0 2px;font-size:21px;text-align:center}
+.pick p{margin:0 0 12px;text-align:center;font-size:13px;color:#3c4a6b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:start}
+.wc{border:2.5px solid #1B2A4A;border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;padding:0;font-family:inherit;color:#1B2A4A;box-shadow:0 3px 0 #1B2A4A;text-align:center}
+.wc .sc{height:82px;position:relative;display:block}
+.wc .sc i{position:absolute;font-style:normal;line-height:1}
+.wc b{display:block;padding:5px 4px 6px;font-size:13px}
+.wc.on{outline:4px solid var(--or);outline-offset:2px}
+.wc.on b::after{content:" ✓"}
+.pgo{margin-top:12px;background:#1B2A4A;color:#fff;border:0;border-radius:14px;padding:12px;font:700 16px Rubik,sans-serif}
+.later{text-align:center;font-size:13px;margin-top:8px;text-decoration:underline;color:#3c4a6b}
+.rules{display:grid;gap:14px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.rule b{display:block;font-size:17px;margin-bottom:2px}
+.rule p{margin:0;color:var(--soft);font-size:15.5px}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.two .ph{margin:0 auto}.phones{justify-content:flex-start}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>מסלול שהוא עולם</h1>
+  <p class="lead">כל ילד בוחר עולם, והמסלול מתלבש לפיו. האטרקציות ישנות ליד התחנות שעוד לא עברו, ומתעוררות כשעוברים אותן. התחנות, הכוכבים וההתקדמות נשארים בדיוק כמו היום.</p>
+  <div class="ctl">
+    <label for="prog">תחנות שעברו</label>
+    <input id="prog" type="range" min="0" max="9" value="4">
+    <output id="progOut">4</output>
+    <small>הזיזו את המחוון כדי לראות את האטרקציות מתעוררות. בסוף המסלול היעד נפתח. אפשר ללחוץ על אטרקציה ערה.</small>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="phones" id="phones"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap two">
+  <div class="ph">
+    <h3>מסך הבחירה</h3>
+    <div class="frame"><div class="scr"><div class="pick">
+      <h4>בחרו את העולם שלכם</h4>
+      <p>המסלול שלכם ייראה ככה. תמיד אפשר להחליף.</p>
+      <div class="grid" id="pickGrid"></div>
+      <button class="pgo" id="pgo">יוצאים לדרך!</button>
+      <div class="later">אחר כך</div>
+    </div></div></div>
+  </div>
+  <div>
+    <h2>מה נשאר קבוע בכל עולם</h2>
+    <div class="rules">
+      <div class="rule"><b>הסימנים לא מתחלפים</b><p>⭐ לתחנה שעברו, הטבעת של התחנה הבאה, ↺ לנסות שוב, 🏆 ליעד היום והאווטאר. ההורה והילד מבינים את המסלול בכל עולם.</p></div>
+      <div class="rule"><b>אטרקציה שייכת לתחנה</b><p>היא ישנה ואפורה עד שעוברים את התחנה שלידה, ואז מתעוררת. ככה הנוף מראה את ההתקדמות, והתחנה הבאה היא גם "להעיר את הדרקון".</p></div>
+      <div class="rule"><b>רק במקום הפנוי</b><p>האטרקציות יושבות בין התחנות ובין השורות. הן לא מכסות תווית, לא מגדילות את גובה השורה, ושתי שורות של המסלול נשארות על המסך.</p></div>
+      <div class="rule"><b>לכל הילדים, בלי דמויות מוכרות</b><p>אין עולם "לבנים" או "לבנות", ואין דמויות מסרטים. כל הציורים הם אמוג'י עד 2019 ו-SVG, בלי קבצים, ועובדים גם בלי אינטרנט.</p></div>
+      <div class="rule"><b>שמירה</b><p>העולם נשמר בפרופיל של הילד (<code>progress/{kid}.profile.world</code>), ליד השם והאווטאר. הטלפון של הילד כבר רשאי לכתוב שם.</p></div>
+    </div>
+    <p class="note">הדמיה עם נתונים לדוגמה: שאלון אנגלית בן 9 פרקים ומבחן בעוד 6 ימים.</p>
+  </div>
+</div></section>
+
+<script>
+{
+document.documentElement.dir='rtl';
+const CH=[['🐶','חיות'],['🍎','אוכל'],['🏠','הבית'],['🚌','תחבורה'],['🌞','מזג אוויר'],['👕','בגדים'],['🎒','בית ספר'],['⚽','ספורט'],['🎨','צבעים']];
+const TYPE=['#5BB974','#F2A63B','#4C8DF6','#5BB974','#F2A63B','#4C8DF6','#5BB974','#F2A63B','#4C8DF6'];
+const W={
+  dragon:{name:'דרקונים וטירות',bg:['#9FD3A0','#5E9C6A'],road:['#1B2A4A','#B9B3A6','#E8E3D8'],
+    small:['🗡️','🛡️','🔥','🗝️','🐲','🧙'],big:['🐉','🏰','🌋','🐉'],goal:'🏰',goalTop:'🐉',fx:'🔥',
+    far:'hills',farC:'#4E8A5B',lab:'#16301F',cardBg:'linear-gradient(#9FD3A0,#5E9C6A)',card:[['🐉',8,10,38],['🏰',58,30,34],['🔥',30,58,22]]},
+  princess:{name:'נסיכות וארמונות',bg:['#FFD9EC','#E9B8F0'],road:['#1B2A4A','#F6D57A','#FFF6D6'],
+    small:['🌸','💎','🎀','🦢','🧚','👑'],big:['🦄','🏰','👸','🦄'],goal:'🏰',goalTop:'👑',fx:'✨',
+    far:'sparkle',farC:'#FFFFFF',lab:'#4A2350',cardBg:'linear-gradient(#FFD9EC,#E9B8F0)',card:[['🦄',8,12,36],['👑',60,8,26],['🏰',52,40,32]]},
+  space:{name:'חלל',bg:['#1D2B5E','#0E1433'],road:['#0A0F24','#6E7FD6','#CFE0FF'],
+    small:['🛰️','☄️','🌙','👽','⭐','🌟'],big:['🪐','🚀','🛸','👩‍🚀'],goal:'🪐',goalTop:'🚀',fx:'💫',
+    far:'stars',farC:'#FFFFFF',lab:'#E4EAFF',cardBg:'linear-gradient(#1D2B5E,#0E1433)',card:[['🪐',6,14,36],['🚀',60,10,30],['🛸',40,48,24]]},
+  pirate:{name:'פיראטים ואוצר',cardBg:'linear-gradient(#8EE3E0,#3FB2C4)',card:[['⛵',8,12,34],['🦜',60,6,28],['🏝️',44,44,30]]},
+  sea:{name:'מתחת לים',cardBg:'linear-gradient(#3E8FD6,#1B4E8F)',card:[['🐬',6,16,34],['🐠',62,8,26],['🐚',46,48,26]]},
+  dino:{name:'דינוזאורים',cardBg:'linear-gradient(#B8E07A,#6FA83E)',card:[['🦖',8,10,38],['🌴',60,10,30],['🥚',42,52,22]]}
+};
+const SHOW=['dragon','princess','space'];
+const rnd=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
+
+function far(w,H){
+  const r=rnd(w.name.length*977+13); let s='';
+  if(w.far==='stars') for(let i=0;i<70;i++) s+=`<circle cx="${(r()*390).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(r()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.25).toFixed(2)}"/>`;
+  if(w.far==='sparkle') for(let i=0;i<34;i++){ const x=r()*390,y=r()*H,k=r()*5+3; s+=`<path d="M${x} ${y-k}Q${x} ${y} ${x+k} ${y}Q${x} ${y} ${x} ${y+k}Q${x} ${y} ${x-k} ${y}Q${x} ${y} ${x} ${y-k}Z" fill="#fff" opacity=".7"/>`; }
+  if(w.far==='hills') for(let y=150;y<H+60;y+=150){ s+=`<path d="M0 ${y+20} Q 60 ${y-18} 130 ${y+12} T 260 ${y+4} T 390 ${y+14} V ${y+60} H 0Z" fill="${w.farC}" opacity=".35"/>`; }
+  return s;
+}
+
+function att(e,x,y,size,awake,fx,key){
+  return `<g class="att ${awake?'awake':'sleep'}" data-fx="${fx}" data-k="${key}" role="img" aria-label="אטרקציה">
+    <ellipse cx="${x}" cy="${y+size*.12}" rx="${size*.42}" ry="${size*.1}" fill="#000" opacity=".16"/>
+    <g class="hop"><text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${e}</text></g>
+    ${awake?'':`<text x="${x+size*.38}" y="${y-size*.7}" font-size="${size*.38}" text-anchor="middle">💤</text>`}</g>`;
+}
+
+function mapSvg(id,done){
+  const w=W[id], N=9, items=[...Array(N).keys()].map(i=>({i})); items.push({rev:true}); items.push({flag:true});
+  const X=[74,195,316], RH=150, pos=k=>{const r=Math.floor(k/3),c=k%3,cc=(r%2===0)?2-c:c;return{x:X[cc],y:78+r*RH,r};};
+  const pts=items.map((it,k)=>({...pos(k),it})), H=pts[pts.length-1].y+120, rows=pts[pts.length-1].r+1;
+  let d=`M ${pts[0].x} ${pts[0].y}`; for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k]; d+=a.y===b.y?` L ${b.x} ${b.y}`:` C ${a.x+(a.x>195?58:-58)} ${a.y}, ${b.x+(b.x>195?58:-58)} ${b.y}, ${b.x} ${b.y}`;}
+  const [e,f,l]=w.road, all=done>=N;
+  let s=`<svg viewBox="0 0 390 ${H}" direction="ltr" style="direction:ltr" xmlns="http://www.w3.org/2000/svg">
+   <defs><linearGradient id="g-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.bg[0]}"/><stop offset="1" stop-color="${w.bg[1]}"/></linearGradient></defs>
+   <rect width="390" height="${H}" fill="url(#g-${id})"/>${far(w,H)}
+   <path d="${d}" fill="none" stroke="${e}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="${d}" fill="none" stroke="${f}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="${d}" fill="none" stroke="${l}" stroke-width="2.5" stroke-dasharray="${id==='dragon'?'14 6':'8 10'}" opacity=".85"/>`;
+  // attractions: small ones between stations in a row (below the road, between the labels), a big one between rows
+  let a='';
+  for(let r=0;r<rows;r++){
+    const y=78+r*RH;
+    [0,1].forEach(j=>{ const k=r*3+j; if(k>=N) return;
+      const x=j===0?255:134;           // between the first and second station of the row, and the second and third (rtl rows)
+      const xx=r%2===0?x:390-x, ch=Math.min(k,N-1);
+      a+=att(w.small[(r*2+j)%w.small.length],xx,y+50,28,done>ch,w.fx,`s${k}`); });
+    if(r<rows-1){ const ch=Math.min(r*3+2,N-1), bx=r%2===0?134:256; a+=att(w.big[r%w.big.length],bx,y+110,44,done>ch,w.fx,`b${r}`); }
+  }
+  s+=a;
+  pts.forEach(({x,y,it})=>{
+    if(it.flag){
+      s+=`<g class="goal ${all?'open':''}"><circle cx="${x}" cy="${y+4}" r="44" fill="#1B2A4A"/><circle cx="${x}" cy="${y}" r="44" fill="${all?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="4"/>
+        <g class="hop"><text x="${x}" y="${y+16}" font-size="46" text-anchor="middle" ${all?'':'opacity=".45" style="filter:grayscale(1)"'}>${w.goal}</text>
+        <text x="${x+30}" y="${y-22}" font-size="24" text-anchor="middle" ${all?'':'opacity="0"'}>${w.goalTop}</text></g>
+        ${all?`<text x="${x-46}" y="${y-30}" font-size="20">🎉</text><text x="${x+36}" y="${y+40}" font-size="18">${w.fx}</text>`:''}</g>
+        <text x="${x}" y="${y+66}" font-size="14" text-anchor="middle" font-weight="700" fill="${w.lab}" style="paint-order:stroke;stroke:${w.bg[1]};stroke-width:4px">${all?'פתחת את היעד!':'המבחן · יום ה׳'}</text>`; return; }
+    const rev=!!it.rev, i=it.i, dn=!rev&&i<done, now=rev?done>=N:i===done, r=now?40:34, c=rev?'#6B5BD6':TYPE[i];
+    const emo=dn?'⭐':rev?'🔁':CH[i][0];
+    s+=`<g class="st ${now?'st-now':''}"><circle cx="${x}" cy="${y+4}" r="${r}" fill="#1B2A4A"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${dn?c:'#fff'}" stroke="#1B2A4A" stroke-width="3.5"/>
+      ${dn?'':`<circle cx="${x}" cy="${y}" r="${r-8}" fill="none" stroke="${c}" stroke-width="6"/>`}
+      <text x="${x}" y="${y+11}" font-size="${now?32:28}" text-anchor="middle">${emo}</text>
+      ${!rev&&i===4?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${done>4?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}</g>
+      <g style="paint-order:stroke;stroke:${w.bg[0]};stroke-width:4px;stroke-linejoin:round">
+      <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${w.lab}" opacity=".85">${rev?'חזרה':(i+1)+' · מילים'}</text>
+      <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="700" fill="${w.lab}">${rev?'חזרה על הכול':CH[i][1]}</text></g>`;
+    if(now&&!rev) s+=`<circle cx="${x}" cy="${y-r-22}" r="19" fill="#FFE2B8" stroke="#1B2A4A" stroke-width="2.5"/><text x="${x}" y="${y-r-14}" font-size="22" text-anchor="middle">🦊</text>`;
+  });
+  return s+'</svg>';
+}
+
+function ring(p){ const C=2*Math.PI*18, col=p>=80?'#2E9E5B':p>=60?'#4C8DF6':'#F2A63B';
+  return `<svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#EAF0FF" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(p/100*C).toFixed(1)} ${C}" transform="rotate(-90 22 22)"/></svg><b>${p}%</b>`; }
+
+function render(){
+  const n=+document.getElementById('prog').value; document.getElementById('progOut').textContent=n;
+  const p=Math.round(n/9*92), word=p>=80?'מוכנים ✓':p>=60?'כמעט שם':'בדרך', col=p>=80?'#2E9E5B':p>=60?'#2F6BFF':'#C77A0A';
+  const today=n>=9?'כל הפרקים הושלמו':`היום פרק ${n+1}`;
+  document.getElementById('phones').innerHTML=SHOW.map(id=>`<div class="ph"><h3>${W[id].name}</h3><div class="frame"><div class="scr">
+    <div class="top"><span class="x">✕</span>אנגלית · יחידה 3<span class="wbtn">🎨 העולם שלי</span></div>
+    <div class="hdr"><span class="ring">${ring(p)}</span><span class="tx"><b style="color:${col}">${word}</b> <span style="font-size:11px">· מוכנות למבחן</span><small>עוד 6 ימים · ${today}</small></span><span class="go">${n>=9?'חזרה':'יוצאים'} ◀</span></div>
+    <div class="map" data-w="${id}" style="background:${W[id].bg[1]}">${mapSvg(id,n)}</div></div></div></div>`).join('');
+  document.querySelectorAll('.map').forEach(m=>{ const now=m.querySelector('.st-now'); if(now){ const t=now.getBBox().y*(m.clientWidth/390)-m.clientHeight/2+40; m.scrollTop=Math.max(0,t); } });
+}
+document.getElementById('prog').addEventListener('input',render);
+document.getElementById('phones').addEventListener('click',ev=>{
+  const g=ev.target.closest('.att'); if(!g||!g.classList.contains('awake')) return;
+  g.classList.remove('awake'); g.classList.add('pop'); const t=g.querySelector('.hop text'), x=+t.getAttribute('x'), y=+t.getAttribute('y');
+  const ns='http://www.w3.org/2000/svg', fx=document.createElementNS(ns,'text'); fx.setAttribute('x',x); fx.setAttribute('y',y-20); fx.setAttribute('font-size','22'); fx.setAttribute('text-anchor','middle'); fx.setAttribute('class','fx'); fx.textContent=g.dataset.fx;
+  g.appendChild(fx); setTimeout(()=>{ g.classList.remove('pop'); g.classList.add('awake'); fx.remove(); },900);
+});
+let pick='dragon';
+function renderPick(){
+  document.getElementById('pickGrid').innerHTML=Object.entries(W).map(([id,w])=>`<button class="wc ${id===pick?'on':''}" data-id="${id}" aria-pressed="${id===pick}">
+    <span class="sc" style="background:${w.cardBg}">${w.card.map(([e,x,y,s])=>`<i style="inset-inline-start:${x}%;top:${y}%;font-size:${s}px">${e}</i>`).join('')}</span><b>${w.name}</b></button>`).join('');
+}
+document.getElementById('pickGrid').addEventListener('click',ev=>{ const b=ev.target.closest('.wc'); if(!b) return; pick=b.dataset.id; renderPick(); });
+document.getElementById('pgo').addEventListener('click',()=>{ const ph=document.getElementById('phones'); const i=SHOW.indexOf(pick); const el=ph.children[i]; if(el){ el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.querySelector('.frame').animate([{outline:'5px solid #F2A63B'},{outline:'5px solid transparent'}],{duration:1400}); } });
+renderPick(); render();
+}
+</script>

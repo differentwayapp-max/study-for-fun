@@ -154,7 +154,7 @@ const KIDS = [['k1', 'נועה כ.'], ['k2', 'יונתן ב.'], ['k3', 'מאיה
     await p.evaluate(() => asgNext2()); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/a_step3_${tag}.png` });
     await p.evaluate(() => { tClose(); openWizard(null); W.subject = 'אנגלית'; wizRender(); }); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/a_quota_${tag}.png` });
     if (lang === 'en') { const qt = await p.evaluate(() => document.getElementById('quotaLine').innerText); ok(/You've used this month's 5 builds/.test(qt), `${tag}: the quota message in English – ${qt.trim()}`); }
-    await p.evaluate(() => go('kids'));
+    await p.evaluate(() => go('kids')); await p.waitForTimeout(300);   // the screen's slide in (≤ 220 ms) is over
     const wide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     const heb = lang === 'en' ? await p.evaluate(() => { const c = document.getElementById('tDlg').cloneNode(true); c.querySelectorAll('[translate="no"],bdi').forEach(x => x.remove()); return (c.innerText.match(/[^\n]*[֐-׿][^\n]*/g) || []); }) : [];
     ok(!wide && !heb.length, `${tag}: no sideways scroll${lang === 'en' ? ', no Hebrew left in the steps' + (heb.length ? ' – ' + heb.slice(0, 4).join(' | ') : '') : ''}`);

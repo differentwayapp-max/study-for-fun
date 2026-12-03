@@ -31,7 +31,7 @@ const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never la
     history.unshift({ at: Date.now() + 2, kidId: 'k1', setId: 'r1', ch: 1, right: 1, n: 1, mode: 'choice', qr: [`${qi}.1`], qk: [tkey(q.question)], topics: {} });
     statsKid('k1', 'r1'); out.mbtn = [...document.querySelectorAll('#sBody .srow')].find(e => /הטעויות/.test(e.textContent))?.textContent.replace(/\s+/g, ' ').trim();
     // 17: connect-with-lines
-    out.lineColors = LINE_COLORS; startGame(s, null, 'match', 0); out.howto = $('gTop').textContent.trim();
+    startGame(s, null, 'match', 0);   /* (rows now – no lines, no line colours) */ out.howto = $('gTop').textContent.trim();
     // 8: mute stops reading aloud
     MUTE = true; let spoke = 0; const orig = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = () => { spoke++; };
     startGame(s, null, 'choice', 0); speakQ(); out.mutedSpoke = spoke; MUTE = false; speakQ(); out.unmutedSpoke = spoke; speechSynthesis.speak = orig;
@@ -53,7 +53,7 @@ const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never la
   if (OUT) { await p.evaluate(() => openKidEdit('k1')); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/kid_edit.png` }); }
   console.log(JSON.stringify({ ...r, cur }, null, 1));
   const ok = r.t9 === 'כמעט מושלם!' && r.t10 === 'מושלם!' && r.keyColor !== r.keyBg && r.shownWrong === r.picked && r.oldPick === null
-    && /ועוד \d+ תוקנו/.test(r.mbtn || '') && !r.lineColors.includes('#FF5C8A') && /לוחצים על שאלה/.test(r.howto)
+    && /ועוד \d+ תוקנו/.test(r.mbtn || '') && /בוחרים (שאלה|מילה)/.test(r.howto)
     && r.mutedSpoke === 0 && r.unmutedSpoke === 1 && /נשארו/.test(r.left) && r.rev.some(t => /חזרה על הכול/.test(t)) && r.pfRead
     && r.edited.name === 'בני' && r.edited.grade === 5 && r.edited.dlg && r.fresh.name === 'נועה' && r.fresh.grade === 2;
   if (!ok) errs.push('round 1');

@@ -1,0 +1,61 @@
+// The match game over the whole catalog (like local_match_dup): every chapter of every set, every round – its 4 answers (the
+// questions' own + distractors) on a 390×664 phone, Hebrew and English. Reports how many rounds came out layout A and how many
+// B, which sets have rounds of 2 questions + 2 distractors, rounds with fewer than 4 answers (not enough good distractors), and
+// fails on any distractor that is a right answer for a question of its round, and on the same answer twice in a tray.
+// The shape measure: a round is good when every question has at least 2 answers in the tray in the shape of its own answer
+// ("9 ילדים" → "# ילדים", "150" → "#", a word → "w") – the shape alone never halves the choice. Reports the % per language
+// (target ≥ 95%) and the sets below it, with an example.
+// Usage: the app served on 8765 → node tools/tests/local_match_tray.js   (IDS=a,b – only those sets)
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const fails = [];
+  for (const lang of ['he', 'en']) {
+    const p = await (await b.newContext({ viewport: { width: 390, height: 664 } })).newPage(); p.on('pageerror', e => fails.push(lang + ': ' + e.message));
+    await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang); await p.goto('http://localhost:8765/'); await p.waitForTimeout(1500);
+    const r = await p.evaluate(async ids => { const E = x => document.getElementById(x); E('fbLogin')?.remove(); E('intro')?.remove(); document.documentElement.classList.remove('booting');
+      kids.push({ id: 'k1', name: 'נועה', grade: 4 }); activeKid = 'k1';
+      const cat = (await (await fetch('/share/catalog.json')).json()).sets.filter(x => !ids || ids.includes(x.id));
+      // the shape of an answer – the same rule as the app's ansShape (kept here too, so the measure runs on any version)
+      const SH0 = a => { a = String(a).replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); if (!/\d/.test(a)) return 'w';
+        return a.replace(/\d+(?:[.,]\d+)*/g, '#').toLowerCase().split(' ').map(w => /^[\u05D0-\u05EA"״׳']{3,}$/.test(w) ? w.replace(/(ים|ות|ה)$/, '') : /^[a-z]{4,}$/.test(w) ? w.replace(/s$/, '') : w).join(' '); };
+      const SH = typeof ansShape === 'function' ? ansShape : SH0;
+      const isL = a => typeof ansShape === 'function' ? ansShape(a) === 'L' : /^\p{L}$/u.test(String(a).replace(/[\u0591-\u05C7\u2066-\u2069]/g, '').trim());   // a single letter (with niqqud / capital) – the app's own shape
+      const out = { lone: [], shapeOk: 0, shapeBad: {}, A: 0, B: 0, rounds: 0, chapters: 0, two: {}, short: [], wrong: [], dup: [], shared: 0 };
+      for (const e of cat) { let s; try { s = applyImport(await loadShare(e.id), kidById('k1')).set; } catch (x) { continue; }
+        const C = getChapters(s);
+        for (let ch = 0; ch < C.length; ch++) {
+          try { quitGame(); } catch (x) {} startGame(s, C[ch].qs, 'match'); G.ch = ch; if (G.mode !== 'match' || !G.mplan) continue; out.chapters++;
+          // every question of the chapter that the match game can take, in rounds as a game would play them
+          for (let r = 0; r < G.mplan.length; r++) { if (r) { G.round = r; matchRound(); }
+            const M = G.m; out.rounds++; out[M.lay]++;
+            const n = M.slice.length, real = M.tray.filter(t => !t.empty).length;
+            if (n === 2) out.two[e.id] = (out.two[e.id] || 0) + 1;
+            if (real < 4) out.short.push(`${e.id} ch${ch + 1} r${r + 1}: ${real} answers («${qv(M.slice[0]).question.slice(0, 30)}»)`);
+            { const tr = M.tray.filter(t => !t.empty).map(t => SH(t.a)), bad = M.slice.find(q => tr.filter(x => x === SH(qv(q).options[q.answer])).length < 2);
+              if (!bad) out.shapeOk++; else { const k = e.id; (out.shapeBad[k] = out.shapeBad[k] || { n: 0, ex: '' }).n++; if (!out.shapeBad[k].ex) out.shapeBad[k].ex = `ch${ch + 1}: «${qv(bad).question.slice(0, 40)}» → ${M.tray.map(t => t.a || '–').join(' | ')}`; } }
+            { // a distractor that stands out: a word among letters / a letter among words, when the round's sources had one in the right form
+              const qL = M.slice.map(q => isL(qv(q).options[q.answer])), keys = new Set(M.slice.map(ansKey)), inTray = new Set(M.tray.map(t => t.a && strKey(t.a)));
+              const src = [...M.slice.flatMap(q => qv(q).options.filter((o, k) => k !== q.answer)), ...G.mchq.filter(q => q && q.lvl !== 2 && !M.slice.includes(q)).map(q => qv(q).options[q.answer])]
+                .filter(d => !keys.has(strKey(d)) && !inTray.has(strKey(d)));
+              for (const d of M.d) { const dl = isL(d); if (qL.every(x => x !== dl) && src.some(x => isL(x) === !dl)) out.lone.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')} («${d}» stands out)`); } }
+            const txt = M.tray.filter(t => !t.empty).map(t => strKey(t.a)); if (new Set(txt).size < txt.length) out.dup.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')}`);
+            if (M.ans.length < n) out.shared++;   // a small chapter: two questions of the round share one pill
+            M.d.forEach(d => M.slice.forEach(q => { if (strKey(d) === ansKey(q) || (strVal(d) && strVal(d) === ansVal(q))) out.wrong.push(`${e.id} ch${ch + 1}: "${d}" is right for «${qv(q).question.slice(0, 40)}»`); }));
+          } } }
+      try { quitGame(); } catch (x) {} return out; }, process.env.IDS ? process.env.IDS.split(',') : null);
+    console.log(`${lang}: ${r.chapters} chapters · ${r.rounds} rounds · layout A ${r.A} · layout B ${r.B}`);
+    console.log(`  rounds of 2 questions + 2 distractors: ${Object.entries(r.two).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
+    if (r.short.length) console.log(`  rounds with fewer than 4 answers (not enough good distractors): ${r.short.length}\n    ` + r.short.slice(0, 15).join('\n    '));
+    const bad = Object.entries(r.shapeBad).sort((a, b) => b[1].n - a[1].n);
+    console.log(`  the answer's shape never halves the choice (2+ answers in the tray in its shape, every question): ${(100 * r.shapeOk / r.rounds).toFixed(1)}% of rounds`);
+    if (bad.length) console.log('    below: ' + bad.slice(0, 40).map(([k, v]) => `${k} ${v.n}`).join(', ') + '\n    ' + bad.slice(0, 12).map(([k, v]) => `${k} ${v.ex}`).join('\n    '));
+    if (r.shapeOk / r.rounds < 0.95) fails.push(`${lang}: the shape measure ${(100 * r.shapeOk / r.rounds).toFixed(1)}% (target 95%)`);
+    console.log(`  rounds where two questions share one pill (a small chapter – no swap possible): ${r.shared}`);
+    console.log(`  a letter beside a word (or a word among letters) while the chapter had one in the right form: ${r.lone.length}` + (r.lone.length ? '\n    ' + r.lone.slice(0, 10).join('\n    ') : ''));
+    r.lone.forEach(w => fails.push(`${lang}: a distractor that stands out – ${w}`));
+    r.wrong.forEach(w => fails.push(`${lang}: ${w}`)); r.dup.forEach(w => fails.push(`${lang}: the same answer twice in the tray – ${w}`));
+    await p.close();
+  }
+  console.log(fails.length ? fails.slice(0, 30).map(x => '  ✗ ' + x).join('\n') : '  ✓ no distractor is a right answer for any question of its round · no answer twice in a tray');
+  await b.close(); process.exit(fails.length ? 1 : 0);
+})();

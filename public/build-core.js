@@ -6,9 +6,13 @@
 // The server's copy is functions/build-core.js, written from this file before every functions deploy (firebase.json).
 
 const GRADES = ["א'","ב'","ג'","ד'","ה'","ו'","ז'","ח'","ט'","י'","י\"א","י\"ב"];
+// the app is for grades 1–8 (א'–ח', the owner's decision 1.12): GRADES keeps all 12 names (old data with a higher grade still shows a
+// name), but every choice and check goes through gradeIx – an integer 0..MAX_GRADE
+const MAX_GRADE = 7;
+const gradeIx = g => { const n = parseInt(g, 10); return Number.isFinite(n) ? Math.max(0, Math.min(MAX_GRADE, n)) : 0; };
 
 // the student and the test – the server builds every prompt from this (functions/prompts.js)
-function aiCtx(gi, subject, topics, extra={}){ return {gi:+gi||0, grade:GRADES[+gi||0], subject:String(subject||'').replace(/^🎯\s*/,''), topics:(topics||[]).slice(0,30), ...extra}; }
+function aiCtx(gi, subject, topics, extra={}){ gi=gradeIx(gi); return {gi, grade:GRADES[gi], subject:String(subject||'').replace(/^🎯\s*/,''), topics:(topics||[]).slice(0,30), ...extra}; }
 const setAiCtx=set=>aiCtx(set.grade, set.subject, set.topics);
 const qSend=(q,i,extra={})=>({i, topic:q.topic||'', question:q.question, options:q.options, answer:q.answer, explanation:q.explanation||'', emoji:q.emoji||'', scene:q.scene||null, ...extra});
 const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq = its source) – never re-solved or changed
@@ -237,5 +241,5 @@ async function buildSet(I, askB, env={}){
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, matOnly, aiCtx, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};

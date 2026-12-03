@@ -69,7 +69,8 @@ Full: Study for fun turns test prep into a game. The parent picks a practice set
 | מיקום, אנשי קשר, אודיו | לא |
 
 ## "Target audience and content"
-- גילאים: 6–8, 9–12, 13–15, 16–17 + הורים (18+).
+- גילאים: 6–8, 9–12, 13–15 + הורים (18+). האפליקציה לכיתות א'–ח' בלבד (כיתה ח' ≈ גיל 13–14), לכן בלי 16–17.
+  - **לבעלים:** לשנות את זה גם ב-Play Console → App content → Target audience (להוריד את 16–17).
 - כי יש ילדים מתחת ל-13, האפליקציה נכנסת ל-**Families policy**. אצלנו זה בסדר:
   - אין פרסומות ואין SDK של פרסום.
   - ילד לא נכנס עם Google, רק עם קישור.

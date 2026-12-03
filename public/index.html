@@ -91,7 +91,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
    keeps the kid's own address (/?f=…&t=…&k=…) and the icon always opens the kid's practice. Parents get the manifest. */
 /* /teach is the teachers' app: the same code, server and accounts, only teachers' screens; never a kid device */
 /* the app from Google Play (a TWA on Android): its own splash (the orange icon on white) shows first – ours shows the same */
-try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf('android-app://')===0||matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('twa'); }catch(e){}
+try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf('android-app://')===0||matchMedia('(display-mode: standalone)').matches||window.SFF_PACKED===true)) document.documentElement.classList.add('twa'); }catch(e){}
 (function(){ var T=/^\/teach(\/|$)/.test(location.pathname); window.SFF_APP=T?'teach':'family'; window.SFF_HOME=T?'/teach':'/';
   if(T){ document.title='Study for fun · מורים';   /* English mode: "SFF Teachers" (i18n.js) */ document.documentElement.classList.add('teachapp','booting'); }   /* "booting": nothing half-made shows until the group is in */
   try{ var q=new URLSearchParams(location.search), kid=!T&&((q.get('f')&&q.get('t'))||/^#kid-/.test(location.hash));
@@ -1796,6 +1796,7 @@ const APPLE_SIGNIN=false; // the WEB's Apple button: true once the Apple provide
    the app's web view is refused), then the credential signs in here – the web Firebase SDK stays the only sign-in. */
 const NATIVE_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const NATIVE_AUTH = NATIVE_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+const NATIVE_IOS = NATIVE_APP && !!window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';   // Apple's button: the iPhone app only (the Android app signs in with Google)
 if (NATIVE_APP) document.documentElement.classList.add('nativeapp');
 /* a provider's credential: in the iPhone app from the native sheet, else null (the caller uses a popup) */
 async function nativeCred(A, which) {
@@ -1838,7 +1839,10 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     // iPhone Lockdown Mode (and some private modes) switch IndexedDB off – then everything runs from memory + localStorage
     const idbOK = await new Promise(res => { try { const r = indexedDB.open('sff-probe'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
     W.SFF_IDB = idbOK;
-    const auth = idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: [A.browserLocalPersistence, A.inMemoryPersistence] });
+    // the packed app signs in only with a credential from the phone's own sheet: no popup helper, so the SDK never loads Google's
+    // popup script (apis.google.com – a phone's browser loads it ahead of time, and the app's CSP refuses it)
+    const auth = W.SFF_PACKED ? A.initializeAuth(app, { persistence: idbOK ? [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.inMemoryPersistence] : [A.browserLocalPersistence, A.inMemoryPersistence] })
+      : idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: [A.browserLocalPersistence, A.inMemoryPersistence] });
     let fdb;
     try { fdb = F.initializeFirestore(app, { localCache: idbOK ? F.persistentLocalCache() : F.memoryLocalCache(), experimentalAutoDetectLongPolling: true }); }   // works offline
     catch (e) { try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e2) { fdb = F.getFirestore(app); } }
@@ -2145,7 +2149,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         await W.wipeLocal();
       };
     const out = document.getElementById('fbOut');
-      if (out) { out.classList.remove('hidden'); out.onclick = async () => { if (W.closeMenu) W.closeMenu(); if (W.askSure && !(await W.askSure({ ico: '🚪', title: 'בטוח שברצונך להתנתק?', text: 'כדי לחזור צריך להתחבר שוב עם Google. הנתונים נשמרים.', yes: 'התנתקות', danger: true }))) return; W.__sffDeleting = true; try { await A.signOut(auth); } catch (e) {} await W.wipeLocal(); location.reload(); }; }   /* nothing of the account stays on this phone */
+      if (out) { out.classList.remove('hidden'); out.onclick = async () => { if (W.closeMenu) W.closeMenu(); if (W.askSure && !(await W.askSure({ ico: '🚪', title: 'בטוח שברצונך להתנתק?', text: 'כדי לחזור צריך להתחבר שוב עם Google. הנתונים נשמרים.', yes: 'התנתקות', danger: true }))) return; W.__sffDeleting = true; try { await A.signOut(auth); } catch (e) {} if (NATIVE_AUTH) try { await NATIVE_AUTH.signOut(); } catch (e) {}   /* the app: the phone's sheet asks which account again */
+        await W.wipeLocal(); location.reload(); }; }   /* nothing of the account stays on this phone */
     }
 
     // ---- db adapter (same surface as the claude.ai db capability, the parts the app uses)
@@ -2343,7 +2348,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       // email: a one-time sign-in link (Firebase sends it); the address is kept on this phone to finish the sign-in
       // the email sign-in shows only once "Email link (passwordless sign-in)" is on in the Firebase console (tests turn it on)
       if (EMAIL_LINK || W.SFF_REST_EMU) el.querySelector('#fbEmailBtn').classList.remove('hidden');
-      if (APPLE_SIGNIN || NATIVE_AUTH) el.querySelector('#fbApple').classList.remove('hidden');   // the iPhone app: Apple is on in Firebase (28.11); the web needs a Services ID first
+      if (APPLE_SIGNIN || (NATIVE_AUTH && NATIVE_IOS)) el.querySelector('#fbApple').classList.remove('hidden');   // the iPhone app: Apple is on in Firebase (28.11); the web needs a Services ID first
       el.querySelector('#fbApple').onclick = () => { pick('parent'); signIn('apple'); };
       el.querySelector('#fbEmailBtn').onclick = () => { el.querySelector('#fbEmail').classList.toggle('hidden'); el.querySelector('#fbEmailIn').focus(); };
       el.querySelector('#fbEmailGo').onclick = async () => {
@@ -3044,6 +3049,16 @@ function backAction(){
   if(!$('topBack').classList.contains('hidden')){ goBack(); return true; }
   return false;   /* (the group's "today": the phone leaves the app – it is the app's first screen) */
 }
+// the packed app (app/): the phone's back comes from Android itself, not from the browser's history. An overlay with its own history
+// entry closes through it (popstate above); else as the teachers' app – what is open on top, one screen back, a game = its ✕;
+// nothing to go back to → the app goes to the background (never closed: what the kid did stays)
+function packedBack(){ const H=window.history;
+  if(OVL.length&&H.state&&H.state.sffOv){ H.back(); return 'ov'; }
+  let done=false; try{ done=backAction(); }catch(e){}
+  if(!done&&$('vGame')&&!$('vGame').classList.contains('hidden')&&!$('vGame').hidden){ try{ quitGame(); done=true; }catch(e){} }
+  if(done) return 'app';
+  try{ window.Capacitor.Plugins.App.minimizeApp(); }catch(e){} return 'out'; }
+if(window.SFF_PACKED) try{ window.Capacitor.Plugins.App.addListener('backButton',()=>{ packedBack(); }); }catch(e){}
 (function phoneBack(){ if(window.SFF_APP!=='teach') return; const H=window.history;
   const arm=()=>{ try{ if(!(H.state&&H.state.sffBack)) H.pushState({sffBack:1},''); }catch(e){} };
   window.addEventListener('popstate',()=>{ let done=false; try{ done=backAction(); }catch(e){} if(done) arm(); else try{ H.back(); }catch(e){} });

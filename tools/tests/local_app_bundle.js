@@ -9,6 +9,9 @@
 //  4. the catalog comes from the site (netGet, the phone's own request), is kept, and with no network the kept copy shows;
 //     a new phone with no network gets the copy packed with the app
 //  5. "צריך לעדכן": version.json's minApp above this build → one screen with a button to the store; else nothing
+//  7. stage 3: Google signs in through the phone's own sheet (the plugin gives a credential, the web SDK signs in with it –
+//     no popup), only Google's button; the phone's back closes what is open, else the app goes to the background; the
+//     Android project: dark icons on white bars, the splash, the sign-in plugin's settings, google-services.json not in git
 //  6. the site itself is unchanged: there the helpers do what the code did before (needs the app served on 8765)
 // Usage: python3 tools/serve.py 8765 &  →  node tools/tests/local_app_bundle.js
 const { chromium } = require('playwright');
@@ -43,7 +46,8 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
   const b = await chromium.launch();
   const SITE_FILES = {}; let online = false, minApp = null;
   const open = async (lang, opts = {}) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true, serviceWorkers: 'allow' });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true, serviceWorkers: 'allow',
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36' });   // Android's web view
     const p = await ctx.newPage(), log = { asked: [], csp: [], errors: [], native: [] };
     p.on('pageerror', e => log.errors.push(e.message));
     p.on('console', m => { if (/Content Security Policy/i.test(m.text())) log.csp.push(m.text().slice(0, 200)); });
@@ -70,7 +74,14 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       // a made-up Capacitor: the request goes out of the page's own fetch (the test answers it), and is written down
       window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {
         CapacitorHttp: { get: async o => { window.__native('CapacitorHttp', 'get', o.url); const r = await fetch(o.url, { cache: 'no-store' }); return { status: r.status, data: await r.text(), headers: {} }; } },
+        FirebaseAuthentication: { signInWithGoogle: async o => { window.__native('Auth', 'signInWithGoogle', JSON.stringify(o));
+            if (window.__googleCancel) { const e = new Error('The user canceled the sign-in flow.'); e.code = 'canceled'; throw e; }
+            return { credential: { providerId: 'google.com', idToken: 'TEST.ID.TOKEN' } }; },
+          signInWithApple: async () => { window.__native('Auth', 'signInWithApple', ''); throw new Error('no'); }, signOut: async () => { window.__native('Auth', 'signOut', ''); } },
+        App: { addListener: (ev, fn) => { window.__native('App', 'addListener', ev); if (ev === 'backButton') window.__phoneBack = fn; return Promise.resolve({ remove() {} }); },
+          minimizeApp: async () => { window.__native('App', 'minimizeApp', ''); }, exitApp: async () => { window.__native('App', 'exitApp', ''); } },
       } };
+      window.open = (...a) => { window.__native('window', 'open', String(a[0])); return null; };
     }, [lang, !!opts.noCap]);
     await p.goto(APP + '/', { waitUntil: 'load' });
     return { p, ctx, log };
@@ -87,8 +98,9 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       login: !!document.getElementById('fbLogin'), loginText: (document.getElementById('fbLogin') || {}).innerText || '', ribbon: !!document.getElementById('sffEnvRibbon'),
       apple: !!document.querySelector('#fbApple:not(.hidden)'), manifest: !!document.querySelector('link[rel=manifest]'),
       sw: navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0, upd: !!document.getElementById('appUpd'),
-      splash: !!document.getElementById('splash'),
+      splash: !!document.getElementById('splash'), twa: document.documentElement.classList.contains('twa'), google: !!document.querySelector('#fbGoogle:not(.hidden), #fbGo'),
     }));
+    ok(s.twa, 'the opening picture is the Android app\'s (html.twa)');
     ok(s.packed === true && s.env === 'staging' && s.project === 'study-for-fun-staging', `the app is packed and talks to staging (${s.env}, ${s.project})`);
     ok(/3190495801b082dbc6bb38|./.test(s.key) && !/DDHe8rCM/.test(s.key), 'the API key is not production\'s');
     ok(s.login && (lang === 'he' ? /Google/.test(s.loginText) && /[א-ת]/.test(s.loginText) : !/[א-ת]/.test(s.loginText.replace(/עב\s*$/, ''))), `the sign-in screen is up${lang === 'en' ? ', in English' : ''}`);
@@ -172,6 +184,58 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       await new Promise(r => setTimeout(r, 1500)); const during = !!document.getElementById('appUpd'); v.classList.add('hidden'); await new Promise(r => setTimeout(r, 1600)); return { during, after: !!document.getElementById('appUpd') }; });
     ok(!g.during && g.after, 'in a game: not over the game, right after it');
     await ctx.close(); online = false; minApp = null;
+  }
+
+  // ---- 7. stage 3: sign-in, back, the Android project
+  console.log('7. sign-in through the phone, the phone\'s back, the Android project');
+  {
+    const { p, ctx, log } = await open('he'); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800);
+    const posts = []; p.on('request', r => { if (/identitytoolkit/.test(r.url()) && r.method() === 'POST') posts.push([r.url(), r.postData() || '']); });
+    const btn = await p.evaluate(() => { const e = document.getElementById('fbLogin'); return [...e.querySelectorAll('button')].filter(b => b.offsetParent && /Google/.test(b.innerText)).map(b => b.id); });
+    ok(btn.length >= 1, 'a Google button on the sign-in screen: ' + btn.join(','));
+    await p.evaluate(() => { window.__googleCancel = true; }); await p.click('#' + btn[0]); await p.waitForTimeout(700);
+    let st = await p.evaluate(() => ({ err: (document.getElementById('fbErr') || {}).textContent || '', login: !!document.getElementById('fbLogin') }));
+    ok(log.native.some(n => n[0] === 'Auth' && n[1] === 'signInWithGoogle' && /"skipNativeAuth":true/.test(n[2])), 'the button opens the phone\'s own Google sheet (the plugin, skipNativeAuth)');
+    ok(st.login && !st.err && posts.length === 0, 'the sheet closed by the user: nothing said, nothing sent');
+    await p.evaluate(() => { window.__googleCancel = false; }); await p.click('#' + btn[0]); await p.waitForTimeout(2500);
+    st = await p.evaluate(() => ({ err: (document.getElementById('fbErr') || {}).textContent || '' }));
+    const idp = posts.find(x => /accounts:signInWithIdp/.test(x[0]));
+    ok(idp && /id_token%3DTEST\.ID\.TOKEN|id_token=TEST\.ID\.TOKEN/.test(idp[1]) && /google\.com/.test(idp[1]), 'the credential it gave signs in through the web SDK (signInWithIdp, google.com)');
+    ok(idp && /key=/.test(idp[0]) && !/DDHe8rCM/.test(idp[0]), 'with the staging project\'s key');
+    ok(!log.native.some(n => n[0] === 'window') && !log.asked.some(u => /accounts\.google\.com|\/__\/auth\//.test(u)), 'no popup, no Google page inside the app');
+    ok(/network/i.test(st.err), 'no network: the sign-in screen says so (' + st.err.slice(0, 60) + ')');
+    ok(!log.native.some(n => n[1] === 'signInWithApple'), 'Apple is never asked');
+
+    // the phone's back
+    ok(log.native.some(n => n[0] === 'App' && n[1] === 'addListener' && n[2] === 'backButton'), 'the app listens to the phone\'s back');
+    const back = async () => { await p.evaluate(() => window.__phoneBack({ canGoBack: false })); await p.waitForTimeout(450); };
+    const mins = () => log.native.filter(n => n[1] === 'minimizeApp').length;
+    await p.evaluate(() => openDoc('/privacy.html')); await p.waitForSelector('#docView'); await back();
+    ok(!(await p.$('#docView')) && mins() === 0, 'back closes a page opened inside the app');
+    await p.evaluate(() => { document.getElementById('fbLogin').remove(); openMenu(); }); await p.waitForTimeout(200);
+    const menuOpen = await p.evaluate(() => !document.getElementById('sideMenu').classList.contains('hidden')); await back();
+    ok(menuOpen && await p.evaluate(() => document.getElementById('sideMenu').classList.contains('hidden')) && mins() === 0, 'back closes the ☰ menu');
+    const sure = p.evaluate(() => askSure({ title: 'בדיקה', yes: 'כן' })); await p.waitForTimeout(200); await back();
+    ok((await sure) === false && mins() === 0, 'back answers "no" to a question');
+    await p.evaluate(() => { go('family'); go('cat'); }).catch(() => {}); await p.waitForTimeout(400);
+    const hadBack = await p.evaluate(() => !document.getElementById('topBack').classList.contains('hidden'));
+    if (hadBack) { const v0 = await p.evaluate(() => VIEWS.find(v => !document.getElementById(v).classList.contains('hidden'))); await back();
+      const v1 = await p.evaluate(() => VIEWS.find(v => !document.getElementById(v).classList.contains('hidden'))); ok(v0 !== v1 && mins() === 0, `back goes one screen back (${v0} → ${v1})`); }
+    await p.evaluate(() => { VIEWS.forEach(v => document.getElementById(v).classList.add('hidden')); document.getElementById('vGame').classList.remove('hidden'); window.__q = 0; window.quitGame = () => { window.__q++; document.getElementById('vGame').classList.add('hidden'); }; document.getElementById('topBack').classList.add('hidden'); });
+    await back(); ok(await p.evaluate(() => window.__q) === 1 && mins() === 0, 'back in a game = its ✕');
+    await back(); ok(mins() === 1 && !log.native.some(n => n[1] === 'exitApp'), 'nothing left to close: the app goes to the background (not closed)');
+    ok(log.errors.length === 0, 'no script error' + (log.errors.length ? ': ' + log.errors.join(' | ').slice(0, 300) : ''));
+    await ctx.close();
+
+    const A = path.join(ROOT, 'app'), rd = f => fs.readFileSync(path.join(A, f), 'utf8'), cap = JSON.parse(rd('capacitor.config.json'));
+    ok(cap.plugins.SystemBars.style === 'LIGHT' && /name="android:windowBackground">@color\/white/.test(rd('android/app/src/main/res/values/styles.xml')), 'the bars: dark icons (style LIGHT) on a white window');
+    ok(cap.plugins.FirebaseAuthentication.skipNativeAuth === true && String(cap.plugins.FirebaseAuthentication.providers) === 'google.com' && /rgcfaIncludeGoogle = true/.test(rd('android/variables.gradle')), 'the sign-in plugin: Google only, the web SDK signs in');
+    ok(!cap.server || !cap.server.url, 'still no server.url');
+    const tracked = execFileSync('git', ['ls-files', 'app'], { cwd: ROOT, encoding: 'utf8' });
+    ok(!/google-services\.json/.test(tracked) && /study-for-fun-staging/.test(rd('android/app/build.gradle')), 'google-services.json is not in git; the build takes only the staging project\'s');
+    ok(fs.existsSync(path.join(WWW, 'jsqr.js')), 'the barcode reader (jsqr.js) is packed');
+    const man = rd('android/app/src/main/AndroidManifest.xml'), perms = (man.match(/uses-permission[^>]*android:name="([^"]+)"/g) || []).map(x => x.replace(/.*name="/, '').replace('"', ''));
+    ok(perms.join() === 'android.permission.INTERNET', 'no new permission: ' + perms.join(', '));
   }
 
   // ---- 6. the site is unchanged

@@ -20,7 +20,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/share" "$OUT/vendor/firebase"
 
 # 1. the app's own files (no sw.js, no web manifests, no .well-known; the catalog's sets stay on the site –
 #    only a snapshot of catalog.json comes along, for a first start with no network)
-cp public/index.html public/i18n.js public/build-core.js public/kid-rest.js public/qrcode.js public/firebase-config.js "$OUT/"
+cp public/index.html public/i18n.js public/build-core.js public/kid-rest.js public/qrcode.js public/jsqr.js public/firebase-config.js "$OUT/"
 cp public/guide.html public/privacy.html public/terms.html public/consent.html public/consent.json "$OUT/"
 cp -R public/fonts public/icons "$OUT/"
 cp public/share/catalog.json "$OUT/share/catalog.json"

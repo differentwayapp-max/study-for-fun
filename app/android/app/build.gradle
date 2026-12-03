@@ -57,11 +57,11 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
-    }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
-}
+// google-services.json (the STAGING project's Android app app.dway.studyforfun.dev – Firebase console → Project settings → Your apps)
+// is not in the repository: copy it here (CI writes it from the secret GOOGLE_SERVICES_STAGING). Without it the sign-in plugin
+// stops the app at its start, so there is no build without it; and never one that names another project.
+def servicesJSON = file('google-services.json')
+if (!servicesJSON.exists()) throw new GradleException('app/android/app/google-services.json is missing (the staging project\'s Android app) – see docs/full-app-prompt.md')
+def servicesProject = new groovy.json.JsonSlurper().parse(servicesJSON).project_info.project_id
+if (servicesProject != 'study-for-fun-staging') throw new GradleException("google-services.json is of ${servicesProject} – the test app talks only to study-for-fun-staging")
+apply plugin: 'com.google.gms.google-services'

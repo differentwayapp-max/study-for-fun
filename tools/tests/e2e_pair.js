@@ -236,7 +236,7 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
     if (want === 'gate') ok(/play\.google\.com\/store\/apps\/details\?id=app\.dway\.studyforfun/.test(s.store) && s.have && !s.qr, `${name}: the store first ("לחנות" / "יש לי כבר את האפליקציה")`);
     else if (want === 'iosgate') ok(/apps\.apple\.com\/app\/id\d+/.test(s.store) && s.have && !s.qr && !s.ios, `${name}: the App Store first, no "add to the home screen"`);
     else ok(s.qr && !s.store, `${name}: straight to the barcode`);
-    if (want === 'ios') ok(s.ios, 'iPhone: "add to the home screen first" is explained');
+    if (want === 'ios') ok(s.ios, 'iPhone in Safari: "download the app from the store" is explained (no link, no "add to the home screen")');
     if (lang === 'en') ok(!s.he, 'English: no Hebrew left on the screen');
     await shot(p, 'old_' + want + '_' + lang);
     if (want === 'gate' && lang === 'he') { await p.click('#pairHave'); await p.waitForFunction(() => window.__sffPair && window.__sffPair.code, null, { timeout: 20000 }).catch(() => {});

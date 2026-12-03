@@ -19,7 +19,7 @@ The parent picks or builds the practice, and the kid plays. The parent sees the 
 
 ### Kid
 
-- The kid downloads the app from the store (on an iPhone: open the site and add it to the home screen) and chooses **I'm a kid**. No password, no link, no email needed.
+- The kid downloads the app from the store (Google Play or the App Store) and chooses **I'm a kid**. No password, no link, no email needed.
 - A **barcode** appears on the screen. The parent scans it from their own app – and the phone is connected to the kid.
 - You connect once. From then on the app opens straight on that kid.
 
@@ -49,7 +49,6 @@ Tap ☰ to open the menu. Your name and family are at the top, and below them th
 - You can connect **up to 4 phones** per kid. The **Connect a phone** window lists the connected phones, and each can be **disconnected**.
 - Only the parent who opened the family or a manager can connect and disconnect a phone.
 - Each phone saves progress only for the kid it is connected to.
-- **iPhone:** open the site in Safari, add it to the home screen (Share → "Add to Home Screen"), open it from the icon – and show the parent the barcode there.
 
 ## 📚 Practice from the catalog
 

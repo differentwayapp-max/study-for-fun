@@ -1512,8 +1512,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <h2 id="klName" style="margin:6px 0 0"></h2>
       <div class="hint" id="klFor"></div>
       <div id="klSteps">
-        <div class="pstep"><i>1</i><div><b>בטלפון של הילד/ה</b><span>מורידים את האפליקציה מהחנות ובוחרים "אני ילד/ה". על המסך מופיע ברקוד.</span>
-          <a class="btn ghost small wa" id="klWa" target="_blank" rel="noopener noreferrer">💬 שליחת קישור להורדה</a></div></div>
+        <div class="pstep"><i>1</i><div><b>בטלפון של הילד/ה</b><span>מורידים את האפליקציה מהחנות ובוחרים "אני ילד/ה". על המסך מופיע ברקוד.</span></div></div>
         <div class="pstep"><i>2</i><div><b>כאן, בטלפון שלך</b><span>סורקים את הברקוד – או מקלידים את הקוד שמתחתיו.</span></div></div>
         <button class="btn" id="klScan" style="width:100%;justify-content:center;margin-top:10px" onclick="pairScan()">📷 סריקת הברקוד</button>
         <button class="btn ghost" id="klType" style="width:100%;justify-content:center;margin-top:8px" onclick="pairType()">⌨️ הקלדת הקוד</button>
@@ -7416,7 +7415,7 @@ function sffPairUI(o){
       <div class="hint">או מקלידים את הקוד:</div>
       <div class="paircode" id="pairCode" translate="no" dir="ltr">· · · ·</div>
       <div class="hint" id="pairLeft"></div><div class="hint" id="pairErr"></div>
-      ${ios&&!alone&&!native&&!IOS_STORE?`<div class="hint pairios" id="pairIos">באייפון: קודם מוסיפים את האפליקציה למסך הבית (שיתוף ← "הוספה למסך הבית"), פותחים אותה מהאייקון – ושם מראים להורה את הברקוד.</div>`:''}
+      ${ios&&!alone&&!native&&!IOS_STORE?`<div class="hint pairios" id="pairIos">באייפון: מורידים את האפליקציה מהחנות, פותחים אותה ובוחרים "אני ילד/ה" – ושם מראים להורה את הברקוד.</div>`:''}
       <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
       <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
     el.querySelector('#pairAdult').onclick=()=>o.adult(); };
@@ -7464,7 +7463,6 @@ async function openKidLink(id){ const k=kidById(id); if(!k) return;
   $('klFor').textContent=`לטלפון של ${k.name} בלבד · בלי סיסמה ובלי קישור`;
   $('klMsg').textContent=canManage()?'':'רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון';
   $('klSteps').classList.toggle('hidden',!canManage());
-  $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, download Study for fun and tap "I'm a kid" 🎮\nAndroid: ${storeUrl(false)}\niPhone: ${IOS_STORE||appUrl()}`:`${k.name}, מורידים את Study for fun ובוחרים "אני ילד/ה" 🎮\nאנדרואיד: ${storeUrl(false)}\nאייפון: ${IOS_STORE||appUrl()}`);
   $('klPhones').innerHTML=''; D.classList.remove('hidden'); pairPhones(); }
 function closeKidLink(){ $('linkDlg').classList.add('hidden'); scanClose(); }
 // the kid's connected phones (label, date) – each can be disconnected

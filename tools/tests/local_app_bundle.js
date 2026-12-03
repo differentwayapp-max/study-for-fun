@@ -12,6 +12,9 @@
 //  7. stage 3: Google signs in through the phone's own sheet (the plugin gives a credential, the web SDK signs in with it –
 //     no popup), only Google's button; the phone's back closes what is open, else the app goes to the background; the
 //     Android project: dark icons on white bars, the splash, the sign-in plugin's settings, google-services.json not in git
+//  8. stage 4: reading aloud and the share menu go to the phone's plugins under the browser's own names (speechSynthesis,
+//     navigator.share), the icon's shortcuts come from Android (getLaunchUrl / appUrlOpen), a link out of the docs opens
+//     outside, the daily reminder's plugin is there, the permissions are exactly the ones decided
 //  6. the site itself is unchanged: there the helpers do what the code did before (needs the app served on 8765)
 // Usage: python3 tools/serve.py 8765 &  →  node tools/tests/local_app_bundle.js
 const { chromium } = require('playwright');
@@ -40,7 +43,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
   const share = fs.readdirSync(path.join(WWW, 'share'));
   ok(share.length === 1 && share[0] === 'catalog.json', 'of the catalog only catalog.json comes along (a snapshot)');
   const src = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
-  ok((src.match(/location\.origin/g) || []).length === 5 && !/fetch\(\s*[`'"]\/share\//.test(src), 'public/index.html: no link built from location.origin, no direct fetch of /share/');
+  ok((src.match(/location\.origin/g) || []).length === 6 && !/fetch\(\s*[`'"]\/share\//.test(src), 'public/index.html: no link built from location.origin, no direct fetch of /share/');
 
   // ---- the browser: https://localhost answers from app/www; the site answers only what the test gives it
   const b = await chromium.launch();
@@ -68,8 +71,9 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       return r.abort('internetdisconnected');
     });
     await p.exposeFunction('__native', (plugin, method, arg) => { log.native.push([plugin, method, arg]); });
-    await p.addInitScript(([lang, noCap]) => {
+    await p.addInitScript(([lang, noCap, launch]) => {
       try { localStorage.setItem('sff_lang', lang); } catch (e) {}
+      window.__launch = launch || '';
       if (noCap) return;
       // a made-up Capacitor: the request goes out of the page's own fetch (the test answers it), and is written down
       window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {
@@ -81,8 +85,16 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
         App: { addListener: (ev, fn) => { window.__native('App', 'addListener', ev); if (ev === 'backButton') window.__phoneBack = fn; return Promise.resolve({ remove() {} }); },
           minimizeApp: async () => { window.__native('App', 'minimizeApp', ''); }, exitApp: async () => { window.__native('App', 'exitApp', ''); } },
       } };
+      // Android's web view has no speech and no share menu of its own
+      try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true, writable: true }); Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true, writable: true }); } catch (e) {}
+      const P = window.Capacitor.Plugins, tts = window.__tts = { langs: ['en-US', 'en-GB', 'he-IL'], end: null };
+      P.TextToSpeech = { speak: o => { window.__native('TTS', 'speak', JSON.stringify(o)); return new Promise((res, rej) => { tts.end = res; tts.fail = rej; if (!window.__ttsHold) setTimeout(res, 120); }); },
+        stop: async () => { window.__native('TTS', 'stop', ''); }, getSupportedLanguages: async () => ({ languages: tts.langs }), getSupportedVoices: async () => ({ voices: [] }) };
+      P.Share = { share: async o => { window.__native('Share', 'share', JSON.stringify(o)); if (window.__shareCancel) throw new Error('Share canceled'); return {}; } };
+      P.LocalNotifications = { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => { window.__native('LN', 'requestPermissions', ''); return { display: 'granted' }; }, schedule: async o => { window.__native('LN', 'schedule', JSON.stringify(o)); } };
+      P.App.getLaunchUrl = async () => { window.__native('App', 'getLaunchUrl', ''); return window.__launch ? { url: window.__launch } : undefined; };
       window.open = (...a) => { window.__native('window', 'open', String(a[0])); return null; };
-    }, [lang, !!opts.noCap]);
+    }, [lang, !!opts.noCap, opts.launch || '']);
     await p.goto(APP + '/', { waitUntil: 'load' });
     return { p, ctx, log };
   };
@@ -234,8 +246,75 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
     const tracked = execFileSync('git', ['ls-files', 'app'], { cwd: ROOT, encoding: 'utf8' });
     ok(!/google-services\.json/.test(tracked) && /study-for-fun-staging/.test(rd('android/app/build.gradle')), 'google-services.json is not in git; the build takes only the staging project\'s');
     ok(fs.existsSync(path.join(WWW, 'jsqr.js')), 'the barcode reader (jsqr.js) is packed');
-    const man = rd('android/app/src/main/AndroidManifest.xml'), perms = (man.match(/uses-permission[^>]*android:name="([^"]+)"/g) || []).map(x => x.replace(/.*name="/, '').replace('"', ''));
-    ok(perms.join() === 'android.permission.INTERNET', 'no new permission: ' + perms.join(', '));
+  }
+
+  // ---- 8. stage 4
+  console.log('8. reading aloud, share, shortcuts, links out, permissions');
+  {
+    const { p, ctx, log } = await open('he', { launch: SITE + '/?go=track' }); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(600);
+    const calls = (pl, m) => log.native.filter(n => n[0] === pl && (!m || n[1] === m));
+    const sp = await p.evaluate(async () => { const out = { tts: window.SFF_TTS, voices: speechSynthesis.getVoices().map(v => v.lang).join(), heVoice: hasVoice(/^(he|iw)/i) };
+      const ev = []; const u = new SpeechSynthesisUtterance('cat'); u.lang = 'en-US'; u.rate = .8; u.onstart = () => ev.push('start'); u.onend = () => ev.push('end'); u.onerror = e => ev.push('error:' + e.error);
+      speechSynthesis.speak(u); out.speakingNow = speechSynthesis.speaking; await new Promise(r => setTimeout(r, 400)); out.ev1 = ev.join(); out.speakingAfter = speechSynthesis.speaking;
+      // two in a row are said one after the other
+      const order = []; ['one', 'two'].forEach(t => { const x = new SpeechSynthesisUtterance(t); x.lang = 'en-US'; x.onend = () => order.push(t); speechSynthesis.speak(x); }); out.pending = speechSynthesis.pending;
+      await new Promise(r => setTimeout(r, 500)); out.order = order.join();
+      // stopped in the middle
+      window.__ttsHold = true; const ev2 = []; const h = new SpeechSynthesisUtterance('a long sentence'); h.lang = 'en-US'; h.onend = () => ev2.push('end'); h.onerror = e => ev2.push('error:' + e.error);
+      speechSynthesis.speak(h); await new Promise(r => setTimeout(r, 50)); speechSynthesis.cancel(); window.__tts.end(); await new Promise(r => setTimeout(r, 100)); out.ev2 = ev2.join(); out.afterCancel = speechSynthesis.speaking; window.__ttsHold = false;
+      // a language the phone has no voice for
+      const ev3 = []; const f = new SpeechSynthesisUtterance('bonjour'); f.lang = 'fr-FR'; f.onstart = () => ev3.push('start'); f.onerror = e => ev3.push('error:' + e.error); speechSynthesis.speak(f); await new Promise(r => setTimeout(r, 100)); out.ev3 = ev3.join();
+      // the silent utterance that opens the sound
+      const z = new SpeechSynthesisUtterance(' '); z.volume = 0; let zEnd = false; z.onend = () => { zEnd = true; }; speechSynthesis.speak(z); await new Promise(r => setTimeout(r, 60)); out.zEnd = zEnd;
+      return out; });
+    const said = calls('TTS', 'speak').map(n => JSON.parse(n[2]));
+    ok(sp.tts === 'phone' && sp.voices === 'en-US,en-GB,he-IL' && sp.heVoice, 'speechSynthesis is the phone\'s text-to-speech; its languages are the voices (' + sp.voices + ')');
+    ok(said[0] && said[0].text === 'cat' && said[0].lang === 'en-US' && said[0].rate === .8 && sp.speakingNow && sp.ev1 === 'start,end' && !sp.speakingAfter, 'a word is said by the phone in its language and rate; onstart, then onend');
+    ok(sp.pending && sp.order === 'one,two', 'two utterances are said one after the other');
+    ok(sp.ev2 === 'error:interrupted' && !sp.afterCancel && calls('TTS', 'stop').length >= 1, 'cancel() stops the phone and ends the utterance as a browser does');
+    ok(sp.ev3 === 'error:language-unavailable' && !said.some(x => x.lang === 'fr-FR'), 'no voice for the language: onerror, nothing said');
+    ok(sp.zEnd && !said.some(x => !x.text.trim()), 'the silent opening utterance is not sent to the phone');
+    // the app's own helpers: a listening set says the word, and shows it when the phone cannot
+    const ls = await p.evaluate(async () => { const before = (window.__n = 0); sayWord('apple'); await new Promise(r => setTimeout(r, 300)); return { can: typeof listenSay === 'function' }; });
+    ok(calls('TTS', 'speak').some(n => /"text":"apple"/.test(n[2]) && /"rate":0\.85/.test(n[2])), 'the game\'s 🔊 (sayWord) reaches the phone');
+
+    // share
+    const sh = await p.evaluate(async () => { const out = { can: typeof CAN_SHARE !== 'undefined' && CAN_SHARE };
+      const a = document.createElement('a'); a.className = 'wa'; a.href = 'https://wa.me/?text=' + encodeURIComponent('שלום https://study-for-fun-staging.web.app/'); a.textContent = '💬 שליחה בוואטסאפ'; document.body.appendChild(a);
+      await new Promise(r => setTimeout(r, 120)); out.label = a.textContent; a.click(); await new Promise(r => setTimeout(r, 150));
+      window.__shareCancel = true; a.click(); await new Promise(r => setTimeout(r, 150)); a.remove(); return out; });
+    const shared = calls('Share', 'share').map(n => JSON.parse(n[2]));
+    ok(sh.can && /שיתוף/.test(sh.label) && shared.length === 2 && /^שלום https:\/\/study-for-fun-staging/.test(shared[0].text), 'a WhatsApp link with no number opens the phone\'s share menu with the same text (' + sh.label + ')');
+    ok(!log.native.some(n => n[0] === 'window'), 'closing the share menu opens nothing else');
+
+    // the icon's shortcuts
+    ok(calls('App', 'getLaunchUrl').length === 1 && log.native.some(n => n[0] === 'App' && n[2] === 'appUrlOpen'), 'the app asks Android which address opened it, and listens while open');
+    const g = await p.evaluate(async () => { const seen = []; const real = window.go; window.SFF_ROLE = 'owner'; window.__setsGot = true; document.getElementById('fbLogin').remove(); window.go = v => { seen.push(v); };
+      await new Promise(r => setTimeout(r, 1300)); return { seen: seen.join(), name: window.name }; });
+    ok(/stats/.test(g.seen) && /^sffL:/.test(g.name), 'opened from the "מעקב" shortcut: the tracking screen, once (' + g.seen + ')');
+    ok(log.errors.length === 0 && log.csp.length === 0, 'no script error, no CSP violation' + (log.errors.length + log.csp.length ? ': ' + [...log.errors, ...log.csp].join(' | ').slice(0, 300) : ''));
+
+    // a link out of the privacy page
+    await p.evaluate(() => openDoc('/privacy.html')); await p.waitForSelector('#dvFrame'); await p.waitForTimeout(700);
+    const fr = p.frames().find(f => /privacy\.html/.test(f.url()));
+    const ext = fr ? await fr.evaluate(() => { const a = [...document.querySelectorAll('a[href]')].find(x => /^(https?:|mailto:)/.test(x.getAttribute('href')) && new URL(x.href).origin !== location.origin); return a ? a.href : ''; }) : '';
+    if (ext) { let went = ''; await ctx.route(u => u.href === ext || u.href.startsWith(ext.split('?')[0]), r => { went = r.request().url(); return r.abort(); });
+      p.on('framenavigated', f => { if (f === p.mainFrame()) went = went || f.url(); });
+      const top = new Promise(r => p.once('request', q => r(q))).catch(() => {});
+      await fr.evaluate(h => { const a = [...document.querySelectorAll('a[href]')].find(x => x.href === h); a.click(); }, ext).catch(() => {}); await p.waitForTimeout(600);
+      const inFrame = p.frames().some(f => f !== p.mainFrame() && f.url().startsWith(ext.split('#')[0]) );
+      ok(!inFrame, 'a link out of the privacy page does not open inside its window (' + ext.slice(0, 50) + ')'); }
+    else ok(true, 'the privacy page has no link out (nothing to check)');
+    await ctx.close();
+
+    const A = path.join(ROOT, 'app'), rd = f => fs.readFileSync(path.join(A, f), 'utf8'), man = rd('android/app/src/main/AndroidManifest.xml');
+    const perms = (man.match(/<uses-permission[^>]*>/g) || []).filter(x => !/tools:node="remove"/.test(x)).map(x => x.replace(/.*name="android\.permission\./, '').replace(/".*/, '')).sort();
+    ok(perms.join() === 'CAMERA,INTERNET,VIBRATE', 'the app\'s own permissions: ' + perms.join(', '));
+    ok(/SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(man), 'the exact-alarm permission of the reminders plugin is taken out');
+    const sc = rd('android/app/src/main/res/xml/shortcuts.xml');
+    ok(/\?go=continue/.test(sc) && /\?go=track/.test(sc) && /shortcuts/.test(man) && !sc.includes(PROD), 'the icon has the two shortcuts (continue, tracking)');
+    const pk = JSON.parse(rd('package.json')).dependencies;
+    ok(['@capacitor-community/text-to-speech', '@capacitor/share', '@capacitor/local-notifications'].every(k => pk[k] && /^\d/.test(pk[k])), 'the plugins are in, at fixed versions');
   }
 
   // ---- 6. the site is unchanged

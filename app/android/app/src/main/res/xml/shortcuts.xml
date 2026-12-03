@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the address is only a carrier for ?go= (the app reads it: App.getLaunchUrl / appUrlOpen → goShortcut) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="continue" android:enabled="true" android:icon="@drawable/shortcut_continue"
+        android:shortcutShortLabel="@string/sc_continue_short" android:shortcutLongLabel="@string/sc_continue">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.dway.studyforfun.dev"
+            android:targetClass="app.dway.studyforfun.dev.MainActivity" android:data="https://study-for-fun-staging.web.app/?go=continue" />
+    </shortcut>
+    <shortcut android:shortcutId="track" android:enabled="true" android:icon="@drawable/shortcut_track"
+        android:shortcutShortLabel="@string/sc_track" android:shortcutLongLabel="@string/sc_track">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.dway.studyforfun.dev"
+            android:targetClass="app.dway.studyforfun.dev.MainActivity" android:data="https://study-for-fun-staging.web.app/?go=track" />
+    </shortcut>
+</shortcuts>

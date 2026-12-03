@@ -6,10 +6,13 @@
     "sync": "cap sync android"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3",
     "firebase": "^12.6.0"
   },
   "devDependencies": {

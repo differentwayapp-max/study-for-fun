@@ -44,6 +44,43 @@
           if(!window.SFF_NET_OLD){ window.SFF_NET_OLD=true; try{ window.toast&&window.toast('📴 אין חיבור לרשת – מוצג העותק השמור'); }catch(e){} }
           return m; });
     }); };
+  /* What Android's web view does not have, from the phone itself – under the browser's own names, so the app's code is the same
+     on the site and in the app. Only where the web view lacks it and the plugin is there. */
+  var CP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.Plugins||{}:{};
+  // reading aloud: speechSynthesis + SpeechSynthesisUtterance over the phone's text-to-speech. One utterance at a time; onstart
+  // when the phone took it, onend when it finished, onerror when the phone has no voice for the language or it was stopped
+  // (as a browser: cancel() ends the one being said with "interrupted"). The voices are the phone's languages.
+  if(!window.speechSynthesis&&CP.TextToSpeech){ (function(TTS){
+    var voices=[], q=[], cur=null, tok=0, synth={ onvoiceschanged:null };
+    function U(text){ this.text=text==null?'':String(text); this.lang=''; this.rate=1; this.pitch=1; this.volume=1; this.voice=null; this.onstart=this.onend=this.onerror=this.onboundary=null; }
+    function fire(u,name,extra){ var f=u&&u['on'+name]; if(typeof f!=='function') return; var ev={type:name,utterance:u,target:u,charIndex:0,elapsedTime:0}; for(var k in extra||{}) ev[k]=extra[k]; try{ f.call(u,ev); }catch(e){} }
+    function has(lang){ if(!voices.length) return true; var l=String(lang||'').toLowerCase().replace('_','-'), b=l.slice(0,2), alt=b==='he'?'iw':b==='iw'?'he':b;
+      return voices.some(function(v){ var x=v.lang.toLowerCase(); return x===l||x.slice(0,2)===b||x.slice(0,2)===alt; }); }
+    function next(){ if(cur||!q.length) return; var u=q.shift(), my=++tok; cur=u;
+      var done=function(name,extra){ if(my!==tok||cur!==u) return; cur=null; fire(u,name,extra); next(); };
+      if(!String(u.text).trim()||u.volume===0){ setTimeout(function(){ done('end'); },0); return; }   /* the silent "unlock" utterance */
+      var lang=u.lang||(u.voice&&u.voice.lang)||'en-US';
+      if(!has(lang)){ setTimeout(function(){ done('error',{error:'language-unavailable'}); },0); return; }
+      var pr; try{ pr=TTS.speak({text:u.text,lang:lang,rate:Math.max(.1,Math.min(+u.rate||1,3)),pitch:Math.max(.1,Math.min(+u.pitch||1,2)),volume:u.volume==null?1:u.volume,category:'ambient',queueStrategy:0}); }
+      catch(e){ setTimeout(function(){ done('error',{error:'synthesis-failed'}); },0); return; }
+      setTimeout(function(){ if(my===tok&&cur===u) fire(u,'start'); },0);
+      Promise.resolve(pr).then(function(){ done('end'); },function(e){ done('error',{error:'synthesis-failed',message:e&&e.message}); }); }
+    synth.speak=function(u){ if(!u) return; q.push(u); next(); };
+    synth.cancel=function(){ var was=cur, wait=q; q=[]; cur=null; tok++; try{ var r=TTS.stop(); if(r&&r.catch) r.catch(function(){}); }catch(e){}
+      if(was) fire(was,'error',{error:'interrupted'}); wait.forEach(function(u){ fire(u,'error',{error:'canceled'}); }); };
+    synth.pause=synth.resume=function(){}; synth.getVoices=function(){ return voices.slice(); };
+    synth.addEventListener=function(n,f){ if(n==='voiceschanged') synth.onvoiceschanged=f; }; synth.removeEventListener=function(){};
+    Object.defineProperty(synth,'speaking',{get:function(){ return !!cur; }}); Object.defineProperty(synth,'pending',{get:function(){ return q.length>0; }});
+    Object.defineProperty(synth,'paused',{get:function(){ return false; }});
+    window.speechSynthesis=synth; window.SpeechSynthesisUtterance=U; window.SFF_TTS='phone';
+    try{ Promise.resolve(TTS.getSupportedLanguages()).then(function(r){ voices=((r&&r.languages)||[]).map(function(l){ l=String(l).replace('_','-'); return {lang:l,name:l,voiceURI:l,localService:true,default:false}; });
+      if(typeof synth.onvoiceschanged==='function') try{ synth.onvoiceschanged({type:'voiceschanged'}); }catch(e){} },function(){}); }catch(e){}
+  })(CP.TextToSpeech); }
+  // the phone's share menu: navigator.share over the Share plugin (closing the menu = AbortError, as in a browser)
+  if(typeof navigator.share!=='function'&&CP.Share){ try{ Object.defineProperty(navigator,'share',{configurable:true,value:function(d){ d=d||{};
+    var o={}; if(d.text) o.text=String(d.text); if(d.url) o.url=String(d.url); if(d.title) o.title=String(d.title);
+    return Promise.resolve(CP.Share.share(o)).then(function(){},function(e){ var x=new Error(e&&e.message||'share failed');
+      if(/cancel/i.test(String(e&&(e.code||e.message)))) x.name='AbortError'; throw x; }); }}); }catch(e){} }
 })();
 </script>
 <meta name="sff-ver" content="sff-v192">
@@ -3029,7 +3066,9 @@ function openDoc(path, hash){ const lg=window.SFF_LANG?SFF_LANG():(document.docu
   f.onload=()=>{ try{ const d=f.contentDocument; if(!d) return;   /* same site: its own "back to the app" link closes this window instead */
     const st=d.createElement('style'); st.textContent='.top>a[href="/"]{display:none!important}'; d.head.appendChild(st);
     d.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[href]'); if(!a) return; const u=new URL(a.href,location.href);
-      if(u.origin===location.origin&&u.pathname==='/'){ e.preventDefault(); closeDoc(); } },true); }catch(e){} };
+      if(u.origin===location.origin&&u.pathname==='/'){ e.preventDefault(); closeDoc(); }
+      else if(window.SFF_PACKED&&u.origin!==location.origin){ e.preventDefault(); location.href=u.href; }   /* the packed app: a link out of the docs opens outside (the browser / mail), never inside this window */
+    },true); }catch(e){} };
   document.body.appendChild(el); ovOpen('doc',()=>closeDoc(true)); return el; }
 function closeDoc(fromBack){ const el=$('docView'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('doc'); }
 document.addEventListener('click',e=>{ if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||e.shiftKey) return;
@@ -6695,15 +6734,23 @@ function classMode(){ if(!isClassMode()) return; document.body.classList.add('cl
 // the store pictures: /?intro=<1-5|feature>&shot=1 – one screen at its design size, nothing else on top
 // the app icon's shortcuts (manifest.webmanifest "shortcuts"): /?go=continue – the road map of the set played last (else the newest);
 // /?go=track – the parent's tracking screen. Taken once, after the sign-in and the family's sets are here; no sign-in → nothing.
-(function goShortcut(){ let v; try{ v=new URLSearchParams(location.search).get('go'); }catch(e){ return; } if(v!=='continue'&&v!=='track') return;
-  try{ const u=new URL(location.href); u.searchParams.delete('go'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+// In the packed app the shortcut comes from Android: the address the app was opened with (once – window.name remembers it over a
+// reload) or, while it is open, appUrlOpen.
+function goShortcut(v){ if(v!=='continue'&&v!=='track') return;
   let n=0; const t=setInterval(()=>{ if(++n>40){ clearInterval(t); return; }
     if(!window.SFF_ROLE||$('intro')||$('fbLogin')&&!$('fbLogin').classList.contains('hidden')) return;
     const mine=sets.filter(s=>!s.demo&&getSet(s.id)); if(!window.__setsGot&&!window.SFF_KID_DEVICE&&n<20) return;
     clearInterval(t);
     if(v==='track'){ if(!(typeof locked==='function'&&locked())) go('stats'); return; }
     const h=history.find(x=>mine.some(s=>s.id===x.setId)), s=h?getSet(h.setId):mine.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0];
-    if(s) openRoad(s.id); },500); })();
+    if(s) openRoad(s.id); },500); }
+(function(){ const goOf=u=>{ try{ return new URL(u,location.href).searchParams.get('go'); }catch(e){ return null; } };
+  if(!window.SFF_PACKED){ const v=goOf(location.href); if(v!=='continue'&&v!=='track') return;
+    try{ const u=new URL(location.href); u.searchParams.delete('go'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+    goShortcut(v); return; }
+  try{ const A=window.Capacitor.Plugins.App; if(!A) return;
+    A.addListener('appUrlOpen',e=>{ goShortcut(goOf(e&&e.url)); });
+    Promise.resolve(A.getLaunchUrl()).then(r=>{ const u=r&&r.url; if(!u||window.name==='sffL:'+u) return; window.name='sffL:'+u; goShortcut(goOf(u)); },()=>{}); }catch(e){} })();
 (function introShot(){ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } const v=q.get('intro'); if(!v||q.get('shot')!=='1') return;
   window.SFF_INTRO_SHOT=1; document.body.classList.add('ishot');
   const el=document.createElement('div'); el.id='introShot';

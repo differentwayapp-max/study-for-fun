@@ -4,4 +4,7 @@
     <string name="title_activity_main">SFF בדיקות</string>
     <string name="package_name">app.dway.studyforfun.dev</string>
     <string name="custom_url_scheme">app.dway.studyforfun.dev</string>
+    <string name="sc_continue">המשך תרגול</string>
+    <string name="sc_continue_short">המשך</string>
+    <string name="sc_track">מעקב</string>
 </resources>

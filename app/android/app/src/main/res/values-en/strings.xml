@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="sc_continue">Continue practising</string>
+    <string name="sc_continue_short">Continue</string>
+    <string name="sc_track">Tracking</string>
+</resources>

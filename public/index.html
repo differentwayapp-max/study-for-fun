@@ -63,8 +63,8 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
 (function(){ var T=/^\/teach(\/|$)/.test(location.pathname); window.SFF_APP=T?'teach':'family'; window.SFF_HOME=T?'/teach':'/';
   if(T){ document.title='Study for fun · מורים';   /* English mode: "SFF Teachers" (i18n.js) */ document.documentElement.classList.add('teachapp','booting'); }   /* "booting": nothing half-made shows until the group is in */
   try{ var q=new URLSearchParams(location.search), kid=!T&&((q.get('f')&&q.get('t'))||/^#kid-/.test(location.hash));
-  if(!kid&&!T){ try{ kid=!!(localStorage.getItem('sff_fam')&&localStorage.getItem('sff_tok')&&localStorage.getItem('sff_unlock')!=='1'); }catch(e){} }
-  if(!kid){ var l=document.createElement('link'); l.rel='manifest'; l.href=T?'/teach.webmanifest':'/manifest.webmanifest'; document.head.appendChild(l); }
+  if(!kid&&!T){ try{ kid=!!(localStorage.getItem('sff_pairing')||localStorage.getItem('sff_tok')||(localStorage.getItem('sff_fam')&&localStorage.getItem('sff_paired')&&localStorage.getItem('sff_unlock')!=='1')); }catch(e){} }
+  { var l=document.createElement('link'); l.rel='manifest'; l.href=T?'/teach.webmanifest':'/manifest.webmanifest'; document.head.appendChild(l); }   /* a kid's phone too: its address holds no secret any more */
   /* the two apps share this phone's storage: what one app kept is never shown by the other (a class's students as "kids") */
   try{ var LSx=localStorage, da=LSx.getItem('sff_data_app'); if(!kid&&da&&da!==window.SFF_APP){ ['sff_kids','sff_sets','sff_history','sff_data_fam'].forEach(function(k){ LSx.removeItem(k); }); }
     if(!kid) LSx.setItem('sff_data_app', window.SFF_APP);
@@ -1503,18 +1503,21 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     </div>
   </div>
   <div id="linkDlg" class="hidden" style="position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:60">
-    <div class="card herocard" style="max-width:420px;width:100%;margin:0;text-align:center">
-      <div style="display:flex;justify-content:flex-end"><button class="btn ghost small" onclick="$('linkDlg').classList.add('hidden')" aria-label="סגירה">✕</button></div>
-      <span class="dlgtag kid" style="margin:-4px auto 8px;display:inline-block">🧒 קישור לילד</span>
-      <div class="hint">הקישור הזה מיועד ל:</div>
+    <div class="card herocard pairdlg" style="max-width:420px;width:100%;margin:0;text-align:center">
+      <div style="display:flex;justify-content:flex-end"><button class="btn ghost small" onclick="closeKidLink()" aria-label="סגירה">✕</button></div>
+      <span class="dlgtag kid" style="margin:-4px auto 8px;display:inline-block">📱 חיבור טלפון</span>
       <div id="klAva" style="display:flex;justify-content:center;margin-top:6px"></div>
       <h2 id="klName" style="margin:6px 0 0"></h2>
       <div class="hint" id="klFor"></div>
-      <a class="btn wa" id="klWa" target="_blank" rel="noopener noreferrer" style="margin-top:12px">💬 שליחה בוואטסאפ</a>
-      <button class="btn ghost" style="width:100%;justify-content:center;margin-top:8px" onclick="copyKidLink()">📋 העתקה</button>
-      <input id="klUrl" type="text" readonly class="tinyurl">
+      <div id="klSteps">
+        <div class="pstep"><i>1</i><div><b>בטלפון של הילד/ה</b><span>מורידים את האפליקציה מהחנות ובוחרים "אני ילד/ה". על המסך מופיע ברקוד.</span>
+          <a class="btn ghost small wa" id="klWa" target="_blank" rel="noopener noreferrer">💬 שליחת קישור להורדה</a></div></div>
+        <div class="pstep"><i>2</i><div><b>כאן, בטלפון שלך</b><span>סורקים את הברקוד – או מקלידים את הקוד שמתחתיו.</span></div></div>
+        <button class="btn" id="klScan" style="width:100%;justify-content:center;margin-top:10px" onclick="pairScan()">📷 סריקת הברקוד</button>
+        <button class="btn ghost" id="klType" style="width:100%;justify-content:center;margin-top:8px" onclick="pairType()">⌨️ הקלדת הקוד</button>
+      </div>
       <div class="hint" id="klMsg" style="margin-top:6px"></div>
-      <button class="btn ghost small" id="klNew" style="margin-top:10px" onclick="newKidLink()">🔄 החלפת קישור</button>
+      <div id="klPhones"></div>
     </div>
   </div>
 
@@ -1687,27 +1690,42 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
        sample → the `ask` Cloud Function (functions/index.js), which calls Claude
        user   → Firebase Auth (parent = Google sign-in, kid device = anonymous + invite token)  -->
 <script>
-  // A kid's device always keeps its own address  /?f=<family>&t=<token>&k=<kid>#kid-<kid>
-  // so that a home-screen icon (iPhone keeps it separate from Safari) opens the kid – never the Google sign-in.
+  /* A kid's phone is CONNECTED by an adult (the phone shows a barcode, the adult scans it – functions: pairOpen / pairApprove);
+     there is no kid link and nothing secret on the phone or in its address. The phone's own marks (no secrets):
+       sff_fam + sff_lock + sff_paired   – connected, to this kid of this family → SFF_KID_MODE 'paired' (address /#kid-<kid>)
+       sff_pairing ('1' | 'upd')         – on its way: the barcode screen       → SFF_KID_MODE 'pair'
+     An OLD kid link (/?f=&t=…) or a phone that joined with one (sff_tok) opens nothing: the token is dropped at once – from the
+     address and from the phone – and the phone shows "update needed" and then the barcode ('upd'). A phone that WAS connected
+     the old way keeps what it has (games not sent yet) for 30 days, for the same kid only (sffKidPaired). */
   (function(){
     try{
       const q=new URLSearchParams(location.search), LSx=localStorage;
+      /* everything of a kid / family this phone keeps – not its own preferences and "seen" marks (as wipeLocal) */
+      const KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher','sff_data_app','sff_rest_rt'];
+      window.sffDropData=function(){ try{ Object.keys(LSx).filter(function(k){ return k.indexOf('sff_')===0&&KEEP.indexOf(k)<0; }).forEach(function(k){ LSx.removeItem(k); }); }catch(e){} try{ sessionStorage.removeItem('sff_view'); }catch(e){} };
       if(window.SFF_APP==='teach') return;
-      const f=q.get('f')||LSx.getItem('sff_fam'), t=q.get('t')||LSx.getItem('sff_tok');
-      if(q.get('f')&&q.get('t')) LSx.removeItem('sff_unlock');   // a freshly opened kid link wins
-      const hk=(location.hash.match(/^#kid-([A-Za-z0-9-]+)$/)||[])[1];
-      const k=hk||q.get('k')||LSx.getItem('sff_lock');
-      if(f&&t&&LSx.getItem('sff_unlock')!=='1'){          // (a parent who previewed and left kid mode is not a kid device)
-        /* another kid's link on this phone (another kid, family or a new link): nothing of the kid before is shown – the owner's
-           video 30.11: a new link showed the previous kid's home, the logo again, and only then the new kid */
-        const pf=LSx.getItem('sff_fam'), pt=LSx.getItem('sff_tok'), pk=LSx.getItem('sff_lock');
-        if(q.get('f')&&q.get('t')&&(pf||pt)&&(pf!==f||pt!==t||(k&&pk&&pk!==k))){
-          ['sff_kids','sff_sets','sff_history','sff_data_fam','sff_lock'].forEach(x=>LSx.removeItem(x)); try{ sessionStorage.removeItem('sff_view'); }catch(e){} }
-        LSx.setItem('sff_fam',f); LSx.setItem('sff_tok',t); if(k) LSx.setItem('sff_lock',k);
-        const want=`/?f=${encodeURIComponent(f)}&t=${encodeURIComponent(t)}${k?`&k=${encodeURIComponent(k)}`:''}${k?`#kid-${k}`:''}`;
+      /* ?pair=<code>: the barcode of a kid's phone, read by the phone's own camera – kept for the adult's app (pairFromLink) */
+      const pc=(q.get('pair')||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(pc){ if(pc.length===8) try{ sessionStorage.setItem('sff_pair',pc); }catch(e){} window.history.replaceState(null,'',location.pathname+location.hash); }
+      const oldLink=!!(q.get('f')&&q.get('t')), oldTok=LSx.getItem('sff_tok'), paired=!!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1');
+      if(oldLink||oldTok){
+        LSx.removeItem('sff_tok');
+        if(oldLink) window.history.replaceState(null,'','/');                 // the token never stays in the address
+        if(!paired){
+          if(oldTok){ if(!LSx.getItem('sff_upd_at')) LSx.setItem('sff_upd_at',String(Date.now())); }          // this phone was connected the old way
+          else if(!LSx.getItem('sff_pairing')){ LSx.removeItem('sff_lock'); }                                  // only a link was opened here
+          LSx.setItem('sff_pairing','upd'); LSx.removeItem('sff_unlock');
+        }
+      }
+      /* what an old-way phone kept: 30 days at most */
+      const ua=Number(LSx.getItem('sff_upd_at'))||0; if(ua&&Date.now()-ua>30*864e5){ const pm=LSx.getItem('sff_pairing'); window.sffDropData(); if(pm) LSx.setItem('sff_pairing',pm); }
+      if(paired&&LSx.getItem('sff_unlock')!=='1'){          // (a parent who previewed and left kid mode is not a kid device)
+        const k=LSx.getItem('sff_lock'), want='/'+(k?'#kid-'+k:'');
         if(location.pathname+location.search+location.hash!==want) window.history.replaceState(null,'',want);
-        document.querySelector('link[rel="manifest"]')?.remove();   // the icon then keeps this address
-        window.SFF_KID_DEVICE=true;
+        LSx.removeItem('sff_pairing');
+        window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired';
+      } else if(LSx.getItem('sff_pairing')){
+        if(/^#kid-/.test(location.hash)) window.history.replaceState(null,'','/');
+        window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='pair'; window.SFF_KID_UPD=LSx.getItem('sff_pairing')==='upd';
       }
     }catch(e){}
   })();
@@ -1762,14 +1780,14 @@ const PRIVACY_VERSION = '2026-12-01'; // the date at the top of privacy.html –
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
-  const isKid = !!(W.SFF_KID_DEVICE && LS.getItem('sff_fam') && LS.getItem('sff_tok'));
+  const isKid = !!W.SFF_KID_DEVICE;   /* a kid's phone – connected, or on its way (the barcode screen) */
   let finished = false; const finish = api => { if (finished || W.__sffDone) return; finished = true; W.__sffDone = true; W.__sffResolve(api); };
   const linkJoin = v => { const m = /^([A-Za-z0-9]{20})\.([a-f0-9]{8,40})$/.exec(v || ''); return m ? { classId: m[1], code: m[2] } : null; };
   const linkReq = v => { const m = /^([A-Za-z0-9]{20})\.([A-Za-z0-9]{20})\.([a-f0-9]{16,64})$/.exec(v || ''); return m ? { classId: m[1], reqId: m[2], key: m[3] } : null; };
   async function restFallback(why) {
-    if (finished || W.__sffDone || !W.SFF_KID_REST) return;
+    if (finished || W.__sffDone || !W.SFF_KID_REST || (why === 'timeout' && W.__sffStage === 'pair')) return;   /* (the barcode screen waits for the parent – that is not a stuck connection) */
     W.__sffDone = true; finished = true;
-    try { const api = await W.SFF_KID_REST(cfg, LS.getItem('sff_fam'), LS.getItem('sff_tok')); W.__sffVia = 'rest:' + why; W.__sffResolve(api); }
+    try { const api = await W.SFF_KID_REST(cfg); W.__sffVia = 'rest:' + why; W.__sffResolve(api); }
     catch (e) { W.__sffCloudErr = 'rest ' + (e && e.message || e); W.__sffResolve(null); }
   }
   const SKIP = isKid && typeof WebAssembly === 'undefined';      // Lockdown Mode switches WebAssembly off
@@ -1822,10 +1840,9 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       resume: async buildId => { try { return (await callResume({ famId: W.__sffFamily?.famId, buildId })).data; } catch (e) { throw buildErr(e); } }
     };
 
-    // A kid link looks like  https://<site>/?f=<familyId>&t=<inviteToken>#kid-<kidId>
+    // a kid's phone: connected ('paired') or on its way ('pair') – the marks are read before this script (above)
     const qp = new URLSearchParams(location.search);
-    if (qp.get('f') && qp.get('t')) { LS.setItem('sff_fam', qp.get('f')); LS.setItem('sff_tok', qp.get('t')); }   // the address itself is kept (see above)
-    const kidFam = TEACH ? null : LS.getItem('sff_fam'), kidTok = TEACH ? null : LS.getItem('sff_tok');
+    let kidMode = TEACH ? null : (W.SFF_KID_MODE || null);
 
     W.__sffStage = 'auth';
     if (A.isSignInWithEmailLink && A.isSignInWithEmailLink(auth, location.href)) {
@@ -1840,6 +1857,24 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       W.history.replaceState(null, '', location.origin + W.SFF_HOME);              // the one-time link is not kept in the address bar (W.history: the app's own `history` is the games list)
     }
     let firstUser = await new Promise(res => { const off = A.onAuthStateChanged(auth, u => { off(); res(u); }); });
+    /* A kid's phone waits to be connected: it asks the server for a code (pairOpen), shows it (sffPairUI – the barcode and the
+       8 characters), and listens to its own wait document; when an adult approved, the server wrote there which kid. */
+    const kidPair = u => new Promise(resolve => {
+      const open = httpsCallable(fns, 'pairOpen'); let off = null, asked = false, last = null, done = false, ui = null, again = true;
+      const check = () => { const d = last; if (done || !asked || !d || !d.ok || !d.fam || !d.kid) return; done = true; if (off) off(); ui.close(); W.__sffPair = null; resolve({ fam: d.fam, kid: d.kid, user: u }); };
+      const watch = () => { if (off) off(); last = null; off = F.onSnapshot(F.doc(fdb, `pairWait/${u.uid}`), x => { last = x.exists() ? x.data() : null; check(); }, () => {}); };
+      const ask = async () => {
+        try { const r = (await open({})).data; W.__sffPair = { uid: u.uid, code: r.code }; asked = true; ui.code(r.code, r.exp); check(); }
+        catch (e) { const c = String((e.details && e.details.reason) || e.code || e.message || '');
+          // the phone's sign-in is gone (it was disconnected – its account deleted): a new one, once
+          if (again && /unauthenticated|token|user-not-found|not_a_kid_phone|internal/i.test(c)) { again = false;
+            try { await A.signOut(auth); } catch (x) {} try { u = (await A.signInAnonymously(auth)).user; watch(); W.__sffPair = { uid: u.uid }; return ask(); } catch (x) {} }
+          asked = true; ui.error(/too_many/.test(c) ? 'many' : 'net'); check(); }
+      };
+      W.__sffPair = { uid: u.uid };
+      ui = W.sffPairUI({ ask, adult: async () => { done = true; if (off) off(); ['sff_pairing', 'sff_upd_at', 'sff_lock'].forEach(k => LS.removeItem(k)); try { await A.signOut(auth); } catch (e) {} location.href = '/'; } });
+      watch();
+    });
     // ---- a parent opening a teacher's group link (?join=<group>.<code>) or the personal status link (?req=<group>.<id>.<key>):
     //      no account needed (an anonymous sign-in, or the account already on this phone); only these pages open
     { const jq = linkJoin(qp.get('join')), rq = linkReq(qp.get('req'));
@@ -1848,39 +1883,47 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         if (!TEACH_LINKS) { W.teachSoon(); await new Promise(() => {}); }   /* the store version for families: no joining a group */
         if (!firstUser) await A.signInAnonymously(auth);
         const wrap = n => { const f = httpsCallable(fns, n); return async d => { try { return (await f(d)).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error').replace(/^functions\//, ''), message: e.message }; } }; };
-        W.__sffJoin = { info: wrap('joinInfo'), request: wrap('requestJoin'), status: wrap('joinStatus'), revoke: wrap('revokeConsent') };
+        W.__sffJoin = { info: wrap('joinInfo'), request: wrap('requestJoin'), status: wrap('joinStatus'), revoke: wrap('revokeConsent'), pairLook: wrap('pairLook'), pairApprove: wrap('pairApprove'), unpair: wrap('unpairDevice') };
         document.getElementById('sffLoad')?.remove();
         W.sffJoinPage(jq ? { mode: 'join', ...jq } : { mode: 'req', ...rq });
         await new Promise(() => {});                   // the app itself does not open on these links
       } }
     let role, uid, famId;
-    // A kid link of a family, opened on a phone signed in to a *different* Google account (e.g. the kid once tapped
-    // "Sign in with Google"): the link wins – sign that account out and continue as this family's kid device.
-    // The family's own parent (same account) keeps the parent view, as before.
-    const linkNow = new URLSearchParams(location.search);
-    if (linkNow.get('f') && linkNow.get('t') && firstUser && !firstUser.isAnonymous && firstUser.uid !== linkNow.get('f')) {
-      try { await A.signOut(auth); } catch (e) {}
-      firstUser = null;
-    }
+    // An adult's account is signed in on this phone: it stays an adult's phone. An old kid link opened here joins nothing
+    // (the parent connects the kid's own phone from the kid's card); a kid's phone is connected only with no adult signed in.
+    let adult = firstUser && !firstUser.isAnonymous ? firstUser : null, justIn = false;
+    if (kidMode && adult) { ['sff_pairing', 'sff_upd_at', 'sff_paired'].forEach(k => LS.removeItem(k));
+      if (W.SFF_KID_UPD) W.__sffOldLink = true;                 // (the app says so once it is up – oldLinkNote)
+      kidMode = null; W.SFF_KID_MODE = null; W.SFF_KID_UPD = false; W.SFF_KID_DEVICE = false; }
+    // a phone locked to a kid that lost its connection (no sign-in on it): the barcode screen, not the adults' sign-in
+    if (!kidMode && !adult && !TEACH && (/^#kid-/.test(location.hash) || LS.getItem('sff_lock'))) kidMode = 'pair';
+    if (!kidMode && !adult) { const r = await showLogin();
+      if (r && r.kid) kidMode = 'pair';                         // "אני ילד/ה": the barcode screen (in this page – a phone with no storage has no other)
+      else { adult = r; justIn = true; } }
 
-    if (kidFam && kidTok && (!firstUser || firstUser.isAnonymous)) {
-      // ---- kid device: join the family once with the link's token
+    if (kidMode) {
+      // ---- kid device: connected by an adult. The phone writes nothing about itself – it only waits for the server.
       W.__sffStage = 'signin';
-      const u = firstUser || (await A.signInAnonymously(auth)).user;
+      if (W.sffKidStart) W.sffKidStart(kidMode);
+      let u = firstUser && firstUser.isAnonymous ? firstUser : (await A.signInAnonymously(auth)).user;
+      let fam = LS.getItem('sff_fam'), kid = LS.getItem('sff_lock');
+      if (kidMode === 'paired') {
+        // still connected? the server's answer (offline: the copy on this phone, or no answer – then the phone goes on as it is)
+        const d = await F.getDoc(F.doc(fdb, `families/${fam}/devices/${u.uid}`)).catch(() => null);
+        if (d && !(d.metadata && d.metadata.fromCache) && (!d.exists() || d.data().v !== 2)) { kidMode = 'pair'; if (W.sffKidUnpaired) W.sffKidUnpaired(); }
+        else if (d && d.exists() && d.data().kid && d.data().kid !== kid) { kid = d.data().kid; if (W.sffKidPaired && W.sffKidPaired(fam, kid) === 'reload') await new Promise(() => {}); }   // moved to another kid of the family
+      }
+      if (kidMode === 'pair') {
+        W.__sffStage = 'pair';
+        const r = await kidPair(u); u = r.user; fam = r.fam; kid = r.kid;
+        if (W.sffKidPaired && W.sffKidPaired(fam, kid) === 'reload') await new Promise(() => {});      // (another kid's data was on this phone: a clean start)
+      }
       W.__sffStage = 'join';
-      uid = u.uid; famId = kidFam; role = 'kid';
-      const dref = F.doc(fdb, `families/${famId}/devices/${uid}`);
-      const d = await F.getDoc(dref).catch(() => null);
-      // the link's token belongs to one kid: the phone joins as that kid's device and may write only that kid's progress
-      const lockKid = LS.getItem('sff_lock');
-      const join = lockKid ? { token: kidTok, kid: lockKid, at: Date.now() } : { token: kidTok, at: Date.now() };
-      if (!d || !d.exists()) await F.setDoc(dref, join).catch(e => { console.warn('join failed', e); W.__sffJoinErr = String(e && e.code || e); });
-      else if (lockKid && d.data().kid && d.data().kid !== lockKid) await F.setDoc(dref, join).catch(e => { console.warn('rejoin failed', e); W.__sffJoinErr = String(e && e.code || e); });   // the phone now belongs to another kid of the family
+      uid = u.uid; famId = fam; role = 'kid';
     } else {
       // ---- parent: Google sign-in
-      let u = firstUser && !firstUser.isAnonymous ? firstUser : null;
-      if (!u && !TEACH && (W.SFF_KID_DEVICE || /^#kid-/.test(location.hash) || LS.getItem('sff_lock'))) { showKidNoLink(); throw new Error('kid device without a family link'); }
-      if (!u) { u = await showLogin(); if (W.onbCover) W.onbCover(); try { sessionStorage.setItem('sff_fresh', '1'); } catch (e) {} }   /* (kept through the app's own reloads, used once) */   // just signed in: no flash of the app before the welcome screens
+      let u = adult;
+      if (justIn) { if (W.onbCover) W.onbCover(); try { sessionStorage.setItem('sff_fresh', '1'); } catch (e) {} }   /* (kept through the app's own reloads, used once) */   // just signed in: no flash of the app before the welcome screens
       uid = u.uid; role = 'parent';
       const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
       const myName = u.displayName || (u.email || '').split('@')[0] || 'הורה';
@@ -2017,13 +2060,11 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         members: async () => (await F.getDocs(F.collection(fdb, `families/${famId}/members`))).docs.map(d => ({ uid: d.id, ...d.data() })),
         pending: async () => (await F.getDocs(F.collection(fdb, `families/${famId}/invites`))).docs.map(d => ({ code: d.id, ...d.data() })).filter(x => !x.used && x.exp > Date.now()),
         cancel: async code => F.deleteDoc(F.doc(fdb, `families/${famId}/invites/${code}`)),
-        // a kid's personal link: its token lets a phone join as this kid only (made once, kept in the family document)
-        kidLink: async kid => {
-          const fr = F.doc(fdb, `families/${famId}`), fs = await F.getDoc(fr);
-          let t = ((fs.exists() && fs.data().kidTokens) || {})[kid];
-          if (!t) { t = rnd(16); await F.updateDoc(fr, new F.FieldPath('kidTokens', kid), t); }
-          return `${location.origin}/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`;
-        },
+        // a kid's phone: the phone shows a code, a full adult looks at who asked and approves – all on the server
+        pair: (() => { const c = n => { const f = httpsCallable(fns, n); return async d => { try { return (await f({ famId, ...d })).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error').replace(/^functions\//, ''), ...x, message: e.message }; } }; };
+          return { look: (kid, code) => c('pairLook')({ kid, code }), approve: (kid, code) => c('pairApprove')({ kid, code }), unpair: phone => c('unpairDevice')({ uid: phone }),
+            // the phones connected to the family: [{uid, kid, at, ua, old}] – old = joined with a kid link before the switch (opens nothing)
+            phones: async () => (await F.getDocs(F.collection(fdb, `families/${famId}/devices`))).docs.map(d => ({ uid: d.id, kid: d.data().kid || null, at: d.data().at || 0, ua: d.data().ua || '', old: d.data().v !== 2 })) }; })(),
         invite: async (role, name, kids) => { const code = rnd(8); await F.setDoc(F.doc(fdb, `families/${famId}/invites/${code}`), { role, name: name || '', kids: kids || [], by: uid, exp: Date.now() + 7 * 864e5, used: false });
           if (role === 'tutor' && W.tutorViewOf) await F.setDoc(F.doc(fdb, `families/${famId}/tutorView/${code}`), W.tutorViewOf(kids || []));
           return `${location.origin}${role === 'tutor' ? '/teach' : '/'}?invite=${famId}.${code}`; },
@@ -2036,12 +2077,6 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           for (const m of ms) { const want = view(m.kids || []), ref = F.doc(fdb, `families/${famId}/tutorView/${m.invite}`), now = await F.getDoc(ref).catch(() => null);
             if (!now || !now.exists() || JSON.stringify(now.data()) !== JSON.stringify(want)) await F.setDoc(ref, want); }
           return ms.length; },
-        // a new link for a kid: the old one stops working and the phones that joined with it lose their access
-        newKidLink: async kid => {
-          const t = rnd(16); await F.updateDoc(F.doc(fdb, `families/${famId}`), new F.FieldPath('kidTokens', kid), t);
-          const ds = await F.getDocs(F.query(F.collection(fdb, `families/${famId}/devices`), F.where('kid', '==', kid)));
-          await Promise.all(ds.docs.map(d => F.deleteDoc(d.ref)));
-          return { url: `${location.origin}/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`, devices: ds.size }; },
         leave: async () => { await F.deleteDoc(F.doc(fdb, `families/${famId}/members/${uid}`)); await F.setDoc(F.doc(fdb, `users/${uid}`), { fams: F.arrayRemove(famId) }, { merge: true }); LS.removeItem(ACT); W.sffSoftReload('רגע…'); },
         // a teacher who is also a parent: the own family, made now (a teacher gets none at sign-in)
         addOwnFamily: async () => { const own = F.doc(fdb, `families/${uid}`);
@@ -2157,20 +2192,12 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     finish({ use: async n => n === 'db' ? dbApi : n === 'sample' ? sampleApi : n === 'user' ? userApi : null });
   } catch (e) {
     console.error('Firebase start failed', e);
-    if (isKid) await restFallback('error');
+    if (W.SFF_KID_DEVICE) await restFallback('error');
     else { if (W.SFF_KID_DEVICE) W.__sffCloudErr = String(e && e.message || e); finish(null); }   // the app keeps working on this device only
   }
 
   if (SKIP) await restFallback('lockdown');
 
-  // ---- a kid's device that lost its link: no sign-in, just ask for the link
-  function showKidNoLink() {
-    const logo = document.getElementById('logoFull')?.src || '';
-    const el = document.createElement('div'); el.id = 'fbLogin';
-    el.innerHTML = `<div class="fbbox"><img src="${logo}" alt="Study for fun"><div style="font-size:3.2em;margin:6px 0">🧒🔗</div>
-      <h2 style="margin:0 0 6px">צריך את הלינק מההורה</h2><div class="hint">בקשו מההורה לשלוח שוב את הלינק, ופתחו אותו בטלפון הזה</div></div>`;
-    document.body.appendChild(el);
-  }
   // ---- parent sign-in screen
   // one-time approval of the terms of use and the privacy policy (both, one tick) for a parent who is already signed in
   function askConsent(first) {
@@ -2249,7 +2276,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       el.id = 'fbLogin';
       el.innerHTML = `<div class="fbbox"><img src="${logo}" alt="Study for fun"><h2 class="fbq">מי נכנס/ת?</h2>
         <div class="fbwho">
-          <button class="fbcard kid" id="fbKid" type="button"><span class="e">🧒</span><b>אני ילד/ה</b><span class="hint">נכנסים עם הקישור מההורה</span></button>
+          <button class="fbcard kid" id="fbKid" type="button"><span class="e">🧒</span><b>אני ילד/ה</b><span class="hint">ההורה מחבר/ת את הטלפון</span></button>
           <button class="fbcard" id="fbGo" type="button"><span class="e">👩</span><b>אני הורה</b><span class="hint">כניסה עם Google</span></button>
           <button class="fbcard teach" id="fbTeach" type="button"><span class="e">🧑‍🏫</span><b>אני מורה</b><span class="hint">כניסה עם Google</span></button>
         </div>
@@ -2258,7 +2285,6 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         <button class="fbemailbtn hidden" id="fbEmailBtn" type="button">📧 אין לי Google – כניסה עם מייל</button>
         <div class="fbemail hidden" id="fbEmail"><input id="fbEmailIn" type="email" inputmode="email" autocomplete="email" placeholder="המייל שלך" dir="ltr">
           <button class="btn" id="fbEmailGo" type="button">שליחת קישור כניסה</button><div class="hint">נשלח קישור למייל. לוחצים עליו – ונכנסים. בלי סיסמה.</div></div>
-        <div class="notice fbkidmsg hidden" id="fbKidMsg"><b>🔗 צריך את הקישור האישי שלך</b><div>ההורה שולח/ת אותו בוואטסאפ מהאפליקציה. לוחצים עליו, ומשחקים. בלי סיסמה ובלי Google.</div></div>
         <div class="hint" id="fbErr"></div>
         <div style="margin-top:14px"><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
       if (TEACH) { el.querySelector('.fbq').textContent = 'כניסה למורים'; el.querySelector('#fbKid').classList.add('hidden'); el.querySelector('#fbTeach').classList.add('hidden');
@@ -2271,9 +2297,9 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           <span class="t">תרגול חוויתי במקום שיעורי בית – לכיתה או לתלמידים פרטיים. רואים מי תרגל, מי נתקע ומה כדאי לעשות היום.</span>
           <a id="fbTeachAd" href="/teach">לאפליקציה למורים ›</a></div><a class="fbother fbadl" id="fbTeachLink" href="/teach">🧑‍🏫 מורה? לאפליקציה למורים ›</a>`); }
       document.body.appendChild(el);
-      el.querySelector('#fbKid').onclick = () => { el.querySelector('#fbKidMsg').classList.remove('hidden'); el.querySelector('#fbKid').classList.add('on'); el.querySelector('#fbGo').classList.remove('on'); el.querySelector('#fbTeach').classList.remove('on'); };
+      el.querySelector('#fbKid').onclick = () => { el.remove(); resolve({ kid: true }); };   /* the barcode screen: the parent connects this phone */
       // parent or teacher: the same sign-in; the choice is kept until the account opens (a teacher gets no empty family)
-      const pick = who => { ['#fbGo', '#fbTeach', '#fbKid'].forEach(x => el.querySelector(x).classList.remove('on')); el.querySelector('#fbKidMsg').classList.add('hidden');
+      const pick = who => { ['#fbGo', '#fbTeach', '#fbKid'].forEach(x => el.querySelector(x).classList.remove('on'));
         el.querySelector(who === 'teacher' ? '#fbTeach' : '#fbGo').classList.add('on'); try { LS.setItem('sff_want', who); } catch (e) {} };
       // (the terms are approved once per adult, after the sign-in – askConsent – not on every sign-in)
       // email: a one-time sign-in link (Firebase sends it); the address is kept on this phone to finish the sign-in
@@ -2411,7 +2437,27 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   #fbLogin .fbapple.hidden{display:none}
   #fbLogin .fbemailbtn{border:0;background:none;font:inherit;color:#2F6BFF;text-decoration:underline;cursor:pointer;padding:4px}
   #fbLogin .fbemail{display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}#fbLogin .fbemail input{width:100%;box-sizing:border-box}
-  #fbLogin .fbkidmsg{max-width:min(92vw,420px);text-align:start;background:#FFF6E3;border-color:var(--sun)}
+  /* a kid's phone waits to be connected: the barcode, the code in big type (never scrolls on a small phone: the logo goes first) */
+  #fbLogin.pairscr{overflow-y:auto} #fbLogin.pairscr .fbbox{gap:10px;max-width:min(92vw,400px)} #fbLogin.pairscr img{width:min(44vw,170px)}
+  #fbLogin.pairscr .pairqr{width:min(58vw,220px);height:min(58vw,220px);background:#fff;border:var(--line);border-radius:18px;padding:8px;box-sizing:border-box;display:grid;place-items:center}
+  #fbLogin.pairscr .pairqr svg{width:100%;height:100%;display:block}
+  #fbLogin.pairscr .paircode{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(26px,9vw,38px);letter-spacing:.12em;color:var(--ink);direction:ltr;-webkit-user-select:text;user-select:text}
+  #fbLogin.pairscr .pairnote{max-width:min(92vw,400px);text-align:start;background:#FFF6E3;border-color:var(--sun)}
+  #fbLogin.pairscr .pairhow{max-width:min(88vw,340px)} #fbLogin.pairscr .pairios{max-width:min(88vw,340px);background:#EEF4FF;border-radius:12px;padding:8px 12px}
+  #fbLogin.pairscr .pairbtns{display:flex;flex-direction:column;gap:10px;width:min(100%,300px)} #fbLogin.pairscr .pairbtns .btn{justify-content:center;text-decoration:none}
+  @media (max-height:640px){ #fbLogin.pairscr img{display:none} #fbLogin.pairscr .pairqr{width:min(50vw,180px);height:min(50vw,180px)} }
+  /* the parent's "connect a phone" window and the scanner */
+  .pairdlg{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box}
+  .pstep{display:flex;gap:10px;align-items:flex-start;text-align:start;margin-top:12px} .pstep>i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:.9em}
+  .pstep>div{display:flex;flex-direction:column;gap:3px;min-width:0} .pstep span{color:var(--ink2);font-size:.9em} .pstep .btn{align-self:flex-start;margin-top:6px;text-decoration:none}
+  .pphones{margin-top:14px;border-top:1.5px solid #EAF0FF;padding-top:10px;text-align:start} .pphones>b{font-size:.92em}
+  .pphone{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F4FA} .pphone:last-child{border-bottom:0} .pphone>div{flex:1;min-width:0;display:flex;flex-direction:column} .pphone small{color:var(--ink2);font-size:.82em}
+  #scanSheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#0B1226;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + var(--sat,0px)) 16px calc(16px + var(--sab,0px));box-sizing:border-box;color:#fff;text-align:center}
+  #scanSheet .scanbox{position:relative;width:min(84vw,360px);height:min(84vw,360px);border-radius:22px;overflow:hidden;background:#000}
+  #scanSheet video{width:100%;height:100%;object-fit:cover;display:block} #scanSheet .scanframe{position:absolute;top:14%;right:14%;bottom:14%;left:14%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.28);pointer-events:none}
+  #scanSheet .btn{justify-content:center} #scanSheet .scanx{position:absolute;top:calc(10px + var(--sat,0px));left:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:1.1em;cursor:pointer}
+  #pairPick{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px}
+  #pairPick .card{max-width:380px;width:100%;margin:0;text-align:center} #pairPick .ppk{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:var(--line);border-radius:14px;padding:8px 12px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:start}
 </style>
 
 <script>
@@ -3400,7 +3446,7 @@ function addConfirm(){
   ADD=null; $('addDlg').classList.add('hidden');
   go('kids'); const i=visibleKids().indexOf(k); if(i>=0) carGo('kidCar',i);
   if(many.length>1) toast(`✓ ${esc(r.set.subject)} · ${many.map(x=>esc(x.name)).join(', ')}`);
-  else toast(`✓ ${esc(r.set.subject)} · ${esc(k.name)} — 🔗 לשלוח לילד`, ()=>openKidLink(k.id));
+  else toast(`✓ ${esc(r.set.subject)} · ${esc(k.name)} — 📱 חיבור טלפון`, ()=>openKidLink(k.id));
 }
 
 /* ---------- catalog of ready practice sets (public/share/catalog.json) ---------- */
@@ -3900,7 +3946,7 @@ function popMenu(btn, items){
   setTimeout(()=>document.addEventListener('click',function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('click',off,true); } },true),0);
 }
 function kidMenu(btn,id){ const k=kidById(id); if(!k) return;
-  popMenu(btn,[[`🔗 שליחת קישור ל${esc(k.name)}`,`openKidLink('${id}')`],...(canManage()?[['✎ עריכת פרטי הילד',`openKidEdit('${id}')`]]:[]),['👦 תצוגת ילד',`activeKid='${id}';go('kid')`]]); }
+  popMenu(btn,[[`📱 חיבור טלפון ל${esc(k.name)}`,`openKidLink('${id}')`],...(canManage()?[['✎ עריכת פרטי הילד',`openKidEdit('${id}')`]]:[]),['👦 תצוגת ילד',`activeKid='${id}';go('kid')`]]); }
 function editKid(id){ const k=kidById(id); KF={id,color:k.color}; renderKids(); carGo('kidCar',kids.length); }
 function saveKid(){
   const name=$('kfName').value.trim(), grade=gradeIx($('kfGrade').value);
@@ -3957,11 +4003,11 @@ let activeKid=null;
 // backup connection, started from the main script when neither the module nor the watchdog did it (seen on iPhone Lockdown Mode)
 const PAGE_T0=Date.now();
 function kidKick(){
-  const W=window; if(W.__sffDone || W.__sffKick || Date.now()-PAGE_T0<4000) return;
-  const fam=localStorage.getItem('sff_fam'), tok=localStorage.getItem('sff_tok'); if(!fam||!tok||!W.__sffResolve) return;
+  const W=window; if(W.__sffDone || W.__sffKick || W.__sffStage==='pair' || Date.now()-PAGE_T0<4000) return;
+  if(!W.SFF_KID_DEVICE||!W.__sffResolve) return;
   W.__sffKick=true;
   const go=async()=>{ if(W.__sffDone) return; W.__sffDone=true;
-    try{ const api=await W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG,fam,tok); W.__sffVia='rest:main'; W.__sffResolve(api); }
+    try{ const api=await W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG); W.__sffVia='rest:main'; W.__sffResolve(api); }
     catch(e){ W.__sffCloudErr='rest '+(e&&e.message||e); W.__sffResolve(null); } };
   if(W.SFF_KID_REST) go();
   else { const sc=document.createElement('script'); sc.src='/kid-rest.js?x='+Date.now(); sc.onload=()=>{ W.__sffKR=(W.__sffKR||'')+'+inj'; go(); };
@@ -3988,7 +4034,7 @@ function renderKidSets(){
     renderCar('subCar',[`<div class="card herocard center kwait">
       <div style="font-size:3.4em">${waiting?'⏳':'📭'}</div>
       <h2 style="margin:6px 0">${waiting?'מחפשים את התרגולים שלך…':'עוד אין כאן תרגול'}</h2>
-      <p class="sub" style="margin:0 0 12px">${waiting?'רגע אחד':(me?`ההורה עוד לא הוסיף/ה תרגול ל${esc(kidName(me))}`:'הטלפון עוד לא מחובר לילד/ה – פתחו את הלינק מההורה')}</p>
+      <p class="sub" style="margin:0 0 12px">${waiting?'רגע אחד':(me?`ההורה עוד לא הוסיף/ה תרגול ל${esc(kidName(me))}`:'הטלפון עוד לא מחובר לילד/ה – ההורה מחבר/ת אותו מהאפליקציה שלו/ה')}</p>
       <button class="btn" onclick="location.reload()">🔄 לנסות שוב</button>
       <div class="hint" translate="no" dir="ltr" style="font-size:.7em;opacity:.65;margin-top:12px">${esc(ver)} · kid:${esc(String(LOCK||'-').slice(-6))} · kids:${kids.length} · sets:${sets.filter(x=>!x.demo).length} · ${esc(window.__sffStage||'-')} · ${esc(window.__sffVia||'-')} · kr:${esc(window.__sffKR||'-')} · kd:${window.SFF_KID_DEVICE?1:0}${window.SFF_NO_STORAGE?' · mem:'+window.SFF_NO_STORAGE:''}${window.__sffJoinErr?' · join:'+esc(window.__sffJoinErr):''}${window.__sffCloudErr?' · '+esc(String(window.__sffCloudErr).slice(0,40)):''}</div>
     </div>`]);
@@ -5610,14 +5656,13 @@ function kidNow(k){
     return {kind:'idle', text:fT(t), btn:isTutor()?'':`<a class="btn sbtn wa" id="stRem_${esc(k.id)}" target="_blank" rel="noopener noreferrer" href="#" data-kid="${esc(k.id)}" data-idle="${idle??''}" data-ex="${ex?esc(examWhen(ex)):''}" data-exd="${ex?esc(ex.examDate):''}">${esc(sffT?sffT('תזכורת בוואטסאפ'):'תזכורת בוואטסאפ')}</a>`}; }
   return {kind:'good', text:fT('🌟 הכול יושב – כל הכבוד'), btn:canManage()?`<button class="btn ghost sbtn" onclick="openCatalog('${esc(k.id)}')">${esc(sffT?sffT('תרגול חדש מהקטלוג'):'תרגול חדש מהקטלוג')}</button>`:''};
 }
-// the reminder: a ready WhatsApp message with the kid's own link (the same link as "🔗 לשלוח ל…")
+// the reminder: a ready WhatsApp message with the app's address (no secret in it – the kid's phone is connected by the parent)
 async function fillReminders(){
   for(const a of document.querySelectorAll('a[id^="stRem_"]')){ const k=kidById(a.dataset.kid); if(!k) continue;
-    let url=''; try{ url=window.__sffFamily&&window.__sffFamily.kidLink?await window.__sffFamily.kidLink(k.id):''; }catch(e){}
-    if(!url){ a.remove(); continue; }
+    const url=appUrl();
     const idle=a.dataset.idle, ex=a.dataset.ex, nm=kidName(k);
-    const msg=EN()?`${nm}, ${idle?`you haven't practised for ${idle} days`:"you haven't started practising yet"} 🙂${ex?` The test is ${examWhenEn(a.dataset.exd)}.`:''} Here's your practice link 🎮\n${url}`
-      :`${nm}, ${idle?`לא תרגלת כבר ${idle} ימים`:'עוד לא התחלת לתרגל'} 🙂${ex?` המבחן ${ex}.`:''} הנה הקישור שלך לתרגול 🎮\n${url}`;
+    const msg=EN()?`${nm}, ${idle?`you haven't practised for ${idle} days`:"you haven't started practising yet"} 🙂${ex?` The test is ${examWhenEn(a.dataset.exd)}.`:''} Open the app and practise 🎮\n${url}`
+      :`${nm}, ${idle?`לא תרגלת כבר ${idle} ימים`:'עוד לא התחלת לתרגל'} 🙂${ex?` המבחן ${ex}.`:''} פותחים את האפליקציה ומתרגלים 🎮\n${url}`;
     a.href='https://wa.me/?text='+encodeURIComponent(msg); }
 }
 function stFocus(id){ const r=makeFocus(id); if(r&&ST.kid){ ST.tab=r; } renderStats(); }
@@ -5857,12 +5902,13 @@ async function ownerUnlock(){
   if(!IS_OWNER) return adultSignIn();
   lsSet('sff_unlock','1'); LOCK=null; lsSet('sff_lock',null); location.hash=''; applyLock(); go('kids'); }
 
-/* a kid's phone that an adult wants back (the kid link was opened on a parent's phone, by another adult of the family,
-   or after signing out): after the adults' sum – the kid's link is removed from this phone and the sign-in opens.
-   The kid's progress stays in the family; opening the kid's link again makes it a kid's phone again. */
+/* a kid's phone that an adult wants back: after the adults' sum – the phone stops being the kid's (its sign-in and everything
+   it kept go) and the adults' sign-in opens. The kid's progress stays in the family; connecting the phone again (the barcode)
+   makes it a kid's phone again. (Its device doc stays until an adult disconnects it in the kid's window – it opens nothing
+   without the phone's own sign-in.) */
 async function adultSignIn(){
   const ok=await askSure({ico:'👩',title:window.sffT?sffT('כניסה כהורה בטלפון הזה?'):'כניסה כהורה בטלפון הזה?',
-    text:window.sffT?sffT('הקישור של הילד יוסר מהטלפון הזה (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – פותחים שוב את הקישור שלו.'):'הקישור של הילד יוסר מהטלפון הזה (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – פותחים שוב את הקישור שלו.',
+    text:window.sffT?sffT('הטלפון הזה יפסיק להיות הטלפון של הילד (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – מחברים את הטלפון מחדש.'):'הטלפון הזה יפסיק להיות הטלפון של הילד (ההתקדמות שלו נשמרת). כדי שהילד ישחק כאן שוב – מחברים את הטלפון מחדש.',
     yes:window.sffT?sffT('כניסה כהורה'):'כניסה כהורה'});
   if(!ok) return;
   window.__sffDeleting=true;
@@ -5906,16 +5952,16 @@ function showCloudErr(msg){
   const lockdown = typeof WebAssembly==='undefined';          // iPhone Lockdown Mode switches WebAssembly off
   const el=$('cloudErr'); if(!el) return;
   const denied=/permission/i.test(String(msg)+' '+(window.__sffJoinErr||''));
-  const tip = denied ? 'הלינק הזה לא פעיל. בקשו מההורה לשלוח שוב את הלינק מהכרטיס שלכם.'
+  const tip = denied ? 'הטלפון הזה כבר לא מחובר. מבקשים מההורה לחבר אותו שוב.'
     : (lockdown && !String(window.__sffVia||'').startsWith('rest')) ? 'באייפון מופעל "מצב נעילה" (Lockdown). ב-Safari: aA ← הגדרות אתר ← לכבות מצב נעילה לאתר הזה.'
     : 'בדקו שיש אינטרנט ונסו שוב.';
   el.innerHTML=`<b>⚠️ אין חיבור לתרגולים שלך</b><div class="hint" style="margin-top:4px">${tip}</div>
-    <button class="btn small" style="margin-top:8px" onclick="location.reload()">🔄 לנסות שוב</button>
+    ${denied?`<button class="btn small" id="rePair" style="margin-top:8px" onclick="kidRePair()">📱 חיבור מחדש</button>`:`<button class="btn small" style="margin-top:8px" onclick="location.reload()">🔄 לנסות שוב</button>`}
     <div class="hint" translate="no" style="margin-top:6px;font-size:.7em;opacity:.7" dir="ltr">${esc(String(msg||'').slice(0,90))} · idb:${window.SFF_IDB===false?'off':'on'}</div>`;
   el.classList.remove('hidden');
 }
 let CLOUD_SEEN=false;
-if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN) showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
+if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN&&!window.__sffPairing&&window.SFF_KID_MODE!=='pair') showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
 async function cloudInit(){
   try{ DB=await window.claude?.use?.('db'); }catch(e){ DB=null; }
   if(!DB && window.__sffCloudErr) showCloudErr(window.__sffCloudErr);
@@ -5923,8 +5969,9 @@ async function cloudInit(){
     const el=document.createElement('div'); el.id='fbLogin';
     el.innerHTML=`<div class="fbbox"><img src="${$('logoFull')?.src||''}" alt="Study for fun"><div style="font-size:3em;margin:6px 0">🔌</div>
       <h2 style="margin:0 0 6px">לא הצלחנו להתחבר בדפדפן הזה</h2>
-      <div class="hint">🧒 ילד/ה? פתחו את הלינק שההורה שלח לכם.<br>👩 הורה? נסו דפדפן אחר או מחשב.</div>
-      <button class="btn" style="margin-top:12px" onclick="location.reload()">🔄 לנסות שוב</button></div>`;
+      <div class="hint">👩 הורה? נסו דפדפן אחר או מחשב.</div>
+      <button class="btn" style="margin-top:12px" onclick="location.reload()">🔄 לנסות שוב</button>
+      ${window.SFF_APP==='teach'?'':`<button class="btn ghost" id="noSdkKid" style="margin-top:8px" onclick="kidViaRest()">🧒 אני ילד/ה</button>`}</div>`;
     document.body.appendChild(el);
   }
   try{ ME=await window.claude?.use?.('user'); }catch(e){ ME=null; }
@@ -5949,13 +5996,14 @@ async function cloudInit(){
       sffSoftReload('מעדכנים…'); })(); },()=>{});
   DB.doc('fam/kids').onSnapshot(snap=>{
     CLOUD_SEEN=true; maybeKidIntro();   /* the kid's first open: the intro before the home is drawn – not over it a moment later (Android, 1.12) */
+    if(!window.__pairAsked){ window.__pairAsked=true; setTimeout(()=>{ oldLinkNote(); pairFromLink(); maybePairNew(); },600); }   /* connecting a kid's phone: a barcode read by the phone's camera, an old link, the one-time notice */
     const remote=snap.exists?(snap.data().list||[]):[];
     if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
     else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
     const fixG=kidGrades() || remote.some(r=>r&&r.grade!==gradeIx(r.grade));   // only when the cloud itself holds a grade above ח' – a phone's older local list never overwrites another adult's change
     if(fixG&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix
-    saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon();   // (it writes a tutor's view only when it differs)
+    saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon(); kidResend();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
     window.__setsGot=true; if(!(q.metadata&&q.metadata.fromCache)) window.__setsFresh=true;   // the server's answer (a new phone's first snapshot is its empty cache)
@@ -5968,7 +6016,7 @@ async function cloudInit(){
       remote.forEach(r=>{ splitLvl(r); setGrade(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
       pushSets(); }
     else { const old=sets; sets=remote.map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); }
-    storeSaveLocal(); rerender();
+    storeSaveLocal(); rerender(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
   if(!window.SFF_KID_DEVICE) watchBuilds();
@@ -5986,6 +6034,7 @@ function progDocs(docs){
         if(p.profile.avatar&&p.profile.avatar.type==='photo'){ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; changed=true; pushProgress(k.id); } }
     });
     if(applyResets()) changed=true;
+    setTimeout(kidResend,0);
     if(changed){ history.sort((a,b)=>b.at-a.at); Object.keys(MEM).forEach(id=>{ if(MEM[id]&&MEM[id].h) delete MEM[id]; }); saveHistoryLocal(); saveKidsLocal(); rerender(); }
 }
 // a tutor: only the kids of the invitation – the family's small view for the tutor (names), those kids' practice sets
@@ -6074,9 +6123,9 @@ async function renderFamily(){
   const sw = fams.length>1 ? `<div class="chipsel famsw">${fams.map(f=>`<button class="${F&&f.id===F.famId?'on':''}" onclick="window.__sffFamily.switchTo('${f.id}')">${famLabel(f)}</button>`).join('')}</div>` : '';
   const kidRows=visibleKids().map(k=>{ const played=history.some(h=>h.kidId===k.id);
     return `<div class="frow">${avatarHtml(k,44)}<div class="who"><b>${esc(k.name)}</b><span class="hint">כיתה ${GRADES[k.grade]} · ${played?'📱 משחק/ת':'⚪ עוד לא התחיל/ה'}</span></div>
-      ${isTutor()?'':`<button class="btn small" onclick="openKidLink('${k.id}')">🔗 לשלוח ל${esc(k.name)}</button>`}</div>`; }).join('') || `<p class="hint">עוד אין ילדים${canManage()?' – מוסיפים בלשונית 👧 ילדים':''}</p>`;
+      ${isTutor()?'':`<button class="btn small" onclick="openKidLink('${k.id}')">📱 חיבור טלפון</button>`}</div>`; }).join('') || `<p class="hint">עוד אין ילדים${canManage()?' – מוסיפים בלשונית 👧 ילדים':''}</p>`;
   el.innerHTML=`${sw}
-    <div class="card"><h3 class="fh">🧒 הילדים ${isTutor()?'':'<span class="hint">קישור אישי לטלפון של כל ילד</span>'}</h3>${kidRows}</div>
+    <div class="card"><h3 class="fh">🧒 הילדים ${isTutor()?'':'<span class="hint">מחברים את הטלפון של כל ילד/ה בסריקת ברקוד</span>'}</h3>${kidRows}</div>
     <div class="card"><h3 class="fh">👩‍👦 המבוגרים <span class="hint">כניסה עם Google</span></h3><div id="famAdults"><p class="hint">⏳</p></div>
       ${F&&canManage()?`<button class="addline" onclick="openInvite()">＋ הזמנת מבוגר</button>`:''}
       ${F&&window.SFF_ROLE&&window.SFF_ROLE!=='owner'?`<button class="linkbtn" style="margin-top:10px" onclick="leaveFamily()">🚪 יציאה מהמשפחה</button>`:''}</div>`;
@@ -6649,8 +6698,8 @@ function joinShell(){ let el=$('joinPage'); if(!el){ el=document.createElement('
 // group – open only this note; nothing is asked or kept (no anonymous sign-in, no request, no consent)
 function teachSoon(groupKid){ const b=joinShell(); document.getElementById('sffLoad')?.remove();
   b.innerHTML=`<div class="card jstat" id="teachSoon"><div class="big">🏫</div><h2>ההצטרפות לקבוצות של מורים תיפתח בקרוב</h2>
-    <p class="sub">בינתיים אפשר לתרגל עם המשפחה: הורה פותח את האפליקציה, מוסיף ילד/ה ושולח קישור לטלפון של הילד/ה.</p>
-    <a class="btn" id="teachSoonGo" href="/"${groupKid?` onclick="try{['sff_fam','sff_tok','sff_lock','sff_cls'].forEach(k=>localStorage.removeItem(k));}catch(e){}"`:''}>לאפליקציה ›</a></div>`; }   // a group student's phone: forget the group's link (a family's kid phone keeps its own)
+    <p class="sub">בינתיים אפשר לתרגל עם המשפחה: הורה פותח את האפליקציה, מוסיף ילד/ה ומחבר/ת את הטלפון של הילד/ה.</p>
+    <a class="btn" id="teachSoonGo" href="/"${groupKid?` onclick="try{['sff_fam','sff_paired','sff_lock','sff_cls'].forEach(k=>localStorage.removeItem(k));}catch(e){}"`:''}>לאפליקציה ›</a></div>`; }   // a group student's phone: forget the group (a family's kid phone keeps its own connection)
 window.teachSoon=teachSoon;
 const joinErrTxt=c=>c==='link_closed'?'המורה סגר/ה את הקישור הזה. בקשו מהמורה קישור חדש.':c==='link_expired'?'תוקף הקישור הזה הסתיים. בקשו מהמורה קישור חדש.'
   :c==='link_bad'?'הקישור הזה לא תקין או שהוחלף. בקשו מהמורה את הקישור העדכני.':c==='no_signature'?'צריך לחתום בתוך המסגרת.'
@@ -6712,21 +6761,29 @@ async function joinStatusPage(o){
     <a class="btn wa small" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(me)}">💬 לשלוח לעצמי בוואטסאפ</a>
     <button class="btn ghost small" onclick="navigator.clipboard?.writeText(${esc(JSON.stringify(me))}).then(()=>toast('✓'))">📋 העתקה</button></div></div>`;
   let main;
-  if(s.status==='pending') main=`<div class="jstat wait"><div class="big">⏳</div><h2>ממתין לאישור המורה</h2><p class="sub">הבקשה ל${esc(s.kidName)} התקבלה. כשהמורה יאשר/תאשר – יופיע כאן הקישור של הילד/ה.</p>
+  if(s.status==='pending') main=`<div class="jstat wait"><div class="big">⏳</div><h2>ממתין לאישור המורה</h2><p class="sub">הבקשה ל${esc(s.kidName)} התקבלה. כשהמורה יאשר/תאשר – מחברים מכאן את הטלפון של הילד/ה.</p>
       <button class="btn ghost small" onclick="joinStatusPage(${esc(JSON.stringify(o))})">🔄 בדיקה שוב</button></div>${keep}
       <button class="linkbtn danger" style="margin-top:14px" onclick="joinRevoke(${esc(JSON.stringify(o))},true)">ביטול הבקשה</button>`;
-  else if(s.status==='approved' && s.token){ const kl=`${location.origin}/?f=${o.classId}&t=${s.token}&k=${encodeURIComponent(s.kidId)}#kid-${s.kidId}`;
-    main=`<div class="jstat ok"><div class="big">✅</div><h2>המורה אישר/ה</h2><p class="sub">זה הקישור האישי של ${esc(s.kidName)} לקבוצה. פותחים אותו בטלפון של הילד/ה – בלי סיסמה.</p>
-      <input type="text" readonly class="tinyurl" value="${esc(kl)}" dir="ltr" id="jKidLink">
-      <a class="btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(`${s.kidName}, זה הקישור שלך לתרגול 🎮\n${kl}`)}">💬 שליחה לילד/ה בוואטסאפ</a>
+  else if(s.status==='approved' && s.kidId){ JOIN_O=o; const ph=Array.isArray(s.phones)?s.phones:[];
+    PAIR_CTX={name:s.kidName, after:()=>joinStatusPage(o), via:{look:c=>window.__sffJoin.pairLook({classId:o.classId, reqId:o.reqId, statusKey:o.key, code:c}), approve:c=>window.__sffJoin.pairApprove({classId:o.classId, reqId:o.reqId, statusKey:o.key, code:c})}};
+    main=`<div class="jstat ok"><div class="big">✅</div><h2>המורה אישר/ה</h2><p class="sub">${fT(`מחברים את הטלפון של ${s.kidName}`, s.kidName)}: בטלפון של הילד/ה פותחים את האפליקציה ובוחרים "אני ילד/ה" – מופיע ברקוד. סורקים אותו מכאן.</p>
+      <button class="btn" id="jScan" onclick="pairScan()">📷 סריקת הברקוד</button>
+      <button class="btn ghost" id="jType" style="margin-top:8px" onclick="pairType()">⌨️ הקלדת הקוד</button>
+      <div class="pphones" id="jPhones"><b>${fT(`טלפונים מחוברים: ${ph.length} מתוך ${MAX_PHONES}`)}</b>${ph.map(x=>`<div class="pphone"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(x.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(x.at))}</bdi></small></div>
+        <button class="btn ghost small" onclick="joinCut('${esc(x.uid)}')">ניתוק</button></div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>
       <button class="btn ghost" disabled style="margin-top:8px">👀 רוצים לעקוב אחרי ההתקדמות? (בקרוב)</button></div>${keep}
       <button class="linkbtn danger" style="margin-top:14px" onclick="joinRevoke(${esc(JSON.stringify(o))},false)">ביטול ההסכמה</button>`; }
   else if(s.status==='rejected') main=`<div class="jstat no"><div class="big">✋</div><h2>המורה לא אישר/ה את הבקשה</h2>${s.reason?`<p class="sub">${esc(s.reason)}</p>`:''}<p class="hint">אפשר לפנות למורה ישירות.</p></div>`;
-  else main=`<div class="jstat no"><div class="big">🗑</div><h2>${s.status==='withdrawn'?'הבקשה בוטלה':'ההסכמה בוטלה'}</h2><p class="sub">${s.status==='withdrawn'?'':'הקישור של הילד/ה כבר לא פעיל, וההתקדמות בקבוצה נמחקה.'}</p></div>`;
+  else main=`<div class="jstat no"><div class="big">🗑</div><h2>${s.status==='withdrawn'?'הבקשה בוטלה':'ההסכמה בוטלה'}</h2><p class="sub">${s.status==='withdrawn'?'':'הטלפון של הילד/ה נותק, וההתקדמות בקבוצה נמחקה.'}</p></div>`;
   body.innerHTML=`<div class="card jhead">${head}</div><div class="card">${main}</div>`;
 }
+let JOIN_O=null;
+async function joinCut(uid){ const o=JOIN_O; if(!o) return;
+  if(!(await askSure({ico:'📱',title:'לנתק את הטלפון הזה?',text:'הטלפון יפסיק לראות את התרגולים. ההתקדמות נשמרת, ואפשר לחבר אותו שוב.',yes:'ניתוק',no:'ביטול',danger:true}))) return;
+  try{ await window.__sffJoin.unpair({classId:o.classId, reqId:o.reqId, statusKey:o.key, uid}); }catch(e){ toast('⚠️ '+esc(e.code||'')); }
+  joinStatusPage(o); }
 async function joinRevoke(o, pending){
-  if(!(await askSure({ico:'🗑',title:pending?'לבטל את הבקשה?':'לבטל את ההסכמה?',text:pending?'הבקשה תימחק, והחתימה לא תישמר.':'הקישור של הילד/ה יפסיק לעבוד, וההתקדמות בקבוצה תימחק.',yes:pending?'ביטול הבקשה':'ביטול ההסכמה',no:'חזרה',danger:true}))) return;
+  if(!(await askSure({ico:'🗑',title:pending?'לבטל את הבקשה?':'לבטל את ההסכמה?',text:pending?'הבקשה תימחק, והחתימה לא תישמר.':'הטלפון של הילד/ה ינותק, וההתקדמות בקבוצה תימחק.',yes:pending?'ביטול הבקשה':'ביטול ההסכמה',no:'חזרה',danger:true}))) return;
   try{ await window.__sffJoin.revoke({classId:o.classId, reqId:o.reqId, statusKey:o.key}); }catch(e){ toast('⚠️ '+(e.code||'')); }
   joinStatusPage(o); }
 
@@ -6772,7 +6829,7 @@ function tStudent(kid){ const k=kidById(kid), c=CLS.consents[kid]||{}; if(!k) re
     <label class="tnote" for="tNote">📝 הערה פרטית (רק את/ה רואה)</label><textarea id="tNote" data-kid="${esc(kid)}" maxlength="2000" rows="3" oninput="this.dataset.touched=1"></textarea>
     <button class="btn ghost small" onclick="tNoteSave('${esc(kid)}')">שמירת ההערה</button>
     <div class="actions" style="justify-content:center;margin-top:12px">
-      <button class="btn" onclick="tClose();openKidLink('${esc(kid)}')">🔗 הקישור של ${esc(k.name)}</button>
+      <button class="btn" onclick="tClose();openKidLink('${esc(kid)}')">📱 חיבור הטלפון</button>
       <button class="btn ghost danger" onclick="tRemove('${esc(kid)}')">הוצאה מהקבוצה</button></div>`);
   const ims=[...$('tDlg').querySelectorAll('img.tsig')]; ps.filter(p=>p.sig).forEach((p,i)=>{ if(ims[i]&&String(p.sig).startsWith('data:image/png;base64,')) ims[i].src=p.sig; }); tNoteLoad(kid); }
 async function tRemove(kid){ const k=kidById(kid); if(!(await askSure({ico:'🗑',title:`להוציא את ${k?k.name:''} מהקבוצה?`,text:'הקישור של התלמיד/ה יפסיק לעבוד, וההתקדמות בקבוצה תימחק.',yes:'הוצאה',no:'ביטול',danger:true}))) return;
@@ -7289,6 +7346,88 @@ function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true
 // nothing of it stays here – and the phone says the link is not active
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)
 function kidPhoneGone(msg){ classKidGone(); LOCK=null; activeKid=null; const t=$('topTitle'); if(t) t.textContent=''; showCloudErr(msg); }
+// a kid's phone that was disconnected asks to be connected again: a new sign-in (the old one went with the disconnection), the barcode screen
+async function kidRePair(){ window.__sffDeleting=true; try{ if(window.__sffSignOut) await window.__sffSignOut(); }catch(e){} await wipeLocal(); lsSet('sff_pairing','1'); location.href='/'; }
+// a browser where the app's main connection cannot run at all (no sign-in screen came up): a kid's phone goes through the backup connection
+async function kidViaRest(){ const W=window; if(!W.SFF_KID_REST) return; document.getElementById('fbLogin')?.remove(); sffKidStart('pair'); W.__sffCloudErr=null;
+  W.__sffReady=W.SFF_KID_REST(W.SFF_FIREBASE_CONFIG).then(api=>{ W.__sffVia='rest:kid'; return api; }).catch(e=>{ W.__sffCloudErr='rest '+(e&&e.message||e); return null; });
+  cloudInit(); }
+
+/* ---------- connecting a kid's phone ----------
+   The kid's phone shows a barcode and 8 characters (sffPairUI – drawn here, fed by the app's connection or by kid-rest.js);
+   a full adult scans or types it in the kid's "חיבור טלפון" window, sees which phone asked and approves – the server does the
+   rest (functions: pairOpen / pairLook / pairApprove / unpairDevice). Nothing secret is on the kid's phone or in its address. */
+const MAX_PHONES=4;
+// every address that leaves the app or goes into the barcode – one place (the packed app switches it to its public address)
+const pairUrl=code=>`${location.origin}/?pair=${code}`;
+const storeUrl=()=>'https://play.google.com/store/apps/details?id=app.dway.studyforfun';
+const appUrl=()=>window.SFF_APP_URL||location.origin+'/';
+const pairCodeOf=t=>{ const m=/[?&]pair=([A-Za-z0-9]{8})(?![A-Za-z0-9])/.exec(String(t||'')), c=(m?m[1]:String(t||'')).toUpperCase().replace(/[^A-Z0-9]/g,''); return c.length===8?c:null; };
+function sffKidStart(mode){ window.SFF_KID_DEVICE=true; if(mode==='pair'){ window.SFF_KID_MODE='pair'; if(!lsGet('sff_pairing')) lsSet('sff_pairing','1'); } }
+// an adult connected this phone to a kid. What the phone kept from before stays only when it is the same kid of the same family
+// (an old-way phone's games that were never sent – sent now, kidResend); anyone else's goes, with a clean start.
+function sffKidPaired(fam,kid){
+  const had=!!(lsGet('sff_history')||lsGet('sff_kids')||lsGet('sff_sets')), same=lsGet('sff_fam')===fam&&lsGet('sff_lock')===kid, drop=had&&!same;
+  if(drop) window.sffDropData();
+  lsSet('sff_fam',fam); lsSet('sff_lock',kid); lsSet('sff_paired','1'); lsSet('sff_data_fam',fam); ['sff_pairing','sff_upd_at','sff_unlock'].forEach(k=>lsSet(k,null));
+  if(had&&same) lsSet('sff_resend','1');
+  try{ window.history.replaceState(null,'','/#kid-'+kid); }catch(e){}
+  if(drop){ location.reload(); return 'reload'; }
+  window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired'; window.SFF_KID_UPD=false; LOCK=kid; activeKid=kid;
+  try{ applyLock(); go('kid'); }catch(e){}
+  return 'ok'; }
+// the server says this phone is no longer connected (an adult disconnected it): nothing of the kid stays, the barcode screen
+function sffKidUnpaired(){ kids=[]; sets=[]; history=[]; window.sffDropData(); LOCK=null; activeKid=null; lsSet('sff_pairing','1'); window.SFF_KID_MODE='pair'; window.__sffWasCut=true;
+  try{ window.history.replaceState(null,'','/'); applyLock(); rerender(); }catch(e){} }
+// games this phone has and the family does not (a phone connected again to the same kid): sent once the family's data is here
+function kidResend(){ if(!window.SFF_KID_DEVICE||!DB||!LOCK||lsGet('sff_resend')!=='1'||!window.__setsGot||!window.__progGot||!kidById(LOCK)) return;
+  lsSet('sff_resend',null); pushProgress(LOCK); }
+function sffPairUI(o){
+  const W=window, T=x=>W.sffT?sffT(x):x, ua=navigator.userAgent||''; W.__sffPairing=true;
+  document.getElementById('fbLogin')?.remove();
+  const el=document.createElement('div'); el.id='fbLogin'; el.className='pairscr';
+  const upd=!!W.SFF_KID_UPD, cut=!!W.__sffWasCut, twa=document.documentElement.classList.contains('twa'), native=document.documentElement.classList.contains('nativeapp');
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), alone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const gate=upd&&/Android/i.test(ua)&&!twa&&!native&&!alone;                         // a browser on Android: the store first
+  const logo=$('logoFull')?.src||'';
+  let timer=null, exp=0, closed=false, asking=false;
+  const ask=async()=>{ if(closed||asking) return; asking=true; try{ await o.ask(); }finally{ asking=false; } };
+  const draw=()=>{ el.innerHTML=`<div class="fbbox"><img src="${logo}" alt="Study for fun">
+      ${upd?`<div class="notice pairnote" id="pairUpd"><b>נדרש עדכון גרסה</b><div>מורידים את האפליקציה מהחנות ומתחברים עם ברקוד מההורה</div></div>`
+        :cut?`<div class="notice pairnote" id="pairCut"><b>הטלפון הזה נותק</b><div>ההורה מחבר/ת אותו שוב עם הברקוד</div></div>`:''}
+      <h2 class="fbq">מחברים את הטלפון</h2>
+      <div class="hint pairhow">ההורה סורק/ת את הברקוד מהאפליקציה שלו/ה: בכרטיס שלך ← "חיבור טלפון"</div>
+      <div class="pairqr" id="pairQR" aria-label="ברקוד לחיבור הטלפון">⏳</div>
+      <div class="hint">או מקלידים את הקוד:</div>
+      <div class="paircode" id="pairCode" translate="no" dir="ltr">· · · ·</div>
+      <div class="hint" id="pairLeft"></div><div class="hint" id="pairErr"></div>
+      ${ios&&!alone&&!native?`<div class="hint pairios" id="pairIos">באייפון: קודם מוסיפים את האפליקציה למסך הבית (שיתוף ← "הוספה למסך הבית"), פותחים אותה מהאייקון – ושם מראים להורה את הברקוד.</div>`:''}
+      <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
+      <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
+    el.querySelector('#pairAdult').onclick=()=>o.adult(); };
+  if(gate){ el.innerHTML=`<div class="fbbox"><img src="${logo}" alt="Study for fun"><div style="font-size:3em">📲</div>
+      <h2 class="fbq" id="pairUpd">נדרש עדכון גרסה</h2><div class="hint pairhow">מורידים את האפליקציה מהחנות ומתחברים עם ברקוד מההורה</div>
+      <div class="pairbtns"><a class="btn" id="pairStore" href="${storeUrl()}" target="_blank" rel="noopener noreferrer">לחנות</a>
+        <button class="btn ghost" id="pairHave" type="button">יש לי כבר את האפליקציה</button></div>
+      <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
+      <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
+    el.querySelector('#pairAdult').onclick=()=>o.adult();
+    el.querySelector('#pairHave').onclick=()=>{ draw(); ask(); }; }
+  else { draw(); setTimeout(ask,0); }
+  document.body.appendChild(el);
+  const tick=()=>{ if(closed) return; const left=Math.round((exp-Date.now())/1000), L=el.querySelector('#pairLeft'); if(!exp||!L) return;
+    if(left<=5){ L.textContent=''; if(!document.hidden) ask(); return; }
+    L.textContent=`${T('הקוד מתחלף בעוד')} ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; };
+  timer=setInterval(tick,1000);
+  const vis=()=>{ if(!document.hidden) tick(); }; document.addEventListener('visibilitychange',vis);
+  return {
+    code(c,e){ if(closed) return; exp=Number(e)||Date.now()+5*6e4; const q=el.querySelector('#pairQR'), t=el.querySelector('#pairCode'), er=el.querySelector('#pairErr'); if(er) er.textContent='';
+      if(t) t.textContent=c.slice(0,4)+' '+c.slice(4); if(q){ q.textContent=''; const box=document.createElement('div'); box.style.cssText='width:100%;height:100%'; q.appendChild(box); qrInto(box,pairUrl(c)); } tick(); },
+    error(kind){ if(closed) return; const er=el.querySelector('#pairErr'); exp=Date.now()+(kind==='many'?120:20)*1000;                 // tries again by itself
+      if(er) er.textContent=T(kind==='many'?'יותר מדי ניסיונות. מנסים שוב בעוד כמה דקות.':'אין חיבור. בודקים שיש אינטרנט – מנסים שוב לבד.'); },
+    close(){ closed=true; clearInterval(timer); document.removeEventListener('visibilitychange',vis); el.remove(); W.__sffPairing=false; W.__sffWasCut=false; }
+  }; }
+window.sffPairUI=sffPairUI; window.sffKidStart=sffKidStart; window.sffKidPaired=sffKidPaired; window.sffKidUnpaired=sffKidUnpaired;
 function classKidCloud(me){
   DB.doc('kidpub/'+me).onSnapshot(snap=>{ CLOUD_SEEN=true; maybeKidIntro();
     const remote=snap.exists?(snap.data().list||[]):[];
@@ -7302,25 +7441,121 @@ function classKidCloud(me){
   DB.doc('progress/'+me).onSnapshot(snap=>{ if(snap.exists) progDocs([{id:me, data:()=>snap.data()}]); },()=>{}); }
 
 /* kid link dialog */
-async function openKidLink(id){ const k=kidById(id); if(!k) return; $('linkDlg').dataset.kid=id; $('klNew').classList.toggle('hidden',!canManage());
-  $('klAva').innerHTML=avatarHtml(k,80); $('klName').textContent=`${k.name} · כיתה ${GRADES[k.grade]}`;
-  $('klFor').textContent=`לטלפון של ${k.name} בלבד · בלי סיסמה`;
-  $('klUrl').value='⏳'; $('klWa').removeAttribute('href'); $('klMsg').textContent=''; $('linkDlg').classList.remove('hidden');
-  let url;
-  try{ url=window.__sffFamily&&window.__sffFamily.kidLink ? await window.__sffFamily.kidLink(k.id) : `${window.SFF_APP_URL||location.origin+'/'}#kid-${k.id}`; }
-  catch(e){ $('klUrl').value=''; $('klMsg').textContent='⚠️ רק ההורה שפתח את המשפחה יכול ליצור קישור'; $('klWa').classList.add('hidden'); return; }
-  $('klWa').classList.remove('hidden');
-  $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, here's your practice link 🎮\n${url}`:`${k.name}, זה הקישור שלך לתרגול 🎮\n${url}`);
-  $('klUrl').value=url; }
-// a new link: the old one stops working, and phones that joined with it lose their access (they need the new link)
-async function newKidLink(){ const k=kidById($('linkDlg').dataset.kid); if(!k||!window.__sffFamily?.newKidLink) return;
-  if(!(await askSure({ico:'🔄',title:`להחליף את הקישור של ${k.name}?`,text:`הקישור הישן יפסיק לעבוד, והטלפון של ${k.name} יצטרך את הקישור החדש. ההתקדמות נשמרת.`,yes:'להחליף',no:'ביטול'}))) return;
-  $('klUrl').value='⏳'; $('klMsg').textContent='';
-  try{ const r=await window.__sffFamily.newKidLink(k.id);
-    $('klUrl').value=r.url; $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, here's your new practice link 🎮\n${r.url}`:`${k.name}, זה הקישור החדש שלך לתרגול 🎮\n${r.url}`);
-    $('klMsg').textContent='✓ קישור חדש. שלחו אותו שוב לטלפון של '+k.name; }
-  catch(e){ $('klMsg').textContent='⚠️ '+(e.code||e.message||e); } }
-async function copyKidLink(){ try{ await navigator.clipboard.writeText($('klUrl').value); $('klMsg').textContent='✓'; }catch(e){ $('klUrl').select(); $('klMsg').textContent='⌘C'; } }
+const phoneWhen=t=>t?new Date(t).toLocaleDateString(EN()?'en-GB':'he-IL',{day:'numeric',month:'numeric',year:'2-digit'}):'';
+async function openKidLink(id){ const k=kidById(id); if(!k) return;
+  if(isClassMode()){ sayMsg('חיבור הטלפון של התלמיד/ה','ההורה שאישר/ה את ההשתתפות מחבר/ת את הטלפון מהדף האישי שקיבל/ה: הטלפון של הילד/ה מציג ברקוד, וההורה סורק/ת אותו.','📱'); return; }
+  const D=$('linkDlg'); D.dataset.kid=id;
+  $('klAva').innerHTML=avatarHtml(k,72); $('klName').textContent=`${k.name} · כיתה ${GRADES[k.grade]}`;
+  $('klFor').textContent=`לטלפון של ${k.name} בלבד · בלי סיסמה ובלי קישור`;
+  $('klMsg').textContent=canManage()?'':'רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון';
+  $('klSteps').classList.toggle('hidden',!canManage());
+  $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, download Study for fun and tap "I'm a kid" 🎮\nAndroid: ${storeUrl()}\niPhone: ${appUrl()}`:`${k.name}, מורידים את Study for fun ובוחרים "אני ילד/ה" 🎮\nאנדרואיד: ${storeUrl()}\nאייפון: ${appUrl()}`);
+  $('klPhones').innerHTML=''; D.classList.remove('hidden'); pairPhones(); }
+function closeKidLink(){ $('linkDlg').classList.add('hidden'); scanClose(); }
+// the kid's connected phones (label, date) – each can be disconnected
+async function pairPhones(){ const id=$('linkDlg').dataset.kid, F=window.__sffFamily, box=$('klPhones'); if(!F||!F.pair||!box) return;
+  let all=[]; try{ all=await F.pair.phones(); }catch(e){ return; }
+  if($('linkDlg').dataset.kid!==id) return;
+  const mine=all.filter(p=>p.kid===id&&!p.old).sort((a,b)=>a.at-b.at);
+  box.innerHTML=`<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small></div>
+      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}')">ניתוק</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
+async function pairCut(uid){ const k=kidById($('linkDlg').dataset.kid); if(!k) return;
+  if(!(await askSure({ico:'📱',title:EN()?`Disconnect this phone from ${k.name}?`:`לנתק את הטלפון הזה מ${k.name}?`,text:'הטלפון יפסיק לראות את התרגולים. ההתקדמות נשמרת, ואפשר לחבר אותו שוב.',yes:'ניתוק',no:'ביטול',danger:true}))) return;
+  try{ await window.__sffFamily.pair.unpair(uid); toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }
+  pairPhones(); }
+/* the scan → who asked → yes. `via` = how the server is asked: the family's adult (the kid by id), or – on a group parent's
+   status page – the request's key (its own student). */
+const PAIR_ERR={code_bad:['הקוד לא נכון או שפג תוקפו','בודקים את הקוד שעל הטלפון של הילד/ה – הוא מתחלף כל כמה דקות.'],too_many:['יותר מדי ניסיונות','מנסים שוב בעוד כמה דקות.'],
+  not_allowed:['אי אפשר לחבר מכאן','רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון.'],no_kid:['הילד/ה לא נמצא/ת','פותחים שוב את הכרטיס ומנסים שוב.'],no_consent:['אין הסכמה פעילה','אי אפשר לחבר טלפון בלי הסכמת הורה.']};
+async function pairFlow(text, name, via, after){
+  const code=pairCodeOf(text); if(!code){ sayMsg('זה לא ברקוד של חיבור טלפון','סורקים את הברקוד שמופיע בטלפון של הילד/ה אחרי "אני ילד/ה" – או מקלידים את 8 התווים שמתחתיו.','📷'); return false; }
+  const fail=e=>{ const c=e&&e.code; if(c==='too_many_phones') return sayMsg(EN()?`${name} already has ${e.max||MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${e.max||MAX_PHONES} טלפונים`,'מנתקים טלפון אחד מהרשימה, ואז מחברים את החדש.','📱');
+    const m=PAIR_ERR[c]; return m?sayMsg(m[0],m[1],'📱'):sayMsg('לא הצלחנו לחבר','בודקים שיש אינטרנט ומנסים שוב.','📱'); };
+  let who; try{ who=await via.look(code); }catch(e){ await fail(e); return false; }
+  const ago=who.ago<90?(EN()?'just now':'ממש עכשיו'):(EN()?`${Math.round(who.ago/60)} minutes ago`:`לפני ${Math.round(who.ago/60)} דקות`);
+  if(!(await askSure({ico:'📱',title:EN()?`Connect this phone to ${name}?`:`לחבר את הטלפון הזה ל${name}?`,text:`${who.ua||(EN()?'A phone':'טלפון')} · ${EN()?'asked to connect':'ביקש להתחבר'} ${ago}`,yes:'לחבר',no:'ביטול'}))) return false;
+  try{ await via.approve(code); }catch(e){ await fail(e); return false; }
+  toast('✓ '+(EN()?`The phone is connected to ${esc(name)}`:`הטלפון חובר ל${esc(name)}`)); if(after) after(); return true; }
+const pairVia=kid=>({look:c=>window.__sffFamily.pair.look(kid,c), approve:c=>window.__sffFamily.pair.approve(kid,c)});
+let PAIR_CTX=null;        // a group parent's status page: its own student, through the request's key (set there; a family: the open kid's window)
+function pairCtx(){ if(PAIR_CTX) return PAIR_CTX; const k=kidById($('linkDlg').dataset.kid); return k?{name:k.name, via:pairVia(k.id), after:pairPhones}:null; }
+async function pairType(msg){ const C=pairCtx(); if(!C) return;
+  const v=await askSure({ico:'⌨️',title:'הקוד שעל הטלפון של הילד/ה',text:msg||'8 תווים – אותיות וספרות, מתחת לברקוד',yes:'המשך',no:'ביטול',input:{type:'text',dir:'ltr',ph:'ABCD EFGH'}});
+  if(v==null||!String(v).trim()) return; await pairFlow(v,C.name,C.via,C.after); }
+/* the camera: BarcodeDetector where the browser has one, else the reader kept with the app (/jsqr.js). Nothing is kept or sent –
+   only the code that was read. The camera stops when the sheet closes or the app goes to the background. */
+let SCAN=null;
+function scanClose(){ const S=SCAN; SCAN=null; if(!S) return; S.on=false; try{ S.stream&&S.stream.getTracks().forEach(t=>t.stop()); }catch(e){} $('scanSheet')?.remove(); ovDrop('scan'); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) scanClose(); });
+async function pairScan(){ const C=pairCtx(); if(!C) return;
+  const got=v=>pairFlow(v,C.name,C.via,C.after);
+  if(window.SFF_TEST_SCAN!==undefined) return got(typeof window.SFF_TEST_SCAN==='function'?await window.SFF_TEST_SCAN():window.SFF_TEST_SCAN);   // tests: the scanned text
+  const noCam=m=>pairType(m);
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return noCam('אין כאן מצלמה – מקלידים את 8 התווים שמתחת לברקוד');
+  scanClose(); const S=SCAN={on:true,stream:null};
+  const el=document.createElement('div'); el.id='scanSheet';
+  el.innerHTML=`<button class="scanx" onclick="scanClose()" aria-label="סגירה">✕</button><b>סורקים את הברקוד שעל הטלפון של הילד/ה</b>
+    <div class="scanbox"><video id="scanVid" playsinline muted autoplay></video><div class="scanframe"></div></div>
+    <button class="btn ghost" id="scanType" onclick="scanClose();pairType()">⌨️ הקלדת הקוד</button>`;
+  document.body.appendChild(el); ovOpen('scan',scanClose);
+  try{ S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}); }
+  catch(e){ if(SCAN===S){ scanClose(); return noCam('אין גישה למצלמה – מקלידים את 8 התווים שמתחת לברקוד'); } return; }
+  if(SCAN!==S){ try{ S.stream.getTracks().forEach(t=>t.stop()); }catch(e){} return; }
+  const v=$('scanVid'); v.srcObject=S.stream; try{ await v.play(); }catch(e){}
+  let det=null; try{ if('BarcodeDetector' in window) det=new BarcodeDetector({formats:['qr_code']}); }catch(e){ det=null; }
+  if(!det&&!window.jsQR) await new Promise(r=>{ const sc=document.createElement('script'); sc.src='/jsqr.js'; sc.onload=r; sc.onerror=r; document.head.appendChild(sc); });
+  if(!det&&!window.jsQR){ if(SCAN===S){ scanClose(); return noCam('לא הצלחנו להפעיל את הסורק – מקלידים את 8 התווים שמתחת לברקוד'); } return; }
+  const cv=document.createElement('canvas'), cx=cv.getContext('2d',{willReadFrequently:true});
+  const read=async()=>{ if(!v.videoWidth) return null;
+    if(det){ try{ const r=await det.detect(v); if(r&&r[0]) return r[0].rawValue; }catch(e){ det=null; if(!window.jsQR) await new Promise(r=>{ const sc=document.createElement('script'); sc.src='/jsqr.js'; sc.onload=r; sc.onerror=r; document.head.appendChild(sc); }); } return null; }
+    if(!window.jsQR) return null;
+    const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)); cv.width=Math.round(v.videoWidth*k); cv.height=Math.round(v.videoHeight*k);
+    cx.drawImage(v,0,0,cv.width,cv.height); const im=cx.getImageData(0,0,cv.width,cv.height), r=window.jsQR(im.data,cv.width,cv.height); return r&&r.data||null; };
+  while(SCAN===S&&S.on){ let t=null; try{ t=await read(); }catch(e){}
+    if(t&&pairCodeOf(t)&&SCAN===S){ scanClose(); return got(t); }
+    await new Promise(r=>setTimeout(r,180)); } }
+/* the barcode read by the phone's own camera (/?pair=<code> – kept by the address script): the adult's app asks which kid, then the
+   same "who asked → yes". Anyone who is not a full adult of a family gets nothing from it. */
+function pairFromLink(n=0){ let c=null; try{ c=sessionStorage.getItem('sff_pair'); }catch(e){} if(!c) return;
+  if(window.SFF_KID_DEVICE||window.SFF_APP==='teach'||isClassMode()||!window.__sffFamily||!window.__sffFamily.pair){ if(window.SFF_ROLE||window.SFF_KID_DEVICE) try{ sessionStorage.removeItem('sff_pair'); }catch(e){} return; }
+  if($('intro')||$('fbLogin')||!CLOUD_SEEN){ if(n<40) setTimeout(()=>pairFromLink(n+1),1000); return; }
+  try{ sessionStorage.removeItem('sff_pair'); }catch(e){}
+  if(!canManage()){ sayMsg('אי אפשר לחבר מכאן','רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון.','📱'); return; }
+  const ks=visibleKids(); if(!ks.length){ sayMsg('עוד אין ילדים במשפחה','מוסיפים ילד/ה, ואז מחברים את הטלפון.','📱'); return; }
+  const go1=k=>{ $('pairPick')?.remove(); pairFlow(c,k.name,pairVia(k.id),()=>{}); };
+  if(ks.length===1) return go1(ks[0]);
+  const el=document.createElement('div'); el.id='pairPick';
+  el.innerHTML=`<div class="card"><span class="dlgtag kid" style="display:inline-block">📱 חיבור טלפון</span><h3 style="margin:10px 0 2px">של מי הטלפון הזה?</h3>
+    ${ks.map(k=>`<button class="ppk" data-kid="${esc(k.id)}">${avatarHtml(k,36)}<b>${esc(k.name)}</b></button>`).join('')}
+    <button class="linkbtn" style="margin-top:12px" onclick="pairPickClose()">ביטול</button></div>`;
+  el.querySelectorAll('.ppk').forEach(b=>b.onclick=()=>{ const k=kidById(b.dataset.kid); ovDrop('pairPick'); if(k) go1(k); });
+  document.body.appendChild(el); ovOpen('pairPick',pairPickClose); }
+function pairPickClose(){ $('pairPick')?.remove(); ovDrop('pairPick'); }
+// an old kid link opened on an adult's phone: it joins nothing – say where a phone is connected now (once)
+function oldLinkNote(){ if(!window.__sffOldLink) return; window.__sffOldLink=false; sayMsg('הקישור הזה כבר לא פעיל','טלפון של ילד/ה מחברים עכשיו עם ברקוד: בכרטיס של הילד/ה ← "חיבור טלפון".','📱'); }
+/* once, for a parent whose kids' phones were connected with the old links (their device docs are still there, and open
+   nothing): the phones need connecting again, and how. Seen → users/{uid}.news.pair (and on this phone). */
+let PAIR_NEW=false;
+async function maybePairNew(n=0){
+  if(PAIR_NEW||window.SFF_KID_DEVICE||window.SFF_APP==='teach'||isClassMode()||!['owner','admin'].includes(window.SFF_ROLE)) return;
+  if((window.SFF_NEWS||{}).pair) return; try{ if(localStorage.getItem('sff_news_pair')) return; }catch(e){}
+  if($('intro')||$('focusNew')||$('fbLogin')||!CLOUD_SEEN){ if(n<30) setTimeout(()=>maybePairNew(n+1),1500); return; }
+  const F=window.__sffFamily; if(!F||!F.pair) return; let all=[]; try{ all=await F.pair.phones(); }catch(e){ return; }
+  const ids=[...new Set(all.filter(p=>p.old).map(p=>p.kid))], ks=visibleKids().filter(k=>ids.includes(k.id)||ids.includes(null)).filter(k=>!all.some(p=>!p.old&&p.kid===k.id));
+  if(!all.some(p=>p.old)||PAIR_NEW) return; PAIR_NEW=true;
+  const el=document.createElement('div'); el.id='pairNew'; el.className='fnew';
+  el.innerHTML=`<div class="fnewsheet" role="dialog" aria-modal="true" aria-label="הטלפונים של הילדים צריכים חיבור מחדש"><span class="fnewtag">חשוב</span>
+    <span class="fnewico" style="font-size:34px">📱</span><b class="fnewh">הטלפונים של הילדים צריכים חיבור מחדש</b>
+    <span class="fnewp">שיפרנו את האבטחה: במקום קישור, מחברים את הטלפון של הילד/ה בסריקת ברקוד. ההתקדמות נשמרת.</span>
+    <div class="fnewsteps"><div><i class="n1">1</i><span>בטלפון של הילד/ה: פותחים את האפליקציה – מופיע ברקוד</span></div>
+      <div><i class="n2">2</i><span>כאן: בכרטיס של הילד/ה ← "חיבור טלפון" ← סורקים</span></div>
+      <div><i class="n3">3</i><span>זהו – הילד/ה ממשיך/ה מאותה נקודה</span></div></div>
+    ${ks.slice(0,3).map(k=>`<button class="btn big" onclick="pairNewClose();openKidLink('${esc(k.id)}')">${EN()?`Connect ${esc(k.name)}'s phone`:`לחבר את הטלפון של ${esc(k.name)}`}</button>`).join('')}
+    <button class="${ks.length?'linkbtn':'btn big'}" onclick="pairNewClose()">הבנתי</button></div>`;
+  document.body.appendChild(el); }
+function pairNewClose(){ $('pairNew')?.remove(); try{ localStorage.setItem('sff_news_pair','1'); }catch(e){} window.SFF_NEWS={...(window.SFF_NEWS||{}),pair:Date.now()}; window.__sffNewsSeen&&window.__sffNewsSeen('pair'); }
+
+applyLock();
 
 applyLock();
 // a refresh keeps the screen you were on (F&F feedback: "refresh throws me back to the home screen"); a game in the middle goes back to its map

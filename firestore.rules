@@ -3,12 +3,15 @@ rules_version = '2';
 // Study for fun – who can read and write what.
 //
 // families/{familyId}            familyId = the founding parent's uid (Google sign-in)
-//   inviteToken, name            secret inside every kid link · the family's display name
+//   inviteToken, name            (an old family-wide link's secret – opens nothing) · the family's display name
 //   /fam/kids                    the list of kids
 //   /sets/{setId}                practice sets (questions, chapters …)
 //   /progress/{kidId}            a kid's games, trophies, chosen name and picture, and the per-question memory (mem)
-//   /devices/{uid}               a kid's phone/tablet (anonymous sign-in) that opened a kid link: { token, kid, at }
-//                                kidTokens.{kidId} in the family document = the secret of that kid's link
+//   /devices/{uid}               a kid's phone/tablet (anonymous sign-in) that an adult connected: { kid, at, ua, by, v: 2 } –
+//                                written only by the server (functions: pairApprove – the phone shows a barcode, a full adult
+//                                scans it and approves). A doc without v: 2 is a phone that joined with the old kid link:
+//                                it opens nothing (the phone shows "update needed" and is connected again).
+// pairCodes, pairLimits          the pairing codes and their limits – server only · pairWait/{uid} – the phone's own wait
 //   /members/{uid}               another adult in the family: { role: admin | helper | tutor, name, kids[], invite }
 //   /invites/{code}              an invitation for one adult: { role, name, kids[], by, exp, used }
 //   /tutorView/{code}            what a tutor may see of the family: { famName, kids: [{id, name, grade, color}] } – only the
@@ -27,16 +30,14 @@ rules_version = '2';
 // teachers/{uid}                 { classes: [...] } – the server's count of a teacher's groups (read by that teacher)
 // meta/ai_spend_{YYYY-MM}        estimated AI spend this month (server only) · meta/ai_day_{date} (daily cap)
 //
-// Link secrets: families/{f}.kidTokens (a kid's link), .inviteToken (old family-wide link – no longer joins a phone),
-// devices/{uid}.token (the same kid token), invites/{code} (the code is the secret). Only the founding parent, admins
-// and helpers read them; a tutor never; the invitations list only the parent and admins.
+// Link secrets: invites/{code} (the code is the secret) – the invitations list only the parent and admins. A kid's phone
+// has no link and no secret (families/{f}.kidTokens and devices/{uid}.token of older data open nothing).
 //
 // Founding parent and admins: everything in the family.
 // Helpers: read everything in the family, add and change practice sets, write progress.
 // Tutors: only the kids in their members/{uid}.kids – those kids' practice sets and progress, and their tutorView.
-//         Never the family document (kid link secrets), the kids list, devices, invitations or other adults.
-// Kid device: joins once with its kid's link token, reads the family's practice sets, writes only that kid's progress.
-//             (phones that joined before per-kid links have no `kid` and keep their old access)
+//         Never the family document, the kids list, devices, invitations or other adults.
+// Kid device: connected by an adult (v: 2), reads the family's practice sets, writes only its own kid's progress.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -66,14 +67,13 @@ service cloud.firestore {
     function setForKid(d, kid) { return kid is string && (setTo(d) == 'all' || d.get('set', {}).get('toMap', {}).get(kid, false) == true); }
     function sharedOk(d) { return !('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
       && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to)))); }
-    function consented(f, kid) { return kid is string
-      && get(/databases/$(database)/documents/families/$(f)/consents/$(kid)).data.status == 'digital'; }
+    // a kid's phone an adult connected (the server wrote its doc, v: 2) – a doc of the old kid link opens nothing
     function isDevice(f) {
-      return signedIn() && exists(/databases/$(database)/documents/families/$(f)/devices/$(request.auth.uid));
+      return signedIn() && exists(/databases/$(database)/documents/families/$(f)/devices/$(request.auth.uid))
+        && get(/databases/$(database)/documents/families/$(f)/devices/$(request.auth.uid)).data.get('v', 0) == 2;
     }
-    // the kid a device belongs to (null: a phone that joined before per-kid links)
+    // the kid a device belongs to (always one: the server writes it)
     function deviceKid(f) { return get(/databases/$(database)/documents/families/$(f)/devices/$(request.auth.uid)).data.get('kid', null); }
-    function kidToken(f, kid) { return get(famPath(f)).data.get('kidTokens', {}).get(kid, null); }
     function invitePath(f, code) { return /databases/$(database)/documents/families/$(f)/invites/$(code); }
 
     // app admins (by Google account email) – review catalog suggestions, publish to the catalog
@@ -142,7 +142,7 @@ service cloud.firestore {
     }
 
     match /families/{familyId} {
-      allow read: if isFull(familyId);                 // the family document holds the kid link secrets
+      allow read: if isFull(familyId);
       // a family: only by its own parent, never with kind/ownerUid (a group is made by the server only)
       allow create: if isOwner(familyId) && !('kind' in request.resource.data) && !('ownerUid' in request.resource.data);
       allow delete: if isOwner(familyId);
@@ -150,14 +150,8 @@ service cloud.firestore {
 
       match /devices/{uid} {
         allow read: if isFull(familyId) || (signedIn() && request.auth.uid == uid);
-        // join (or move the phone to another kid of the family) only with that kid's link token
-        allow create, update: if signedIn()
-          && request.auth.uid == uid
-          && (!isClass(familyId) || consented(familyId, request.resource.data.kid))   // a group: only with a parent's consent
-          && request.resource.data.keys().hasOnly(['token', 'kid', 'at'])
-          && request.resource.data.kid is string
-          && request.resource.data.token is string
-          && request.resource.data.token == kidToken(familyId, request.resource.data.kid);
+        // only the server connects a phone (pairApprove) or moves it to another kid – no phone writes its own doc
+        allow create, update: if false;
         allow delete: if isAdmin(familyId);
       }
 
@@ -204,7 +198,7 @@ service cloud.firestore {
       match /progress/{kidId} {
         allow read: if isFull(familyId) || tutorHas(familyId, kidId)
           || (isDevice(familyId) && (!isClass(familyId) || deviceKid(familyId) == kidId));                   // a group: its own only
-        allow write: if (isFull(familyId) || tutorHas(familyId, kidId) || (isDevice(familyId) && deviceKid(familyId) in [null, kidId]))
+        allow write: if (isFull(familyId) || tutorHas(familyId, kidId) || (isDevice(familyId) && deviceKid(familyId) == kidId))
           && request.resource.data.keys().hasOnly(['history', 'profile', 'mem']);
         allow delete: if isAdmin(familyId);
       }
@@ -256,6 +250,11 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/families/$(familyId)/members/$(request.auth.uid)).data.invite == code;
       }
     }
+
+    // connecting a kid's phone: the phone reads only its own wait (the server writes it); the codes and limits – nobody
+    match /pairWait/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+    match /pairCodes/{id} { allow read, write: if false; }
+    match /pairLimits/{id} { allow read, write: if false; }
 
     // Everything else is closed.
     match /{document=**} {

@@ -7370,7 +7370,12 @@ async function kidViaRest(){ const W=window; if(!W.SFF_KID_REST) return; documen
 const MAX_PHONES=4;
 // every address that leaves the app or goes into the barcode – one place (the packed app switches it to its public address)
 const pairUrl=code=>`${location.origin}/?pair=${code}`;
-const storeUrl=()=>'https://play.google.com/store/apps/details?id=app.dway.studyforfun';
+// The iPhone app (apple/) is in TestFlight only (3.12): '' until it is live on the App Store – then its address here
+// ('https://apps.apple.com/app/id6841653672'), and an iPhone is sent to the store like an Android phone (a test: window.SFF_IOS_STORE).
+const IOS_STORE=window.SFF_IOS_STORE||'';
+const isIosUA=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const PLAY_STORE='https://play.google.com/store/apps/details?id=app.dway.studyforfun';
+const storeUrl=ios=>(ios===undefined?isIosUA():ios)&&IOS_STORE?IOS_STORE:PLAY_STORE;
 const appUrl=()=>window.SFF_APP_URL||location.origin+'/';   // (the packed app sets its public address; never anything personal in it)
 const pairCodeOf=t=>{ const m=/[?&]pair=([A-Za-z0-9]{8})(?![A-Za-z0-9])/.exec(String(t||'')), c=(m?m[1]:String(t||'')).toUpperCase().replace(/[^A-Z0-9]/g,''); return c.length===8?c:null; };
 function sffKidStart(mode){ window.SFF_KID_DEVICE=true; if(mode==='pair'){ window.SFF_KID_MODE='pair'; if(!lsGet('sff_pairing')) lsSet('sff_pairing','1'); } }
@@ -7398,7 +7403,7 @@ function sffPairUI(o){
   const el=document.createElement('div'); el.id='fbLogin'; el.className='pairscr';
   const upd=!!W.SFF_KID_UPD, cut=!!W.__sffWasCut, twa=document.documentElement.classList.contains('twa'), native=document.documentElement.classList.contains('nativeapp');
   const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), alone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const gate=upd&&/Android/i.test(ua)&&!twa&&!native&&!alone;                         // a browser on Android: the store first
+  const gate=upd&&(/Android/i.test(ua)||(ios&&IOS_STORE))&&!twa&&!native&&!alone;        // a browser on Android (an iPhone once its app is in the store): the store first
   const logo=$('logoFull')?.src||'';
   let timer=null, exp=0, closed=false, asking=false;
   const ask=async()=>{ if(closed||asking) return; asking=true; try{ await o.ask(); }finally{ asking=false; } };
@@ -7411,7 +7416,7 @@ function sffPairUI(o){
       <div class="hint">או מקלידים את הקוד:</div>
       <div class="paircode" id="pairCode" translate="no" dir="ltr">· · · ·</div>
       <div class="hint" id="pairLeft"></div><div class="hint" id="pairErr"></div>
-      ${ios&&!alone&&!native?`<div class="hint pairios" id="pairIos">באייפון: קודם מוסיפים את האפליקציה למסך הבית (שיתוף ← "הוספה למסך הבית"), פותחים אותה מהאייקון – ושם מראים להורה את הברקוד.</div>`:''}
+      ${ios&&!alone&&!native&&!IOS_STORE?`<div class="hint pairios" id="pairIos">באייפון: קודם מוסיפים את האפליקציה למסך הבית (שיתוף ← "הוספה למסך הבית"), פותחים אותה מהאייקון – ושם מראים להורה את הברקוד.</div>`:''}
       <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
       <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
     el.querySelector('#pairAdult').onclick=()=>o.adult(); };
@@ -7459,7 +7464,7 @@ async function openKidLink(id){ const k=kidById(id); if(!k) return;
   $('klFor').textContent=`לטלפון של ${k.name} בלבד · בלי סיסמה ובלי קישור`;
   $('klMsg').textContent=canManage()?'':'רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון';
   $('klSteps').classList.toggle('hidden',!canManage());
-  $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, download Study for fun and tap "I'm a kid" 🎮\nAndroid: ${storeUrl()}\niPhone: ${appUrl()}`:`${k.name}, מורידים את Study for fun ובוחרים "אני ילד/ה" 🎮\nאנדרואיד: ${storeUrl()}\nאייפון: ${appUrl()}`);
+  $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, download Study for fun and tap "I'm a kid" 🎮\nAndroid: ${storeUrl(false)}\niPhone: ${IOS_STORE||appUrl()}`:`${k.name}, מורידים את Study for fun ובוחרים "אני ילד/ה" 🎮\nאנדרואיד: ${storeUrl(false)}\nאייפון: ${IOS_STORE||appUrl()}`);
   $('klPhones').innerHTML=''; D.classList.remove('hidden'); pairPhones(); }
 function closeKidLink(){ $('linkDlg').classList.add('hidden'); scanClose(); }
 // the kid's connected phones (label, date) – each can be disconnected

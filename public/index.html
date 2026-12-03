@@ -1758,7 +1758,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-01'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-03'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -2296,6 +2296,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       el.querySelector('#fbGo').onclick = () => { pick('parent'); signIn(); };
       el.querySelector('#fbTeach').onclick = () => { location.href = '/teach'; };   /* teachers sign in in their own app */
       const signIn = async (which = 'google') => {
+        el.querySelector('#fbErr').textContent = '';
         try {
           const A = await import(base + 'firebase-auth.js'), { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential } = A;
           const cred = (W.SFF_REST_EMU && W.SFF_TEST_GOOGLE) ? null : await nativeCred(A, which);   // the iPhone app: the phone's own sheet
@@ -2304,7 +2305,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
             : cred ? await signInWithCredential(getAuth(), cred)
             : await signInWithPopup(getAuth(), which === 'apple' ? appleProvider(A) : new GoogleAuthProvider());
           el.remove(); resolve(r.user);
-        } catch (e) { if (/cancel/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet – nothing to say
+        } catch (e) { if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet (Apple's sheet: AuthorizationError 1001) – nothing to say
           el.querySelector('#fbErr').textContent = '⚠️ ' + (e.code || e.message); }
       };
     });

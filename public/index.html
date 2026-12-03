@@ -5205,7 +5205,7 @@ function renderCompCards(){
 /* ---------- practice history & feedback ---------- */
 let history=[]; try{ history=JSON.parse(localStorage.getItem('sff_history')||'[]'); }catch(e){}
 history.forEach(h=>{ if(Array.isArray(h.qr)) h.qr=h.qr.map(x=>Array.isArray(x)?x.join('.'):x); });
-kids.forEach(k=>{ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; }); try{ localStorage.setItem('sff_kids',JSON.stringify(kids)); }catch(e){}
+kids.forEach(k=>{ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; }); try{ if(kids.length||localStorage.getItem('sff_kids')) localStorage.setItem('sff_kids',JSON.stringify(kids)); }catch(e){}
 setTimeout(()=>{ try{ if(applyResets()) rerender(); }catch(e){} },0);
 // drop games played before a child's progress was reset (on every device)
 function applyResets(){
@@ -7348,7 +7348,6 @@ function qrInto(el, text){ if(!el) return; const draw=()=>{ try{ const q=qrcode(
 
 /* a student's phone in a group: only its own student, its own progress and its own practice sets (firestore.rules) */
 // the consent was withdrawn (or the student taken out): nothing of the group stays on this phone
-function classKidGone(){ kids=[]; sets=[]; history=[]; window.__sffDeleting=true; rerender(); wipeLocal(); }
 // a kid's phone that may no longer read its family / group (the link was replaced, the consent withdrawn, the group deleted):
 // nothing of it stays here – and the phone says the link is not active
 const deniedErr=e=>/permission|unauthenticated/i.test(e&&typeof e==='object'?`${e.code||''} ${e.message||''}`:String(e||''));   // (the adapter reports errors as 'unavailable' + the original in the message)

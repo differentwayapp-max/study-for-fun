@@ -39,5 +39,6 @@ ok(!!vg && new RegExp(`\\w{24} /\\* InfoPlist\\.strings in Resources \\*/ = \\{i
   && /PBXResourcesBuildPhase;[\s\S]*?InfoPlist\.strings in Resources[\s\S]*?\);/.test(pbx), 'project: it is in the Resources phase');
 ok(/knownRegions = \([^)]*\bhe,/.test(pbx), 'project: he in knownRegions');
 ok(/<key>CFBundleLocalizations<\/key>\s*<array>[\s\S]*?<string>he<\/string>[\s\S]*?<\/array>/.test(plist), 'Info.plist: he in CFBundleLocalizations');
+for (const k of new Set([...plist.matchAll(/<key>(\w+)<\/key>/g)].map(m => m[1]))) if (plist.split(`<key>${k}</key>`).length > 2) ok(false, `Info.plist: ${k} twice (a merge – keep one, the two-use camera sentence)`);
 ok(pbx.split('{').length === pbx.split('}').length && pbx.split('(').length === pbx.split(')').length, 'project: braces balanced');
 console.log(JSON.stringify({ errs })); process.exit(errs.length ? 1 : 0);

@@ -43,7 +43,17 @@
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
 (function(){var h=document.documentElement;try{var sm=sessionStorage.getItem('sff_soft');if(sm){h.classList.add('soft');window.__sffSoftMsg=sm;sessionStorage.removeItem('sff_soft');}}catch(e){}
 window.sffLoading=function(msg){var d=document.getElementById('sffLoad');if(!d)return;var t=d.querySelector('b');if(t)t.textContent=msg||'רגע…';h.classList.add('soft');};
-window.sffSoftReload=function(msg){try{sessionStorage.setItem('sff_soft',msg||'1');}catch(e){}window.sffLoading(msg);setTimeout(function(){location.reload();},120);};
+/* first close Firestore (its IndexedDB copy): on an iPhone a reload with the old connection still open could hang the next start (4.12) – at most 1.5 s */
+window.sffSoftReload=function(msg){try{sessionStorage.setItem('sff_soft',msg||'1');}catch(e){}window.sffLoading(msg);try{window.__sffBootEnd&&window.__sffBootEnd('reload');}catch(e){}
+var t=window.__sffTerminate,p=Promise.resolve();try{if(t)p=Promise.resolve(t()).catch(function(){});}catch(e){}
+Promise.all([Promise.race([p,new Promise(function(r){setTimeout(r,1500);})]),new Promise(function(r){setTimeout(r,120);})]).then(function(){location.reload();});};
+/* the boot's stages (load / auth / firestore / role / ready) on this phone: localStorage.sff_boot = {at, stage, st, soft, app, stuck?, end?: reload / retry}; the boot before it → __sffPrevBoot */
+var bootRec=null,stage;try{window.__sffPrevBoot=JSON.parse(localStorage.getItem('sff_boot')||'null');}catch(e){}
+var appKind=function(){try{if(h.classList.contains('twa')||/Android/i.test(navigator.userAgent)&&String(document.referrer).indexOf('android-app://')===0)return 'twa';if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return 'ios';}catch(e){}return 'web';};
+var bootSave=function(){try{localStorage.setItem('sff_boot',JSON.stringify(bootRec));}catch(e){}};
+bootRec={at:Date.now(),stage:'start',st:0,soft:h.classList.contains('soft')?1:0,app:appKind()};bootSave();window.__sffBootAt=bootRec.at;
+window.__sffBootEnd=function(how){if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.end=how;bootSave();}};window.__sffBootMark=function(k){bootRec[k]=1;bootSave();};
+try{Object.defineProperty(window,'__sffStage',{configurable:true,get:function(){return stage;},set:function(v){stage=v;if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.stage=v;bootRec.st=Date.now()-bootRec.at;bootRec.app=appKind();bootSave();}}});}catch(e){}
 })();</script>
 <script>/* no zoom: iOS ignores user-scalable=no, so block pinch here (double-tap: touch-action in CSS) */
 (function(){var d=document;
@@ -1214,6 +1224,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   html[dir=rtl] [style*="--ins:"]{right:var(--ins)} html[dir=ltr] [style*="--ins:"]{left:var(--ins)}   /* positions the JS writes (the map's marks, the game's track, the worlds' cards) */
 }
 @supports not (aspect-ratio:1){ .mcard{min-height:1px} }   /* the height comes from fixAspect() (index.html) */
+#bootStuck{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#bootStuck .bsbox{max-width:340px}#bootStuck h2{margin:8px 0 6px}#bootStuck .btn{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1784,13 +1795,18 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
 
     const app = initializeApp(cfg);
     // iPhone Lockdown Mode (and some private modes) switch IndexedDB off – then everything runs from memory + localStorage
-    const idbOK = await new Promise(res => { try { const r = indexedDB.open('sff-probe'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
+    // "הטעינה נתקעה" → לנסות שוב: this one start runs without IndexedDB (Firestore from memory, the sign-in from localStorage)
+    let memc = false; try { memc = sessionStorage.getItem('sff_memcache') === '1'; sessionStorage.removeItem('sff_memcache'); } catch (e) {}
+    W.SFF_MEMCACHE = memc;
+    const idbOK = !memc && await new Promise(res => { try { const r = indexedDB.open('sff-probe'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
     W.SFF_IDB = idbOK;
-    const auth = idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: [A.browserLocalPersistence, A.inMemoryPersistence] });
+    // the memory start still finds the parent's sign-in in the sign-in's own IndexedDB when that answers (then it is copied to localStorage)
+    const authIdb = memc && await new Promise(res => { try { const r = indexedDB.open('firebaseLocalStorageDb'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
+    const auth = idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: authIdb ? [A.browserLocalPersistence, A.indexedDBLocalPersistence, A.inMemoryPersistence] : [A.browserLocalPersistence, A.inMemoryPersistence] });
     let fdb;
     try { fdb = F.initializeFirestore(app, { localCache: idbOK ? F.persistentLocalCache() : F.memoryLocalCache(), experimentalAutoDetectLongPolling: true }); }   // works offline
     catch (e) { try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e2) { fdb = F.getFirestore(app); } }
-    W.__sffFS = { fdb, F };                                           // wipeLocal closes it and clears its copy on this phone
+    W.__sffFS = { fdb, F }; W.__sffTerminate = () => F.terminate(fdb);                                           // wipeLocal closes it and clears its copy on this phone
     W.__sffSignOut = () => A.signOut(auth);                           // a kid phone given back to an adult (adultSignIn)
     if (W.SFF_REST_EMU) { A.connectAuthEmulator(auth, W.SFF_REST_EMU.auth, { disableWarnings: true }); F.connectFirestoreEmulator(fdb, '127.0.0.1', 8080); }   // tests only
     const fns = getFunctions(app, W.SFF_FUNCTIONS_REGION || 'europe-west1');
@@ -1882,7 +1898,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       let u = firstUser && !firstUser.isAnonymous ? firstUser : null;
       if (!u && !TEACH && (W.SFF_KID_DEVICE || /^#kid-/.test(location.hash) || LS.getItem('sff_lock'))) { showKidNoLink(); throw new Error('kid device without a family link'); }
       if (!u) { u = await showLogin(); if (W.onbCover) W.onbCover(); try { sessionStorage.setItem('sff_fresh', '1'); } catch (e) {} }   /* (kept through the app's own reloads, used once) */   // just signed in: no flash of the app before the welcome screens
-      uid = u.uid; role = 'parent';
+      uid = u.uid; role = 'parent'; W.__sffStage = 'firestore';
       const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
       const myName = u.displayName || (u.email || '').split('@')[0] || 'הורה';
       // 0. the terms of use + the privacy policy: approved ONCE per adult (again only when the terms' version changes), before
@@ -1999,7 +2015,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       // a teacher's AI quota – for all their groups together (teachers/{uid}/usage/{month}: the server writes, the teacher reads)
       W.__sffTeacherUsage = async () => { const m = W.monthKeyIL ? W.monthKeyIL() : new Date().toISOString().slice(0, 7);
         const u = await F.getDoc(F.doc(fdb, `teachers/${uid}/usage/${m}${(W.SFF_CLASS || {}).teach === 'private' ? '-private' : ''}`));   /* each world its own quota */ return { used: (u.exists() && u.data().builds) || 0, free: 5 }; };
-      W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
+      W.__sffStage = 'role'; W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
       W.SFF_FAMS = famInfo.map(({ id, name, role, kind, cls, kidNames }) => ({ id, name, role, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
       W.__sffKidsCount = async fid => { const d = await F.getDoc(F.doc(fdb, `families/${fid}/fam/kids`)); return ((d.exists() && d.data().list) || []).length; };
       W.SFF_KIND = cur.kind || 'family'; W.SFF_CLASS = cur.kind === 'class' ? { name: cur.name, ...cur.cls } : null;
@@ -5944,6 +5960,12 @@ function showCloudErr(msg){
 }
 let CLOUD_SEEN=false;
 if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN) showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
+// the start before this one did not reach the family (sff_boot, kept by the head's script): one line in the family's error log
+// (families/{f}/errlog: where 'boot', the stage, how long, soft reload or not, twa / ios / web – no name or email, only the uid)
+function bootReport(){ const P=window.__sffPrevBoot; window.__sffPrevBoot=null;
+  if(!DB||window.SFF_KID_DEVICE||!P||!P.at||!window.SFF_UID) return;
+  if(P.end==='reload'||/^(ready|signin|join)$/.test(P.stage||'')||(/^(start|module)$/.test(P.stage||'')&&!P.stuck)) return;
+  logFail('boot', {code:'stuck', message:`stage ${P.stage} · ${Math.round((P.st||0)/1000)}s · soft:${P.soft?1:0} · app:${P.app||'-'}${P.stuck?' · card':''}${P.end?' · '+P.end:''}${window.SFF_MEMCACHE?' · now memcache':''}`}, '', window.SFF_UID).catch(()=>{}); }
 async function cloudInit(){
   try{ DB=await window.claude?.use?.('db'); }catch(e){ DB=null; }
   if(!DB && window.__sffCloudErr) showCloudErr(window.__sffCloudErr);
@@ -5955,6 +5977,7 @@ async function cloudInit(){
       <button class="btn" style="margin-top:12px" onclick="location.reload()">🔄 לנסות שוב</button></div>`;
     document.body.appendChild(el);
   }
+  bootReport();
   try{ ME=await window.claude?.use?.('user'); }catch(e){ ME=null; }
   try{ IS_OWNER = ME ? !!(await ME.isOwner()) : false; }catch(e){ IS_OWNER=false; }
   applyLock();
@@ -7398,6 +7421,22 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
   /* the time on the sign-in, the first group's form or the explanation screens does not count (a slow sign-in once ran it out – 28.11) */
   const t=setInterval(()=>{ if(document.getElementById('fbLogin')||document.getElementById('intro')) t0=Date.now();
     if(ready()||Date.now()-t0>30000){ clearInterval(t); window.__bootGateOn=false; try{ if(isClassMode()) renderKids(); }catch(e){} requestAnimationFrame(()=>{ if(!h.classList.contains('bootcover')) h.classList.remove('booting'); }); } },80); })();
+// an adult's start that hangs (an iPhone after "עוברים משפחה…", 4.12): 15 s after the start with no family yet → "הטעינה נתקעה" + לנסות שוב,
+// which starts once without IndexedDB (sff_memcache). The time on the sign-in / intro / join screens does not count; never on a kid's phone.
+(function bootGuard(){ let t0=window.__sffBootAt||Date.now(), last=Date.now();
+  const LIM=()=>window.SFF_BOOT_GUARD_MS||15000, paused=()=>!!(document.getElementById('fbLogin')||document.getElementById('intro')||document.getElementById('joinPage')||/^(signin|join)$/.test(window.__sffStage||''));
+  const t=setInterval(()=>{ const now=Date.now(), dt=now-last; last=now;
+    if(window.SFF_KID_DEVICE){ clearInterval(t); return; }
+    const card=document.getElementById('bootStuck');
+    if(window.__sffDone&&window.SFF_ROLE){ clearInterval(t); card&&card.remove(); return; }
+    if(paused()){ t0+=dt; return; }
+    if(card||now-t0<LIM()) return;
+    try{ window.__sffBootMark&&window.__sffBootMark('stuck'); }catch(e){}
+    const el=document.createElement('div'); el.id='bootStuck';
+    el.innerHTML='<div class="bsbox"><div style="font-size:2.6em">⏳</div><h2>הטעינה נתקעה</h2><div class="hint">זה קורה לפעמים בטלפון. לוחצים, ונטען שוב.</div><button class="btn" type="button" id="bootRetry">🔄 לנסות שוב</button></div>';
+    document.body.appendChild(el);
+    el.querySelector('#bootRetry').onclick=()=>{ try{ sessionStorage.setItem('sff_memcache','1'); }catch(e){} try{ window.__sffBootEnd&&window.__sffBootEnd('retry'); }catch(e){} location.reload(); };
+  },250); })();
 // after a soft reload: keep the spinner until the cloud data is in, then fade it away
 (function(){ const h=document.documentElement; if(!h.classList.contains('soft')) return; const t0=Date.now(); $('splash')?.remove(); document.body.classList.add('ready');
   if(window.__sffSoftMsg && window.__sffSoftMsg!=='1') window.sffLoading(window.__sffSoftMsg);

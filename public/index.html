@@ -951,6 +951,9 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .pick .box{flex:none;width:28px;height:28px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;color:transparent;font-weight:800}
 .pick.on{border-color:var(--ink);background:#EEF3FF}.pick.on .box{background:var(--ink);color:#fff}
 .pick .t{flex:1;font-weight:600}.pick .c{font-size:.85em;color:var(--ink2);white-space:nowrap}
+.pushcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#EEF3FF;border:2px solid var(--ink);border-radius:16px;padding:12px;margin:12px 0}
+.pushic{font-size:26px;line-height:1}.pushtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pushtx span{font-size:13px;color:#5B6785}
+.pushbt{display:flex;gap:8px;width:100%}.pushbt .btn{flex:1;justify-content:center}.pushx{background:none;border:0;font-size:18px;padding:4px 8px;cursor:pointer;color:var(--ink)}
 .pickgo{width:100%;justify-content:center;margin-top:14px;position:sticky;bottom:calc(var(--nh,70px) + 8px);z-index:5;box-shadow:0 4px 0 var(--ink),0 8px 22px rgba(27,42,74,.25)}
 .soonc{border-style:dashed;box-shadow:none;background:#FBFAFF}
 .currl{margin:0;padding-inline-start:20px}.currl li{margin:3px 0;font-size:.95em}
@@ -1849,7 +1852,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-03'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-04'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -1914,6 +1917,28 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         try { return (await callSubmit({ famId: W.__sffFamily?.famId, input, images, ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; }
         catch (e) { throw buildErr(e); } },
       resume: async buildId => { try { return (await callResume({ famId: W.__sffFamily?.famId, buildId })).data; } catch (e) { throw buildErr(e); } }
+    };
+    // notifications (functions/push.js): this adult's phone hears when a build on the server is ready / stopped. Its token goes to
+    // families/{f}/push/{hash} (only this adult writes it, no phone reads it); the phone keeps only {f, h} – to delete it on sign-out
+    const sha40 = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+    const pushKeep = () => { try { return JSON.parse(LS.getItem('sff_push_h') || 'null'); } catch (e) { return null; } };
+    W.__sffPush = {
+      kept: pushKeep,
+      save: async (token, platform) => {
+        const f = W.__sffFamily?.famId, u = auth.currentUser; if (!f || !u || !token) return false;
+        const h = await sha40(token), now = Date.now(), lang = (W.SFF_LANG && W.SFF_LANG() === 'en') ? 'en' : 'he', old = pushKeep();
+        await F.setDoc(F.doc(fdb, `families/${f}/push/${h}`), { token, kind: 'adult', uid: u.uid, platform, lang, at: old && old.h === h && old.at ? old.at : now, last: now });
+        if (old && old.h && (old.h !== h || old.f !== f)) { try { await F.deleteDoc(F.doc(fdb, `families/${old.f}/push/${old.h}`)); } catch (e) {} }   // a new token / another family: the old one goes
+        LS.setItem('sff_push_h', JSON.stringify({ f, h, at: old && old.h === h && old.at ? old.at : now }));
+        return true;
+      },
+      // sign-out / deleting the account: this phone's token leaves the family (never blocks the sign-out for long)
+      drop: async () => { const k = pushKeep(); if (!k) return; LS.removeItem('sff_push_h');
+        try { await Promise.race([F.deleteDoc(F.doc(fdb, `families/${k.f}/push/${k.h}`)), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} },
+      // the site's Web Push: the Firebase messaging module, with the app's own service worker (sw.js – one, not two)
+      webToken: async (reg, vapidKey) => { const M = await import(base + 'firebase-messaging.js'); if (!(await M.isSupported())) return null;
+        return M.getToken(M.getMessaging(app), { vapidKey, serviceWorkerRegistration: reg }); },
+      webDelete: async () => { try { const M = await import(base + 'firebase-messaging.js'); if (await M.isSupported()) await Promise.race([M.deleteToken(M.getMessaging(app)), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
     };
 
     // a kid's phone: connected ('paired') or on its way ('pair') – the marks are read before this script (above)
@@ -2186,7 +2211,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         await W.wipeLocal();
       };
     const out = document.getElementById('fbOut');
-      if (out) { out.classList.remove('hidden'); out.onclick = async () => { if (W.closeMenu) W.closeMenu(); if (W.askSure && !(await W.askSure({ ico: '🚪', title: 'בטוח שברצונך להתנתק?', text: 'כדי לחזור צריך להתחבר שוב עם Google. הנתונים נשמרים.', yes: 'התנתקות', danger: true }))) return; W.__sffDeleting = true; try { await A.signOut(auth); } catch (e) {} if (NATIVE_AUTH) try { await NATIVE_AUTH.signOut(); } catch (e) {}   /* the app: the phone's sheet asks which account again */
+      if (out) { out.classList.remove('hidden'); out.onclick = async () => { if (W.closeMenu) W.closeMenu(); if (W.askSure && !(await W.askSure({ ico: '🚪', title: 'בטוח שברצונך להתנתק?', text: 'כדי לחזור צריך להתחבר שוב עם Google. הנתונים נשמרים.', yes: 'התנתקות', danger: true }))) return; W.__sffDeleting = true; try { if (W.pushForget) await W.pushForget(); } catch (e) {} try { await A.signOut(auth); } catch (e) {} if (NATIVE_AUTH) try { await NATIVE_AUTH.signOut(); } catch (e) {}   /* the app: the phone's sheet asks which account again */
         await W.wipeLocal(); location.reload(); }; }   /* nothing of the account stays on this phone */
     }
 
@@ -3263,6 +3288,7 @@ async function build(){
   CUR_BUILD=r.buildId;
   if(!BUILDS.some(b=>b.id===r.buildId)) BUILDS.push({id:r.buildId, srv:1, status:'running', kidId:I.kidId, subject, at:Date.now(), prog:r.prog||{}});
   renderBuild();
+  pushOffer().catch(()=>{});
 }
 // the build screen of CUR_BUILD, from what the server wrote on its build
 function renderBuild(){
@@ -6083,6 +6109,7 @@ async function cloudInit(){
     if(denied && fam && lsGet('sff_cls')===fam){ kidPhoneGone('kid: permission-denied'); return; } }
   if(isClassMode()) classCloud();
   if(window.SFF_ROLE==='tutor'){ tutorCloud(); ME&&ME.id().then(watchBuilds).catch(()=>{}); return; }
+  if(!window.SFF_KID_DEVICE) setTimeout(()=>pushRefresh().catch(()=>{}),4000);   // a phone that said yes to notifications: its token stays fresh
   // an app admin restored this family from a backup (functions/index.js: restoreFamily): drop the copy kept on this phone and
   // load the restored data – otherwise the merge below would write the old copy back. Once per restore (sff_restore_seen).
   DB.doc('fam/restore').onSnapshot(snap=>{ const at=snap.exists?Number(snap.data().at)||0:0; if(!at) return;
@@ -6170,6 +6197,7 @@ function syncTutorViewsSoon(){ if(!DB||!canManage()||!window.__sffFamily?.syncTu
    on the phone (closed, then its IndexedDB cleared). Kept: only the phone's own preferences and "seen" marks (no data). */
 const SFF_KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher'];
 async function wipeLocal(){
+  try{ await pushForget(); }catch(e){}      // the notification token leaves the family before anything else (needs the sign-in)
   try{ Object.keys(localStorage).filter(k=>k.startsWith('sff_')&&!SFF_KEEP.includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   try{ sessionStorage.clear(); }catch(e){}
   const S=window.__sffFS; if(S){ try{ await S.F.terminate(S.fdb); }catch(e){} try{ await S.F.clearIndexedDbPersistence(S.fdb); }catch(e){} }
@@ -6736,21 +6764,111 @@ function classMode(){ if(!isClassMode()) return; document.body.classList.add('cl
 // /?go=track – the parent's tracking screen. Taken once, after the sign-in and the family's sets are here; no sign-in → nothing.
 // In the packed app the shortcut comes from Android: the address the app was opened with (once – window.name remembers it over a
 // reload) or, while it is open, appUrlOpen.
-function goShortcut(v){ if(v!=='continue'&&v!=='track') return;
+const GO_V=['continue','track','set','builds'];   // the icon's shortcuts + a tapped notification (functions/push.js: set = ready, builds = stopped)
+function goShortcut(v,id){ if(!GO_V.includes(v)) return;
   let n=0; const t=setInterval(()=>{ if(++n>40){ clearInterval(t); return; }
     if(!window.SFF_ROLE||$('intro')||$('fbLogin')&&!$('fbLogin').classList.contains('hidden')) return;
     const mine=sets.filter(s=>!s.demo&&getSet(s.id)); if(!window.__setsGot&&!window.SFF_KID_DEVICE&&n<20) return;
+    if(v==='set'&&id&&!getSet(id)&&n<30) return;            // the new set is still on its way from the cloud
     clearInterval(t);
     if(v==='track'){ if(!(typeof locked==='function'&&locked())) go('stats'); return; }
+    if(v==='set'||v==='builds'){ if(window.SFF_KID_DEVICE) return; const s=id&&getSet(id);
+      if(s){ curSet=s; go('kids'); renderReview(s); show('vReview'); } else go('kids'); return; }
     const h=history.find(x=>mine.some(s=>s.id===x.setId)), s=h?getSet(h.setId):mine.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0];
     if(s) openRoad(s.id); },500); }
-(function(){ const goOf=u=>{ try{ return new URL(u,location.href).searchParams.get('go'); }catch(e){ return null; } };
-  if(!window.SFF_PACKED){ const v=goOf(location.href); if(v!=='continue'&&v!=='track') return;
-    try{ const u=new URL(location.href); u.searchParams.delete('go'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
-    goShortcut(v); return; }
+const goOf=u=>{ try{ const q=new URL(u,location.href).searchParams; return [q.get('go'),q.get('id')]; }catch(e){ return [null,null]; } };
+function goLink(u){ const [v,id]=goOf(u); goShortcut(v,id); }
+(function(){
+  if(!window.SFF_PACKED){ const [v,id]=goOf(location.href); if(!GO_V.includes(v)) return;
+    try{ const u=new URL(location.href); u.searchParams.delete('go'); u.searchParams.delete('id'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+    goShortcut(v,id); return; }
   try{ const A=window.Capacitor.Plugins.App; if(!A) return;
-    A.addListener('appUrlOpen',e=>{ goShortcut(goOf(e&&e.url)); });
-    Promise.resolve(A.getLaunchUrl()).then(r=>{ const u=r&&r.url; if(!u||window.name==='sffL:'+u) return; window.name='sffL:'+u; goShortcut(goOf(u)); },()=>{}); }catch(e){} })();
+    A.addListener('appUrlOpen',e=>{ goLink(e&&e.url); });
+    Promise.resolve(A.getLaunchUrl()).then(r=>{ const u=r&&r.url; if(!u||window.name==='sffL:'+u) return; window.name='sffL:'+u; goLink(u); },()=>{}); }catch(e){} })();
+/* ---------- notifications to the parent (stage 1 of docs/notifications-plan.md): "the practice is ready" / "the build stopped" ----------
+   Sent by the server (functions/push.js) to every full adult's phone that said yes. Asked only after the parent sent a build –
+   a small card on the build screen ("להודיע לך כשהתרגול מוכן? 🔔"); "לא" → not asked again for 30 days. Never on a kid's phone,
+   a tutor's, or in the teachers' app. Where: the packed app (app/ – the phone's own FCM, @capacitor-firebase/messaging), the
+   site with Web Push (sw.js, a VAPID key in firebase-config.js); an iPhone's Safari cannot – a card once: add it to the home
+   screen. A test: window.SFF_FAKE_PUSH (a made-up token; the emulator writes each message to families/{f}/pushTest). */
+const PUSH_NO_DAYS=30, PT=x=>window.sffT?window.sffT(x):x;
+function pushKind(){
+  if(window.SFF_KID_DEVICE||window.SFF_APP==='teach'||!['owner','admin','helper'].includes(window.SFF_ROLE)) return '';
+  if(window.SFF_FAKE_PUSH) return 'fake';
+  const C=window.Capacitor, nat=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+  if(nat||window.SFF_PACKED) return nat&&C.Plugins&&C.Plugins.FirebaseMessaging?'native':'';     // (the packed app has no service worker – never Web Push)
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  const web=('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&!!window.SFF_VAPID;
+  if(ios&&!home) return 'ios-home';
+  return web?'web':'';
+}
+const pushMine=()=>{ const k=window.__sffPush&&window.__sffPush.kept(); return !!(k&&k.f===(window.__sffFamily||{}).famId); };
+async function pushToken(k){
+  if(k==='fake'){ let t=lsGet('sff_push_fake'); if(!t){ t=typeof window.SFF_FAKE_PUSH==='string'?window.SFF_FAKE_PUSH:'fake-'+Math.random().toString(36).slice(2)+Date.now().toString(36); lsSet('sff_push_fake',t); } return [t,'web']; }
+  if(k==='native'){ const C=window.Capacitor, M=C.Plugins.FirebaseMessaging;
+    try{ await M.createChannel({id:'builds',name:PT('תרגולים מוכנים'),description:PT('כשתרגול שנבנה מוכן, או כשהבנייה נעצרה'),importance:4,visibility:1}); }catch(e){}
+    return [(await M.getToken()).token, C.getPlatform()==='ios'?'ios':'android']; }
+  if(k==='web'){ const reg=await navigator.serviceWorker.ready; return [await window.__sffPush.webToken(reg, window.SFF_VAPID),'web']; }
+  return [null,''];
+}
+async function pushPerm(k){   // 'granted' | 'denied' | 'prompt'
+  if(k==='fake') return lsGet('sff_push_fakeperm')||'prompt';
+  if(k==='native'){ try{ const p=await window.Capacitor.Plugins.FirebaseMessaging.checkPermissions(); return p.receive==='granted'?'granted':p.receive==='denied'?'denied':'prompt'; }catch(e){ return 'denied'; } }
+  if(k==='web') return Notification.permission==='default'?'prompt':Notification.permission;
+  return 'denied';
+}
+async function pushAskPhone(k){
+  if(k==='fake'){ const v=window.SFF_FAKE_PUSH_DENY?'denied':'granted'; lsSet('sff_push_fakeperm',v); return v==='granted'; }
+  if(k==='native'){ const p=await window.Capacitor.Plugins.FirebaseMessaging.requestPermissions(); return p.receive==='granted'; }
+  if(k==='web') return (await Notification.requestPermission())==='granted';
+  return false;
+}
+async function pushRegister(k){ const [t,pl]=await pushToken(k); return !!(t&&await window.__sffPush.save(t,pl)); }
+// the build screen, right after the material was sent
+async function pushOffer(){
+  const k=pushKind(); if(!k||!window.__sffPush||!$('vBuild')) return;
+  if(k==='ios-home'){ if(lsGet('sff_push_ios')) return; return pushCard('ios'); }
+  if(pushMine()) return;
+  const p=await pushPerm(k); if(p==='denied') return;
+  if(p==='granted'){ try{ await pushRegister(k); }catch(e){} return; }   // said yes before (another family, a phone that lost its token)
+  const no=+lsGet('sff_push_no')||0; if(no&&Date.now()-no<PUSH_NO_DAYS*864e5) return;
+  pushCard('ask');
+}
+function pushCard(kind){
+  $('bPush')?.remove(); const d=document.createElement('div'); d.id='bPush'; d.className='pushcard';
+  d.innerHTML=kind==='ios'
+    ? `<div class="pushic" aria-hidden="true">🔔</div><div class="pushtx"><b>${PT('כדי לקבל התראות')}</b><span>${PT('באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.')}</span></div><button class="pushx" aria-label="${PT('סגירה')}" onclick="lsSet('sff_push_ios','1');$('bPush').remove()">✕</button>`
+    : `<div class="pushic" aria-hidden="true">🔔</div><div class="pushtx"><b>${PT('להודיע לך כשהתרגול מוכן?')}</b><span>${PT('הודעה אחת לטלפון הזה – גם כשהאפליקציה סגורה.')}</span></div>
+       <div class="pushbt"><button class="btn small" onclick="pushYes()">${PT('כן, להודיע לי')}</button><button class="btn ghost small" onclick="pushNo()">${PT('לא')}</button></div>`;
+  const a=$('bActs'); a.parentNode.insertBefore(d,a);
+}
+async function pushYes(){ const k=pushKind(), c=$('bPush'); if(c) c.querySelectorAll('button').forEach(b=>b.disabled=true);
+  let ok=false; try{ ok=await pushAskPhone(k)&&await pushRegister(k); }catch(e){ ok=false; }
+  if(c) c.remove(); toast(ok?'🔔 '+PT('נודיע לך כשהתרגול מוכן'):PT('ההתראות כבויות בטלפון הזה – אפשר להדליק אותן בהגדרות הטלפון')); }
+function pushNo(){ lsSet('sff_push_no',String(Date.now())); $('bPush')?.remove(); }
+// every open: a phone that said yes keeps its token fresh (Google may change it) and its "last seen" (60 days unseen → deleted)
+async function pushRefresh(){
+  const k=pushKind(); if(!k||k==='ios-home'||!pushMine()) return;
+  if(await pushPerm(k)!=='granted') return window.__sffPush.drop();          // turned off in the phone's settings
+  try{ await pushRegister(k); }catch(e){}
+}
+// sign-out / deleting the account / a kid phone given back: the token leaves first (wipeLocal)
+async function pushForget(){
+  if(!window.__sffPush||!window.__sffPush.kept()) return;
+  const k=pushKind(); await window.__sffPush.drop();
+  if(k==='web') await window.__sffPush.webDelete();
+  if(k==='native'){ try{ await Promise.race([window.Capacitor.Plugins.FirebaseMessaging.deleteToken(),new Promise(r=>setTimeout(r,2500))]); }catch(e){} }
+}
+// a tapped notification opens its screen; one that comes while the app is open is a toast
+(function(){
+  const C=window.Capacitor, M=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseMessaging;
+  if(M){ try{
+    M.addListener('notificationActionPerformed',e=>{ const d=(e&&e.notification&&e.notification.data)||{}; if(d.link) goLink(d.link); });
+    M.addListener('notificationReceived',e=>{ const n=(e&&e.notification)||{}, d=n.data||{}; if(n.body) toast(esc(n.body), d.link?()=>goLink(d.link):undefined); });
+  }catch(e){} }
+  if(!window.SFF_PACKED&&'serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ const d=e&&e.data; if(d&&d.sffGo) goLink(d.sffGo); });
+})();
 (function introShot(){ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } const v=q.get('intro'); if(!v||q.get('shot')!=='1') return;
   window.SFF_INTRO_SHOT=1; document.body.classList.add('ishot');
   const el=document.createElement('div'); el.id='introShot';

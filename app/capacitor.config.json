@@ -16,6 +16,13 @@
     "SystemBars": {
       "style": "LIGHT",
       "initialViewportFitValueHint": "cover"
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "badge",
+        "sound"
+      ]
     }
   }
 }

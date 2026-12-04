@@ -106,6 +106,12 @@
     'אפשר להעתיק לכאן שאלות מדף עבודה או מאתר': 'Paste questions from a worksheet or a website',
     'למשל: גם תשובה 2 נכונה / יש שגיאת כתיב / ההסבר לא נכון': 'e.g. answer 2 is also right / a spelling mistake / the explanation is wrong',
     'סגירה': 'Close', 'למסך הבית – הבנייה ממשיכה': 'Home – building continues', 'מחיקת התרגול': 'Delete practice set',
+    // notifications (stage 1 – the build screen's card, the phone's channel, the toasts)
+    'כדי לקבל התראות': 'To get notifications', 'באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.': 'On an iPhone: Share → Add to Home Screen, then open the app from there.',
+    'להודיע לך כשהתרגול מוכן?': 'Let you know when the practice is ready?', 'הודעה אחת לטלפון הזה – גם כשהאפליקציה סגורה.': 'One message to this phone – even when the app is closed.',
+    'כן, להודיע לי': 'Yes, let me know', 'לא': 'No', 'נודיע לך כשהתרגול מוכן': "We'll let you know when the practice is ready",
+    'ההתראות כבויות בטלפון הזה – אפשר להדליק אותן בהגדרות הטלפון': "Notifications are off on this phone – you can turn them on in the phone's settings",
+    'תרגולים מוכנים': 'Practice ready', 'כשתרגול שנבנה מוכן, או כשהבנייה נעצרה': 'When a practice you built is ready, or its build stopped',
     'השם שלי': 'My name', 'חזרה': 'Back', 'צליל': 'Sound', 'ביטול': 'Cancel', 'למי': 'Who', 'נושאים': 'Topics',
     'חומר': 'Material', 'סיכום': 'Summary', 'למי ובאיזה מקצוע': 'Who and which subject', 'ילד/ה חדש/ה': 'New kid',
     'מקצוע': 'Subject', 'אנגלית': 'English', 'מתמטיקה': 'Math', 'עברית / לשון': 'Hebrew', 'מדעים': 'Science',

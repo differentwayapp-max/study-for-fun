@@ -29,6 +29,9 @@
   var h = location.hostname, stg = STAGING_HOSTS.indexOf(h) >= 0 || window.SFF_ENV_FORCE === 'staging';
   window.SFF_ENV = stg ? 'staging' : 'prod';
   window.SFF_FIREBASE_CONFIG = stg ? STAGING : PROD;
+  // Web Push (notifications on the site – functions/push.js): the project's public VAPID key (not secret). Firebase console →
+  // Project settings → Cloud Messaging → Web Push certificates → Generate key pair. Empty → the site offers no notifications.
+  window.SFF_VAPID = stg ? '' : '';
   if (stg) {
     // never confuse the two: a ribbon on every screen (takes no taps), "בדיקות" in the tab's title, not for search engines
     var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);

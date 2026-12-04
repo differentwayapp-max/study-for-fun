@@ -30,6 +30,12 @@
 
         </activity>
 
+        <!-- notifications from the server (the parent: "the practice is ready" / "the build stopped" – functions/push.js): their small
+             icon and channel (the app makes the channel 'builds' when the parent says yes) -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notify" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="builds" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -50,6 +56,8 @@
          Asked at the first use; nothing is kept or sent by the scanner (the owner's decision, 3.12) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- notifications (Android 13+ asks; only after the parent said yes on the build screen – never at the first open) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- the daily reminder comes at about 17:00 – no need for the exact-alarm permission the plugin asks for -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

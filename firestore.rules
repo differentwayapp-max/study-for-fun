@@ -29,6 +29,8 @@ rules_version = '2';
 //   A student's phone in a group reads only its own student, progress and practice sets – never the other students.
 // teachers/{uid}                 { classes: [...] } – the server's count of a teacher's groups (read by that teacher)
 // meta/ai_spend_{YYYY-MM}        estimated AI spend this month (server only) · meta/ai_day_{date} (daily cap)
+//   families/{f}/push/{hash}     a full adult's phone that hears about builds (its token) – that adult writes it, nobody reads it
+// pushQueue/{id}                 a message waiting for the morning (quiet hours) – server only
 //
 // Link secrets: invites/{code} (the code is the secret) – the invitations list only the parent and admins. A kid's phone
 // has no link and no secret (families/{f}.kidTokens and devices/{uid}.token of older data open nothing).
@@ -227,6 +229,19 @@ service cloud.firestore {
       match /billing/{doc} { allow read: if isAdult(familyId); allow write: if false; }
       // a build: the parent and the helpers; a tutor sees only the builds it started (its own build screen)
       match /builds/{id} { allow read: if isFull(familyId) || (isTutor(familyId) && resource.data.by == request.auth.uid); allow write: if false; }
+      // a phone of a full adult that hears when a build is ready / stopped (notifications – functions/push.js): written and
+      // deleted only by that adult (its own uid), read by no phone – only the server sends. {token, kind, uid, platform, lang, at, last}
+      match /push/{h} {
+        allow create, update: if isFull(familyId) && request.resource.data.uid == request.auth.uid
+          && (resource == null || resource.data.uid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['token', 'kind', 'uid', 'platform', 'lang', 'at', 'last'])
+          && request.resource.data.kind == 'adult' && request.resource.data.token is string
+          && request.resource.data.token.size() > 10 && request.resource.data.token.size() < 4096
+          && request.resource.data.platform in ['android', 'web', 'ios'] && request.resource.data.lang in ['he', 'en']
+          && request.resource.data.at is int && request.resource.data.last is int;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        allow read: if false;
+      }
       // failure log (what failed and why – no prompt text): adults add entries and read them; a kid's phone adds
       // entries too (a sound check on the kid's own phone), but cannot read them
       match /errlog/{id} {

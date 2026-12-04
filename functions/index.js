@@ -307,6 +307,8 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
   (await db.collectionGroup('invites').where('usedBy', '==', uid).get()).docs.forEach(d => fams.add(d.ref.parent.parent.id));
   fams.delete(uid);
   for (const f of fams) { const m = db.doc(`families/${f}/members/${uid}`); if ((await m.get()).exists) { await m.delete(); n.memberships++; } }
+  // the notification tokens of this adult's phones in every family (the own family's went with it), and its waiting messages
+  await PUSH().forget(uid, [uid]);
   // 4. the teacher's record and quota, the account's document, the limits, what they sent the app's team
   await db.recursiveDelete(db.doc(`teachers/${uid}`));
   await db.recursiveDelete(db.doc(`users/${uid}`));
@@ -1086,6 +1088,10 @@ exports.ask = onCall(
    of the build, the log and the form deleted. A build that still fails can go on from its log (resumeBuild). */
 const core = (() => { try { return require('../public/build-core.js'); } catch (_) { return require('./build-core.js'); } })();
 const { onTaskDispatched } = require('firebase-functions/v2/tasks');
+// notifications from the server (functions/push.js): the parent hears that a build is ready / stopped; the emulator writes them
+// to families/{f}/pushTest instead of sending them
+let PUSH_ = null;
+const PUSH = () => PUSH_ || (PUSH_ = require('./push')({ db, core, fake: FAKE_OK(), site: SITE_URL.value().replace(/\/$/, ''), log: serverLog }));
 const SITE_URL = defineString('SITE_URL', { default: 'https://study-for-fun-7b03c.web.app' });   // the catalog (ready practice sets)
 const RUN_QUEUE = 'locations/europe-west1/functions/runBuild';
 const RUN_ATTEMPTS = 4;                 // a task that fails is tried this many times (backoff 30 s → 5 min), then the build stops
@@ -1178,7 +1184,14 @@ async function closeBuild(famId, buildId, status, extra = {}) {
     if (refund) tx.set(usageRef, { refunds: FieldValue.increment(1), ...(d.kind === 'free' ? { builds: FieldValue.increment(-1) } : {}) }, { merge: true });
     if (refund && sc.cls && d.kind === 'free') tx.set(db.doc(`teachers/${sc.owner}`), { [sc.priv ? 'buildsPriv' : 'builds']: FieldValue.increment(-1) }, { merge: true });
     if (refund && d.kind === 'paid') tx.set(db.doc(`families/${famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
-    return { refunded: refund, closed: true };
+    return { refunded: refund, closed: true, d };
+  }).then(async r => {
+    // a build on the server: its adults hear it is ready / stopped (a phone's own build is watched on that phone – no message)
+    if (r.closed && r.d.srv) {
+      try { await PUSH().afterBuild(famId, r.d, status, extra.setId, (r.d.fake && r.d.test && Number.isFinite(r.d.test.now) && FAKE_OK()) ? r.d.test.now : Date.now()); }
+      catch (e) { await serverLog({ fn: 'push', kind: 'error', code: 'afterBuild', msg: String(e.message || e).slice(0, 200), ms: 0 }); }
+    }
+    delete r.d; return r;
   });
 }
 // a build that is over keeps of its progress only each step's state – not the details (the scan describes the material)
@@ -1631,7 +1644,7 @@ async function deleteOlder(col, days, now) {
   for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
     const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
 }
-const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page), push: now => PUSH().clean(now) };
 async function cleanAll(now, only, o = {}) {
   const out = {};
   for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;
@@ -1645,6 +1658,17 @@ exports.testClean = onCall({ region: 'europe-west1', invoker: 'public' }, async 
   if (!FAKE_OK()) throw new HttpsError('permission-denied', 'emulator only');
   const d = request.data || {};
   return cleanAll(Number.isFinite(d.now) ? d.now : Date.now(), Array.isArray(d.only) ? d.only : null, { page: Number.isInteger(d.page) && d.page > 0 ? d.page : undefined });
+});
+
+// the messages that waited for the morning (quiet hours, Shabbat, a holiday) – every 30 minutes; nothing goes while it is quiet
+exports.pushFlush = require('firebase-functions/v2/scheduler').onSchedule({ schedule: 'every 30 minutes', timeZone: 'Asia/Jerusalem', region: 'europe-west1', retryCount: 0, timeoutSeconds: 300 },
+  async () => { await PUSH().flush(Date.now()); });
+// the tests only (the emulator): the same, with a made-up time
+exports.testPush = onCall({ region: 'europe-west1', invoker: 'public' }, async function testPush(request) {
+  if (!FAKE_OK()) throw new HttpsError('permission-denied', 'emulator only');
+  const d = request.data || {}, now = Number.isFinite(d.now) ? d.now : Date.now();
+  if (d.what === 'quiet') return { quiet: core.pushQuiet(now, d.who === 'kid' ? 'kid' : 'adult'), next: core.pushNextOpen(now, d.who === 'kid' ? 'kid' : 'adult') };
+  return { sent: await PUSH().flush(now) };
 });
 
 /* ---------- a user's bug report / idea → an email to the D-WAY team ----------

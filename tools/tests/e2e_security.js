@@ -11,6 +11,7 @@
 // 10. a new kid link: the old link and the phones that joined with it stop working
 // 11. teachers' groups: made by the server only (random id, ≤ 10), kind/ownerUid fixed, one teacher never sees another's
 // 12. a group: a phone joins only with a parent's consent and reads only its own student; requests/consents: the teacher, by the server
+// 13. notification tokens: the family's full adults write their own, nobody reads them
 // firebase emulators:exec --only functions,firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_security.js"
 const { chromium } = require('playwright');
 const FS = 'http://127.0.0.1:8080', AU = 'http://127.0.0.1:9099', PROJ = 'study-for-fun-7b03c';
@@ -328,6 +329,15 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     await admin(`users/${P.uid}/consentLog/c1`, { terms: '2026-11-21', privacy: '2026-12-01', at: 1, app: 'family', provider: 'google.com' });
     ok(await rdx(A, `users/${P.uid}/consentLog/c1`) === 403, "an app admin's phone cannot read another adult's approvals log");
     ok(await rdx(P, `users/${P.uid}/consentLog/c1`) === 200, '…its own adult can'); }
+
+  console.log('13. notification tokens (families/{f}/push): written by the family\'s full adults, each its own; read by nobody but the server');
+  { const O = await user('push-owner@t.local'), Tu = await user('push-tutor@t.local'), Kd = await user(null), F = `families/${O.uid}`;
+    await admin(F, { ownerUid: O.uid, name: 'x' }); await admin(`${F}/members/${Tu.uid}`, { role: 'tutor', kids: ['k1'] });
+    await admin(`${F}/devices/${Kd.uid}`, { kid: 'k1', at: Date.now(), ua: 'x', by: O.uid, v: 2 });
+    const tok = u => ({ token: 'fake-token-' + u.uid, kind: 'adult', uid: u.uid, platform: 'web', lang: 'he', at: 1, last: 1 }), rd = (u, path) => fetch(`${DOCS}/${path}`, { headers: u.H }).then(r => r.status);
+    ok(await write(O, `${F}/push/a`, tok(O)) === 200 && await rd(O, `${F}/push/a`) === 403, 'the owner writes its own phone\'s token and cannot read it back');
+    ok(await write(Tu, `${F}/push/b`, tok(Tu)) === 403 && await write(Kd, `${F}/push/c`, tok(Kd)) === 403, 'a tutor and a kid\'s phone cannot');
+    ok(await write(O, `${F}/push/d`, { ...tok(O), uid: Tu.uid }) === 403 && await write(O, 'pushQueue/x', { famId: O.uid }) === 403, 'not in another\'s name; the queue is the server\'s'); }
 
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();

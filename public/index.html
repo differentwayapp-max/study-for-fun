@@ -83,9 +83,9 @@
       if(/cancel/i.test(String(e&&(e.code||e.message)))) x.name='AbortError'; throw x; }); }}); }catch(e){} }
 })();
 </script>
-<meta name="sff-ver" content="sff-v192">
-<script src="/i18n.js?v=sff-v192"></script>
-<script src="/build-core.js?v=sff-v192"></script>
+<meta name="sff-ver" content="sff-v194">
+<script src="/i18n.js?v=sff-v194"></script>
+<script src="/build-core.js?v=sff-v194"></script>
 <script>
 /* Math inside Hebrew ("מה חסר? _ + 20 = 90") is wrapped in Unicode isolates U+2066…U+2069. iPhone Safari ignores them and
    shows "90 = 20 + _", so every such run is drawn in a real left-to-right element instead. */
@@ -106,13 +106,23 @@
   document.addEventListener('DOMContentLoaded',()=>walk(document.body));
 })();
 </script>
-<script src="/kid-rest.js?v=sff-v192"></script>
+<script src="/kid-rest.js?v=sff-v194"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
 (function(){var h=document.documentElement;try{var sm=sessionStorage.getItem('sff_soft');if(sm){h.classList.add('soft');window.__sffSoftMsg=sm;sessionStorage.removeItem('sff_soft');}}catch(e){}
 window.sffLoading=function(msg){var d=document.getElementById('sffLoad');if(!d)return;var t=d.querySelector('b');if(t)t.textContent=msg||'רגע…';h.classList.add('soft');};
-window.sffSoftReload=function(msg){try{sessionStorage.setItem('sff_soft',msg||'1');}catch(e){}window.sffLoading(msg);setTimeout(function(){location.reload();},120);};
+/* first close Firestore (its IndexedDB copy): on an iPhone a reload with the old connection still open could hang the next start (4.12) – at most 1.5 s */
+window.sffSoftReload=function(msg){try{sessionStorage.setItem('sff_soft',msg||'1');}catch(e){}window.sffLoading(msg);try{window.__sffBootEnd&&window.__sffBootEnd('reload');}catch(e){}
+var t=window.__sffTerminate,p=Promise.resolve();try{if(t)p=Promise.resolve(t()).catch(function(){});}catch(e){}
+Promise.all([Promise.race([p,new Promise(function(r){setTimeout(r,1500);})]),new Promise(function(r){setTimeout(r,120);})]).then(function(){location.reload();});};
+/* the boot's stages (load / auth / firestore / role / ready) on this phone: localStorage.sff_boot = {at, stage, st, soft, app, stuck?, end?: reload / retry, wait?: the stage of a screen that waited for the person}; the boot before it → __sffPrevBoot */
+var bootRec=null,stage;try{window.__sffPrevBoot=JSON.parse(localStorage.getItem('sff_boot')||'null');}catch(e){}
+var appKind=function(){try{if(h.classList.contains('twa')||/Android/i.test(navigator.userAgent)&&String(document.referrer).indexOf('android-app://')===0)return 'twa';if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return 'ios';}catch(e){}return 'web';};
+var bootSave=function(){try{localStorage.setItem('sff_boot',JSON.stringify(bootRec));}catch(e){}};
+bootRec={at:Date.now(),stage:'start',st:0,soft:h.classList.contains('soft')?1:0,app:appKind()};bootSave();window.__sffBootAt=bootRec.at;
+window.__sffBootEnd=function(how){if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.end=how;bootSave();}};window.__sffBootMark=function(k){bootRec[k]=1;bootSave();};window.__sffBootWait=function(){if(bootRec.wait!==bootRec.stage&&bootRec.stage!=='ready'&&!bootRec.end){bootRec.wait=bootRec.stage;bootSave();}};
+try{Object.defineProperty(window,'__sffStage',{configurable:true,get:function(){return stage;},set:function(v){stage=v;if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.stage=v;bootRec.st=Date.now()-bootRec.at;bootRec.app=appKind();bootSave();}}});}catch(e){}
 })();</script>
 <script>/* no zoom: iOS ignores user-scalable=no, so block pinch here (double-tap: touch-action in CSS) */
 (function(){var d=document;
@@ -142,11 +152,11 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
     /* a kid's phone that is not connected yet: the same wait until its barcode screen is up (never an empty app first) */
     if(!T&&kid&&!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1')) document.documentElement.classList.add('booting'); }catch(e){}
 }catch(e){} })();</script>
-<script src="/firebase-config.js?v=sff-v192"></script>
+<script src="/firebase-config.js?v=sff-v194"></script>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v192">   <!-- the fonts are the app's own (no request to Google Fonts) -->
+<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v194">   <!-- the fonts are the app's own (no request to Google Fonts) -->
 <style>
 :root{
   --ink:#1B2A4A; --ink2:#4A4870; --sky:#E4F1FF; --paper:#FFFFFF;
@@ -446,7 +456,7 @@ html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open
 .donelist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .prow.fin{opacity:.72;background:#F6F7FB}
 #kidDone .donesec{background:var(--paper,#fff);border:var(--line);border-radius:18px;padding:4px 14px;margin-top:16px}#kidDone .donesec[open]{padding-bottom:12px}
-.bugkinds{margin:4px 0 12px}#bugBody textarea{font:inherit;border:var(--line);border-radius:14px;padding:10px 12px;resize:vertical;box-sizing:border-box}
+.bugkinds{margin:4px 0 12px}#bugBody textarea{font:inherit;font-size:max(16px,1em);border:var(--line);border-radius:14px;padding:10px 12px;resize:vertical;box-sizing:border-box}
 .mistbtn{width:100%;justify-content:center;margin-top:12px}
 #mistBody .wtabs,#bugBody .wtabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}#mistBody .wtabs button,#bugBody .wtabs button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:7px 14px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}#mistBody .wtabs button.on,#bugBody .wtabs button.on{background:var(--ink);color:#fff}
 .mist{display:flex;gap:12px;padding:12px 0;border-top:1.5px dashed #D8DDEA;align-items:flex-start}
@@ -984,6 +994,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .ava-e{width:40px;height:40px;border-radius:50%;border:var(--line);display:grid;place-items:center;font-size:1.3em;flex:none;background:#fff}
 .btn.wa{display:flex;width:100%;justify-content:center;background:#25D366;color:#fff;text-decoration:none}
 .tinyurl{margin-top:8px;font-size:.72em;opacity:.6;text-align:center;direction:ltr}
+input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}  /* a field under 16px → iOS zooms the page and stays zoomed (4.12) */
 .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .roles button{border:var(--line);border-radius:14px;background:#fff;padding:6px 4px;cursor:pointer;font-family:var(--display);display:flex;flex-direction:column;gap:2px;align-items:center;color:var(--ink)}
 .roles button small{font-family:inherit;font-weight:400;font-size:.68em;color:var(--ink2);line-height:1.2}
@@ -1248,7 +1259,7 @@ body.locked header .tabs,body.locked #pNav,body.locked #noAI,body.locked #whoami
 header .tabs[role=tablist]{display:none}#tabKid{display:none!important}
 html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 .linkbox{display:flex;gap:8px;align-items:center;margin-top:12px}
-.linkbox input{direction:ltr;font-size:.85em}
+.linkbox input{direction:ltr;font-size:16px;text-overflow:ellipsis}
 
 /* friendly competition */
 .lb{display:flex;flex-direction:column;gap:8px}
@@ -1288,6 +1299,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   html[dir=rtl] [style*="--ins:"]{right:var(--ins)} html[dir=ltr] [style*="--ins:"]{left:var(--ins)}   /* positions the JS writes (the map's marks, the game's track, the worlds' cards) */
 }
 @supports not (aspect-ratio:1){ .mcard{min-height:1px} }   /* the height comes from fixAspect() (index.html) */
+#bootStuck{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#bootStuck .bsbox{max-width:340px}#bootStuck h2{margin:8px 0 6px}#bootStuck .btn{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1620,7 +1632,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <div id="rSuggest" class="hidden"></div>
       <details id="rGames" class="wordcov hidden"><summary>🎮 סוגי המשחקים במסלול</summary><p class="hint" style="margin:6px 2px 8px">האפליקציה בוחרת לכל תחנה משחק מתאים. אפשר להוריד סוגים שלא מתאימים לילד/ה:</p><div class="glist picklist" style="gap:6px"></div></details>
       <div id="shareBox" class="hidden" style="margin-top:14px">
-        <div id="shareLinkRow" class="hidden" style="margin-bottom:10px"><label>🔗 לינק לתרגול</label><input id="shareLink" dir="ltr" readonly onclick="this.select()">
+        <div id="shareLinkRow" class="hidden" style="margin-bottom:10px"><label>🔗 לינק לתרגול</label><input id="shareLink" dir="ltr" readonly>
           <div class="actions" style="margin-top:8px"><button class="btn small" onclick="copyText($('shareLink').value,'shareMsg')">העתקת לינק</button></div><div class="hint" style="margin-top:6px">הורה אחר: פותח → כניסה עם Google → בוחר ילד/ה → ייבוא</div></div>
         <textarea id="shareCode" dir="ltr" readonly style="min-height:64px"></textarea>
         <div class="actions" style="margin-top:8px"><button class="btn small" onclick="copyShare()">העתקה</button><span id="shareMsg" class="hint"></span></div>
@@ -1734,6 +1746,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <p id="eComp" class="hint hidden" style="margin:-6px 0 16px"></p>
       <div class="topicchips" id="eTopics" style="justify-content:center"></div>
       <div class="actions" style="justify-content:center">
+        <button class="btn sun hidden" id="eCont" onclick="contGame()">▶ להמשיך מאיפה שעצרתי</button>
         <button class="btn sun" id="eRetry" onclick="retryMistakes()">🔁 הטעויות</button>
         <button class="btn bonus hidden" id="eBonus" onclick="startBonus()">🎁 בונוס: משחק הזיכרון</button>
         <button class="btn" onclick="openRoad(G.set.id)">🗺️ למפה</button>
@@ -1877,16 +1890,21 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
 
     const app = initializeApp(cfg);
     // iPhone Lockdown Mode (and some private modes) switch IndexedDB off – then everything runs from memory + localStorage
-    const idbOK = await new Promise(res => { try { const r = indexedDB.open('sff-probe'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
+    // "הטעינה נתקעה" → לנסות שוב: this one start runs without IndexedDB (Firestore from memory, the sign-in from localStorage)
+    let memc = false; try { memc = sessionStorage.getItem('sff_memcache') === '1'; sessionStorage.removeItem('sff_memcache'); } catch (e) {}
+    W.SFF_MEMCACHE = memc;
+    const idbOK = !memc && await new Promise(res => { try { const r = indexedDB.open('sff-probe'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
     W.SFF_IDB = idbOK;
     // the packed app signs in only with a credential from the phone's own sheet: no popup helper, so the SDK never loads Google's
     // popup script (apis.google.com – a phone's browser loads it ahead of time, and the app's CSP refuses it)
-    const auth = W.SFF_PACKED ? A.initializeAuth(app, { persistence: idbOK ? [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.inMemoryPersistence] : [A.browserLocalPersistence, A.inMemoryPersistence] })
-      : idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: [A.browserLocalPersistence, A.inMemoryPersistence] });
+    // the memory start still finds the parent's sign-in in the sign-in's own IndexedDB when that answers (then it is copied to localStorage)
+    const authIdb = memc && await new Promise(res => { try { const r = indexedDB.open('firebaseLocalStorageDb'); r.onsuccess = () => { try { r.result.close(); } catch (e) {} res(true); }; r.onerror = () => res(false); r.onblocked = () => res(false); setTimeout(() => res(false), 1500); } catch (e) { res(false); } });
+    const auth = W.SFF_PACKED ? A.initializeAuth(app, { persistence: idbOK ? [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.inMemoryPersistence] : (authIdb ? [A.browserLocalPersistence, A.indexedDBLocalPersistence, A.inMemoryPersistence] : [A.browserLocalPersistence, A.inMemoryPersistence]) })
+      : idbOK ? A.getAuth(app) : A.initializeAuth(app, { persistence: (authIdb ? [A.browserLocalPersistence, A.indexedDBLocalPersistence, A.inMemoryPersistence] : [A.browserLocalPersistence, A.inMemoryPersistence]) });
     let fdb;
     try { fdb = F.initializeFirestore(app, { localCache: idbOK ? F.persistentLocalCache() : F.memoryLocalCache(), experimentalAutoDetectLongPolling: true }); }   // works offline
     catch (e) { try { fdb = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e2) { fdb = F.getFirestore(app); } }
-    W.__sffFS = { fdb, F };                                           // wipeLocal closes it and clears its copy on this phone
+    W.__sffFS = { fdb, F }; W.__sffTerminate = () => F.terminate(fdb);                                           // wipeLocal closes it and clears its copy on this phone
     W.__sffSignOut = () => A.signOut(auth);                           // a kid phone given back to an adult (adultSignIn)
     if (W.SFF_REST_EMU) { A.connectAuthEmulator(auth, W.SFF_REST_EMU.auth, { disableWarnings: true }); F.connectFirestoreEmulator(fdb, '127.0.0.1', 8080); }   // tests only
     const fns = getFunctions(app, W.SFF_FUNCTIONS_REGION || 'europe-west1');
@@ -2030,7 +2048,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       // ---- parent: Google sign-in
       let u = adult;
       if (justIn) { if (W.onbCover) W.onbCover(); try { sessionStorage.setItem('sff_fresh', '1'); } catch (e) {} }   /* (kept through the app's own reloads, used once) */   // just signed in: no flash of the app before the welcome screens
-      uid = u.uid; role = 'parent';
+      uid = u.uid; role = 'parent'; W.__sffStage = 'firestore';
       const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
       const myName = u.displayName || (u.email || '').split('@')[0] || 'הורה';
       // 0. the terms of use + the privacy policy: approved ONCE per adult (again only when the terms' version changes), before
@@ -2147,7 +2165,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       // a teacher's AI quota – for all their groups together (teachers/{uid}/usage/{month}: the server writes, the teacher reads)
       W.__sffTeacherUsage = async () => { const m = W.monthKeyIL ? W.monthKeyIL() : new Date().toISOString().slice(0, 7);
         const u = await F.getDoc(F.doc(fdb, `teachers/${uid}/usage/${m}${(W.SFF_CLASS || {}).teach === 'private' ? '-private' : ''}`));   /* each world its own quota */ return { used: (u.exists() && u.data().builds) || 0, free: 5 }; };
-      W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
+      W.__sffStage = 'role'; W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
       W.SFF_FAMS = famInfo.map(({ id, name, role, kind, cls, kidNames }) => ({ id, name, role, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
       W.__sffKidsCount = async fid => { const d = await F.getDoc(F.doc(fdb, `families/${fid}/fam/kids`)); return ((d.exists() && d.data().list) || []).length; };
       W.SFF_KIND = cur.kind || 'family'; W.SFF_CLASS = cur.kind === 'class' ? { name: cur.name, ...cur.cls } : null;
@@ -2427,6 +2445,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       el.querySelector('#fbGo').onclick = () => { pick('parent'); signIn(); };
       el.querySelector('#fbTeach').onclick = () => { location.href = '/teach'; };   /* teachers sign in in their own app */
       const signIn = async (which = 'google') => {
+        el.querySelector('#fbErr').textContent = '';
         try {
           const A = await import(base + 'firebase-auth.js'), { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential } = A;
           const cred = (W.SFF_REST_EMU && W.SFF_TEST_GOOGLE) ? null : await nativeCred(A, which);   // the iPhone app: the phone's own sheet
@@ -2435,7 +2454,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
             : cred ? await signInWithCredential(getAuth(), cred)
             : await signInWithPopup(getAuth(), which === 'apple' ? appleProvider(A) : new GoogleAuthProvider());
           el.remove(); resolve(r.user);
-        } catch (e) { if (/cancel/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet – nothing to say
+        } catch (e) { if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet (Apple's sheet: AuthorizationError 1001) – nothing to say
           el.querySelector('#fbErr').textContent = '⚠️ ' + (e.code || e.message); }
       };
     });
@@ -2517,8 +2536,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   .threc{border:2px solid #E3E9F7;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;min-height:44px}
   .thsoon{opacity:.75} .thdots.dim .thdot i{background:#E3E7EF;border-color:#E3E7EF}
   .tsched{border:2px solid #EDE9FF;border-radius:14px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:6px;text-align:start}
-  .tslot{display:flex;justify-content:space-between;align-items:center;gap:8px} .tslot.add{flex-wrap:wrap;justify-content:flex-start} .tslot select,.tslot input{min-height:44px;border:2px solid #D5DEF2;border-radius:10px;padding:0 8px;font:inherit}
-  .thles{border-top:2px solid #F1F2F7;padding:10px 0} .thupd{display:flex;flex-direction:column;gap:6px;border-top:2px solid #F1F2F7;padding:10px 0} .thupd textarea{width:100%;font:inherit;border:2px solid #D5DEF2;border-radius:12px;padding:8px}
+  .tslot{display:flex;justify-content:space-between;align-items:center;gap:8px} .tslot.add{flex-wrap:wrap;justify-content:flex-start} .tslot select,.tslot input{min-height:44px;border:2px solid #D5DEF2;border-radius:10px;padding:0 8px;font:inherit;font-size:max(16px,1em)}
+  .thles{border-top:2px solid #F1F2F7;padding:10px 0} .thupd{display:flex;flex-direction:column;gap:6px;border-top:2px solid #F1F2F7;padding:10px 0} .thupd textarea{width:100%;font:inherit;font-size:max(16px,1em);border:2px solid #D5DEF2;border-radius:12px;padding:8px}
   @media(max-width:340px){ .thdots{grid-template-columns:repeat(5,minmax(0,1fr))} .thopen{grid-template-columns:1fr} .thring{grid-column:1;grid-row:auto;justify-self:center} .thweek{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
   .tdtop{display:flex;justify-content:space-between;align-items:center} .tdtop .tback{font-weight:700}
@@ -3491,10 +3510,10 @@ function openShare(){
   $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=pubUrl(`/?add=${encodeURIComponent(code)}`);
   $('shareBox').classList.remove('hidden'); $('shareMsg').textContent='';
 }
-async function copyText(t,msgId){ try{ await navigator.clipboard.writeText(t); $(msgId).textContent='הועתק ✓'; }catch(e){ $(msgId).textContent='סמנו והעתיקו ידנית'; } }
+async function copyText(t,msgId){ try{ await navigator.clipboard.writeText(t); $(msgId).textContent='הועתק ✓'; }catch(e){ $(msgId).textContent='לחצו לחיצה ארוכה על הקישור כדי להעתיק'; } }
 async function copyShare(){
   try{ await navigator.clipboard.writeText($('shareCode').value); $('shareMsg').textContent='הועתק ✓'; }
-  catch(e){ $('shareCode').select(); $('shareMsg').textContent='סמנו את הקוד והעתיקו ידנית'; }
+  catch(e){ $('shareMsg').textContent='לחצו לחיצה ארוכה על הקוד כדי להעתיק'; }   /* never select() – a focused field zooms an iPhone */
 }
 // share code → practice-set payload ("SFF1:<base64>" or the short "SFF1@<name>" kept in /share/)
 async function loadShare(raw){
@@ -3802,9 +3821,11 @@ function getChapters(s){
   for(let i=0;i<n;i++){ const part=enKeep(s,qs.slice(i*per,(i+1)*per)); out.push({title:[...new Set(part.map(q=>q.topic))].join(' + '),topics:[...new Set(part.map(q=>q.topic))],count:part.length,qs:part}); }
   return out;
 }
-const PASS=.7, passedRound=h=>h.n>0 && h.right/h.n>=PASS;
+// a game left in the middle with ✕ (h.part, h.of = its questions): its answers count (memory, focus, readiness), but it is never a
+// whole game – it passes no station, is no best, no trophy game and earns no competition points (endGame / quitGame)
+const PASS=.7, passedRound=h=>!h.part && h.n>0 && h.right/h.n>=PASS, fullGame=h=>!h.part;
 function chaptersDone(s){ return new Set(history.filter(h=>h.setId===s.id&&h.mode!=='memory'&&!h.retry&&h.lvl!==2&&h.ch!=null&&h.ch>=0&&passedRound(h)).map(h=>h.ch)); }
-function chapterBest(s){ const b={}; history.filter(h=>h.setId===s.id&&h.mode!=='memory'&&h.lvl!==2&&h.ch!=null&&h.ch>=0&&h.n>0).forEach(h=>{ const p=h.right/h.n; if(b[h.ch]==null||p>b[h.ch]) b[h.ch]=p; }); return b; }
+function chapterBest(s){ const b={}; history.filter(h=>h.setId===s.id&&h.mode!=='memory'&&h.lvl!==2&&h.ch!=null&&h.ch>=0&&h.n>0&&!h.part).forEach(h=>{ const p=h.right/h.n; if(b[h.ch]==null||p>b[h.ch]) b[h.ch]=p; }); return b; }
 function roundsTotal(s){ return getChapters(s).length; }
 function roundsDone(s){ return chaptersDone(s).size; }
 // finished: the test date passed, every station is done, or the parent opened a focused (🎯) practice for it
@@ -4690,7 +4711,7 @@ function award(ok){ sfx(ok); buzz(ok?'ok':'bad');
   else G.streak=0;
   hud(); if(ok&&G.streak>=2) bump('gStreak');
 }
-function quitGame(){ rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){} if(G.res.length) endGame(); else if(G.set&&!G.set.demo&&getSet(G.set.id)) openRoad(G.set.id); else go('kid'); }
+function quitGame(){ rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){} if(G.res.length){ G.quit=true; endGame(); } else if(G.set&&!G.set.demo&&getSet(G.set.id)) openRoad(G.set.id); else go('kid'); }
 const PRAISE=['כל הכבוד!','מעולה!','בדיוק!','יופי!','אלופים!','וואו!'];
 const curQ=()=>G.qs[G.i];
 function showSheet(ok, text){
@@ -5091,6 +5112,10 @@ function endGame(){
   rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){}
   if(!G.res.length){ openRoad(G.set.id); return; }
   const right=G.res.filter(r=>r.ok).length, n=G.res.length, pct=right/n;
+  $('eCont').classList.add('hidden'); $('eTrophy').classList.remove('hidden');
+  // ✕ in the middle (not the memory bonus; review questions at the end don't count): its answers are kept, but it is not a game
+  const main=G.qs.filter(q=>!(G.rev&&G.rev.has(q))), left=main.filter(q=>!G.res.some(r=>r.q===q));
+  if(G.quit&&G.mode!=='memory'&&left.length) return endPart(right, n, main.length, left);
   const stars = pct>=.9?3:pct>=.6?2:pct>0?1:0;
   if(pct>=PASS) setTimeout(()=>buzz('win'),250);   // the station passed – a short "success" pattern (after the last answer's buzz)
   $('eStars').innerHTML=[0,1,2].map(i=>starSvg(i<stars)).join('');
@@ -5115,6 +5140,26 @@ function endGame(){
   show('vEnd');
   if(stars>=2||done===goal){ burst(); setTimeout(burst,400); }
 }
+// A game left in the middle (✕): recorded with part + of – its answers count (the per-question memory, focused practice, readiness),
+// the game does not (no station passed, no trophy game, no competition points). The screen: no stars, no "perfect", no trophy, no
+// burst – "you stopped in the middle", what was answered, "continue where I stopped" (the questions left, the same station) and the map.
+// QUIT_MIN: fewer answers than this → straight to the map, no screen (the owner chooses: 1 = always the screen, 3 = from 3 answers).
+const QUIT_MIN=1;
+function endPart(right, n, of, left){
+  const by={}; G.res.forEach(r=>{by[r.q.topic]=by[r.q.topic]||[0,0]; by[r.q.topic][1]++; if(r.ok) by[r.q.topic][0]++;});
+  const mainN=G.res.filter(r=>!(G.rev&&G.rev.has(r.q))).length;
+  recordSession(by, right, n, {of});
+  G.cont={set:G.set, qs:left, mode:G.mode, ch:G.ch, topic:G.topic, retry:G.retry, lvl:G.lvl};
+  if(mainN<(window.SFF_QUIT_MIN||QUIT_MIN)){ if(!G.set.demo&&getSet(G.set.id)) openRoad(G.set.id); else go('kid'); return; }
+  $('eStars').innerHTML=''; $('eTitle').textContent='עצרת באמצע';
+  $('eSub').innerHTML=`<span>${fT(`ענית על ${mainN} מתוך ${of}`)}</span><span>✓ ${fT(`${right} נכונות`)}</span>`;
+  $('eTopics').innerHTML=''; $('eComp').classList.add('hidden'); $('eTrophy').innerHTML=''; $('eTrophy').classList.remove('won'); $('eTrophy').classList.add('hidden');
+  $('eRetry').classList.add('hidden'); $('eBonus').classList.add('hidden'); $('eCont').classList.remove('hidden');
+  show('vEnd');
+}
+function contGame(){ const C=G&&G.cont; if(!C||!C.qs.length) return;
+  startGame(C.set, C.qs, C.mode, C.ch, C.topic); if(G.set!==C.set) return;
+  G.ch=C.ch; G.retry=!!C.retry; if(C.lvl) G.lvl=C.lvl; hud(); }
 // the bonus game uses the cards of the station just played (if they suit memory cards)
 function bonusQs(){ if(!G||!G.set||!gameOn(G.set,'memory')) return null; const pool=modePool({questions:G.res.filter(r=>!(G.rev&&G.rev.has(r.q))).map(r=>r.q).filter(q=>G.lvl===2?q.lvl===2:q.lvl!==2),chapters:G.set.chapters},'memory'); return pool.length>=MIN.memory?pool:null; }
 function startBonus(){ const qs=bonusQs(); if(qs) startGame(G.set, qs, 'memory', G.ch); }
@@ -5281,7 +5326,7 @@ function burst(){
 const COMP={perRound:10, perTrophy:5, dailyCap:5, minPct:.3};
 function toggleCompete(on){ curSet.compete=on; if(!curSet.group) curSet.group=curSet.id; store.save(); }
 function groupOf(setId){ const st=getSet(setId); return st?(st.group||st.id):null; }
-function qualifies(h){ return h.right>0 && h.right/h.n>=COMP.minPct; } // 0 correct or exceptional failure = no points, never shown
+function qualifies(h){ return !h.part && h.right>0 && h.right/h.n>=COMP.minPct; } // 0 correct or exceptional failure = no points, never shown
 let showSamplePeers=false;
 function leaderboard(group){
   const st=allSets().find(x=>(x.group||x.id)===group);
@@ -5339,7 +5384,7 @@ function resetKid(id){
   pushProgress(id); resetKidForm(); renderKids(); toast(`↺ ${esc(k.name)} ✓`);
 }
 function saveHistoryLocal(){ if(window.__sffDeleting) return; try{ localStorage.setItem('sff_history',JSON.stringify(history.slice(0,500))); }catch(e){} }
-function recordSession(by, right, n){
+function recordSession(by, right, n, part){
   const s=G.set, rv=G.res.filter(r=>G.rev&&G.rev.has(r.q));
   if(rv.length){ right-=rv.filter(r=>r.ok).length; n-=rv.length; }
   history.unshift({at:Date.now(), kidId:(kidOfSet(s)||{}).id||null, kid:s.name||'הילד/ה', subject:s.subject, grade:s.grade, setId:s.id,
@@ -5347,7 +5392,7 @@ function recordSession(by, right, n){
     qr:G.res.map(r=>{ const i=s.questions.indexOf(r.q); return i<0?null:(i+'.'+(r.ok?1:0)+(!r.ok&&Number.isInteger(r.pick)?'.'+r.pick:'')); }).filter(Boolean),
     qk:G.res.filter(r=>s.questions.indexOf(r.q)>=0).map(r=>tkey(r.q.question)+(!r.ok&&Number.isInteger(r.pick)?':'+tkey(r.q.options[r.pick]):'')),
     topics:Object.fromEntries(Object.entries(by).map(([t,[a,b]])=>[t,{r:a,n:b}])),
-    ...(G.lvl===2?{lvl:2}:{}), ...(G.res.some(r=>r.q.lvl===2)?{q2:G.res.filter(r=>r.q.lvl===2).map(r=>tkey(r.q.question)+'.'+(r.ok?1:0)).slice(0,200)}:{})});
+    ...(part?{part:1, of:part.of}:{}), ...(G.lvl===2?{lvl:2}:{}), ...(G.res.some(r=>r.q.lvl===2)?{q2:G.res.filter(r=>r.q.lvl===2).map(r=>tkey(r.q.question)+'.'+(r.ok?1:0)).slice(0,200)}:{})});
   history=history.slice(0,500);
   memRecord((kidOfSet(s)||{}).id, s.id, G.res);
   saveHistoryLocal(); pushProgress((kidOfSet(s)||{}).id);
@@ -5865,7 +5910,7 @@ function statsSet(k,s){
     ${okW.length?`<div class="wlist" dir="${en?'ltr':'auto'}">${okW.map(x=>`<span class="wchip g" translate="no">${esc(x.disp)}</span>`).join('')}</div>`:''}
     ${notYet?`<p class="hint" style="margin:8px 0 0">⬜ ${fT(`עוד לא תורגלו: ${notYet}`)}</p>`:''}</details>`;
   const ms=mistakesOf(s,history), mo=ms.filter(m=>!m.fixed).length, mf=ms.length-mo;
-  const H14=HS.filter(h=>h.at>=now-14*864e5).length;
+  const H14=HS.filter(h=>h.at>=now-14*864e5&&!h.part).length;
   return sum+what+sits
     +(ms.length?`<button class="srow" onclick="openMistakes('${esc(s.id)}')"><b>🔎 ${esc(sffT?sffT('לראות את הטעויות'):'לראות את הטעויות')}</b><span class="hint">${mo}${mf?` (ועוד ${mf} תוקנו)`:''}</span><span aria-hidden="true">›</span></button>`:'')
     +`<button class="srow" onclick="openSetHistory('${esc(s.id)}')"><b>${esc(sffT?sffT('היסטוריה'):'היסטוריה')}</b><span class="hint">${fT(`${H14} משחקים ב-14 ימים`)}</span><span aria-hidden="true">›</span></button>`;
@@ -5886,17 +5931,17 @@ function histWhen(t){ const d=Math.round((dayStart(Date.now())-dayStart(t))/864e
   return d===0?`היום, ${hm}`:d===1?`אתמול, ${hm}`:`<bdi dir="ltr">${new Date(t).toLocaleDateString(EN()?'en-GB':'he-IL',{day:'numeric',month:'numeric'})}, ${hm}</bdi>`; }   // a date and a time read left to right in Hebrew too
 function openSetHistory(id, all){ const s=getSet(id); if(!s) return; const H=history.filter(h=>h.setId===id).slice(0,60), k=kidOfSet(s);
   const T0=dayStart(Date.now()), days=[...Array(14).keys()].map(i=>T0-(13-i)*864e5), per=days.map(d=>{ const g=H.filter(h=>dayStart(h.at)===d&&h.n>0); return g.length?Math.round(g.reduce((a,h)=>a+h.right/h.n,0)/g.length*100):null; });
-  const H14=H.filter(h=>h.at>=days[0]), on=per.filter(x=>x!=null).length, avg=H14.length?Math.round(H14.reduce((a,h)=>a+h.right/Math.max(1,h.n),0)/H14.length*100):0;
+  const H14=H.filter(h=>h.at>=days[0]), G14=H14.filter(fullGame).length, on=per.filter(x=>x!=null).length, avg=H14.length?Math.round(H14.reduce((a,h)=>a+h.right/Math.max(1,h.n),0)/H14.length*100):0;
   const bars=per.map((v,i)=>`<span class="hbar${i===13?' now':''}"${v==null?'':` style="height:${Math.max(6,v)}%;background:${v>=80?'#24C78E':'#F2A63B'}"`} title="${v==null?'':v+'%'}"></span>`).join('');
   const row=h=>{ const p=Math.round(h.right/Math.max(1,h.n)*100), ch=h.ch!=null&&h.ch>=0?h.ch+1:null;
     return `<div class="hrow"><span class="hico" aria-hidden="true">${h.retry?'↻':MODE_ICO[h.mode]||'🎮'}</span><div><b>${h.retry?'<span>חזרה על טעויות</span>':`<span>${MODE_NAME[h.mode]||'משחק'}</span>${ch?` · <span>פרק ${ch}</span>`:''}`}</b><small>${histWhen(h.at)}</small></div>
-      <span class="pill ${p>=80?'ok':p>=60?'warn':'bad'}">${h.right}/${h.n}</span></div>`; };
+      ${h.part?`<span class="pill">${fT(`יצא/ה באמצע · ${h.n}/${h.of||h.n}`)}</span>`:`<span class="pill ${p>=80?'ok':p>=60?'warn':'bad'}">${h.right}/${h.n}</span>`}</div>`; };
   const shown=all?H:H.slice(0,4);
   let d=$('histDlg'); if(!d){ d=document.createElement('div'); d.id='histDlg'; d.className='fnew hidden'; d.onclick=e=>{ if(e.target===d) closeSetHistory(); }; document.body.appendChild(d); }
   d.innerHTML=`<div class="hsheet" role="dialog" aria-modal="true"><span class="hgrip" aria-hidden="true"></span>
     <div class="hhead"><b><span>היסטוריה</span> · ${k?`<bdi>${esc(kidName(k))}</bdi> · `:''}<span dir="auto">${esc(String(s.subject).replace(/^🎯\s*/,''))}</span></b><button class="hx" onclick="closeSetHistory()" aria-label="סגירה">✕</button></div>
     ${H.length?`<div class="hchart"><span class="hint">14 ימים אחרונים · הצלחה בכל יום</span><div class="hbars" role="img" aria-label="${esc(sffTx2(`${on} ימים עם תרגול`))}">${bars}</div><div class="hax"><span>לפני שבועיים</span><span>היום</span></div></div>
-      <div class="hsum">${H14.length} משחקים ב-14 ימים · ${on} ימים עם תרגול · ${avg}% הצלחה</div>
+      <div class="hsum">${G14} משחקים ב-14 ימים · ${on} ימים עם תרגול · ${avg}% הצלחה</div>
       <div class="hlist">${shown.map(row).join('')}</div>${!all&&H.length>4?`<button class="linkbtn hmore" onclick="openSetHistory('${esc(id)}',1)">עוד ${H.length-4} משחקים</button>`:''}`
       :`<p class="hint center">עוד אין משחקים</p>`}</div>`;
   const was=!d.classList.contains('hidden'); d.classList.remove('hidden'); if(!was) ovOpen('hist',()=>closeSetHistory(true)); else d.querySelector('.hsheet').style.animation='none'; }
@@ -5915,8 +5960,8 @@ function statsChrome(){ if(isClassMode()) return; const k=ST.kid&&kidById(ST.kid
 function fmtDate(d){ const [y,m,dd]=d.split('-'); return `${+dd}.${+m}`; }
 function daysLeft(d){ const t=new Date(); t.setHours(0,0,0,0); const e=new Date(d+'T00:00:00'); return Math.round((e-t)/864e5); }
 function daysLeftTxt(d){ const n=daysLeft(d); return n>1?`עוד ${n} ימים למבחן`:n===1?'המבחן מחר!':n===0?'המבחן היום – בהצלחה!':'המבחן עבר'; }
-function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&new Date(h.at).toDateString()===d).length; }
-function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
+function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
+function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
 let REINF=[];
 function buildReinforceIdx(k){ buildReinforce(...REINF[k]); }
 function trophyCountFiltered(H){ const per={}; H.forEach(h=>{const k=h.setId+'|'+new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;});
@@ -6086,6 +6131,12 @@ function showCloudErr(msg){
 }
 let CLOUD_SEEN=false;
 if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN&&!window.__sffPairing) showCloudErr('stuck at: '+(window.__sffStage||'start')+(window.__sffJoinErr?' · join '+window.__sffJoinErr:'')); },12000);
+// the start before this one did not reach the family (sff_boot, kept by the head's script): one line in the family's error log
+// (families/{f}/errlog: where 'boot', the stage, how long, soft reload or not, twa / ios / web – no name or email, only the uid)
+function bootReport(){ const P=window.__sffPrevBoot; window.__sffPrevBoot=null;
+  if(!DB||window.SFF_KID_DEVICE||!P||!P.at||!window.SFF_UID) return;
+  if(P.end==='reload'||(P.wait&&P.wait===P.stage)||/^(ready|signin|join)$/.test(P.stage||'')||(/^(start|module)$/.test(P.stage||'')&&!P.stuck)) return;
+  logFail('boot', {code:'stuck', message:`stage ${P.stage} · ${Math.round((P.st||0)/1000)}s · soft:${P.soft?1:0} · app:${P.app||'-'}${P.stuck?' · card':''}${P.end?' · '+P.end:''}${window.SFF_MEMCACHE?' · now memcache':''}`}, '', window.SFF_UID).catch(()=>{}); }
 async function cloudInit(){
   try{ DB=await window.claude?.use?.('db'); }catch(e){ DB=null; }
   if(!DB && window.__sffCloudErr) showCloudErr(window.__sffCloudErr);
@@ -6098,6 +6149,7 @@ async function cloudInit(){
       ${window.SFF_APP==='teach'?'':`<button class="btn ghost" id="noSdkKid" style="margin-top:8px" onclick="kidViaRest()">🧒 אני ילד/ה</button>`}</div>`;
     document.body.appendChild(el);
   }
+  bootReport();
   try{ ME=await window.claude?.use?.('user'); }catch(e){ ME=null; }
   try{ IS_OWNER = ME ? !!(await ME.isOwner()) : false; }catch(e){ IS_OWNER=false; }
   applyLock();
@@ -7079,7 +7131,7 @@ function trStudents(){ return kids.filter(k=>(CLS.consents[k.id]||{}).status==='
 function kidMastery(games){
   const m={};
   games.forEach(h=>Object.entries(h.topics||{}).forEach(([t,v])=>{ const n=+v.n||0; if(!n) return; const nm=trName(t,h);
-    const x=m[nm]=m[nm]||{r:0,n:0,last:0,games:0}; x.last=Math.max(x.last,h.at); x.games++;
+    const x=m[nm]=m[nm]||{r:0,n:0,last:0,games:0}; x.last=Math.max(x.last,h.at); if(!h.part) x.games++;
     if(x.n>=MAST_N) return; const take=Math.min(n,MAST_N-x.n); x.r+=(+v.r||0)*take/n; x.n+=take; }));
   Object.values(m).forEach(x=>{ x.pct=Math.round(x.r/x.n*100); });
   return m;
@@ -7117,8 +7169,8 @@ function hardQuestions(games, topic, max=5){
 // the teacher's home: who needs attention today (from the last games only)
 function classAttention(H, studs, now=Date.now()){
   const wk=now-7*864e5, stuck=[], idle=[], up=[];
-  studs.forEach(k=>{ const g=H.filter(h=>h.kidId===k.id).sort((a,b)=>b.at-a.at);
-    if(g.length>=2&&g[0].setId===g[1].setId&&g[0].ch===g[1].ch&&g[0].right/g[0].n<.5&&g[1].right/g[1].n<.5) stuck.push(k);
+  studs.forEach(k=>{ const g=H.filter(h=>h.kidId===k.id).sort((a,b)=>b.at-a.at), gf=g.filter(fullGame);
+    if(gf.length>=2&&gf[0].setId===gf[1].setId&&gf[0].ch===gf[1].ch&&gf[0].right/gf[0].n<.5&&gf[1].right/gf[1].n<.5) stuck.push(k);
     const w=g.filter(h=>h.at>=wk);
     if(!w.length) idle.push(k);
     // finished a practice set successfully: every chapter of one of its sets (its own or an assignment) passed, the last game this week
@@ -7207,7 +7259,7 @@ function kidCardStats(kid){
   const m=kidMastery(g), ts=Object.entries(m).sort((a,b)=>a[1].pct-b[1].pct), wk=g.filter(h=>h.at>=Date.now()-7*864e5);
   const mist=[]; g.some(h=>{ const set=sets.find(s=>s.id===h.setId); if(set&&Array.isArray(h.qr)&&h.mode!=='memory') qrEntries(set,h).forEach(({i,ok,pick})=>{ const q=set.questions[i];
     const d=qv(q); if(!ok&&q&&!mist.some(x=>x.q===d.question)) mist.push({q:d.question, a:d.options[q.answer], p:Number.isInteger(pick)?d.options[pick]:null}); }); return mist.length>=5; });
-  return `<p class="hint">תרגל/ה לאחרונה ${fmtDT(g[0].at)} · ${wk.length} משחקים השבוע</p>
+  return `<p class="hint">תרגל/ה לאחרונה ${fmtDT(g[0].at)} · ${wk.filter(fullGame).length} משחקים השבוע</p>
     <div class="tbars">${ts.map(([n,x])=>`<div><div class="tr1"><span translate="no" dir="auto">${esc(n)}</span><b>${x.pct}%</b></div><div class="mbar"><span style="width:${x.pct}%;background:${MCOL[mastLvl(x.pct)]}"></span></div></div>`).join('')}</div>
     ${mist.length?`<h3 class="th3">טעויות אחרונות</h3>${mist.slice(0,5).map(x=>`<div class="trq"><span translate="no" dir="auto">${esc(x.q)}</span><span class="hint">${x.p!=null?`ענה/תה <bdi translate="no">${esc(x.p)}</bdi> · `:''}התשובה: <bdi translate="no">${esc(x.a)}</bdi></span></div>`).join('')}`:''}`;
 }
@@ -7264,9 +7316,9 @@ function thRing(p, size=64, col='var(--blue)', bg='#E3E9F7', w=8){ const r=(size
     <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`; }
 // the last 7 days against the 7 before: who practised, questions, games, right answers
 function thWeek(H, studs, now=Date.now()){ const ids=new Set(studs.map(k=>k.id)), a=now-7*TDAY, b=a-7*TDAY;
-  const cur=H.filter(h=>ids.has(h.kidId)&&h.at>=a), prev=H.filter(h=>ids.has(h.kidId)&&h.at>=b&&h.at<a);
+  const cur=H.filter(h=>ids.has(h.kidId)&&h.at>=a), curG=cur.filter(fullGame).length, prev=H.filter(h=>ids.has(h.kidId)&&h.at>=b&&h.at<a);
   const pct=thPct(thSum(cur,'right'),thSum(cur,'n')), pp=thPct(thSum(prev,'right'),thSum(prev,'n'));
-  return {played:new Set(cur.map(h=>h.kidId)).size, q:thSum(cur,'n'), games:cur.length, pct, trend:pct!=null&&pp!=null?pct-pp:null}; }
+  return {played:new Set(cur.map(h=>h.kidId)).size, q:thSum(cur,'n'), games:curG, pct, trend:pct!=null&&pp!=null?pct-pp:null}; }
 // each student's state for the circles: the topics of the open assignments (else the last 14 days), the report's thresholds
 function thStates(H, studs, now=Date.now()){
   const live=sets.filter(asgLive), T=new Set(live.flatMap(s=>(s.questions||[]).map(q=>trName(q.topic,{subject:s.subject}))));
@@ -7363,7 +7415,7 @@ function streakDays(g, now=Date.now()){ const days=new Set(g.map(h=>new Date(h.a
 // since the last lesson: games, right answers, days in a row, the weakest and the strongest topic
 function sinceLesson(kid, sc, now=Date.now()){ const p=prevLesson(sc, now)||0, g=history.filter(h=>h.kidId===kid&&h.at>p).sort((a,b)=>b.at-a.at);
   const m=kidMastery(g), ts=Object.entries(m).sort((a,b)=>a[1].pct-b[1].pct), w=ts[0], s=ts.filter(([,x])=>x.pct>=MAST_HI).pop();
-  return {prev:p||null, games:g.length, pct:thPct(thSum(g,'right'),thSum(g,'n')), streak:streakDays(g, now), weak:w&&w[1].pct<MAST_HI?{t:w[0], bad:Math.round(w[1].n-w[1].r), n:Math.round(w[1].n)}:null, strong:s?s[0]:null, list:g}; }
+  return {prev:p||null, games:g.filter(fullGame).length, pct:thPct(thSum(g,'right'),thSum(g,'n')), streak:streakDays(g, now), weak:w&&w[1].pct<MAST_HI?{t:w[0], bad:Math.round(w[1].n-w[1].r), n:Math.round(w[1].n)}:null, strong:s?s[0]:null, list:g}; }
 // "my week" (the private world's home and its lessons tab): Sunday–Friday (the days a fixed lesson can be set on – schedEditor), each day's lessons by time
 function thWeekStrip(studs, S=CLS.sched||{}){ const today=new Date().getDay();
   return `<div class="thweek">${[0,1,2,3,4,5].map(d=>{ const ls=studs.flatMap(k=>((S[k.id]||{}).slots||[]).filter(sl=>+sl.d===d).map(sl=>({k, t:sl.t}))).sort((a,b)=>String(a.t).localeCompare(String(b.t)));
@@ -7832,6 +7884,24 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
   /* the time on the sign-in, the first group's form or the explanation screens does not count (a slow sign-in once ran it out – 28.11) */
   const t=setInterval(()=>{ if(document.getElementById('fbLogin')||document.getElementById('intro')) t0=Date.now();
     if(ready()||Date.now()-t0>30000){ clearInterval(t); window.__bootGateOn=false; try{ if(isClassMode()) renderKids(); }catch(e){} requestAnimationFrame(()=>{ if(!h.classList.contains('bootcover')) h.classList.remove('booting'); }); } },80); })();
+// an adult's start that hangs (an iPhone after "עוברים משפחה…", 4.12): 15 s after the start with no family yet → "הטעינה נתקעה" + לנסות שוב,
+// which starts once without IndexedDB (sff_memcache). The time on the sign-in / intro / join screens does not count; never on a kid's phone.
+(function bootGuard(){ let t0=window.__sffBootAt||Date.now(), last=Date.now();
+  const LIM=()=>window.SFF_BOOT_GUARD_MS||15000, paused=()=>!!(document.getElementById('fbLogin')||document.getElementById('intro')||document.getElementById('joinPage')||/^(signin|join)$/.test(window.__sffStage||''));
+  const t=setInterval(()=>{ const now=Date.now(), dt=now-last; last=now;
+    if(window.SFF_KID_DEVICE){ clearInterval(t); return; }
+    const card=document.getElementById('bootStuck');
+    if(window.__sffDone&&window.SFF_ROLE){ clearInterval(t); card&&card.remove(); return; }
+    if(paused()){ t0+=dt; try{ window.__sffBootWait&&window.__sffBootWait(); }catch(e){} return; }   /* waiting for the person (sign-in, terms, intro): a start closed here is not a stuck one */
+    if(navigator.onLine===false){ t0+=dt; return; }   /* offline: the app runs from this phone's copy – nothing to retry */
+    if(navigator.webdriver&&!window.SFF_BOOT_GUARD_MS) return;   /* automated browsers: the card only when a test asks (SFF_BOOT_GUARD_MS) */
+    if(card||now-t0<LIM()) return;
+    try{ window.__sffBootMark&&window.__sffBootMark('stuck'); }catch(e){}
+    const el=document.createElement('div'); el.id='bootStuck';
+    el.innerHTML='<div class="bsbox"><div style="font-size:2.6em">⏳</div><h2>הטעינה נתקעה</h2><div class="hint">זה קורה לפעמים בטלפון. לוחצים, ונטען שוב.</div><button class="btn" type="button" id="bootRetry">🔄 לנסות שוב</button></div>';
+    document.body.appendChild(el);
+    el.querySelector('#bootRetry').onclick=()=>{ try{ sessionStorage.setItem('sff_memcache','1'); }catch(e){} try{ window.__sffBootEnd&&window.__sffBootEnd('retry'); }catch(e){} location.reload(); };
+  },250); })();
 // after a soft reload: keep the spinner until the cloud data is in, then fade it away
 (function(){ const h=document.documentElement; if(!h.classList.contains('soft')) return; const t0=Date.now(); $('splash')?.remove(); document.body.classList.add('ready');
   if(window.__sffSoftMsg && window.__sffSoftMsg!=='1') window.sffLoading(window.__sffSoftMsg);

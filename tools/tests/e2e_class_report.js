@@ -111,7 +111,8 @@ const KIDS = [['k1', 'נועה כ.', .95], ['k2', 'יונתן ב.', .3], ['k3', 
   const card = await T.evaluate(() => ({ bars: document.querySelectorAll('#tDlg .tbars>div').length, mist: document.querySelectorAll('#tDlg .trq').length }));
   ok(card.bars >= 3 && card.mist === 5, `יונתן's card: ${card.bars} topics, the last 5 mistakes`);
   await T.fill('#tNote', 'צריך לשבת איתו על חרוזים'); await T.click('#tDlg button:has-text("שמירת ההערה")'); await T.waitForTimeout(1200);
-  ok((await get(`families/${cid}/notes/k2`) || {}).text === 'צריך לשבת איתו על חרוזים', 'the note is saved (notes/k2)');
+  let note = null; for (let i = 0; i < 20 && (note || {}).text !== 'צריך לשבת איתו על חרוזים'; i++) { note = await get(`families/${cid}/notes/k2`); if ((note || {}).text !== 'צריך לשבת איתו על חרוזים') await T.waitForTimeout(500); }
+  ok((note || {}).text === 'צריך לשבת איתו על חרוזים', 'the note is saved (notes/k2): ' + JSON.stringify(note) + ' · ' + await T.evaluate(() => document.querySelector('.toast,#toast')?.innerText || ''));
   await T.screenshot({ path: `${OUT}/r_card_he.png`, fullPage: true });
   await T.evaluate(() => tClose()); await T.evaluate(() => tStudent('k2')); await T.waitForFunction(() => document.getElementById('tNote')?.value === 'צריך לשבת איתו על חרוזים', null, { timeout: 5000 }).catch(() => {});
   ok(await T.evaluate(() => document.getElementById('tNote').value) === 'צריך לשבת איתו על חרוזים', 'opened again: the note is there');

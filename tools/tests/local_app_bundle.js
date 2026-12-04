@@ -309,7 +309,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
 
     const A = path.join(ROOT, 'app'), rd = f => fs.readFileSync(path.join(A, f), 'utf8'), man = rd('android/app/src/main/AndroidManifest.xml');
     const perms = (man.match(/<uses-permission[^>]*>/g) || []).filter(x => !/tools:node="remove"/.test(x)).map(x => x.replace(/.*name="android\.permission\./, '').replace(/".*/, '')).sort();
-    ok(perms.join() === 'CAMERA,INTERNET,VIBRATE', 'the app\'s own permissions: ' + perms.join(', '));
+    ok(perms.join() === 'CAMERA,INTERNET,POST_NOTIFICATIONS,VIBRATE', 'the app\'s own permissions: ' + perms.join(', '));
     ok(/SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(man), 'the exact-alarm permission of the reminders plugin is taken out');
     const sc = rd('android/app/src/main/res/xml/shortcuts.xml');
     ok(/\?go=continue/.test(sc) && /\?go=track/.test(sc) && /shortcuts/.test(man) && !sc.includes(PROD), 'the icon has the two shortcuts (continue, tracking)');

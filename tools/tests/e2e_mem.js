@@ -36,7 +36,8 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     await fetch(`${DOCS}/families/${fam}/progress/k1?updateMask.fieldPaths=mem`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields: encF({ mem: { r: 0, s: { s1: { [keys.k1]: '3.' + keys.day } } } }) }) });
     const B = await phone();
-    const got = await B.p.evaluate(k => { const m = memOf('k1'); return m && m.s.s1 && m.s.s1[k] ? m.s.s1[k].join() : 'none'; }, keys.k1);
+    let got = 'none'; for (let t = 0; t < 20; t++) { got = await B.p.evaluate(k => { const m = memOf('k1'); return m && m.s.s1 && m.s.s1[k] ? m.s.s1[k].join() : 'none'; }, keys.k1);
+      if (got === `3,${keys.day}`) break; await B.p.waitForTimeout(500); }   /* the backup connection (lockdown) can bring the cloud's copy a little later */
     ok(got === `3,${keys.day}`, `${mode}: a new phone of the same kid has the cloud's memory (${got})`);
     ok(!B.errs.length, `${mode}: no page errors ${B.errs.slice(0, 2).join(' | ')}`); await B.c.close();
   }

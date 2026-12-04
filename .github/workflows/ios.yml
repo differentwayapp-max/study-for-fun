@@ -1,5 +1,5 @@
 # The iPhone app (apple/): built on a Mac in the cloud – nobody needs a Mac.
-#  - every change under apple/ (or by hand): a build for the simulator, to check that it builds
+#  - by hand only (the builds run on Codemagic – codemagic.yaml – while GitHub's Macs are not available): a build for the simulator
 #  - by hand with "upload: true": a signed build sent to App Store Connect / TestFlight.
 #    Needs the repository secrets (Settings → Secrets and variables → Actions):
 #    APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect → Users and Access → Integrations → API key, role App Manager)
@@ -9,11 +9,10 @@ on:
     inputs:
       upload: { description: 'Upload to TestFlight', type: boolean, default: false }
       build: { description: 'Build number (higher than the last upload)', type: string, default: '' }
-  push:
-    paths: ['apple/**', '.github/workflows/ios.yml']
+      runner: { description: 'Mac runner (macos-15-intel when arm64 Macs are busy)', type: string, default: 'macos-15-intel' }
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -23,7 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" && xcodebuild -version
+        # the newest stable Xcode on the runner (the App Store wants the current SDK)
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)" && xcodebuild -version
       - name: Prepare
         run: apple/setup-ios.sh
       - name: Build for the simulator
@@ -45,8 +45,15 @@ jobs:
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS")
           NUM="${BUILD:-$GITHUB_RUN_NUMBER}"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$NUM" \
-            "${AUTH[@]}" archive | tail -30
+            -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$NUM" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive | tail -30
+          # The team has no registered devices, so Xcode cannot make the development profile an archive is signed with.
+          # Archive unsigned, sign ad hoc with the entitlements (so they survive), and let the export sign for the App Store
+          # (a cloud-managed distribution certificate + an App Store profile, made with the API key).
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \; ; fi
+          codesign --force --sign - --entitlements App/App.entitlements "$APP"
+          codesign -d --entitlements - "$APP" | tail -20
           cat > "$RUNNER_TEMP/export.plist" <<PL
           <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>

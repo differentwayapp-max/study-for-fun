@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   const open = async (who, name, url = 'http://localhost:8765/', extra) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }); const p = await c.newPage();
     p.on('pageerror', e => console.log('pageerror', e.message));
-    await p.addInitScript(g => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); },
+    await p.addInitScript(g => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); window.SFF_BOOT_GUARD_MS = 15000; },
       { sub: who, email: who + '@t.local', email_verified: true, name });
     // the spy: every terminate and every page leave, in order (sessionStorage survives the reload)
     await p.addInitScript(() => {

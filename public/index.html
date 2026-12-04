@@ -7427,10 +7427,10 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
 (function bootGuard(){ let t0=window.__sffBootAt||Date.now(), last=Date.now();
   const LIM=()=>window.SFF_BOOT_GUARD_MS||15000, paused=()=>!!(document.getElementById('fbLogin')||document.getElementById('intro')||document.getElementById('joinPage')||/^(signin|join)$/.test(window.__sffStage||''));
   const t=setInterval(()=>{ const now=Date.now(), dt=now-last; last=now;
-    if(window.SFF_KID_DEVICE){ clearInterval(t); return; }
+    if(window.SFF_KID_DEVICE||(navigator.webdriver&&!window.SFF_BOOT_GUARD_MS)){ clearInterval(t); return; }   /* automated browsers: only when a test asks (SFF_BOOT_GUARD_MS) */
     const card=document.getElementById('bootStuck');
     if(window.__sffDone&&window.SFF_ROLE){ clearInterval(t); card&&card.remove(); return; }
-    if(paused()){ t0+=dt; return; }
+    if(paused()||navigator.onLine===false){ t0+=dt; return; }   /* offline: the app runs from this phone's copy – nothing to retry */
     if(card||now-t0<LIM()) return;
     try{ window.__sffBootMark&&window.__sffBootMark('stuck'); }catch(e){}
     const el=document.createElement('div'); el.id='bootStuck';

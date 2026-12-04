@@ -79,5 +79,15 @@ const { chromium } = require('playwright');
     await H.evaluate(() => sessionStorage.setItem('nohang', '1')); await H.reload(); await ready(H);
     ok(await H.evaluate(() => window.SFF_MEMCACHE === false && window.SFF_IDB === true), 'the next start uses IndexedDB again');
   }
+  console.log('3. the app closed on the sign-in screen is not a stuck start');
+  { const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
+    await p.addInitScript(g => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = g; localStorage.setItem('sff_lang', 'he'); window.SFF_BOOT_GUARD_MS = 15000; },
+      { sub: 'mom3', email: 'mom3@t.local', email_verified: true, name: 'אמא' });
+    await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForSelector('#fbGo', { timeout: 20000 }); await p.waitForTimeout(1500);
+    const rec = await p.evaluate(() => JSON.parse(localStorage.getItem('sff_boot') || '{}'));
+    ok(rec.wait && rec.wait === rec.stage && rec.stage !== 'ready', 'on the sign-in screen: sff_boot marks the wait (' + JSON.stringify(rec) + ')');
+    await p.reload({ waitUntil: 'load' }); await p.waitForSelector('#fbGo', { timeout: 20000 }); await p.click('#fbGo'); await ready(p); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => !(JSON.parse(localStorage.getItem('sff_errlog') || '[]')).some(r => r.where === 'boot')), 'signed in afterwards: nothing logged');
+    await c.close(); }
   console.log(JSON.stringify({ errs })); await b.close(); process.exit(errs.length ? 1 : 0);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

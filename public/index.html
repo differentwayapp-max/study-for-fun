@@ -47,12 +47,12 @@ window.sffLoading=function(msg){var d=document.getElementById('sffLoad');if(!d)r
 window.sffSoftReload=function(msg){try{sessionStorage.setItem('sff_soft',msg||'1');}catch(e){}window.sffLoading(msg);try{window.__sffBootEnd&&window.__sffBootEnd('reload');}catch(e){}
 var t=window.__sffTerminate,p=Promise.resolve();try{if(t)p=Promise.resolve(t()).catch(function(){});}catch(e){}
 Promise.all([Promise.race([p,new Promise(function(r){setTimeout(r,1500);})]),new Promise(function(r){setTimeout(r,120);})]).then(function(){location.reload();});};
-/* the boot's stages (load / auth / firestore / role / ready) on this phone: localStorage.sff_boot = {at, stage, st, soft, app, stuck?, end?: reload / retry}; the boot before it → __sffPrevBoot */
+/* the boot's stages (load / auth / firestore / role / ready) on this phone: localStorage.sff_boot = {at, stage, st, soft, app, stuck?, end?: reload / retry, wait?: the stage of a screen that waited for the person}; the boot before it → __sffPrevBoot */
 var bootRec=null,stage;try{window.__sffPrevBoot=JSON.parse(localStorage.getItem('sff_boot')||'null');}catch(e){}
 var appKind=function(){try{if(h.classList.contains('twa')||/Android/i.test(navigator.userAgent)&&String(document.referrer).indexOf('android-app://')===0)return 'twa';if(/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return 'ios';}catch(e){}return 'web';};
 var bootSave=function(){try{localStorage.setItem('sff_boot',JSON.stringify(bootRec));}catch(e){}};
 bootRec={at:Date.now(),stage:'start',st:0,soft:h.classList.contains('soft')?1:0,app:appKind()};bootSave();window.__sffBootAt=bootRec.at;
-window.__sffBootEnd=function(how){if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.end=how;bootSave();}};window.__sffBootMark=function(k){bootRec[k]=1;bootSave();};
+window.__sffBootEnd=function(how){if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.end=how;bootSave();}};window.__sffBootMark=function(k){bootRec[k]=1;bootSave();};window.__sffBootWait=function(){if(bootRec.wait!==bootRec.stage&&bootRec.stage!=='ready'&&!bootRec.end){bootRec.wait=bootRec.stage;bootSave();}};
 try{Object.defineProperty(window,'__sffStage',{configurable:true,get:function(){return stage;},set:function(v){stage=v;if(bootRec.stage!=='ready'&&!bootRec.end){bootRec.stage=v;bootRec.st=Date.now()-bootRec.at;bootRec.app=appKind();bootSave();}}});}catch(e){}
 })();</script>
 <script>/* no zoom: iOS ignores user-scalable=no, so block pinch here (double-tap: touch-action in CSS) */
@@ -5965,7 +5965,7 @@ if(window.SFF_KID_DEVICE) setTimeout(()=>{ if(!CLOUD_SEEN) showCloudErr('stuck a
 // (families/{f}/errlog: where 'boot', the stage, how long, soft reload or not, twa / ios / web – no name or email, only the uid)
 function bootReport(){ const P=window.__sffPrevBoot; window.__sffPrevBoot=null;
   if(!DB||window.SFF_KID_DEVICE||!P||!P.at||!window.SFF_UID) return;
-  if(P.end==='reload'||/^(ready|signin|join)$/.test(P.stage||'')||(/^(start|module)$/.test(P.stage||'')&&!P.stuck)) return;
+  if(P.end==='reload'||(P.wait&&P.wait===P.stage)||/^(ready|signin|join)$/.test(P.stage||'')||(/^(start|module)$/.test(P.stage||'')&&!P.stuck)) return;
   logFail('boot', {code:'stuck', message:`stage ${P.stage} · ${Math.round((P.st||0)/1000)}s · soft:${P.soft?1:0} · app:${P.app||'-'}${P.stuck?' · card':''}${P.end?' · '+P.end:''}${window.SFF_MEMCACHE?' · now memcache':''}`}, '', window.SFF_UID).catch(()=>{}); }
 async function cloudInit(){
   try{ DB=await window.claude?.use?.('db'); }catch(e){ DB=null; }
@@ -7427,10 +7427,12 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
 (function bootGuard(){ let t0=window.__sffBootAt||Date.now(), last=Date.now();
   const LIM=()=>window.SFF_BOOT_GUARD_MS||15000, paused=()=>!!(document.getElementById('fbLogin')||document.getElementById('intro')||document.getElementById('joinPage')||/^(signin|join)$/.test(window.__sffStage||''));
   const t=setInterval(()=>{ const now=Date.now(), dt=now-last; last=now;
-    if(window.SFF_KID_DEVICE||(navigator.webdriver&&!window.SFF_BOOT_GUARD_MS)){ clearInterval(t); return; }   /* automated browsers: only when a test asks (SFF_BOOT_GUARD_MS) */
+    if(window.SFF_KID_DEVICE){ clearInterval(t); return; }
     const card=document.getElementById('bootStuck');
     if(window.__sffDone&&window.SFF_ROLE){ clearInterval(t); card&&card.remove(); return; }
-    if(paused()||navigator.onLine===false){ t0+=dt; return; }   /* offline: the app runs from this phone's copy – nothing to retry */
+    if(paused()){ t0+=dt; try{ window.__sffBootWait&&window.__sffBootWait(); }catch(e){} return; }   /* waiting for the person (sign-in, terms, intro): a start closed here is not a stuck one */
+    if(navigator.onLine===false){ t0+=dt; return; }   /* offline: the app runs from this phone's copy – nothing to retry */
+    if(navigator.webdriver&&!window.SFF_BOOT_GUARD_MS) return;   /* automated browsers: the card only when a test asks (SFF_BOOT_GUARD_MS) */
     if(card||now-t0<LIM()) return;
     try{ window.__sffBootMark&&window.__sffBootMark('stuck'); }catch(e){}
     const el=document.createElement('div'); el.id='bootStuck';

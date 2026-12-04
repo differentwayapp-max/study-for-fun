@@ -111,7 +111,7 @@
     'להסיר?': 'Remove?', 'מבוגר/ת': 'Adult', 'ההזמנה כבר נוצלה או שפג תוקפה – בקשו הזמנה חדשה': 'This invitation was already used or has expired – ask for a new one', 'הלינק הזה לא פעיל. בקשו מההורה לשלוח שוב את הלינק מהכרטיס שלכם.': 'This link is not active. Ask your parent to send the link from your card again.',
     'לא הצלחנו להתחבר בדפדפן הזה': "We couldn't connect in this browser", 'ילד/ה? פתחו את הלינק שההורה שלח לכם': 'Kid? Open the link your parent sent you', 'הורה? נסו דפדפן אחר או מחשב': 'Parent? Try another browser or a computer', 'אין חיבור לתרגולים שלך': "Can't reach your practice sets",
     'באייפון מופעל "מצב נעילה" (Lockdown). ב-Safari: aA ← הגדרות אתר ← לכבות מצב נעילה לאתר הזה.': 'Lockdown Mode is on on this iPhone. In Safari: aA → Website Settings → turn off Lockdown Mode for this site.',
-    'בדקו שיש אינטרנט ונסו שוב.': 'Check the internet connection and try again.', 'למפה': 'To the map', 'עוד אין משחקים בטווח הזה': 'No games in this period yet', 'כשהילד/ה ישחקו – יופיעו כאן מה הם יודעים ומה כדאי לתרגל שוב.': 'Once your kid plays, you will see here what they know and what to practise again.', 'תרגולים מוכנים': 'Ready practice sets', 'כל הכיתות': 'All grades', 'כיתות אחרות': 'Other grades', 'קטע קריאה': 'Reading passage',
+    'בדקו שיש אינטרנט ונסו שוב.': 'Check the internet connection and try again.', 'למפה': 'To the map', 'עצרת באמצע': 'You stopped in the middle', 'להמשיך מאיפה שעצרתי': 'Continue where I stopped', 'עוד אין משחקים בטווח הזה': 'No games in this period yet', 'כשהילד/ה ישחקו – יופיעו כאן מה הם יודעים ומה כדאי לתרגל שוב.': 'Once your kid plays, you will see here what they know and what to practise again.', 'תרגולים מוכנים': 'Ready practice sets', 'כל הכיתות': 'All grades', 'כיתות אחרות': 'Other grades', 'קטע קריאה': 'Reading passage',
     'בנייה מהחומר שלכם': 'Build from your own material', 'חסר תרגול': 'Missing a practice set', 'בנייה עם AI מהחומר שלכם – בקרוב': 'Building with AI from your material – coming soon',
     'תאריך המבחן': 'Test date', '(לא חובה)': '(optional)', 'מה אני יודע': 'What I know', 'עברתי': 'Passed', 'לנסות שוב': 'Try again', 'פרקים לנסות שוב': 'Chapters to try again', 'לתרגל שוב': 'Practise again',
     'לתרגל אותן עכשיו': 'Practise them now', 'אני יודע': 'I know', 'אין מה לתרגל שוב – כל הכבוד': 'Nothing to practise again – well done', 'עוד לא שיחקת – מתחילים': "You haven't played yet – let's start",
@@ -353,6 +353,9 @@
     // the set's history sheet (level 3 of the tracking screen)
     [/^(\d+) משחקים ב-14 ימים · (\d+) ימים עם תרגול · (\d+)% הצלחה$/, (m, g, d, p) => `${g} games in 14 days · ${d} days of practice · ${p}% success`],
     [/^(\d+) ימים עם תרגול$/, (m, d) => `${d} days of practice`],
+    // a game left in the middle (✕): its end screen and its row in the set's history
+    [/^ענית על (\d+) מתוך (\d+)$/, (m, a, b) => `You answered ${a} of ${b}`], [/^(\d+) נכונות$/, (m, n) => `${n} right`],
+    [/^יצא\/ה באמצע · (\d+)\/(\d+)$/, (m, a, b) => `Left in the middle · ${a}/${b}`],
     [/^עוד (\d+) משחקים$/, (m, n) => `${n} more games`],
     [/^(היום|אתמול), (\d+:\d+)$/, (m, w, t) => `${w === 'היום' ? 'Today' : 'Yesterday'}, ${t}`],
     // the readiness meter (map header + the parent's row)

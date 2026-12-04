@@ -804,6 +804,7 @@ html[dir=ltr] .vin-f{animation-name:vinB}html[dir=ltr] .vin-b{animation-name:vin
 .revtag{display:table;margin:6px auto 0;padding:3px 12px;border-radius:999px;background:var(--lilac);color:var(--ink);font-family:var(--display);font-weight:600;font-size:.9em}
 .mhowto{text-align:center;font-family:var(--display);font-weight:600;color:var(--ink2);margin:2px 0 8px}
 .nameleft{display:block;min-height:1em;font-size:.8em;color:var(--ink2);margin-top:2px}
+.kerem{margin-top:12px;padding:10px 12px;border-radius:14px;background:#FFF8E1}.kerem .kerow{display:flex;align-items:center;gap:8px;margin:0}.kerem .kerow+.kerow{margin-top:8px}.kerem input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}.kerem select{flex:1;margin:0}.kerst{color:var(--ink)}
 .kedanger{margin-top:14px;border-top:2px dashed #E3E1F2;padding-top:8px}.kedanger summary{cursor:pointer;color:var(--ink2);font-size:.9em}.kedanger .btn{margin:8px 4px 0}.btn.danger{color:#C2342F;border-color:#C2342F}
 /* round 2 – one top bar and a bottom navigation on every screen (F&F feedback: buttons that move, unclear where they lead) */
 /* the bars and the safe area (the notch / the home indicator when the app is opened from the home screen): --sat / --sab
@@ -4049,7 +4050,7 @@ function resetKidForm(){ KF={id:null,color:KID_COLORS[kids.length%5]}; if($('kfN
 // edit a kid in place (name, grade, colour) – the window opens over the kid's own card, and the screen stays on it.
 // Reset / delete are at the bottom, apart from the usual buttons, and each asks first.
 let KE=null;
-function openKidEdit(id){ const k=kidById(id); if(!k||!canManage()) return; KE={id,color:k.color}; if($('kidEditBody')) $('kidEditBody').innerHTML=''; renderKidEdit(); $('kidEditDlg').classList.remove('hidden'); setTimeout(()=>$('keName')?.focus(),50); }
+function openKidEdit(id){ const k=kidById(id); if(!k||!canManage()) return; KE={id,color:k.color,rem:{...(cleanRemind(k.remind)||{on:false,at:REM_DEF})}}; if($('kidEditBody')) $('kidEditBody').innerHTML=''; renderKidEdit(); $('kidEditDlg').classList.remove('hidden'); setTimeout(()=>$('keName')?.focus(),50); }
 function renderKidEdit(){
   const k=kidById(KE.id); if(!k) return; let d=$('kidEditDlg');
   if(!d){ d=document.createElement('div'); d.id='kidEditDlg'; d.className='dlgwrap hidden'; d.innerHTML='<div class="card dlgsm" id="kidEditBody"></div>'; document.body.appendChild(d);
@@ -4060,6 +4061,7 @@ function renderKidEdit(){
     <label for="keName">שם</label><input id="keName" type="text" maxlength="20" oninput="nameLeft(this)"><small class="nameleft"></small>
     <label for="keGrade" style="margin-top:8px;display:block">כיתה</label><select id="keGrade"></select>
     <div class="swatches" style="justify-content:center;margin-top:10px">${KID_COLORS.map(c=>`<button class="sw ${KE.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KE.color='${c}';renderKidEdit()"></button>`).join('')}</div>
+    ${kidRemindRow(k)}
     <div class="hint center" id="keMsg"></div>
     <button class="btn big" style="width:100%;justify-content:center;margin-top:10px" onclick="saveKidEdit()">שמירה</button>
     <details class="kedanger"><summary>פעולות נוספות</summary>
@@ -4070,6 +4072,7 @@ function renderKidEdit(){
 function saveKidEdit(){
   const k=kidById(KE.id); if(!k) return; const name=$('keName').value.trim(), grade=+$('keGrade').value;
   if(!name){ $('keMsg').textContent='צריך שם'; return; }
+  const was=cleanRemind(k.remind)||{on:false,at:REM_DEF}; if(KE.rem&&(KE.rem.on!==was.on||(KE.rem.on&&KE.rem.at!==was.at))) k.remind={on:KE.rem.on,at:KE.rem.at,t:Date.now()};
   Object.assign(k,{name,grade,color:KE.color}); sets.forEach(x=>{ if(x.kidId===k.id) x.name=name; }); store.save(); saveKids();
   $('kidEditDlg').classList.add('hidden'); const idx=visibleKids().indexOf(k); renderKids(); setTimeout(()=>carGo('kidCar',Math.max(0,idx)),50); toast(`✓ ${esc(name)}`);
 }
@@ -5395,7 +5398,7 @@ function recordSession(by, right, n, part){
     ...(part?{part:1, of:part.of}:{}), ...(G.lvl===2?{lvl:2}:{}), ...(G.res.some(r=>r.q.lvl===2)?{q2:G.res.filter(r=>r.q.lvl===2).map(r=>tkey(r.q.question)+'.'+(r.ok?1:0)).slice(0,200)}:{})});
   history=history.slice(0,500);
   memRecord((kidOfSet(s)||{}).id, s.id, G.res);
-  saveHistoryLocal(); pushProgress((kidOfSet(s)||{}).id);
+  saveHistoryLocal(); pushProgress((kidOfSet(s)||{}).id); remindSoon();   // played today → no reminder today
 }
 /* ---------- per-question memory: spaced repetition (docs/year-practice-plan.md, stage 4) ----------
    MEM[kidId] = {r: the kid's resetAt when it was made, s: {setId: {qkey: [box, day]}}}: box 1–5 (MEM_GAP days until it is due again),
@@ -6090,7 +6093,7 @@ const QUEUE={};
 function qwrite(key, fn){ if(window.__sffDeleting) return Promise.resolve(); const prev=QUEUE[key]||Promise.resolve(); const p=prev.then(fn).catch(()=>{}); QUEUE[key]=p; return p; }
 const sent={};
 function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   // a group's students are written by the server
-  const list=kids.map(({id,name,grade,color,resetAt,cq})=>({id,name,grade,color,...(resetAt?{resetAt}:{}),...(Array.isArray(cq)&&cq.length?{cq:cq.slice(-3000)}:{})}));
+  const list=kids.map(({id,name,grade,color,resetAt,cq,remind})=>({id,name,grade,color,...(resetAt?{resetAt}:{}),...(cleanRemind(remind)?{remind:cleanRemind(remind)}:{}),...(Array.isArray(cq)&&cq.length?{cq:cq.slice(-3000)}:{})}));
   const j=JSON.stringify(list); if(sent.kids===j) return; sent.kids=j;
   qwrite('kids',()=>DB.doc('fam/kids').set({list})); syncTutorViewsSoon(); }
 let pushT=null;
@@ -6105,9 +6108,86 @@ function pushWorld(k){ if(!DB||!k) return; if(window.SFF_KID_DEVICE) return push
   qwrite('p:'+k.id,()=>DB.collection('progress').doc(k.id).set({profile:{world:cleanWorld(k.world)}},{merge:true})); }
 function pushProgress(kidId){ if(!DB||!kidId) return; const k=kidById(kidId); if(!k) return;
   const mine=new Set(sets.filter(s=>kidOfSet(s)===k).map(s=>s.id));
-  const body={history:history.filter(h=>mine.has(h.setId)).slice(0,300), profile:{nick:k.nick||null, avatar:k.avatar||null, world:cleanWorld(k.world)}};
+  const body={history:history.filter(h=>mine.has(h.setId)).slice(0,300), profile:{nick:k.nick||null, avatar:k.avatar||null, world:cleanWorld(k.world), rst:REM_ST.includes(k.rst)?k.rst:null}};
   const mem=memOut(kidId); if(mem&&Object.keys(mem.s).length) body.mem=mem;
   qwrite('p:'+kidId,()=>DB.collection('progress').doc(kidId).set(body)); }
+
+/* ---------- the kid's daily reminder (docs/notifications-plan.md §2, stage 2 – from the kid's phone itself, nothing from a server) ----------
+   The parent turns it on in the kid's settings: kids[].remind = {on, at:'HH:MM' (07:30–20:30, 16:30 by default), t: when it changed – the
+   latest change wins}. The kid's phone WITH THE APP (Capacitor LocalNotifications; a browser has none) asks once ("ההורה ביקש להזכיר לך
+   לתרגל. לאשר?" – again only after the parent changes it) and schedules the next 14 days at that hour: Sunday–Thursday only, never on
+   Shabbat or a holiday (pushQuiet 'kid', build-core.js), one a day, none today once the kid has played today. Again at every open, every
+   change of the parent's and every game's end; off → everything cancelled. No name in it. What the phone could do goes back to the parent
+   in progress/{kid}.profile.rst: 'on' | 'denied' (the phone's settings) | 'no' (the kid said no) | 'web' (no app) | 'off'.
+   A phone that said yes to the old iPhone-only reminder (sff_remind_asked, 17:00) keeps it, by the same rules, until the parent sets one. */
+const REM_DEF='16:30', REM_N=14, REM_IDS=[...Array(REM_N).keys()].map(i=>1001+i), REM_OLD=1, REM_ST=['on','denied','no','web','off'];
+function remTimes(){ const a=[]; for(let m=PUSH_WIN[0];m<=PUSH_WIN[1];m+=30) a.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')); return a; }
+function cleanRemind(r){ if(!r||typeof r!=='object') return null; return {on:!!r.on, at:remTimes().includes(r.at)?r.at:REM_DEF, t:Math.max(0,+r.t||0)}; }
+function remLN(){ if(window.SFF_FAKE_LN) return window.SFF_FAKE_LN; const C=window.Capacitor;
+  return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications||null; }
+// an Israel day + minutes → the instant (the phone may sit in another time zone; a clock change is found by ilAt)
+function ilTime(y,m,d,min){ let t=Date.UTC(y,m-1,d)+min*60e3-2*3600e3;
+  for(let i=0;i<3;i++){ const a=ilAt(t), dd=Math.round((Date.UTC(a.y,a.m-1,a.d)-Date.UTC(y,m-1,d))/864e5), off=dd*1440+a.min-min; if(!off) break; t-=off*60e3; }
+  return t; }
+// the text of a day's reminder: a test soon (a set of the kid's still open, its test that day or in the 7 after) – else a plain one
+function remText(k, day){
+  const T=s=>window.sffT?window.sffT(s):s;
+  const n=kidSets(k).filter(x=>x.examDate&&x.examDate>=day&&!setDone(x)).map(x=>Math.round((Date.parse(x.examDate+'T00:00:00Z')-Date.parse(day+'T00:00:00Z'))/864e5)).sort((a,b)=>a-b)[0];
+  if(n===undefined||n>7) return T('הגיע הזמן לתרגל! 🌟');
+  return T(n===0?'המבחן היום – חזרה קצרה במפה 🌟':n===1?'המבחן מחר – תחנה חדשה מחכה במפה':`המבחן בעוד ${n} ימים – תחנה חדשה מחכה במפה`);
+}
+// the plan: [{id, at, body}] for the next 14 days from `now`
+function remPlan(k, r, now=Date.now()){
+  const [h,mi]=r.at.split(':').map(Number), min=h*60+mi, a=ilAt(now), out=[];
+  const played=history.some(x=>x.kidId===k.id&&!x.part&&ilAt(x.at).day===a.day);
+  for(let i=0;i<REM_N;i++){ const g=new Date(Date.UTC(a.y,a.m-1,a.d+i)), y=g.getUTCFullYear(), m=g.getUTCMonth()+1, d=g.getUTCDate();
+    const t=ilTime(y,m,d,min), day=ilAt(t).day;
+    if(t<=now+60e3||(i===0&&played)) continue;
+    if(pushQuiet(ilTime(y,m,d,12*60),'kid')) continue;          // Friday, Shabbat, a holiday
+    out.push({id:REM_IDS[i], at:t, body:remText(k, day)}); }
+  return out;
+}
+let REM_T=null, REM_BUSY=false, REM_SIG='';
+function remindSoon(){ if(!window.SFF_KID_DEVICE) return; clearTimeout(REM_T); REM_T=setTimeout(remindRun,400); }
+async function remCancel(ln){ try{ await ln.cancel({notifications:[REM_OLD,...REM_IDS].map(id=>({id}))}); }catch(e){} REM_SIG=''; }
+function remStatus(k, st){ if((k.rst||null)===st) return; k.rst=st; saveKidsLocal(); pushProgress(k.id); }
+async function remindRun(){
+  if(!window.SFF_KID_DEVICE||REM_BUSY) return; const k=kidById(LOCK||activeKid); if(!k) return;
+  REM_BUSY=true;
+  try{
+    const ln=remLN(), set=cleanRemind(k.remind), r=set||(lsGet('sff_remind_asked')==='yes'?{on:true,at:'17:00',t:0}:null);
+    if(!r||!r.on){ if(ln) await remCancel(ln); if(set) remStatus(k,'off'); return; }
+    if(!ln){ remStatus(k,'web'); return; }
+    let p=(await ln.checkPermissions()).display;
+    if(p!=='granted'&&p!=='denied'){
+      const key='sff_remind_ok_'+k.id;
+      if(lsGet(key)===String(r.t)){ remStatus(k,'no'); return; }
+      if(!$('vGame').classList.contains('hidden')||document.hidden){ return; }   // never over a game – asked at its end
+      const T=s=>window.sffT?window.sffT(s):s;
+      const ok=await askSure({ico:'⏰', title:T('ההורה ביקש להזכיר לך לתרגל. לאשר?'), text:T(`תזכורת קטנה בימים א'–ה' בשעה ${r.at}.`), yes:T('כן, תזכירו לי'), no:T('לא עכשיו')});
+      lsSet(key,String(r.t));
+      if(!ok){ remStatus(k,'no'); return; }
+      p=(await ln.requestPermissions()).display;
+    }
+    if(p!=='granted'){ await remCancel(ln); remStatus(k,'denied'); return; }
+    const plan=remPlan(k,r), sig=JSON.stringify(plan);
+    if(sig!==REM_SIG){ await remCancel(ln);
+      if(plan.length) await ln.schedule({notifications:plan.map(x=>({id:x.id, title:'Study for fun', body:x.body, schedule:{at:new Date(x.at), allowWhileIdle:true}, extra:{go:'continue'}}))});
+      REM_SIG=sig; }
+    remStatus(k,'on');
+  }catch(e){ try{ logFail&&logFail('remind', String(e&&e.message||e).slice(0,120)); }catch(_){} }
+  finally{ REM_BUSY=false; }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) remindSoon(); });   // a new day while the app slept
+// a tap on the reminder opens the road map of the set played last (as the icon's shortcut)
+try{ const ln=!window.SFF_FAKE_LN&&remLN(); if(ln&&ln.addListener) ln.addListener('localNotificationActionPerformed',()=>{ try{ goShortcut('continue'); }catch(e){} }); }catch(e){}
+// the parent's side: in the kid's settings (✎ עריכת פרטי הילד) – on / off, the hour, and what the kid's phone could do
+function kidRemindRow(k){ const r=KE.rem, nm=esc(k.name);   /* plain in the line (i18n.js keeps the name – sffNames) */
+  const st={on:`✓ פועלת בטלפון של ${nm}`, denied:`⚠️ הטלפון של ${nm} חוסם התראות – מאשרים בהגדרות הטלפון`, no:`${nm} עוד לא אישר/ה את התזכורת בטלפון`,
+    web:`⚠️ הטלפון של ${nm} פתוח בדפדפן – התזכורת עובדת רק באפליקציה`}[k.rst];
+  return `<div class="kerem"><label class="kerow"><input type="checkbox" id="keRem" ${r.on?'checked':''} onchange="KE.rem.on=this.checked;renderKidEdit()"><span>⏰ תזכורת יומית לתרגל</span></label>
+    ${r.on?`<div class="kerow"><label for="keRemAt">בשעה</label><select id="keRemAt" onchange="KE.rem.at=this.value">${remTimes().map(t=>`<option value="${t}" ${t===r.at?'selected':''}>${t}</option>`).join('')}</select></div>
+    <p class="hint" style="margin:4px 0 0">בימים א'–ה', לא בשבת ובחגים. מגיעה לטלפון של הילד/ה – רק באפליקציה, לא בדפדפן.</p>${st&&cleanRemind(k.remind)?.on?`<p class="hint kerst" style="margin:4px 0 0">${st}</p>`:''}`:''}</div>`; }
 
 function rerender(){
   if(!$('vKids').classList.contains('hidden')) renderKids();
@@ -6175,12 +6255,12 @@ async function cloudInit(){
     CLOUD_SEEN=true; maybeKidIntro();   /* the kid's first open: the intro before the home is drawn – not over it a moment later (Android, 1.12) */
     if(!window.__pairAsked){ window.__pairAsked=true; setTimeout(()=>{ oldLinkNote(); pairFromLink(); maybePairNew(); },600); }   /* connecting a kid's phone: a barcode read by the phone's camera, an old link, the one-time notice */
     const remote=snap.exists?(snap.data().list||[]):[];
-    if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt;
+    if(IS_OWNER&&!isClassMode()){ remote.forEach(r=>{ const l=kidById(r.id); if(!l) kids.push({...r,...(PROG_WORLD[r.id]?{world:PROG_WORLD[r.id]}:{})}); else { if((r.resetAt||0)>(l.resetAt||0)) l.resetAt=r.resetAt; if(cleanRemind(r.remind)&&cleanRemind(r.remind).t>((cleanRemind(l.remind)||{}).t||0)) l.remind=cleanRemind(r.remind);   /* the latest change of the daily reminder wins */
       if(Array.isArray(r.cq)&&r.cq.length) l.cq=[...new Set([...(l.cq||[]),...r.cq.filter(x=>typeof x==='string')])].slice(-3000); } }); if(!snap.exists&&kids.length) pushKids(); }
-    else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null}; }); }
+    else { kids=remote.map(r=>{ const l=kidById(r.id); return {...r, nick:l?.nick??null, avatar:l?.avatar??null, world:l?.world??PROG_WORLD[r.id]??null, rst:l?.rst??PROG_RST[r.id]??null}; }); }
     const fixG=kidGrades() || remote.some(r=>r&&r.grade!==gradeIx(r.grade));   // only when the cloud itself holds a grade above ח' – a phone's older local list never overwrites another adult's change
     if(fixG&&IS_OWNER&&!isClassMode()) pushKids();   // only the parent's phone writes the fix
-    saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon(); kidResend();   // (it writes a tutor's view only when it differs)
+    saveKidsLocal(); applyLock(); if(applyResets()) kids.forEach(k=>pushProgress(k.id)); rerender(); syncTutorViewsSoon(); kidResend(); remindSoon();   // (it writes a tutor's view only when it differs)
   },e=>{ const m='kids: '+(e&&(e.code||e.message))+(window.__sffJoinErr?' · join '+window.__sffJoinErr:''); (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('sets').onSnapshot(q=>{
     window.__setsGot=true; if(!(q.metadata&&q.metadata.fromCache)) window.__setsFresh=true;   // the server's answer (a new phone's first snapshot is its empty cache)
@@ -6198,7 +6278,7 @@ async function cloudInit(){
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
   if(!window.SFF_KID_DEVICE) watchBuilds();
 }
-const PROG_WORLD={};
+const PROG_WORLD={}, PROG_RST={};
 function progDocs(docs){
     let changed=false; window.__progGot=true;
     docs.forEach(d=>{ const p=d.data(); const k=kidById(d.id);
@@ -6206,6 +6286,8 @@ function progDocs(docs){
       if(k && p.mem) memIn(d.id, p.mem);                                                   // the per-question memory of the kid's other phones
       if(p.profile && p.profile.world!==undefined) PROG_WORLD[d.id]=cleanWorld(p.profile.world);   // kept for a kids list that comes later (kid-rest.js: no order)
       if(k && p.profile && p.profile.world!==undefined && (k.world||null)!==cleanWorld(p.profile.world)){ k.world=cleanWorld(p.profile.world); changed=true; }   // the kid's world – every adult and the kid's own phones
+      if(p.profile && p.profile.rst!==undefined){ const st=REM_ST.includes(p.profile.rst)?p.profile.rst:null; PROG_RST[d.id]=st;   // what the kid's phone could do with the daily reminder
+        if(k && !window.SFF_KID_DEVICE && (k.rst||null)!==st){ k.rst=st; changed=true; } }
       if(k && IS_OWNER && p.profile){ const nick=cleanNick(p.profile.nick), ava=cleanAvatar(p.profile.avatar);
         if(p.profile.nick!==undefined&&k.nick!==nick){k.nick=nick;changed=true;} if(ava&&JSON.stringify(k.avatar)!==JSON.stringify(ava)){k.avatar=ava;changed=true;}
         if(p.profile.avatar&&p.profile.avatar.type==='photo'){ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; changed=true; pushProgress(k.id); } }
@@ -7971,28 +8053,6 @@ cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
     setInterval(check,30*60*1000);
   })();
-</script>
-<script>
-/* the iPhone app only (apple/): a kid's phone is offered ONE daily reminder to practise (a notification from the phone
-   itself, nothing sent from a server). Asked once (sff_remind_asked); "no" is kept. Never on a parent's or a teacher's phone. */
-(function(){
-  const C = window.Capacitor, LN = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications;
-  if (!LN) return;
-  const T = s => window.sffT ? window.sffT(s) : s, KEY = 'sff_remind_asked';
-  const plan = () => LN.schedule({ notifications: [{ id: 1, title: 'Study for fun', body: T('הגיע הזמן לתרגל! 🌟 תחנה חדשה מחכה לך במפה'),
-    schedule: { on: { hour: 17, minute: 0 }, allowWhileIdle: true } }] });
-  window.addEventListener('load', () => setTimeout(async () => {
-    try {
-      if (!window.SFF_KID_DEVICE) return;
-      if (localStorage.getItem(KEY) === 'yes') { const p = await LN.checkPermissions(); if (p.display === 'granted') await plan(); return; }
-      if (localStorage.getItem(KEY) || typeof askSure !== 'function') return;
-      const ok = await askSure({ ico: '⏰', title: T('לקבל תזכורת לתרגל כל יום?'), text: T('תזכורת קטנה כל יום ב-17:00, כדי לא לפספס תחנה.'),
-        yes: T('כן, תזכירו לי'), no: T('לא עכשיו') });
-      localStorage.setItem(KEY, ok ? 'yes' : 'no');
-      if (ok && (await LN.requestPermissions()).display === 'granted') await plan();
-    } catch (e) {}
-  }, 9000));
-})();
 </script>
 </body>
 </html>

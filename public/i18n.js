@@ -80,7 +80,7 @@
     'הגביע של היום כבר שלך – וממשיכים': "Today's trophy is already yours – keep going", 'הגביע של היום הושג': "Today's trophy won",
     'התרגול יהיה מוכן בעוד כ-15 דקות': 'The practice set will be ready in about 15 minutes', 'הטעינה נתקעה': 'Loading got stuck', 'זה קורה לפעמים בטלפון. לוחצים, ונטען שוב.': 'This sometimes happens on a phone. Tap, and we will load again.', '🔄 לנסות שוב': '🔄 Try again', 'לנסות שוב': 'Try again',
     'כניסה עם': 'Sign in with', 'מההורה': 'from a parent', 'בכניסה את/ה מאשר/ת את': 'By signing in you accept the', 'מדיניות הפרטיות': 'privacy policy',
-    'סמנו והעתיקו ידנית': 'Select and copy manually', 'סמנו את הקוד והעתיקו ידנית': 'Select the code and copy it manually',
+    'סמנו והעתיקו ידנית': 'Select and copy manually', 'לחצו לחיצה ארוכה על הקישור כדי להעתיק': 'Long-press the link to copy it', 'לחצו לחיצה ארוכה על הקוד כדי להעתיק': 'Long-press the code to copy it', 'סמנו את הקוד והעתיקו ידנית': 'Select the code and copy it manually',
     'בחרו קודם ילד/ה': 'Pick a kid first', 'בחרו ילד/ה': 'Pick a kid', 'הוסיפו ילד/ה': 'Add a kid',
     'הקוד לא תקין – בדקו שהועתק במלואו': "The code isn't valid – check it was copied in full", 'הלינק לתרגול לא תקין': "The practice link isn't valid",
     'ההתקדמות נשמרה': 'progress kept', 'כיסוי': 'Coverage', 'מוכן ✨': 'Ready ✨',

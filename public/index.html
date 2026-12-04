@@ -39,7 +39,7 @@
 </script>
 <script src="/kid-rest.js?v=sff-v193"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
 (function(){var h=document.documentElement;try{var sm=sessionStorage.getItem('sff_soft');if(sm){h.classList.add('soft');window.__sffSoftMsg=sm;sessionStorage.removeItem('sff_soft');}}catch(e){}
 window.sffLoading=function(msg){var d=document.getElementById('sffLoad');if(!d)return;var t=d.querySelector('b');if(t)t.textContent=msg||'רגע…';h.classList.add('soft');};
@@ -385,7 +385,7 @@ html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open
 .donelist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .prow.fin{opacity:.72;background:#F6F7FB}
 #kidDone .donesec{background:var(--paper,#fff);border:var(--line);border-radius:18px;padding:4px 14px;margin-top:16px}#kidDone .donesec[open]{padding-bottom:12px}
-.bugkinds{margin:4px 0 12px}#bugBody textarea{font:inherit;border:var(--line);border-radius:14px;padding:10px 12px;resize:vertical;box-sizing:border-box}
+.bugkinds{margin:4px 0 12px}#bugBody textarea{font:inherit;font-size:max(16px,1em);border:var(--line);border-radius:14px;padding:10px 12px;resize:vertical;box-sizing:border-box}
 .mistbtn{width:100%;justify-content:center;margin-top:12px}
 #mistBody .wtabs,#bugBody .wtabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}#mistBody .wtabs button,#bugBody .wtabs button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:7px 14px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}#mistBody .wtabs button.on,#bugBody .wtabs button.on{background:var(--ink);color:#fff}
 .mist{display:flex;gap:12px;padding:12px 0;border-top:1.5px dashed #D8DDEA;align-items:flex-start}
@@ -920,6 +920,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .ava-e{width:40px;height:40px;border-radius:50%;border:var(--line);display:grid;place-items:center;font-size:1.3em;flex:none;background:#fff}
 .btn.wa{display:flex;width:100%;justify-content:center;background:#25D366;color:#fff;text-decoration:none}
 .tinyurl{margin-top:8px;font-size:.72em;opacity:.6;text-align:center;direction:ltr}
+input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}  /* a field under 16px → iOS zooms the page and stays zoomed (4.12) */
 .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .roles button{border:var(--line);border-radius:14px;background:#fff;padding:6px 4px;cursor:pointer;font-family:var(--display);display:flex;flex-direction:column;gap:2px;align-items:center;color:var(--ink)}
 .roles button small{font-family:inherit;font-weight:400;font-size:.68em;color:var(--ink2);line-height:1.2}
@@ -1184,7 +1185,7 @@ body.locked header .tabs,body.locked #pNav,body.locked #noAI,body.locked #whoami
 header .tabs[role=tablist]{display:none}#tabKid{display:none!important}
 html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 .linkbox{display:flex;gap:8px;align-items:center;margin-top:12px}
-.linkbox input{direction:ltr;font-size:.85em}
+.linkbox input{direction:ltr;font-size:16px;text-overflow:ellipsis}
 
 /* friendly competition */
 .lb{display:flex;flex-direction:column;gap:8px}
@@ -1554,7 +1555,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <div id="rSuggest" class="hidden"></div>
       <details id="rGames" class="wordcov hidden"><summary>🎮 סוגי המשחקים במסלול</summary><p class="hint" style="margin:6px 2px 8px">האפליקציה בוחרת לכל תחנה משחק מתאים. אפשר להוריד סוגים שלא מתאימים לילד/ה:</p><div class="glist picklist" style="gap:6px"></div></details>
       <div id="shareBox" class="hidden" style="margin-top:14px">
-        <div id="shareLinkRow" class="hidden" style="margin-bottom:10px"><label>🔗 לינק לתרגול</label><input id="shareLink" dir="ltr" readonly onclick="this.select()">
+        <div id="shareLinkRow" class="hidden" style="margin-bottom:10px"><label>🔗 לינק לתרגול</label><input id="shareLink" dir="ltr" readonly>
           <div class="actions" style="margin-top:8px"><button class="btn small" onclick="copyText($('shareLink').value,'shareMsg')">העתקת לינק</button></div><div class="hint" style="margin-top:6px">הורה אחר: פותח → כניסה עם Google → בוחר ילד/ה → ייבוא</div></div>
         <textarea id="shareCode" dir="ltr" readonly style="min-height:64px"></textarea>
         <div class="actions" style="margin-top:8px"><button class="btn small" onclick="copyShare()">העתקה</button><span id="shareMsg" class="hint"></span></div>
@@ -2399,8 +2400,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   .threc{border:2px solid #E3E9F7;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;min-height:44px}
   .thsoon{opacity:.75} .thdots.dim .thdot i{background:#E3E7EF;border-color:#E3E7EF}
   .tsched{border:2px solid #EDE9FF;border-radius:14px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:6px;text-align:start}
-  .tslot{display:flex;justify-content:space-between;align-items:center;gap:8px} .tslot.add{flex-wrap:wrap;justify-content:flex-start} .tslot select,.tslot input{min-height:44px;border:2px solid #D5DEF2;border-radius:10px;padding:0 8px;font:inherit}
-  .thles{border-top:2px solid #F1F2F7;padding:10px 0} .thupd{display:flex;flex-direction:column;gap:6px;border-top:2px solid #F1F2F7;padding:10px 0} .thupd textarea{width:100%;font:inherit;border:2px solid #D5DEF2;border-radius:12px;padding:8px}
+  .tslot{display:flex;justify-content:space-between;align-items:center;gap:8px} .tslot.add{flex-wrap:wrap;justify-content:flex-start} .tslot select,.tslot input{min-height:44px;border:2px solid #D5DEF2;border-radius:10px;padding:0 8px;font:inherit;font-size:max(16px,1em)}
+  .thles{border-top:2px solid #F1F2F7;padding:10px 0} .thupd{display:flex;flex-direction:column;gap:6px;border-top:2px solid #F1F2F7;padding:10px 0} .thupd textarea{width:100%;font:inherit;font-size:max(16px,1em);border:2px solid #D5DEF2;border-radius:12px;padding:8px}
   @media(max-width:340px){ .thdots{grid-template-columns:repeat(5,minmax(0,1fr))} .thopen{grid-template-columns:1fr} .thring{grid-column:1;grid-row:auto;justify-self:center} .thweek{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
   .tdtop{display:flex;justify-content:space-between;align-items:center} .tdtop .tback{font-weight:700}
@@ -3340,10 +3341,10 @@ function openShare(){
   $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=`${location.origin}/?add=${encodeURIComponent(code)}`;
   $('shareBox').classList.remove('hidden'); $('shareMsg').textContent='';
 }
-async function copyText(t,msgId){ try{ await navigator.clipboard.writeText(t); $(msgId).textContent='הועתק ✓'; }catch(e){ $(msgId).textContent='סמנו והעתיקו ידנית'; } }
+async function copyText(t,msgId){ try{ await navigator.clipboard.writeText(t); $(msgId).textContent='הועתק ✓'; }catch(e){ $(msgId).textContent='לחצו לחיצה ארוכה על הקישור כדי להעתיק'; } }
 async function copyShare(){
   try{ await navigator.clipboard.writeText($('shareCode').value); $('shareMsg').textContent='הועתק ✓'; }
-  catch(e){ $('shareCode').select(); $('shareMsg').textContent='סמנו את הקוד והעתיקו ידנית'; }
+  catch(e){ $('shareMsg').textContent='לחצו לחיצה ארוכה על הקוד כדי להעתיק'; }   /* never select() – a focused field zooms an iPhone */
 }
 // share code → practice-set payload ("SFF1:<base64>" or the short "SFF1@<name>" kept in /share/)
 async function loadShare(raw){
@@ -7372,7 +7373,7 @@ async function newKidLink(){ const k=kidById($('linkDlg').dataset.kid); if(!k||!
     $('klUrl').value=r.url; $('klWa').href='https://wa.me/?text='+encodeURIComponent(EN()?`${k.name}, here's your new practice link 🎮\n${r.url}`:`${k.name}, זה הקישור החדש שלך לתרגול 🎮\n${r.url}`);
     $('klMsg').textContent='✓ קישור חדש. שלחו אותו שוב לטלפון של '+k.name; }
   catch(e){ $('klMsg').textContent='⚠️ '+(e.code||e.message||e); } }
-async function copyKidLink(){ try{ await navigator.clipboard.writeText($('klUrl').value); $('klMsg').textContent='✓'; }catch(e){ $('klUrl').select(); $('klMsg').textContent='⌘C'; } }
+async function copyKidLink(){ try{ await navigator.clipboard.writeText($('klUrl').value); $('klMsg').textContent='✓'; }catch(e){ $('klMsg').textContent='לחצו לחיצה ארוכה על הקישור כדי להעתיק'; } }   /* never select() – a focused field zooms an iPhone */
 
 applyLock();
 // a refresh keeps the screen you were on (F&F feedback: "refresh throws me back to the home screen"); a game in the middle goes back to its map

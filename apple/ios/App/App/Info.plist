@@ -14,6 +14,18 @@
 			</array>
 		</dict>
 	</array>
+	<!-- iOS closes an app that opens the camera / the photo library without these (4.12: a new set's photo, TestFlight).
+	     One sentence for both camera uses (a page's photo + the kid-pairing barcode) – keep it when big/kid-pairing is merged.
+	     Hebrew: he.lproj/InfoPlist.strings (the same keys). Test: tools/tests/local_ios_plist.js -->
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your child's study pages to build a practice set, or scan the code on your child's phone to connect it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos of study pages to build a practice set.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>he</string>
+	</array>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>

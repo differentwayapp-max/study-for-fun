@@ -12,7 +12,7 @@ command -v firebase >/dev/null || { echo "✗ firebase CLI missing (npm i -g fir
 [ -d functions/node_modules ] || (cd functions && npm ci --silent)
 cp public/build-core.js functions/build-core.js
 python3 tools/serve.py $PORT >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
-FN=" $(grep -lE '5001|functions' tools/tests/e2e_*.js | xargs -n1 basename | tr '\n' ' ') e2e_layout_ios.js e2e_boot_frames.js e2e_email.js "   # tests that need the Functions emulator
+FN=" $(grep -lE '5001|functions' tools/tests/e2e_*.js | xargs -n1 basename | tr '\n' ' ') e2e_layout_ios.js e2e_boot_frames.js e2e_email.js e2e_class_report.js "   # tests that need the Functions emulator
 pass=(); fail=()
 run() {   # name, command…
   local n=$1; shift; printf '%-28s ' "$n"

@@ -18,8 +18,6 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
-	<key>NSCameraUsageDescription</key>
-	<string>A parent scans the barcode on a kid's phone to connect it.</string>
 	<key>CFBundleDisplayName</key>
         <string>Study for fun</string>
 	<key>CFBundleExecutable</key>

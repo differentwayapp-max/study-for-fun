@@ -310,136 +310,6 @@
    ]
   },
   {
-   "id": "math6",
-   "ver": "804dd7ddfb",
-   "subject": "מתמטיקה",
-   "grade": 5,
-   "title": "כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
-   "desc": "כפל וחילוק שברים ועשרוניים, שבר עשרוני ושבר פשוט, אחוזים והנחות, יחס וחלוקה לפי יחס, קנה מידה, מהירות, דרך וזמן, מעגל ועיגול, סכום הזוויות במשולש ובמרובע, נפח וליטר, שטח פנים, גופים ופריסות, ממוצע וגרפים",
-   "desc_en": "Multiplying and dividing fractions and decimals, decimals and fractions, percents and discounts, ratio, dividing by a ratio, map scale, speed, distance and time, circles (circumference and area), angle sums in triangles and quadrilaterals, volume and liters, surface area, solids and nets, mean, median and graphs",
-   "tags": [
-    "כפל וחילוק שברים",
-    "עשרוניים",
-    "אחוזים",
-    "הנחות",
-    "יחס",
-    "קנה מידה",
-    "מהירות, דרך וזמן",
-    "מעגל ועיגול",
-    "זוויות במשולש ובמרובע",
-    "נפח",
-    "שטח פנים",
-    "פריסות",
-    "ממוצע וגרפים"
-   ],
-   "questions": 383,
-   "chapters": 37,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "⁦2/3 × 3/4 =⁩",
-     "e": "2/3 × 3/4",
-     "q_en": "2/3 × 3/4 ="
-    },
-    {
-     "q": "⁦1 1/2 × 2/3 =⁩",
-     "e": "1 1/2 × 2/3",
-     "q_en": "1 1/2 × 2/3 ="
-    },
-    {
-     "q": "מה המספר ההופכי של ⁦3/4⁩?",
-     "e": "3/4",
-     "q_en": "What is the reciprocal of 3/4?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 6",
-   "title_en": "Multiplying and dividing fractions · Decimals · Percent · Ratio and scale · Speed · Circles · Angles · Volume and surface area · Solids",
-   "tags_en": [
-    "Multiplying and dividing fractions",
-    "Decimals",
-    "Percent",
-    "Discounts",
-    "Ratio",
-    "Scale",
-    "Speed, distance and time",
-    "Circles and circle area",
-    "Angles in triangles and quadrilaterals",
-    "Volume",
-    "Surface area",
-    "Nets",
-    "Mean and graphs"
-   ]
-  },
-  {
-   "id": "math8",
-   "ver": "7938a35f6e",
-   "subject": "מתמטיקה",
-   "grade": 7,
-   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
-   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
-   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
-   "tags": [
-    "פונקציה קווית",
-    "שיפוע",
-    "כפל מקוצר",
-    "חוקי חזקות",
-    "אי-שוויונות",
-    "מערכת משוואות",
-    "פתרון גרפי",
-    "יחס ופרופורציה",
-    "אחוזים וריבית",
-    "הסתברות",
-    "חפיפת משולשים",
-    "שווה שוקיים",
-    "מרובעים מיוחדים",
-    "דמיון משולשים",
-    "פיתגורס"
-   ],
-   "questions": 405,
-   "chapters": 39,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה השיפוע של ⁦y=3x+2⁩?",
-     "e": "y = 3x + 2",
-     "q_en": "What is the slope of y=3x+2?"
-    },
-    {
-     "q": "שיפוע הישר דרך ⁦(0,1)⁩ ו-⁦(2,5)⁩?",
-     "e": "(0,1)(2,5)",
-     "q_en": "What is the slope of the line through (0,1) and (2,5)?"
-    },
-    {
-     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
-     "e": "y = 2x + 5",
-     "q_en": "y=2x+5 crosses the y-axis at the point…"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 8",
-   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
-   "tags_en": [
-    "Linear functions",
-    "Slope",
-    "Special products",
-    "Laws of exponents",
-    "Inequalities",
-    "Systems of equations",
-    "Graphical solution",
-    "Ratio and proportion",
-    "Percent and interest",
-    "Probability",
-    "Congruent triangles",
-    "Isosceles triangles",
-    "Special quadrilaterals",
-    "Similar triangles",
-    "The Pythagorean theorem"
-   ]
-  },
-  {
    "id": "sci1",
    "ver": "bad9efe4c1",
    "subject": "מדעים",
@@ -2138,8 +2008,71 @@
    ]
   },
   {
+   "id": "math6",
+   "ver": "ab80747a3a",
+   "subject": "מתמטיקה",
+   "grade": 5,
+   "title": "כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
+   "desc": "כפל וחילוק שברים ועשרוניים, שבר עשרוני ושבר פשוט, אחוזים והנחות, יחס וחלוקה לפי יחס, קנה מידה, מהירות, דרך וזמן, מעגל ועיגול, סכום הזוויות במשולש ובמרובע, נפח וליטר, שטח פנים, גופים ופריסות, ממוצע וגרפים",
+   "desc_en": "Multiplying and dividing fractions and decimals, decimals and fractions, percents and discounts, ratio, dividing by a ratio, map scale, speed, distance and time, circles (circumference and area), angle sums in triangles and quadrilaterals, volume and liters, surface area, solids and nets, mean, median and graphs",
+   "tags": [
+    "כפל וחילוק שברים",
+    "עשרוניים",
+    "אחוזים",
+    "הנחות",
+    "יחס",
+    "קנה מידה",
+    "מהירות, דרך וזמן",
+    "מעגל ועיגול",
+    "זוויות במשולש ובמרובע",
+    "נפח",
+    "שטח פנים",
+    "פריסות",
+    "ממוצע וגרפים"
+   ],
+   "questions": 383,
+   "chapters": 37,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "⁦2/3 × 3/4 =⁩",
+     "e": "2/3 × 3/4",
+     "q_en": "2/3 × 3/4 ="
+    },
+    {
+     "q": "⁦1 1/2 × 2/3 =⁩",
+     "e": "1 1/2 × 2/3",
+     "q_en": "1 1/2 × 2/3 ="
+    },
+    {
+     "q": "מה המספר ההופכי של ⁦3/4⁩?",
+     "e": "3/4",
+     "q_en": "What is the reciprocal of 3/4?"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Math – Grade 6",
+   "title_en": "Multiplying and dividing fractions · Decimals · Percent · Ratio and scale · Speed · Circles · Angles · Volume and surface area · Solids",
+   "tags_en": [
+    "Multiplying and dividing fractions",
+    "Decimals",
+    "Percent",
+    "Discounts",
+    "Ratio",
+    "Scale",
+    "Speed, distance and time",
+    "Circles and circle area",
+    "Angles in triangles and quadrilaterals",
+    "Volume",
+    "Surface area",
+    "Nets",
+    "Mean and graphs"
+   ]
+  },
+  {
    "id": "math7",
-   "ver": "c95f579997",
+   "ver": "f77ef9b320",
    "subject": "מתמטיקה",
    "grade": 6,
    "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
@@ -2196,6 +2129,73 @@
     "Ratio",
     "Area",
     "Angles"
+   ]
+  },
+  {
+   "id": "math8",
+   "ver": "dfd40b5d30",
+   "subject": "מתמטיקה",
+   "grade": 7,
+   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
+   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
+   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
+   "tags": [
+    "פונקציה קווית",
+    "שיפוע",
+    "כפל מקוצר",
+    "חוקי חזקות",
+    "אי-שוויונות",
+    "מערכת משוואות",
+    "פתרון גרפי",
+    "יחס ופרופורציה",
+    "אחוזים וריבית",
+    "הסתברות",
+    "חפיפת משולשים",
+    "שווה שוקיים",
+    "מרובעים מיוחדים",
+    "דמיון משולשים",
+    "פיתגורס"
+   ],
+   "questions": 405,
+   "chapters": 39,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה השיפוע של ⁦y=3x+2⁩?",
+     "e": "y = 3x + 2",
+     "q_en": "What is the slope of y=3x+2?"
+    },
+    {
+     "q": "שיפוע הישר דרך ⁦(0,1)⁩ ו-⁦(2,5)⁩?",
+     "e": "(0,1)(2,5)",
+     "q_en": "What is the slope of the line through (0,1) and (2,5)?"
+    },
+    {
+     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
+     "e": "y = 2x + 5",
+     "q_en": "y=2x+5 crosses the y-axis at the point…"
+    }
+   ],
+   "status": "ready",
+   "name_en": "Math – Grade 8",
+   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
+   "tags_en": [
+    "Linear functions",
+    "Slope",
+    "Special products",
+    "Laws of exponents",
+    "Inequalities",
+    "Systems of equations",
+    "Graphical solution",
+    "Ratio and proportion",
+    "Percent and interest",
+    "Probability",
+    "Congruent triangles",
+    "Isosceles triangles",
+    "Special quadrilaterals",
+    "Similar triangles",
+    "The Pythagorean theorem"
    ]
   }
  ]

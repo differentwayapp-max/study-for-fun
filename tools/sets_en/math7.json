@@ -1766,20 +1766,20 @@
    "x": "4x=120 → x=30"
   },
   {
-   "he": "מלבן: היקף 30, אורך 9. מה הרוחב?",
-   "a": "⁦6⁩",
-   "h": "02cc2138",
-   "q": "Rectangle: perimeter 30, length 9. What is the width?",
+   "he": "מלבן: היקף 30 ס״מ, אורך 9 ס״מ. מה הרוחב?",
+   "a": "6 ס״מ",
+   "h": "686e9ecc",
+   "q": "Rectangle: perimeter 30 cm, length 9 cm. What is the width?",
    "o": [
-    "6",
-    "21",
-    "12",
-    "15"
+    "6 cm",
+    "21 cm",
+    "12 cm",
+    "15 cm"
    ],
    "x": "2(9+x)=30 → 9+x=15",
    "sc": {
-    "0": "Perimeter 30",
-    "1": "Length 9"
+    "0": "Perimeter 30 cm",
+    "1": "Length 9 cm"
    }
   },
   {
@@ -1953,15 +1953,15 @@
    "x": "5x=x+24 → 4x=24"
   },
   {
-   "he": "אורך מלבן גדול מהרוחב ב-3. ההיקף 26. מה הרוחב?",
-   "a": "⁦5⁩",
-   "h": "b3391db5",
-   "q": "A rectangle's length is 3 more than its width. The perimeter is 26. What is the width?",
+   "he": "אורך מלבן גדול מהרוחב ב-3 ס״מ. ההיקף 26 ס״מ. מה הרוחב?",
+   "a": "5 ס״מ",
+   "h": "97ae84f1",
+   "q": "A rectangle's length is 3 cm more than its width. Perimeter: 26 cm. Width?",
    "o": [
-    "5",
-    "8",
-    "6.5",
-    "10"
+    "5 cm",
+    "8 cm",
+    "6.5 cm",
+    "10 cm"
    ],
    "x": "2(x+x+3)=26 → 4x+6=26",
    "sc": {
@@ -3285,20 +3285,21 @@
    }
   },
   {
-   "he": "מקבילית: בסיס 7, גובה 4. מה השטח?",
-   "a": "⁦28⁩",
-   "h": "7f3458f1",
-   "q": "Parallelogram: base 7, height 4. What is the area?",
+   "he": "מקבילית: בסיס 7 ס״מ, גובה 4 ס״מ. מה השטח?",
+   "a": "28 סמ״ר",
+   "h": "863ac8ba",
+   "q": "Parallelogram: base 7 cm, height 4 cm. What is the area?",
    "o": [
-    "28",
-    "14",
-    "22",
-    "11"
+    "28 cm²",
+    "14 cm²",
+    "22 cm²",
+    "11 cm²"
    ],
-   "x": "Base times height: 7·4=28",
+   "x": "Base times height: 7·4=28 cm²",
    "sc": {
     "0": "Parallelogram",
-    "1": "Base 7, height 4"
+    "1": "Base 7 cm",
+    "2": "Height 4 cm"
    }
   },
   {
@@ -3337,53 +3338,54 @@
    }
   },
   {
-   "he": "משולש ישר-זווית, ניצבים 7 ו-9. מה השטח?",
-   "a": "⁦31.5⁩",
-   "h": "8187e1c4",
-   "q": "A right triangle has legs 7 and 9. What is the area?",
+   "he": "משולש ישר-זווית, ניצבים 7 ס״מ ו-9 ס״מ. מה השטח?",
+   "a": "31.5 סמ״ר",
+   "h": "a6bf2610",
+   "q": "A right triangle has legs 7 cm and 9 cm. What is the area?",
    "o": [
-    "31.5",
-    "63",
-    "16",
-    "32"
+    "31.5 cm²",
+    "63 cm²",
+    "16 cm²",
+    "32 cm²"
    ],
-   "x": "A leg is a height: 7·9÷2=31.5",
+   "x": "A leg is a height: 7·9÷2=31.5 cm²",
    "sc": {
-    "1": "Legs 7, 9"
+    "1": "Legs 7, 9 cm"
    }
   },
   {
-   "he": "מקבילית: שטח 36, בסיס 9. מה הגובה?",
-   "a": "⁦4⁩",
-   "h": "db95e620",
-   "q": "Parallelogram: area 36, base 9. What is the height?",
+   "he": "מקבילית: שטח 45 סמ״ר, בסיס 9 ס״מ. מה הגובה?",
+   "a": "5 ס״מ",
+   "h": "151a28c5",
+   "q": "Parallelogram: area 45 cm², base 9 cm. What is the height?",
    "o": [
-    "4",
-    "8",
-    "27",
-    "324"
+    "5 cm",
+    "10 cm",
+    "36 cm",
+    "405 cm"
    ],
-   "x": "36÷9=4",
+   "x": "45÷9=5",
    "sc": {
     "0": "Parallelogram",
-    "1": "Area 36, base 9"
+    "1": "Area 45 cm²",
+    "2": "Base 9 cm"
    }
   },
   {
-   "he": "משולש: שטח 18, בסיס 8. מה הגובה?",
-   "a": "⁦4.5⁩",
-   "h": "4568c80a",
-   "q": "Triangle: area 18, base 8. What is the height?",
+   "he": "משולש: שטח 18 סמ״ר, בסיס 8 ס״מ. מה הגובה?",
+   "a": "4.5 ס״מ",
+   "h": "25568a77",
+   "q": "Triangle: area 18 cm², base 8 cm. What is the height?",
    "o": [
-    "4.5",
-    "2.25",
-    "10",
-    "144"
+    "4.5 cm",
+    "2.25 cm",
+    "10 cm",
+    "144 cm"
    ],
    "x": "8·h÷2=18 → 8·h=36",
    "sc": {
-    "1": "Area 18",
-    "2": "Base 8"
+    "1": "Area 18 cm²",
+    "2": "Base 8 cm"
    }
   },
   {
@@ -3474,21 +3476,21 @@
    }
   },
   {
-   "he": "טרפז: בסיסים 5 ו-9, גובה 2.5. מה השטח?",
-   "a": "⁦17.5⁩",
-   "h": "f94ff214",
-   "q": "Trapezoid: bases 5 and 9, height 2.5. What is the area?",
+   "he": "טרפז: בסיסים 5 ו-9 ס״מ, גובה 2.5 ס״מ. מה השטח?",
+   "a": "17.5 סמ״ר",
+   "h": "0a947c43",
+   "q": "Trapezoid: bases 5 and 9 cm, height 2.5 cm. What is the area?",
    "o": [
-    "17.5",
-    "35",
-    "16.5",
-    "112.5"
+    "17.5 cm²",
+    "35 cm²",
+    "16.5 cm²",
+    "112.5 cm²"
    ],
    "x": "(5+9)·2.5÷2=17.5",
    "sc": {
     "0": "Trapezoid",
-    "1": "Bases 5, 9",
-    "2": "Height 2.5"
+    "1": "Bases 5, 9 cm",
+    "2": "Height 2.5 cm"
    }
   },
   {
@@ -3508,39 +3510,39 @@
    }
   },
   {
-   "he": "טרפז: בסיסים 3 ו-7, שטח 30. מה הגובה?",
-   "a": "⁦6⁩",
-   "h": "bb5affe2",
-   "q": "Trapezoid: bases 3 and 7, area 30. What is the height?",
+   "he": "טרפז: בסיסים 3 ו-7 ס״מ, שטח 30 סמ״ר. מה הגובה?",
+   "a": "6 ס״מ",
+   "h": "d0a07189",
+   "q": "Trapezoid: bases 3 and 7 cm, area 30 cm². What is the height?",
    "o": [
-    "6",
-    "3",
-    "10",
-    "2"
+    "6 cm",
+    "3 cm",
+    "10 cm",
+    "2 cm"
    ],
    "x": "10·h÷2=30 → h=6",
    "sc": {
     "0": "Trapezoid",
-    "1": "Bases 3, 7",
-    "2": "Area 30"
+    "1": "Bases 3, 7 cm",
+    "2": "Area 30 cm²"
    }
   },
   {
-   "he": "טרפז: בסיסים 8 ו-12, גובה 5. מה השטח?",
-   "a": "⁦50⁩",
-   "h": "3719885a",
-   "q": "Trapezoid: bases 8 and 12, height 5. What is the area?",
+   "he": "טרפז: בסיסים 8 ו-12 ס״מ, גובה 5 ס״מ. מה השטח?",
+   "a": "50 סמ״ר",
+   "h": "d69f719a",
+   "q": "Trapezoid: bases 8 and 12 cm, height 5 cm. What is the area?",
    "o": [
-    "50",
-    "100",
-    "25",
-    "480"
+    "50 cm²",
+    "100 cm²",
+    "25 cm²",
+    "480 cm²"
    ],
    "x": "(8+12)·5÷2=50",
    "sc": {
     "0": "Trapezoid",
-    "1": "Bases 8, 12",
-    "2": "Height 5"
+    "1": "Bases 8, 12 cm",
+    "2": "Height 5 cm"
    }
   },
   {
@@ -3577,39 +3579,39 @@
    }
   },
   {
-   "he": "מקבילית: בסיס 2.5, גובה 4. מה השטח?",
-   "a": "⁦10⁩",
-   "h": "75c41c1e",
-   "q": "Parallelogram: base 2.5, height 4. What is the area?",
+   "he": "מקבילית: בסיס 2.5 ס״מ, גובה 4 ס״מ. מה השטח?",
+   "a": "10 סמ״ר",
+   "h": "2279499a",
+   "q": "Parallelogram: base 2.5 cm, height 4 cm. What is the area?",
    "o": [
-    "10",
-    "5",
-    "13",
-    "6.5"
+    "10 cm²",
+    "5 cm²",
+    "13 cm²",
+    "6.5 cm²"
    ],
    "x": "2.5·4=10",
    "sc": {
     "0": "Parallelogram",
-    "1": "Base 2.5",
-    "2": "Height 4"
+    "1": "Base 2.5 cm",
+    "2": "Height 4 cm"
    }
   },
   {
-   "he": "טרפז: בסיסים 4 ו-6, גובה 10. מה השטח?",
-   "a": "⁦50⁩",
-   "h": "26ead813",
-   "q": "Trapezoid: bases 4 and 6, height 10. What is the area?",
+   "he": "טרפז: בסיסים 4 ו-6 ס״מ, גובה 10 ס״מ. מה השטח?",
+   "a": "50 סמ״ר",
+   "h": "8ce59a37",
+   "q": "Trapezoid: bases 4 and 6 cm, height 10 cm. What is the area?",
    "o": [
-    "50",
-    "100",
-    "20",
-    "240"
+    "50 cm²",
+    "100 cm²",
+    "20 cm²",
+    "240 cm²"
    ],
    "x": "(4+6)·10÷2=50",
    "sc": {
     "0": "Trapezoid",
-    "1": "Bases 4, 6",
-    "2": "Height 10"
+    "1": "Bases 4, 6 cm",
+    "2": "Height 10 cm"
    }
   },
   {
@@ -4763,38 +4765,38 @@
    }
   },
   {
-   "he": "טרפז: בסיסים 7 ו-11, גובה 2. מה השטח?",
-   "a": "⁦18⁩",
-   "h": "e2ad17e9",
-   "q": "Trapezoid: bases 7 and 11, height 2. What is the area?",
+   "he": "טרפז: בסיסים 7 ו-11 ס״מ, גובה 2 ס״מ. מה השטח?",
+   "a": "18 סמ״ר",
+   "h": "b0e65e2d",
+   "q": "Trapezoid: bases 7 and 11 cm, height 2 cm. What is the area?",
    "o": [
-    "18",
-    "36",
-    "20",
-    "154"
+    "18 cm²",
+    "36 cm²",
+    "20 cm²",
+    "154 cm²"
    ],
    "x": "(7+11)·2÷2=18",
    "sc": {
     "0": "Trapezoid",
-    "1": "Bases 7, 11",
-    "2": "Height 2"
+    "1": "Bases 7, 11 cm",
+    "2": "Height 2 cm"
    }
   },
   {
-   "he": "משולש: בסיס 9, גובה 5. מה השטח?",
-   "a": "⁦22.5⁩",
-   "h": "01225015",
-   "q": "Triangle: base 9, height 5. What is the area?",
+   "he": "משולש: בסיס 9 ס״מ, גובה 5 ס״מ. מה השטח?",
+   "a": "22.5 סמ״ר",
+   "h": "70b413a3",
+   "q": "Triangle: base 9 cm, height 5 cm. What is the area?",
    "o": [
-    "22.5",
-    "45",
-    "14",
-    "11.25"
+    "22.5 cm²",
+    "45 cm²",
+    "14 cm²",
+    "11.25 cm²"
    ],
    "x": "9·5÷2=22.5",
    "sc": {
-    "1": "Base 9",
-    "2": "Height 5"
+    "1": "Base 9 cm",
+    "2": "Height 5 cm"
    }
   },
   {

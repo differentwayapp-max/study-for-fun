@@ -1,0 +1,35 @@
+# The iPhone app (apple/) on Codemagic – used while GitHub's Macs are not available (.github/workflows/ios.yml does the same).
+# One-time set-up in Codemagic (codemagic.io, signed in with GitHub, the study-for-fun repository added):
+#  1. Team settings → Team integrations → Developer Portal → Manage keys → Add key: name "study-for-fun",
+#     the Issuer ID, the Key ID and the .p8 file of the App Store Connect API key (role Admin).
+#  2. Team settings → Code signing identities → iOS certificates → Generate certificate (Apple Distribution), with that key.
+# Then: the app → Start new build → workflow "iOS → TestFlight" → the build is uploaded to App Store Connect (TestFlight).
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: study-for-fun
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.dway.studyforfun
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Prepare
+        script: apple/setup-ios.sh
+      - name: Signing
+        script: xcode-project use-profiles --project apple/ios/App/App.xcodeproj
+      - name: Build number
+        # higher than every earlier upload (GitHub runs used their run numbers, all under 100)
+        script: cd apple/ios/App && agvtool new-version -all $((BUILD_NUMBER + 100))
+      - name: Build
+        script: xcode-project build-ipa --project apple/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false

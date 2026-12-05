@@ -2,7 +2,7 @@
 // Copy these values from: Firebase console → Project settings → General → Your apps → Web app.
 // They are not secret (the browser needs them); access is protected by firestore.rules.
 // Two environments, one code (docs/staging.md): the site's address decides which Firebase project the page talks to.
-//   production – study-for-fun-7b03c (study.d-way.app, *.web.app) – and every local address (tests, emulators).
+//   production – the PROD block below (study.d-way.app, *.web.app) – and every local address (tests, emulators).
 //   staging    – a separate project with its own data: everything is tried there first, then released (tools/deploy.sh).
 (function () {
   var PROD = {
@@ -24,7 +24,9 @@
     appId: "1:147483577641:web:3190495801b082dbc6bb38"
   };
   var STAGING_HOSTS = [STAGING.projectId + '.web.app', STAGING.projectId + '.firebaseapp.com'];   // + a custom domain, if one is added
-  var h = location.hostname, stg = STAGING_HOSTS.indexOf(h) >= 0;
+  // The packed app (app/, tools/build_app.sh) runs at https://localhost – an address that says nothing: the build writes
+  // window.SFF_ENV_FORCE before this file. The test app is built with 'staging' and never talks to production.
+  var h = location.hostname, stg = STAGING_HOSTS.indexOf(h) >= 0 || window.SFF_ENV_FORCE === 'staging';
   window.SFF_ENV = stg ? 'staging' : 'prod';
   window.SFF_FIREBASE_CONFIG = stg ? STAGING : PROD;
   if (stg) {

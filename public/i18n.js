@@ -14,6 +14,7 @@
 
   // exact interface strings (the Hebrew "core": first to last Hebrew letter)
   const T = {
+    'אין חיבור לרשת – מוצג העותק השמור': 'No network – showing the saved copy',   // the packed app (netGet)
     // connecting a kid's phone (the barcode the parent scans, 12.26)
     "📱 חיבור טלפון": "📱 Connect a phone",
     "חיבור טלפון": "Connect a phone",
@@ -160,9 +161,9 @@
     'תרגול מוכן': 'Ready practice set', 'לשלוח לילד': 'Send to kid', 'פתיחה': 'Open', 'דוגמה': 'Example', 'שותף איתך': 'Shared with you',
     'מתמיד/ה השבוע': 'Most consistent this week', 'קיבלת את הגביע של היום': "You won today's trophy",
     'הגביע של היום כבר שלך – וממשיכים': "Today's trophy is already yours – keep going", 'הגביע של היום הושג': "Today's trophy won",
-    'התרגול יהיה מוכן בעוד כ-15 דקות': 'The practice set will be ready in about 15 minutes', 'לנסות שוב': 'Try again',
+    'התרגול יהיה מוכן בעוד כ-15 דקות': 'The practice set will be ready in about 15 minutes', 'הטעינה נתקעה': 'Loading got stuck', 'זה קורה לפעמים בטלפון. לוחצים, ונטען שוב.': 'This sometimes happens on a phone. Tap, and we will load again.', '🔄 לנסות שוב': '🔄 Try again', 'לנסות שוב': 'Try again',
     'כניסה עם': 'Sign in with', 'מההורה': 'from a parent', 'בכניסה את/ה מאשר/ת את': 'By signing in you accept the', 'מדיניות הפרטיות': 'privacy policy',
-    'סמנו והעתיקו ידנית': 'Select and copy manually', 'סמנו את הקוד והעתיקו ידנית': 'Select the code and copy it manually',
+    'סמנו והעתיקו ידנית': 'Select and copy manually', 'לחצו לחיצה ארוכה על הקישור כדי להעתיק': 'Long-press the link to copy it', 'לחצו לחיצה ארוכה על הקוד כדי להעתיק': 'Long-press the code to copy it', 'סמנו את הקוד והעתיקו ידנית': 'Select the code and copy it manually',
     'בחרו קודם ילד/ה': 'Pick a kid first', 'בחרו ילד/ה': 'Pick a kid', 'הוסיפו ילד/ה': 'Add a kid',
     'הקוד לא תקין – בדקו שהועתק במלואו': "The code isn't valid – check it was copied in full", 'הלינק לתרגול לא תקין': "The practice link isn't valid",
     'ההתקדמות נשמרה': 'progress kept', 'כיסוי': 'Coverage', 'מוכן ✨': 'Ready ✨',
@@ -193,7 +194,7 @@
     'להסיר?': 'Remove?', 'מבוגר/ת': 'Adult', 'ההזמנה כבר נוצלה או שפג תוקפה – בקשו הזמנה חדשה': 'This invitation was already used or has expired – ask for a new one', 'הלינק הזה לא פעיל. בקשו מההורה לשלוח שוב את הלינק מהכרטיס שלכם.': 'This link is not active. Ask your parent to send the link from your card again.',
     'לא הצלחנו להתחבר בדפדפן הזה': "We couldn't connect in this browser", 'ילד/ה? פתחו את הלינק שההורה שלח לכם': 'Kid? Open the link your parent sent you', 'הורה? נסו דפדפן אחר או מחשב': 'Parent? Try another browser or a computer', 'אין חיבור לתרגולים שלך': "Can't reach your practice sets",
     'באייפון מופעל "מצב נעילה" (Lockdown). ב-Safari: aA ← הגדרות אתר ← לכבות מצב נעילה לאתר הזה.': 'Lockdown Mode is on on this iPhone. In Safari: aA → Website Settings → turn off Lockdown Mode for this site.',
-    'בדקו שיש אינטרנט ונסו שוב.': 'Check the internet connection and try again.', 'למפה': 'To the map', 'עוד אין משחקים בטווח הזה': 'No games in this period yet', 'כשהילד/ה ישחקו – יופיעו כאן מה הם יודעים ומה כדאי לתרגל שוב.': 'Once your kid plays, you will see here what they know and what to practise again.', 'תרגולים מוכנים': 'Ready practice sets', 'כל הכיתות': 'All grades', 'כיתות אחרות': 'Other grades', 'קטע קריאה': 'Reading passage',
+    'בדקו שיש אינטרנט ונסו שוב.': 'Check the internet connection and try again.', 'למפה': 'To the map', 'עצרת באמצע': 'You stopped in the middle', 'להמשיך מאיפה שעצרתי': 'Continue where I stopped', 'עוד אין משחקים בטווח הזה': 'No games in this period yet', 'כשהילד/ה ישחקו – יופיעו כאן מה הם יודעים ומה כדאי לתרגל שוב.': 'Once your kid plays, you will see here what they know and what to practise again.', 'תרגולים מוכנים': 'Ready practice sets', 'כל הכיתות': 'All grades', 'כיתות אחרות': 'Other grades', 'קטע קריאה': 'Reading passage',
     'בנייה מהחומר שלכם': 'Build from your own material', 'חסר תרגול': 'Missing a practice set', 'בנייה עם AI מהחומר שלכם – בקרוב': 'Building with AI from your material – coming soon',
     'תאריך המבחן': 'Test date', '(לא חובה)': '(optional)', 'מה אני יודע': 'What I know', 'עברתי': 'Passed', 'לנסות שוב': 'Try again', 'פרקים לנסות שוב': 'Chapters to try again', 'לתרגל שוב': 'Practise again',
     'לתרגל אותן עכשיו': 'Practise them now', 'אני יודע': 'I know', 'אין מה לתרגל שוב – כל הכבוד': 'Nothing to practise again – well done', 'עוד לא שיחקת – מתחילים': "You haven't played yet – let's start",
@@ -441,6 +442,9 @@
     // the set's history sheet (level 3 of the tracking screen)
     [/^(\d+) משחקים ב-14 ימים · (\d+) ימים עם תרגול · (\d+)% הצלחה$/, (m, g, d, p) => `${g} games in 14 days · ${d} days of practice · ${p}% success`],
     [/^(\d+) ימים עם תרגול$/, (m, d) => `${d} days of practice`],
+    // a game left in the middle (✕): its end screen and its row in the set's history
+    [/^ענית על (\d+) מתוך (\d+)$/, (m, a, b) => `You answered ${a} of ${b}`], [/^(\d+) נכונות$/, (m, n) => `${n} right`],
+    [/^יצא\/ה באמצע · (\d+)\/(\d+)$/, (m, a, b) => `Left in the middle · ${a}/${b}`],
     [/^עוד (\d+) משחקים$/, (m, n) => `${n} more games`],
     [/^(היום|אתמול), (\d+:\d+)$/, (m, w, t) => `${w === 'היום' ? 'Today' : 'Yesterday'}, ${t}`],
     // the readiness meter (map header + the parent's row)

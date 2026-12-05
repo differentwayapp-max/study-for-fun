@@ -1,0 +1,9 @@
+{
+  "appId": "app.dway.studyforfun.dev",
+  "appName": "SFF בדיקות",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#FFFFFF",
+    "allowMixedContent": false
+  }
+}

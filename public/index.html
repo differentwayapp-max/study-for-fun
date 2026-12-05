@@ -330,6 +330,7 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 .mBcard{background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 6px 20px rgba(27,42,74,.08);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .mBcard.slidein{animation:mslide .25s ease-out}@keyframes mslide{from{opacity:0;transform:translateX(-24px)}}html[dir=ltr] .mBcard.slidein{animation-name:mslideR}@keyframes mslideR{from{opacity:0;transform:translateX(24px)}}
 .mBpic{font-size:44px;line-height:1}
+.mBcard .scene.mBscene,body.ingame .mBcard .scene.mBscene{width:100%;max-width:440px;max-height:none;min-height:150px;margin:0 auto;flex:none}
 .mBtx{font-size:21px;font-weight:700;line-height:1.45;overflow-wrap:break-word;unicode-bidi:plaintext}
 .mgapB{display:inline-block;min-width:1.6em;border-bottom:3px solid #2F6BFF;color:#2F6BFF;margin:0 4px}
 .mBslot{width:170px;height:48px;box-sizing:border-box;border-radius:14px;background:#EAF0FF;border:2.5px dashed #2F6BFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#0E2E22;flex:none}
@@ -4720,6 +4721,11 @@ function matchPic(q){ const items=Array.isArray(q.scene)&&q.scene.length?sceneIt
 // a text card of the picture that says what the question does not (its data: "5 + 3" for "כמה שווה?") – a small tag above the
 // question; one the question already says (the exercise again) goes
 const mToks=t=>(String(t).match(/[\p{L}\d]+/gu)||[]).map(x=>x.toLowerCase());
+/* a picture that IS the data (a graph, a table, an axis, a drawn shape with its measures: 3+ text items, or 2+ in different places)
+   is never cut into tags – mixed up, it cannot be read and its answer may stand among them (4.12: math7 "גרף: ק״מ לפי שעות").
+   The match game shows the real picture (layout B, at least 150px high), never tags, never its emoji row. */
+function dataPic(q0){ const q=qv(q0); if(!Array.isArray(q.scene)) return false; const tx=q.scene.filter(it=>!PIC_CH.test(String(it.e))&&String(it.e).trim());
+  return tx.length>=3||(tx.length>=2&&new Set(tx.map(it=>Math.round(it.x/8)+':'+Math.round(it.y/8))).size>=2); }
 function matchCards(q){ const T=new Set(mToks(q.question)), t=mNorm(q.question);
   return (Array.isArray(q.scene)?q.scene:[]).map(it=>String(it.e)).filter(e=>{ if(PIC_CH.test(e)||!e.trim()||t.includes(mNorm(e))) return false;
     const k=mToks(e); return !(k.length&&k.every(x=>T.has(x))); }); }
@@ -4785,8 +4791,9 @@ function matchPlan(qs, isShort){
 const mBlank=i=>`<span class="mblank" id="ms${i}" aria-hidden="true"></span>`;
 function matchSentence(q,i){ const P=matchParts(q.question);
   return `${P.lead?`<span class="mlead" dir="auto">${esc(P.lead)}</span> `:''}<span dir="${P.math?'ltr':'auto'}" class="${P.math?'mmath':''}">${esc(P.before)}${P.kind==='end'?' ':''}${mBlank(i)}${esc(P.after)}</span>`; }
-const mTags=q=>{ const c=matchCards(q); return c.length?`<span class="mtags">${c.map(t=>`<span class="mtag" dir="auto" translate="no">${esc(t)}</span>`).join('')}</span>`:''; };
-function matchCardA(q0,i){ const q=qv(q0), L=isListen(G.set), pic=matchPic(q);
+const mTags=q=>{ if(dataPic(q)) return ''; const A=((G&&G.m&&G.m.slice)||[]).map(x=>String(qv(x).options[x.answer])), K=new Set(A.map(strKey)), V=new Set(A.map(strVal).filter(Boolean));
+  const c=matchCards(q).filter(t=>!K.has(strKey(t))&&!(strVal(t)&&V.has(strVal(t)))); return c.length?`<span class="mtags">${c.map(t=>`<span class="mtag" dir="auto" translate="no">${esc(t)}</span>`).join('')}</span>`:''; };
+function matchCardA(q0,i){ const q=qv(q0), L=isListen(G.set), pic=dataPic(q)?[]:matchPic(q);
   if(L) return `<button class="mqa lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="mqt"><span class="em">🔊</span> ${mBlank(i)}</span></button>`;
   return `<button class="mqa" id="mq${i}" onclick="matchSel(${i})" aria-label="${esc(q.question)}">${mTags(q)}<span class="mqrow"><span class="mqt">${matchSentence(q,i)}</span>${pic.length?`<span class="mpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</span>`:''}</span></button>`; }
 function matchTrayHtml(){ const M=G.m, L=isListen(G.set);
@@ -4815,7 +4822,7 @@ function matchStart(){
   // measure which questions fit in 2 lines in layout A's card (the real width) – short ones are played together
   matchFit(); G.round=0; G.m=null;
   $('gTop').innerHTML=''; $('gPlay').innerHTML=`<div class="mrows mA" id="mrows" style="visibility:hidden">${G.qs.map((q,i)=>matchCardA(q,i)).join('')}</div>`; hasmSync();
-  const short=new Set(); [...$('mrows').children].forEach((c,i)=>{ const t=c.querySelector('.mqt'), lh=parseFloat(getComputedStyle(t).lineHeight)||30; if(L||t.getBoundingClientRect().height<=lh*2+2) short.add(G.qs[i]); });
+  const short=new Set(); [...$('mrows').children].forEach((c,i)=>{ const t=c.querySelector('.mqt'), lh=parseFloat(getComputedStyle(t).lineHeight)||30; if(L||(!dataPic(G.qs[i])&&t.getBoundingClientRect().height<=lh*2+2)) short.add(G.qs[i]); });
   G.mplan=matchPlan(G.qs, q=>short.has(q)); G.mtparts=G.mplan;   // (a round is a list of questions now)
   matchRound(); }
 function matchRound(){
@@ -4835,16 +4842,18 @@ function matchRound(){
 }
 // layout B: one question in the middle, pills above for the round's questions, "שאלה N מתוך M" under it; never scrolls –
 // a question that does not fit at 21px goes down to 17px
-function matchRenderB(){ const M=G.m, n=M.slice.length, i=M.cur, q=qv(M.slice[i]), pic=matchPic(q), P=matchParts(q.question);
+function matchRenderB(){ const M=G.m, n=M.slice.length, i=M.cur, q=qv(M.slice[i]), dp=dataPic(q), pic=dp?[]:matchPic(q), P=matchParts(q.question);
   const pills=M.slice.map((q0,k)=>M.done[k]?`<span class="mpill ok"><bdi>${esc(String(qv(q0).options[q0.answer]))}</bdi> ✓</span>`:`<span class="mpill${k===i?' now':''}"></span>`).join('');
   const txt=P.kind==='in'&&(P.before+P.after).trim()?`${P.lead?`<span class="mlead" dir="auto">${esc(P.lead)}</span> `:''}<span dir="${P.math?'ltr':'auto'}">${esc(P.before)}<span class="mgapB">?</span>${esc(P.after)}</span>`:`<span dir="auto">${esc(q.question)}</span>`;
   const body=isListen(G.set)?`<button class="mBspeak" onclick="listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}">🔊</button>`
-    :`${pic.length?`<div class="mBpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</div>`:''}${mTags(q)}<div class="mBtx" id="mBtx">${txt}</div>`;
+    :`${dp?sceneHtml(q.scene,'mBscene'):pic.length?`<div class="mBpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</div>`:''}${mTags(q)}<div class="mBtx" id="mBtx">${txt}</div>`;
   const prev=$('mrows'); if(prev) prev.outerHTML=`<div class="mrows mB" id="mrows"><div class="mpills">${pills}</div>
     <div class="mBwrap"><div class="mBcard${G.m.slideIn?' slidein':''}" role="group" aria-label="${esc(q.question)}">${body}<span class="mBslot" id="ms${i}" aria-hidden="true"></span></div>
     <div class="mBof">${esc(sffTx(`שאלה ${i+1} מתוך ${n}`))}</div></div></div>`;
   G.m.slideIn=false;
   const R=$('mrows'), t=$('mBtx'); if(t){ let f=21; t.style.fontSize=f+'px'; while(f>17&&R.scrollHeight>R.clientHeight+2){ f-=1; t.style.fontSize=f+'px'; } }
+  const sc=R.querySelector('.scene.mBscene'); if(sc){ let w=sc.clientWidth;   // the picture: as big as the card allows, never under 150px high
+    while(R.scrollHeight>R.clientHeight+2&&w*.625>150){ w-=10; sc.style.width=w+'px'; } }
   if(R.scrollHeight>R.clientHeight+2) R.classList.add('tight'); }   // still over at 17px (a tiny screen): less space around it – never a scroll
 window.addEventListener('resize',()=>{ if(G&&G.mode==='match'&&$('mrows')){ matchFit(); matchTrayFit(); } });
 function matchSel(i){ const M=G.m; if(!M||M.done[i]) return; if(M.lay==='B'){ if(M.cur!==i){ M.cur=i; matchRenderB(); } return; }   /* B: the question in the middle (the screen never asks – the code may) */

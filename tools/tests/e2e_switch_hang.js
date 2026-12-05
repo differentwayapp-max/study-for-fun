@@ -29,6 +29,13 @@ const { chromium } = require('playwright');
   const O = await open('owner', 'טליה'); await ready(O); await O.waitForTimeout(1500);
   await O.evaluate(() => { kids.push({ id: 'k1', name: 'בן', grade: 6, color: '#2F6BFF' }); saveKids(); }); await O.waitForTimeout(1500);
   const inv = await O.evaluate(() => window.__sffFamily.invite('admin', 'רן', []));
+  // wait until the kids list is in the cloud (the emulator's admin view) – a family with a kid is a real one, never hidden
+  const kidsInCloud = async (p, n) => { const fid = await p.evaluate(() => window.__sffFamily.famId);
+    for (let i = 0; i < 60; i++) { const r = await fetch(`http://127.0.0.1:8080/v1/projects/study-for-fun-7b03c/databases/(default)/documents/families/${fid}/fam/kids`, { headers: { Authorization: 'Bearer owner' } });
+      if (r.ok && (((await r.json()).fields || {}).list?.arrayValue?.values || []).length >= n) return; await p.waitForTimeout(250); } };
+  // the dad has a real family of his own (with a kid) before he joins hers – an invited adult gets no empty family of their own (4.12)
+  const D = await open('dad', 'רן'); await ready(D); await D.waitForTimeout(1000);
+  await D.evaluate(() => { kids.push({ id: 'd1', name: 'יואב', grade: 2, color: '#24C78E' }); saveKids(); }); await kidsInCloud(D, 1); await D.close();
   const P = await open('dad', 'רן', inv); await ready(P); await P.waitForTimeout(1500);
   const fams = await P.evaluate(() => window.SFF_FAMS.map(f => f.id)); const own = await P.evaluate(() => window.__sffFamily.famId);
   ok(fams.length === 2, 'the adult has two families (' + fams.length + ')');

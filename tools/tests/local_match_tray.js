@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
         return a.replace(/\d+(?:[.,]\d+)*/g, '#').toLowerCase().split(' ').map(w => /^[\u05D0-\u05EA"״׳']{3,}$/.test(w) ? w.replace(/(ים|ות|ה)$/, '') : /^[a-z]{4,}$/.test(w) ? w.replace(/s$/, '') : w).join(' '); };
       const SH = typeof ansShape === 'function' ? ansShape : SH0;
       const isL = a => typeof ansShape === 'function' ? ansShape(a) === 'L' : /^\p{L}$/u.test(String(a).replace(/[\u0591-\u05C7\u2066-\u2069]/g, '').trim());   // a single letter (with niqqud / capital) – the app's own shape
-      const out = { lone: [], shapeOk: 0, shapeBad: {}, A: 0, B: 0, rounds: 0, chapters: 0, two: {}, short: [], wrong: [], dup: [], shared: 0 };
+      const out = { data: 0, dataTag: [], ansTag: [], lone: [], shapeOk: 0, shapeBad: {}, A: 0, B: 0, rounds: 0, chapters: 0, two: {}, short: [], wrong: [], dup: [], shared: 0 };
       for (const e of cat) { let s; try { s = applyImport(await loadShare(e.id), kidById('k1')).set; } catch (x) { continue; }
         const C = getChapters(s);
         for (let ch = 0; ch < C.length; ch++) {
@@ -39,6 +39,11 @@ const { chromium } = require('playwright');
                 .filter(d => !keys.has(strKey(d)) && !inTray.has(strKey(d)));
               for (const d of M.d) { const dl = isL(d); if (qL.every(x => x !== dl) && src.some(x => isL(x) === !dl)) out.lone.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')} («${d}» stands out)`); } }
             const txt = M.tray.filter(t => !t.empty).map(t => strKey(t.a)); if (new Set(txt).size < txt.length) out.dup.push(`${e.id} ch${ch + 1} r${r + 1}: ${M.tray.map(t => t.a || '–').join(' | ')}`);
+            { // a picture that is the data (a graph / table / axis) is never cut into tags; a tag is never an answer of the round (4.12)
+              const tagsOf = q => { const d = document.createElement('div'); d.innerHTML = mTags(q); return [...d.querySelectorAll('.mtag')].map(t => t.textContent.trim()); };
+              M.slice.forEach(q => { const t = tagsOf(q);
+                if (typeof dataPic === 'function' && dataPic(q)) { out.data++; if (t.length) out.dataTag.push(`${e.id} ch${ch + 1}: «${qv(q).question.slice(0, 40)}» → tags ${t.join(' ')}`); }
+                t.forEach(x => { if (M.slice.some(o => strKey(x) === ansKey(o) || (strVal(x) && strVal(x) === ansVal(o)))) out.ansTag.push(`${e.id} ch${ch + 1}: «${qv(q).question.slice(0, 40)}» → the tag "${x}" is an answer`); }); }); }
             if (M.ans.length < n) out.shared++;   // a small chapter: two questions of the round share one pill
             M.d.forEach(d => M.slice.forEach(q => { if (strKey(d) === ansKey(q) || (strVal(d) && strVal(d) === ansVal(q))) out.wrong.push(`${e.id} ch${ch + 1}: "${d}" is right for «${qv(q).question.slice(0, 40)}»`); }));
           } } }
@@ -53,6 +58,8 @@ const { chromium } = require('playwright');
     console.log(`  rounds where two questions share one pill (a small chapter – no swap possible): ${r.shared}`);
     console.log(`  a letter beside a word (or a word among letters) while the chapter had one in the right form: ${r.lone.length}` + (r.lone.length ? '\n    ' + r.lone.slice(0, 10).join('\n    ') : ''));
     r.lone.forEach(w => fails.push(`${lang}: a distractor that stands out – ${w}`));
+    console.log(`  data pictures (graph / table / axis – shown as the picture, no tags): ${r.data}; with tags: ${r.dataTag.length}; a tag that is an answer: ${r.ansTag.length}`);
+    r.dataTag.forEach(w => fails.push(`${lang}: a data picture cut into tags – ${w}`)); r.ansTag.forEach(w => fails.push(`${lang}: ${w}`));
     r.wrong.forEach(w => fails.push(`${lang}: ${w}`)); r.dup.forEach(w => fails.push(`${lang}: the same answer twice in the tray – ${w}`));
     await p.close();
   }

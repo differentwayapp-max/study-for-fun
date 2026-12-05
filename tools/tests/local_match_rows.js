@@ -23,7 +23,7 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
       // the chapter: the most "?" / "_" exercises (gap), the most word ↔ translation pairs (words), the longest question (long)
       const pick = await p.evaluate(async ([id, kind]) => { const s = applyImport(await loadShare(id), kidById('k1')).set, C = getChapters(s);
         const score = c => { const pool = noClash(modePool({ ...s, questions: c.qs }, 'match'), 'match'); if (pool.length < 4) return -1; const V = pool.map(qv);
-          if (kind === 'data') return (/צירים/.test(c.title) ? 1000 : 0) + pool.filter(dataPic).length;
+          if (kind === 'data') return (/צירים|coordinate/i.test(c.title + ' ' + (c.title_en || '') + ' ' + lbl(c.title, s)) ? 1000 : 0) + pool.filter(dataPic).length;
           if (kind === 'gap') return V.filter(q => matchParts(q.question).kind === 'in').length;
           if (kind === 'words') return V.filter(q => { const a = String(q.options[q.answer]); return q.question.length <= 24 && ((/[A-Za-z]/.test(q.question) && !/[֐-׿]/.test(q.question) && /[֐-׿]/.test(a)) || (/[A-Za-z]/.test(a) && !/[֐-׿]/.test(a) && /[֐-׿]/.test(q.question) && !/[?_]/.test(q.question))); }).length / V.length;
           return Math.max(...V.map(q => q.question.length)); };

@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5G3S3TQXZH.app.dway.studyforfun"],
+        "components": [
+          { "/": "/__/*", "exclude": true, "comment": "Firebase sign-in pages stay in the browser" },
+          { "/": "/*.html", "exclude": true, "comment": "the guide, privacy, terms, consent letter" },
+          { "/": "/share/*", "exclude": true },
+          { "/": "/*", "comment": "everything else (a kid's link, invitations) opens in the app" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+/* Why the app asks for the camera / the photo library (shown by iOS). Keep in step with Info.plist. */
+"NSCameraUsageDescription" = "כדי לצלם דפי לימוד ולבנות מהם תרגול, או לסרוק את הקוד בטלפון של הילד כדי לחבר אותו.";
+"NSPhotoLibraryUsageDescription" = "כדי לבחור תמונות של דפי לימוד ולבנות מהן תרגול.";

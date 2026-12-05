@@ -1,3 +1,44 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study for fun</title><style>body{font-family:-apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;color:#1B2A4A;background:#fff}button{font:inherit;padding:12px 22px;border-radius:12px;border:0;background:#1B2A4A;color:#fff}</style></head>
-<body><div><h2>אין חיבור לאינטרנט</h2><p>Study for fun צריכה אינטרנט כדי להתחיל.<br>No internet connection.</p><button onclick="location.href='https://study-for-fun-7b03c.web.app/'">לנסות שוב · Try again</button></div></body></html>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Study for fun</title>
+<!-- The iPhone app's own page (capacitor.config.json server.errorPath): shown when the site cannot be loaded – no network.
+     Nothing from the network here. SERVER must stay = capacitor.config.json server.url (local_ios_offline.js checks). -->
+<style>
+:root{--ink:#1B2A4A;--sun:#F2A63B;--sky:#E4F1FF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{font-family:-apple-system,system-ui,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);text-align:center}
+.box{max-width:340px;width:100%}
+.logo{width:64px;height:70px;margin:0 auto 18px;display:block}
+.ic{font-size:40px;line-height:1;margin-bottom:6px}
+h1{font-size:22px;font-weight:700;margin:0 0 8px}
+p{font-size:16px;line-height:1.5;margin:0 0 22px;color:#4A4870}
+button{font:inherit;font-size:17px;font-weight:600;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--ink);color:#fff}
+button:active{opacity:.85}
+.wait{font-size:14px;color:#4A4870;margin-top:14px;min-height:20px}
+</style></head>
+<body><div class="box">
+<svg class="logo" viewBox="0 0 240 260" aria-hidden="true"><g fill="none" stroke="#1B2A4A" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M42 30 V230"/><path d="M42 30 H112 A100 100 0 0 1 112 230 H98"/></g><circle cx="122" cy="116" r="37" fill="#F2A63B"/><path d="M102 138 Q107 158 109 172 Q110 180 117 180 H127 Q134 180 135 172 Q137 158 142 138 Z" fill="#F2A63B"/><path d="M106 116 L118 128 L139 105" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="ic">📴</div>
+<h1 id="t"></h1><p id="m"></p>
+<button id="go" type="button"></button>
+<div class="wait" id="w" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var SERVER = 'https://study-for-fun-7b03c.web.app';
+  var en = !/^he|^iw/i.test(navigator.language || '');
+  var T = en ? { t: 'No internet connection', m: 'Study for fun needs the internet to start. Check Wi-Fi or mobile data – we will open by ourselves when it is back.', go: 'Try again', w: 'Trying…' }
+             : { t: 'אין חיבור לאינטרנט', m: 'Study for fun צריכה אינטרנט כדי להתחיל. בדקו את ה-Wi-Fi או הגלישה – נפתח לבד כשהחיבור יחזור.', go: 'לנסות שוב', w: 'מנסים…' };
+  if (en) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+  document.getElementById('t').textContent = T.t; document.getElementById('m').textContent = T.m;
+  var b = document.getElementById('go'); b.textContent = T.go;
+  var busy = false;
+  function retry(){ if (busy) return; busy = true; document.getElementById('w').textContent = T.w; location.href = SERVER + '/'; setTimeout(function(){ busy = false; document.getElementById('w').textContent = ''; }, 4000); }
+  b.addEventListener('click', retry);
+  window.addEventListener('online', retry);
+  window.SFF_OFFLINE_SERVER = SERVER;
+})();
+</script>
+</body></html>

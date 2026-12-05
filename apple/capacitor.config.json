@@ -4,6 +4,7 @@
   "webDir": "www",
   "server": {
     "url": "https://study-for-fun-7b03c.web.app",
+    "errorPath": "index.html",
     "allowNavigation": [
       "study-for-fun-7b03c.web.app",
       "study-for-fun-7b03c.firebaseapp.com",

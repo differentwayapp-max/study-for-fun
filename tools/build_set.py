@@ -48,9 +48,10 @@ def SHAPE(kind, **labels):
     as the backup an older app shows):  TXT("בסיס 7 ס״מ", "גובה 4 ס״מ") + SHAPE("para", b="7 ס״מ", h="4 ס״מ")
     The asked measure is "?"; a label is never the answer. Roles (pic_rules.SHAPE_KEYS):
       tri b h s1 s2 · rtri a b c (legs, hypotenuse) · iso b s h · para b h s · trap a b h s (a = the top base) · rect a b d ·
-      sq a d · sqc a r (a square with a circle inside, r = its radius) · rhomb a d1 d2 (d1 = the long diagonal)   + area= / per= (a caption under the shape, e.g. "שטח 45 סמ״ר").
+      sq a d · sqc a r (a square with a circle inside, r = its radius) · rhomb a a2 d1 d2 (d1 = the long diagonal, a2 = the side beside a – two expressions)   + area= / per= (a caption under the shape, e.g. "שטח 45 סמ״ר").
     Not to scale, but never misleading: the longer of two known measures is drawn longer (legs, a rectangle's sides,
-    a trapezoid's bases, a rhombus's diagonals; an isosceles triangle whose base is not longer than its leg is drawn tall)."""
+    a trapezoid's bases, a rhombus's diagonals; an isosceles triangle whose base is not longer than its leg is drawn tall,
+    and so is a parallelogram / trapezoid whose height is longer than its base)."""
     l = {k: str(v) for k, v in labels.items() if v is not None and str(v) != ""}
     sh = {"k": kind, "l": l}
     pair = {"rtri": ("a", "b"), "rect": ("b", "a"), "trap": ("a", "b"), "rhomb": ("d2", "d1")}.get(kind)   # (the shorter, the longer) as drawn
@@ -60,6 +61,9 @@ def SHAPE(kind, **labels):
             if x > y: l[pair[0]], l[pair[1]] = l[pair[1]], l[pair[0]]; x, y = y, x
             if kind in ("rtri", "rect") and y: sh["r"] = round(max(.35, min(1, x / y)), 2)
     if kind == "iso" and _num(l.get("b")) is not None and _num(l.get("s")) is not None and _num(l["b"]) <= _num(l["s"]): sh["r"] = round(max(.35, _num(l["b"]) / _num(l["s"])), 2)   # drawn tall
+    if kind in ("para", "trap"):                       # the height is longer than the (long) base: drawn tall
+        bb, hh = _num(l.get("b")), _num(l.get("h"))
+        if bb and hh and hh > bb: sh["r"] = round(max(.35, bb / hh), 2)
     it = ShapeItem(("\uFE0F", 50, 50, 10)); it.shape = sh
     return [it]
 

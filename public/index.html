@@ -4679,6 +4679,9 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
   else if(sh.k==='iso'&&+sh.r){ P(68,B,132,B,100,12); TK(68,B,100,12); TK(132,B,100,12);   /* the base is not longer than a leg: a tall one */
     if(has('h')){ LN('da',100,12,100,B); RA(100,B,1,-1); T('h',96,58,'end'); } T('b',100,81); T('s',121,38,'start'); }
   else if(sh.k==='iso'){ P(36,B,164,B,100,15); TK(36,B,100,15); TK(164,B,100,15); if(has('h')){ LN('da',100,15,100,B); RA(100,B,1,-1); T('h',96,60,'end'); } T('b',100,81); T('s',134,38,'start'); }
+  else if((sh.k==='para'||sh.k==='trap')&&+sh.r){ const tp=sh.k==='trap';   /* the height is longer than the base: a tall one, the height measured beside it */
+    if(tp) P(86,B,132,B,122,15,96,15); else P(82,B,126,B,140,15,96,15); const hx=96;
+    if(has('h')){ LN('da',hx,15,hx,B); RA(hx,B,1,-1); DIM(74,15,74,B); T('h',70,42,'end'); } if(tp) T('a',109,7); T('b',tp?109:104,81); T('s',tp?132:138,42,'start'); }
   else if(sh.k==='para'){ P(50,B,130,B,152,15,72,15); if(has('h')){ LN('da',72,15,72,B); RA(72,B,1,-1); T('h',77,44,'start'); } T('b',90,81); T('s',146,44,'start'); }
   else if(sh.k==='trap'){ P(40,B,150,B,126,15,70,15); if(has('h')){ LN('da',70,15,70,B); RA(70,B,1,-1); T('h',75,44,'start'); } T('a',98,7); T('b',95,81); T('s',144,44,'start'); }
   else if(sh.k==='rect'||sh.k==='sq'){ const sq=sh.k==='sq', q=sq?1:(+sh.r?r:.58), H=sq?62:(q>=.54?52:Math.max(34,96*q)), W=sq?62:(q>=.54?Math.min(96,52/q):96), x0=110-W/2, y0=B-H;
@@ -4689,7 +4692,7 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
   else if(sh.k==='rhomb'){ const cx=110, cy=40, w=52, h=28; P(cx-w,cy,cx,cy-h,cx+w,cy,cx,cy+h); TK(cx-w,cy,cx,cy-h); TK(cx,cy-h,cx+w,cy); TK(cx+w,cy,cx,cy+h); TK(cx,cy+h,cx-w,cy);
     if(has('d1')||has('d2')){ LN('da',cx-w,cy,cx+w,cy); LN('da',cx,cy-h,cx,cy+h); RA(cx,cy,-1,1); }
     if(has('d1')){ DIM(cx-w,cy+h+5,cx+w,cy+h+5); T('d1',cx,81); } if(has('d2')){ DIM(cx-w-6,cy-h,cx-w-6,cy+h); T('d2',cx-w-10,cy,'end'); }
-    T('a',cx+w/2+7,cy-h/2-5,'start'); }
+    T('a',cx+w/2+7,cy-h/2-5,'start'); T('a2',cx+w/2+7,cy+h/2+5,'start'); }
   if(has('area')&&has('per')){ T('area',52,93); T('per',148,93); } else { T('area',100,93); T('per',100,93); }
   return `<svg class="shape" data-k="${esc(sh.k)}" direction="ltr" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" focusable="false">${o.join('')}${t.join('')}</svg>`; }
 function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;

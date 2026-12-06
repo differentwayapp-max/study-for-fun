@@ -807,7 +807,7 @@
   {
    "he": "מלבן: אורך ⁦2x⁩, רוחב x. מה ההיקף?",
    "a": "⁦6x⁩",
-   "h": "05666f99",
+   "h": "d743b5a5",
    "q": "Rectangle: length 2x, width x. What is the perimeter?",
    "o": [
     "6x",
@@ -824,7 +824,7 @@
   {
    "he": "משולש שצלעותיו ⁦x⁩, ⁦x+2⁩, ⁦2x⁩. מה ההיקף?",
    "a": "⁦4x+2⁩",
-   "h": "d6743a7d",
+   "h": "18321466",
    "q": "A triangle has sides x, x+2 and 2x. What is the perimeter?",
    "o": [
     "4x+2",
@@ -1097,7 +1097,7 @@
   {
    "he": "מלבן: רוחב 3, אורך ⁦x+5⁩. מה השטח?",
    "a": "⁦3x+15⁩",
-   "h": "cd75bb32",
+   "h": "e21cac9f",
    "q": "Rectangle: width 3, length x+5. What is the area?",
    "o": [
     "3x+15",
@@ -1957,7 +1957,7 @@
   {
    "he": "אורך מלבן גדול מהרוחב ב-3 ס״מ. ההיקף 26 ס״מ. מה הרוחב?",
    "a": "5 ס״מ",
-   "h": "97ae84f1",
+   "h": "d09bcd77",
    "q": "A rectangle's length is 3 cm more than its width. Perimeter: 26 cm. Width?",
    "o": [
     "5 cm",
@@ -1968,7 +1968,8 @@
    "x": "2(x+x+3)=26 → 4x+6=26",
    "sc": {
     "0": "Width x",
-    "1": "Length x + 3"
+    "1": "Length x + 3",
+    "2.per": "Perimeter 26 cm"
    }
   },
   {
@@ -3272,7 +3273,7 @@
   {
    "he": "משולש: בסיס ⁦2x⁩, גובה 6. מה השטח?",
    "a": "⁦6x⁩",
-   "h": "cf853931",
+   "h": "51eb1ec0",
    "q": "Triangle: base 2x, height 6. What is the area?",
    "o": [
     "6x",
@@ -3454,7 +3455,7 @@
   {
    "he": "טרפז: בסיסים x ו-⁦x+4⁩, גובה 4. מה השטח?",
    "a": "⁦4x+8⁩",
-   "h": "3f65923d",
+   "h": "6c674143",
    "q": "Trapezoid: bases x and x+4, height 4. What is the area?",
    "o": [
     "4x+8",

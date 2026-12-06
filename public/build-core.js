@@ -61,7 +61,7 @@ const tooNew=e=>TOO_NEW_SEQ.includes(e)||[...String(e)].some(c=>TOO_NEW.has(c));
 /* a drawn shape (geometry questions): one scene item {e:'\uFE0F', shape:{k, l:{role: label}, r?}} – drawn in the app as an SVG (shapeSvg
    in index.html). Its e is an invisible sign, so an app from before shapes shows nothing for it (and the text cards beside it,
    when a catalog set keeps them as a backup). The AI writes it as one item whose e is "SHAPE trap a=5 ס״מ | b=9 ס״מ | h=?". */
-const SHAPE_KEYS={tri:['b','h','s1','s2'], rtri:['a','b','c'], iso:['b','s','h'], para:['b','h','s'], trap:['a','b','h','s'], rect:['a','b','d'], sq:['a','d'], sqc:['a','r'], rhomb:['a','d1','d2']};
+const SHAPE_KEYS={tri:['b','h','s1','s2'], rtri:['a','b','c'], iso:['b','s','h'], para:['b','h','s'], trap:['a','b','h','s'], rect:['a','b','d'], sq:['a','d'], sqc:['a','r'], rhomb:['a','a2','d1','d2']};
 const SHAPE_E='\uFE0F';
 function cleanShape(sh){
   if(typeof sh==='string'){ const m=sh.trim().match(/^SHAPE\s+([a-z]+)\s*(.*)$/); if(!m) return null;

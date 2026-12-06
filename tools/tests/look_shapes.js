@@ -2,7 +2,7 @@
 // Hebrew and English, on a 360×740 phone. OUT=dir (default: the temp dir). Needs the app served on :8765.
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || require('os').tmpdir();
-const PICK = [['math7', 'בסיסים 5 ו-9'], ['math7', 'שטח 45'], ['math8', 'היתר 10'], ['math8', '6 ס״מ ו-8'], ['math5', 'שטח ריבוע']];
+const PICK = process.env.PICK ? JSON.parse(process.env.PICK) : [['math7', 'בסיסים 5 ו-9'], ['math7', 'שטח 45'], ['math8', 'היתר 10'], ['math8', '6 ס״מ ו-8'], ['math5', 'שטח ריבוע']];
 (async () => {
   const b = await chromium.launch();
   for (const lang of ['he', 'en']) {

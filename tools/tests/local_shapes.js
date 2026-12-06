@@ -11,6 +11,7 @@ const kinds = L => [
   { k: 'rtri', l: { a: L.len(12.5), b: L.len(16.5), c: '?' } }, { k: 'rtri', r: 1, l: { a: L.len(1), b: L.len(1), c: '?' } }, { k: 'rtri', r: .35, l: { a: '?', b: L.len(24), c: L.len(25) } },
   { k: 'iso', l: { b: L.len(12.5), s: L.len(13), h: L.len(10.5) } }, { k: 'iso', l: { b: L.len(12), s: '?', per: L.per } }, { k: 'iso', r: .77, l: { b: L.len(10), s: L.len(13), h: '?' } }, { k: 'iso', r: .57, l: { b: L.len(4), s: L.len(7.5), per: L.per } },
   { k: 'para', l: { b: L.len(12.5), h: L.len(4.5), s: L.len(10.5), area: L.area } },
+  { k: 'para', r: .6, l: { b: L.len(12.5), h: L.len(24.5), s: L.len(26.5), area: L.area } }, { k: 'trap', r: .6, l: { a: L.len(14.5), b: L.len(16.5), h: L.len(20.5), s: L.len(21.5) } }, { k: 'para', r: .6, l: { b: L.len(2.5), h: '?' } },
   { k: 'trap', l: { a: L.len(12.5), b: L.len(17.5), h: L.len(2.5), s: L.len(10.5) } }, { k: 'trap', l: { a: L.len(3), b: L.len(7), h: '?', area: L.area } },
   { k: 'rect', l: { a: L.len(12.5), b: L.len(35), d: L.len(37.5) } }, { k: 'rect', r: 1, l: { a: L.len(20), b: L.len(21), d: '?' } }, { k: 'rect', r: .35, l: { a: L.len(35), b: L.len(12), d: '?', per: L.per, area: L.area } },
   { k: 'sq', l: { a: L.len(12.5), d: L.len(17) } }, { k: 'sq', l: { a: '?', area: L.area } },

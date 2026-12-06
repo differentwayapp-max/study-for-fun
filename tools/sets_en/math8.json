@@ -1009,7 +1009,7 @@
   {
    "he": "מלבן: אורך ⁦x+4⁩, רוחב ⁦x+1⁩. מה השטח?",
    "a": "⁦x²+5x+4⁩",
-   "h": "e491e120",
+   "h": "b73d8502",
    "q": "A rectangle: length x+4, width x+1. What is its area?",
    "o": [
     "⁦x²+5x+4⁩",
@@ -4435,7 +4435,7 @@
   {
    "he": "במעוין ⁦AB=2x+1⁩ ו-⁦BC=x+6⁩. מה x?",
    "a": "⁦5⁩",
-   "h": "20072e05",
+   "h": "d62382d4",
    "q": "In a rhombus, AB=2x+1 and BC=x+6. What is x?",
    "o": [
     "⁦5⁩",
@@ -4850,7 +4850,7 @@
   {
    "he": "הניצבים 5 ס״מ ו-12 ס״מ. מה אורך היתר?",
    "a": "13 ס״מ",
-   "h": "9f5f0af5",
+   "h": "51f8c3eb",
    "q": "The legs are 5 cm and 12 cm. What is the length of the hypotenuse?",
    "o": [
     "13 cm",
@@ -4862,9 +4862,7 @@
    "sc": {
     "0": "Leg 5 cm",
     "1": "Leg 12 cm",
-    "2": "Hypotenuse = ?",
-    "3.a": "5 cm",
-    "3.b": "12 cm"
+    "2": "Hypotenuse = ?"
    }
   },
   {
@@ -4910,7 +4908,7 @@
   {
    "he": "היתר 25 ס״מ, וניצב אחד 7 ס״מ. מה הניצב השני?",
    "a": "24 ס״מ",
-   "h": "a8b3f367",
+   "h": "d9135c43",
    "q": "The hypotenuse is 25 cm, and one leg is 7 cm. What is the other leg?",
    "o": [
     "24 cm",
@@ -4922,9 +4920,7 @@
    "sc": {
     "0": "Hypotenuse 25 cm",
     "1": "Leg 7 cm",
-    "2": "Other leg = ?",
-    "3.a": "7 cm",
-    "3.c": "25 cm"
+    "2": "Other leg = ?"
    }
   },
   {
@@ -4956,7 +4952,7 @@
   {
    "he": "הניצבים 8 ס״מ ו-15 ס״מ. מה אורך היתר?",
    "a": "17 ס״מ",
-   "h": "96c10cb0",
+   "h": "baa03048",
    "q": "The legs are 8 cm and 15 cm. What is the length of the hypotenuse?",
    "o": [
     "17 cm",
@@ -4968,15 +4964,13 @@
    "sc": {
     "0": "Leg 8 cm",
     "1": "Leg 15 cm",
-    "2": "Hypotenuse = ?",
-    "3.a": "8 cm",
-    "3.b": "15 cm"
+    "2": "Hypotenuse = ?"
    }
   },
   {
    "he": "הניצבים 1 ס״מ ו-1 ס״מ. מה אורך היתר?",
    "a": "√2 ס״מ",
-   "h": "1a972c6b",
+   "h": "2a034cbe",
    "q": "The legs are 1 cm and 1 cm. What is the length of the hypotenuse?",
    "o": [
     "√2 cm",
@@ -4988,9 +4982,7 @@
    "sc": {
     "0": "Leg 1 cm",
     "1": "Leg 1 cm",
-    "2": "Hypotenuse = ?",
-    "3.a": "1 cm",
-    "3.b": "1 cm"
+    "2": "Hypotenuse = ?"
    }
   },
   {
@@ -5060,7 +5052,7 @@
   {
    "he": "מלבן 12 על 35 ס״מ. מה אורך האלכסון?",
    "a": "37 ס״מ",
-   "h": "0fad5e6d",
+   "h": "6d8108f8",
    "q": "A rectangle is 12 by 35 cm. What is the length of the diagonal?",
    "o": [
     "37 cm",
@@ -5070,15 +5062,13 @@
    ],
    "x": "144+1225 = 1369 → 37 cm",
    "sc": {
-    "1": "12 × 35 cm",
-    "2.a": "35 cm",
-    "2.b": "12 cm"
+    "1": "12 × 35 cm"
    }
   },
   {
    "he": "היתר 17 ס״מ, וניצב אחד 8 ס״מ. מה הניצב השני?",
    "a": "15 ס״מ",
-   "h": "4692a067",
+   "h": "6716919a",
    "q": "The hypotenuse is 17 cm, and one leg is 8 cm. What is the other leg?",
    "o": [
     "15 cm",
@@ -5090,9 +5080,7 @@
    "sc": {
     "0": "Hypotenuse 17 cm",
     "1": "Leg 8 cm",
-    "2": "Other leg = ?",
-    "3.a": "8 cm",
-    "3.c": "17 cm"
+    "2": "Other leg = ?"
    }
   },
   {
@@ -5117,7 +5105,7 @@
   {
    "he": "הניצבים 0.6 ס״מ ו-0.8 ס״מ. מה אורך היתר?",
    "a": "1 ס״מ",
-   "h": "5fc1ad60",
+   "h": "f3ce1b37",
    "q": "The legs are 0.6 cm and 0.8 cm. What is the length of the hypotenuse?",
    "o": [
     "1 cm",
@@ -5129,15 +5117,13 @@
    "sc": {
     "0": "Leg 0.6 cm",
     "1": "Leg 0.8 cm",
-    "2": "Hypotenuse = ?",
-    "3.a": "0.6 cm",
-    "3.b": "0.8 cm"
+    "2": "Hypotenuse = ?"
    }
   },
   {
    "he": "הניצבים 30 ס״מ ו-40 ס״מ. מה אורך היתר?",
    "a": "50 ס״מ",
-   "h": "bbd7b998",
+   "h": "852d8b65",
    "q": "The legs are 30 cm and 40 cm. What is the length of the hypotenuse?",
    "o": [
     "50 cm",
@@ -5149,9 +5135,7 @@
    "sc": {
     "0": "Leg 30 cm",
     "1": "Leg 40 cm",
-    "2": "Hypotenuse = ?",
-    "3.a": "30 cm",
-    "3.b": "40 cm"
+    "2": "Hypotenuse = ?"
    }
   },
   {
@@ -5189,7 +5173,7 @@
   {
    "he": "שווה שוקיים: שוק 10 ס״מ, גובה לבסיס 8 ס״מ. מה הבסיס?",
    "a": "12 ס״מ",
-   "h": "e50050f3",
+   "h": "24b9cff7",
    "q": "Isosceles triangle: leg 10 cm, height to the base 8 cm. What is the base?",
    "o": [
     "12 cm",
@@ -5200,9 +5184,7 @@
    "x": "Half the base: 100-64 = 36 → 6, times 2",
    "sc": {
     "0": "Leg 10 cm",
-    "1": "Height 8 cm",
-    "2.s": "10 cm",
-    "2.h": "8 cm"
+    "1": "Height 8 cm"
    }
   },
   {

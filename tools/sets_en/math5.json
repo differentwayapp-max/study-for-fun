@@ -4387,10 +4387,10 @@
    }
   },
   {
-   "he": "מקבילית: בסיס ⁦6⁩, צלע ⁦5⁩, גובה ⁦4⁩. מה השטח?",
+   "he": "מקבילית: בסיס ⁦6⁩ ס״מ, צלע ⁦5⁩ ס״מ, גובה ⁦4⁩ ס״מ. מה השטח?",
    "a": "24 סמ״ר",
-   "h": "bfab91dc",
-   "q": "Parallelogram: base 6, side 5, height 4. What is the area?",
+   "h": "9a3a2420",
+   "q": "Parallelogram: base 6 cm, side 5 cm, height 4 cm. What is the area?",
    "o": [
     "⁦24 cm²⁩",
     "⁦30 cm²⁩",
@@ -4401,7 +4401,10 @@
    "sc": {
     "0": "Base 6",
     "1": "Side 5",
-    "2": "Height 4"
+    "2": "Height 4",
+    "3.b": "6 cm",
+    "3.s": "5 cm",
+    "3.h": "4 cm"
    }
   },
   {
@@ -4632,10 +4635,10 @@
    "x": "Half the rectangle's area: 24 ÷ 2 = 12"
   },
   {
-   "he": "משולש: בסיס ⁦12⁩, גובה ⁦5⁩, צלע אחרת ⁦13⁩. מה שטחו?",
+   "he": "משולש: בסיס ⁦12⁩ ס״מ, גובה ⁦5⁩ ס״מ, צלע ⁦13⁩ ס״מ. מה שטחו?",
    "a": "30 סמ״ר",
-   "h": "cf0dbb80",
-   "q": "Triangle: base 12, height 5, another side 13. What is its area?",
+   "h": "1caa09a7",
+   "q": "Triangle: base 12 cm, height 5 cm, a side 13 cm. What is its area?",
    "o": [
     "⁦30 cm²⁩",
     "⁦60 cm²⁩",
@@ -4646,7 +4649,10 @@
    "sc": {
     "0": "Base 12",
     "1": "Height 5",
-    "2": "Side 13"
+    "2": "Side 13",
+    "3.b": "12 cm",
+    "3.h": "5 cm",
+    "3.s2": "13 cm"
    }
   },
   {
@@ -4795,10 +4801,10 @@
    }
   },
   {
-   "he": "טרפז: בסיסים ⁦6⁩ ו-⁦12⁩, שוקיים ⁦5⁩, גובה ⁦4⁩. מה השטח?",
+   "he": "טרפז: בסיסים ⁦6⁩ ו-⁦12⁩, שוקיים ⁦5⁩, גובה ⁦4⁩ ס״מ. מה השטח?",
    "a": "36 סמ״ר",
-   "h": "1eae9a3b",
-   "q": "Trapezoid: bases 6 and 12, legs 5, height 4. What is the area?",
+   "h": "48b72832",
+   "q": "Trapezoid: bases 6 and 12, legs 5, height 4 cm. What is the area?",
    "o": [
     "⁦36 cm²⁩",
     "⁦72 cm²⁩",
@@ -4809,7 +4815,11 @@
    "sc": {
     "0": "Bases 6, 12",
     "1": "Legs 5",
-    "2": "Height 4"
+    "2": "Height 4",
+    "3.a": "6 cm",
+    "3.b": "12 cm",
+    "3.s": "5 cm",
+    "3.h": "4 cm"
    }
   },
   {

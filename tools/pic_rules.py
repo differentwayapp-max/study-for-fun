@@ -59,7 +59,7 @@ def check(question, answer, scene):
 
 
 # ---------- drawn shapes (SHAPE in build_set.py; drawn by shapeSvg in public/index.html; the same keys in build-core.js) ----------
-SHAPE_KEYS = {"tri": "b h s1 s2", "rtri": "a b c", "iso": "b s h", "para": "b h s", "trap": "a b h s", "rect": "a b d", "sq": "a d", "sqc": "a r", "rhomb": "a d1 d2"}
+SHAPE_KEYS = {"tri": "b h s1 s2", "rtri": "a b c", "iso": "b s h", "para": "b h s", "trap": "a b h s", "rect": "a b d", "sq": "a d", "sqc": "a r", "rhomb": "a a2 d1 d2"}
 SHAPE_WORD = {"tri": r"משולש", "rtri": r"ישר[- ]זווית|ניצב|יתר", "iso": r"שווה[- ]שוקיים", "para": r"מקבילית", "trap": r"טרפז", "rect": r"מלבן", "sq": r"ריבוע", "sqc": r"ריבוע.*עיגול", "rhomb": r"מעוין"}
 SHAPE_NOT = {"tri": r"ישר[- ]זווית|שווה[- ]שוקיים|ניצב", "rect": r"ריבוע", "sq": r"עיגול"}       # a more exact shape is named
 UNITS = {"ס״מ": "cm", "סמ״ר": "cm²", "מ״מ": "mm", "ק״מ": "km", "מ״ר": "m²", "מ'": "m", "מ׳": "m", "מטר": "m"}
@@ -96,18 +96,22 @@ def shape_check(question, answer, sh):
         if len(v) > lim: out.append(f"label \"{v}\" is longer than {lim} characters")
         if _flat(v).lower() == _flat(answer).lower(): out.append(f"the label \"{v}\" is the answer – the asked measure is \"?\"")
         if "→" in v or "←" in v: out.append(f"label \"{v}\": no arrows")
+    expr = {r for r, v in l.items() if re.search(r"[a-z]", v)}          # a label with a letter: an expression ("2x", "x+4") – the unknown is its letter
     asks = sum(1 for v in l.values() if "?" in v)
     if asks > 1: out.append("more than one \"?\"")
     last = re.split(r"[.:,]", q.rstrip(" ?"))[-1]
-    if not asks and not re.search(r"שטח|היקף", last): out.append("the asked measure is not marked – label it \"?\" (only an asked area / perimeter may go unmarked)")
+    if not asks and not expr and not re.search(r"שטח|היקף", last): out.append("the asked measure is not marked – label it \"?\" (only an asked area / perimeter may go unmarked)")
     # every measure of the question is on the drawing with the same unit, and the drawing adds none
-    qm, lm = _measures(q), [x for v in l.values() for x in _measures(v)]
+    qm, lm = _measures(q), [x for r, v in l.items() if r not in expr for x in _measures(v)]
+    xn = [n for r in expr for n in re.findall(NUM, l[r])]             # an expression's numbers carry no unit ("x + 3")
+    for n in xn:
+        if n not in [a for a, _ in qm]: out.append(f"the drawing's {n} (in an expression) is not in the question")
     for n, u in qm:
-        if (n, u) not in lm: out.append(f"the question's {n}{' ' + u if u else ''} is not on the drawing" + (" with that unit" if any(n == a for a, _ in lm) else ""))
+        if (n, u) not in lm and n not in xn: out.append(f"the question's {n}{' ' + u if u else ''} is not on the drawing" + (" with that unit" if any(n == a for a, _ in lm) else ""))
     for n, u in lm:
         if (n, u) not in qm: out.append(f"the drawing's {n}{' ' + u if u else ''} is not in the question")
     # never misleading: a height is shorter than the slanted side beside it, a leg shorter than the hypotenuse
-    f = lambda r: float(re.search(NUM, l[r]).group(0).replace(",", ".")) if r in l and re.search(NUM, l[r]) else None
+    f = lambda r: float(re.search(NUM, l[r]).group(0).replace(",", ".")) if r in l and r not in expr and re.search(NUM, l[r]) else None
     for a, b in (("h", "s"), ("h", "s1"), ("h", "s2"), ("a", "c"), ("b", "c"), ("a", "d"), ("b", "d")):
         if (k, a) in (("trap", "a"), ("para", "a")): continue
         if f(a) is not None and f(b) is not None and f(a) >= f(b): out.append(f"{a} = {l[a]} is not shorter than {b} = {l[b]}")

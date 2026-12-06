@@ -1829,6 +1829,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       return { code: d.reason || (c.includes('unavailable') || c.includes('deadline') || /network|fetch|load failed|internet/i.test(e.message || '') ? 'network' : c.includes('permission-denied') ? 'not_granted' : 'error'), ...d, message: e.message }; };
     const callClass = httpsCallable(fns, 'createClass');
     const callDelClass = httpsCallable(fns, 'deleteClass');
+    const callNewFam = httpsCallable(fns, 'createFamily');
     // the teacher's group: the parents' link, requests, students and consents – all through the server
     const classCall = n => { const f = httpsCallable(fns, n); return async d => { try { return (await f({ classId: W.__sffFamily?.famId, ...d })).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error').replace(/^functions\//, ''), message: e.message }; } }; };
     W.__sffClass = { link: classCall('joinLink'), approve: classCall('approveJoin'), reject: classCall('rejectJoin'),  revoke: classCall('revokeConsent') };
@@ -1989,7 +1990,9 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           }
           const fsn = await F.getDoc(F.doc(fdb, `families/${fid}`)); if (!fsn.exists()) continue;
           const fd = fsn.data(); if (fd.kind === 'class') continue;
-          famInfo.push({ id: fid, name: fd.name || '', role: r, member: m, token: fd.inviteToken });
+          // a family this parent added (createFamily): theirs – its owner, like the first one (the rules: ownerUid)
+          const added = fid !== uid && fd.ownerUid === uid; if (added) r = 'owner';
+          famInfo.push({ id: fid, name: fd.name || '', role: r, member: m, token: fd.inviteToken, added, qf: typeof fd.ownerUid === 'string' ? fd.ownerUid : '' });
         } catch (e) {}
       }
       // the teachers' app: only groups and the families that invited this adult as a private tutor (the own family stays in the family app)
@@ -2050,11 +2053,19 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       // a teacher's AI quota – for all their groups together (teachers/{uid}/usage/{month}: the server writes, the teacher reads)
       W.__sffTeacherUsage = async () => { const m = W.monthKeyIL ? W.monthKeyIL() : new Date().toISOString().slice(0, 7);
         const u = await F.getDoc(F.doc(fdb, `teachers/${uid}/usage/${m}${(W.SFF_CLASS || {}).teach === 'private' ? '-private' : ''}`));   /* each world its own quota */ return { used: (u.exists() && u.data().builds) || 0, free: 5 }; };
+      /* an added family (createFamily) counts on its owner's quota – families/{ownerUid}/usage, like the server's scopeOf;
+         an adult who may not read it (invited to the added family only) sees the family's own counter – the server decides anyway */
+      W.__sffQuotaDocs = cur.qf && cur.qf !== famId ? async m => { const [u, b] = await Promise.all([F.getDoc(F.doc(fdb, `families/${cur.qf}/usage/${m}`)), F.getDoc(F.doc(fdb, `families/${cur.qf}/billing/main`))]);
+        return { used: (u.exists() && u.data().builds) || 0, credits: (b.exists() && b.data().credits) || 0 }; } : null;
       W.__sffStage = 'role'; W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
-      W.SFF_FAMS = famInfo.map(({ id, name, role, kind, cls, kidNames }) => ({ id, name, role, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
+      W.SFF_FAMS = famInfo.map(({ id, name, role, kind, cls, kidNames, added }) => ({ id, name, role, added: !!added, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
       /* the family app: an adult who works in someone else's family and has no family of their own here may open one, on purpose
          (☰ "＋ לפתוח משפחה נוספת" → __sffFamily.addOwnFamily); a parent alone in a new, empty family gets a hint to ask for an invitation instead (renderKids) */
-      W.SFF_OWN_CAN_OPEN = !TEACH && !famInfo.some(x => x.id === uid);
+      /* more families (the owner's decision, 6.12): up to 5 of a parent's own in all – the first (families/{uid}, also an empty
+         hidden one) and the ones they added (createFamily); the server counts again */
+      W.SFF_OWN_FIRST = !famInfo.some(x => x.id === uid);       // the next one opened is the first (families/{uid})
+      W.SFF_OWN_COUNT = famInfo.filter(x => x.added).length + (famInfo.some(x => x.id === uid) || ownHidden ? 1 : 0);
+      W.SFF_OWN_CAN_OPEN = !TEACH && W.SFF_OWN_COUNT < 5;
       W.SFF_OWN_HIDDEN = ownHidden;
       W.SFF_SOLO = !TEACH && famInfo.length === 1 && famInfo[0].id === uid && !ownHidden;
       W.__sffKidsCount = async fid => { const d = await F.getDoc(F.doc(fdb, `families/${fid}/fam/kids`)); return ((d.exists() && d.data().list) || []).length; };
@@ -2107,6 +2118,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           else if (!os.data().inviteToken) await F.setDoc(own, { inviteToken: rnd(18), name: os.data().name || myName }, { merge: true });
           await F.setDoc(F.doc(fdb, `users/${uid}`), { ownFamKeep: Date.now() }, { merge: true }).catch(() => {});
           W.__sffFamily.switchTo(uid); },
+        // another family of the parent's own (the second to the fifth): made by the server, then opened
+        newFamily: async name => { const r = await callNewFam({ name }); W.__sffFamily.switchTo(r.data.famId); },
         // the teacher deletes the open group (the server: everything in it, the students' phones' accounts); then another group
         deleteClass: async () => { await callDelClass({ classId: famId }); LS.removeItem(ACT); ['sff_kids', 'sff_sets', 'sff_history', 'sff_data_fam'].forEach(k => LS.removeItem(k)); },
         switchTo: fid => { LS.setItem(ACT, fid); ['sff_kids', 'sff_sets', 'sff_history'].forEach(k => LS.removeItem(k)); LS.setItem('sff_data_fam', fid); W.sffSoftReload('עוברים משפחה…'); }
@@ -2631,6 +2644,7 @@ function monthKeyIL(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'As
 function nextMonthTxt(){ const d=new Date(); return `1.${(d.getMonth()+1)%12+1}`; }
 async function getQuota(){
   if(isClassMode()){ try{ const u=await window.__sffTeacherUsage(); return {used:u.used, credits:0}; }catch(e){ return null; } }
+  if(window.__sffQuotaDocs){ try{ return await window.__sffQuotaDocs(monthKeyIL()); }catch(e){} }
   try{ const db=await window.claude.use('db'); const [u,b]=await Promise.all([db.doc('usage/'+monthKeyIL()).get(), db.doc('billing/main').get()]);
     const ud=u.exists?u.data():{}, bd=b.exists?b.data():{}; return {used:ud.builds||0, credits:bd.credits||0}; }catch(e){ return null; }
 }
@@ -6160,10 +6174,18 @@ const roleBadge=r=>{ const x=ROLES[r]||ROLES.helper; return `<span class="rbadge
 // the families and groups this adult belongs to (the switcher, in ☰ and on the family screen)
 // ☰ "＋ לפתוח משפחה נוספת": a separate family with its own kids – asked first, made only on "yes" (__sffFamily.addOwnFamily)
 async function openOwnFamily(){ closeMenu();
+  /* the first family of one's own is families/{uid} (made here, asked first); the second to the fifth – one dialog with the name, made by the server */
+  if(!window.SFF_OWN_FIRST) return newOwnFamily();
   const ok=await askSure({ico:'🏠',title:'לפתוח משפחה נוספת?',text:'זו משפחה נפרדת, עם ילדים, תרגולים והתקדמות משלה – הילדים של המשפחה שאתם מחוברים אליה לא יופיעו בה. בשביל הילדים שכבר כאן לא צריך משפחה נוספת. עוברים בין המשפחות מ-☰.',yes:'לפתוח משפחה נוספת',no:'ביטול'});
   if(!ok) return;
   try{ await window.__sffFamily.addOwnFamily(); }catch(e){ toast('⚠️ '+esc(e.code||e.message||e)); } }
-function famLabel(f){ return f.kind==='class'?`${'🏫'} ${esc(f.name||'')}`:f.role==='tutor'?'🧑‍🏫 התלמידים ממשפחת '+esc(f.name||''):f.role==='owner'?'🏠 המשפחה שלי':'👨‍👩‍👧 המשפחה של '+esc(f.name||''); }
+async function newOwnFamily(){
+  if(needNet()) return;
+  const name=await askSure({ico:'🏠',title:'איך לקרוא למשפחה החדשה?',text:'משפחה נפרדת, עם ילדים, תרגולים והתקדמות משלה. השם יופיע ב-☰, כדי לעבור בין המשפחות.',yes:'לפתוח',input:{ph:'למשפחה של סבתא'}});
+  if(name==null) return; const nm=String(name).trim().slice(0,40); if(!nm){ toast('צריך שם למשפחה'); return; }
+  try{ await window.__sffFamily.newFamily(nm); }
+  catch(e){ const r=e&&e.details&&e.details.reason; toast(r==='family_limit'?'⚠️ אפשר עד 5 משפחות':'⚠️ '+esc(e.code||e.message||e)); } }
+function famLabel(f){ return f.kind==='class'?`${'🏫'} ${esc(f.name||'')}`:f.role==='tutor'?'🧑‍🏫 התלמידים ממשפחת '+esc(f.name||''):f.role==='owner'?(f.added?'🏠 '+esc(f.name||''):'🏠 המשפחה שלי'):'👨‍👩‍👧 המשפחה של '+esc(f.name||''); }
 // a new group in a world (the school's classes / the private students) – the world is known, so no "which kind?";
 // a world the teacher has not worked in yet: its explanation screens first
 async function newClass(world){ closeMenu(); world=world==='private'||world==='school'?world:null;

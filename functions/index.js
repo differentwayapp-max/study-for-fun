@@ -150,12 +150,15 @@ async function scopeOf(famId) {
   if (!famOk(famId)) return null;
   let s = SCOPES.get(famId);
   if (!s) { const f = await db.doc(`families/${famId}`).get(), d = f.exists ? f.data() : {};
-    s = d.kind === 'class' && typeof d.ownerUid === 'string' ? { cls: true, owner: d.ownerUid, priv: d.teach === 'private' } : { cls: false };
+    s = d.kind === 'class' && typeof d.ownerUid === 'string' ? { cls: true, owner: d.ownerUid, priv: d.teach === 'private' }
+      /* a parent's added family (createFamily: families/{random} with ownerUid) counts on the parent's own quota – the same
+         usage as their first family (families/{uid}), so opening families never adds free builds */
+      : typeof d.ownerUid === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(d.ownerUid) ? { cls: false, quotaFam: d.ownerUid } : { cls: false };
     if (f.exists) SCOPES.set(famId, s); }
   return s.cls
     /* a teacher's two worlds keep apart: the school's classes (usage/{month}) and the private students (usage/{month}-private) */
     ? { ...s, usage: (m = monthKey()) => db.doc(`teachers/${s.owner}/usage/${m}${s.priv ? '-private' : ''}`), free: TEACHER_FREE_BUILDS, cap: TEACHER_CAP_USD, capReason: 'teacher_budget' }
-    : { ...s, usage: (m = monthKey()) => db.doc(`families/${famId}/usage/${m}`), free: FREE_BUILDS, cap: FAMILY_CAP_USD, capReason: 'family_budget' };
+    : { ...s, usage: (m = monthKey()) => db.doc(`families/${s.quotaFam || famId}/usage/${m}`), free: FREE_BUILDS, cap: FAMILY_CAP_USD, capReason: 'family_budget' };
 }
 // the price of one answer: every attempt (usage.iterations when the API fell back) at the dearer of the asked and the served model
 function usdOf(model, u) {
@@ -208,6 +211,28 @@ async function settle(famId, id, step, buildId, usd, ran = true) {   // ran = fa
 // A teacher's new group: families/{random 20-character id} with kind 'class' and ownerUid – made here only, so the id is never
 // someone's uid and a teacher has at most MAX_CLASSES groups (counted in teachers/{uid}, which no client can write).
 const MAX_CLASSES = 10;
+/* More than one family for a parent (the owner's decision, 6.12): up to MAX_FAMILIES in all – the first is families/{uid}
+   (made on the phone), every other one is made here: families/{random 20} with ownerUid (the rules then treat the parent as
+   its owner; the phone can never write ownerUid), the parent a member of it (role admin – the phone's family list reads
+   members/{uid}) and in users/{uid}.fams + ownFams. Its AI builds count on the parent's first family (scopeOf → quotaFam). */
+const MAX_FAMILIES = 5;
+exports.createFamily = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function createFamily(request) {
+  const auth = parentOnly(request), uid = auth.uid;
+  const d = request.data || {};
+  const name = typeof d.name === 'string' ? d.name.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  if (!name) throw new HttpsError('invalid-argument', 'bad_input');
+  const uref = db.doc(`users/${uid}`), own = db.doc(`families/${uid}`), fref = db.collection('families').doc();
+  const myName = String(auth.token.name || (auth.token.email || '').split('@')[0] || '').replace(/[<>]/g, '').slice(0, 60);
+  await db.runTransaction(async tx => {
+    const u = await tx.get(uref), o = await tx.get(own);
+    const have = ((u.exists && Array.isArray(u.data().ownFams)) ? u.data().ownFams : []).length + (o.exists ? 1 : 0);
+    if (have >= MAX_FAMILIES) throw new HttpsError('resource-exhausted', 'family_limit', { reason: 'family_limit', max: MAX_FAMILIES });
+    tx.set(fref, { ownerUid: uid, name, inviteToken: hex(18), kidTokens: {}, createdAt: Date.now() });
+    tx.set(db.doc(`families/${fref.id}/members/${uid}`), { role: 'admin', name: myName, kids: [], own: true, at: Date.now() });
+    tx.set(uref, { fams: FieldValue.arrayUnion(fref.id), ownFams: FieldValue.arrayUnion(fref.id) }, { merge: true });
+  });
+  return { famId: fref.id };
+});
 exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function createClass(request) {
   const auth = parentOnly(request);
   const d = request.data || {};
@@ -296,7 +321,8 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
   if (!(Date.now() / 1000 - (auth.token.auth_time || 0) < RECENT_LOGIN_MIN * 60)) throw new HttpsError('failed-precondition', 'recent_login', { reason: 'recent_login' });
   const n = { classes: 0, phones: 0, memberships: 0, reports: 0 };
   // 1. the groups this adult teaches (by the group's own ownerUid – also one missing from users/{uid}.classes)
-  for (const c of (await db.collection('families').where('ownerUid', '==', uid).get()).docs) { n.phones += await wipeClass(c.id, uid); n.classes++; }
+  // (and the families they added – createFamily: the same ownerUid, no kind; deleted with their kids' phones the same way)
+  for (const c of (await db.collection('families').where('ownerUid', '==', uid).get()).docs) { n.phones += await wipeClass(c.id, uid); if (c.data().kind === 'class') n.classes++; else n.families = (n.families || 0) + 1; }
   // 2. the own family (its id is the uid) and its kids' phones
   const own = db.doc(`families/${uid}`), ownPhones = await deviceUids(own.path);
   await db.recursiveDelete(own);
@@ -976,7 +1002,7 @@ function cleanInput(x) {
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)
 async function openBuild(auth, famId, subject, extra = {}) {
   const month = monthKey(), adminUser = isAdminUser(auth), sc = await scopeOf(famId);
-  const usageRef = sc.usage(month), billRef = sc.cls ? null : db.doc(`families/${famId}/billing/main`);
+  const usageRef = sc.usage(month), billRef = sc.cls ? null : db.doc(`families/${sc.quotaFam || famId}/billing/main`);
   const tRef = sc.cls ? db.doc(`teachers/${sc.owner}`) : null;
   // a teacher: one build to try with no students; from the second on, at least MIN_STUDENTS approved students in their groups
   const students = sc.cls && !adminUser ? await approvedStudents(sc.owner, sc.priv) : 0;
@@ -1018,7 +1044,7 @@ async function closeBuild(famId, buildId, status, extra = {}) {
     tx.update(ref, { status, endedAt: Date.now(), refunded: refund, prog: bareProg(d.prog), ...extra, ...(refund ? { resumable: false } : {}) });
     if (refund) tx.set(usageRef, { refunds: FieldValue.increment(1), ...(d.kind === 'free' ? { builds: FieldValue.increment(-1) } : {}) }, { merge: true });
     if (refund && sc.cls && d.kind === 'free') tx.set(db.doc(`teachers/${sc.owner}`), { [sc.priv ? 'buildsPriv' : 'builds']: FieldValue.increment(-1) }, { merge: true });
-    if (refund && d.kind === 'paid') tx.set(db.doc(`families/${famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
+    if (refund && d.kind === 'paid') tx.set(db.doc(`families/${sc.quotaFam || famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
     return { refunded: refund, closed: true };
   });
 }

@@ -1,6 +1,6 @@
 // End-to-end on local Firebase emulators (real security rules): one family each in the family app.
 // An adult who joins by an invitation gets no empty family of their own; an old empty own family is hidden (never deleted);
-// "＋ לפתוח משפחה נוספת" in ☰ opens one on purpose (asked first); a phone with no saved choice opens a family with kids;
+// "＋ לפתוח משפחה נוספת" in ☰ opens one on purpose (asked first; up to 5 families – e2e_multi_family.js); a phone with no saved choice opens a family with kids;
 // a new parent alone in an empty family sees the hint to ask for an invitation (never on a kid's phone).
 // Run:  firebase emulators:exec --only firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_one_family.js"
 // (the app served on http://localhost:8765 – python3 tools/serve.py 8765; APP= another address, OUT= ☰ screenshots)
@@ -75,9 +75,9 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
     await pB.waitForFunction(u => window.__sffFamily && window.__sffFamily.famId === u, s.uid, { timeout: 25000 }).catch(() => {}); await pB.waitForTimeout(1500);
     s = await st(pB);
     ok(await exists(`families/${s.uid}`), 'families/{uidB} made on purpose');
-    ok(s.fam === s.uid && s.fams.length === 2 && !s.own, 'B is now in the own family, both families listed');
+    ok(s.fam === s.uid && s.fams.length === 2 && s.own, 'B is now in the own family, both families listed (may open more – up to 5, e2e_multi_family)');
     m = await menu(pB);
-    ok(m.title && m.items === 2 && !m.add, '☰: both families with the switch, no "＋" any more');
+    ok(m.title && m.items === 2 && !!m.add, '☰: both families with the switch, "＋" still offered');
     const pB2 = await open(B, APP, lang, true); s = await st(pB2);
     ok(s.fams.length === 2 && !s.hidden, 'the own family stays listed while still empty (kept on purpose)');
     await pB2.close(); await pB.close();
@@ -109,7 +109,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
   s = await st(pD);
   ok(s.fams.length === 2 && s.fams.includes(uD) && s.fams.includes(uA) && s.fam === uA && !s.hidden, 'both families, the invitation\'s one open');
   m = await menu(pD, 'two');
-  ok(m.title && m.items === 2 && !m.add, '☰: the families title + 2 items, no "＋"');
+  ok(m.title && m.items === 2 && !!m.add, '☰: the families title + 2 items, "＋" offered');
   await pD.evaluate(u => window.__sffFamily.switchTo(u), uD);
   await pD.waitForFunction(u => window.__sffFamily && window.__sffFamily.famId === u, uD, { timeout: 25000 }).catch(() => {}); await pD.waitForTimeout(1500);
   ok(await pD.evaluate(() => kids.map(k => k.name).join()) === 'יואב', 'switched to the own family: its kid');
@@ -127,7 +127,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
     const h = await pE.evaluate(() => { const e = document.getElementById('kfPartner'); return e ? e.innerText : ''; });
     ok(lang === 'he' ? /בקשו מהם הזמנה/.test(h) && /הזמנת מבוגר/.test(h) : /Ask them for an invitation/.test(h) && !/[א-ת]/.test(h), `(${lang}) hint: ` + h.replace(/\s+/g, ' '));
     m = await menu(pE, lang === 'he' ? 'new' : 'new_en');
-    ok(!m.shown || (!m.title && m.items === 0 && !m.add), `(${lang}) ☰: no families part`);
+    ok(!m.title && m.items === 0 && !!m.add, `(${lang}) ☰: no switcher, only "＋" (another family, 6.12)`);
     await kidsOf(pE, [{ id: 'e1', name: 'רוני', grade: 1, color: '#24C78E' }]); await pE.waitForTimeout(600);
     await pE.evaluate(() => { renderKids(); }); await pE.waitForTimeout(300);
     ok(!(await pE.$('#kfPartner')), `(${lang}) the hint goes once there is a kid`);

@@ -176,26 +176,26 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
 
   console.log('9. a build with material: the scan\'s scope goes to every step, a question beyond it is replaced, the set keeps the scope');
   {
-    await p.evaluate(() => go('kids'));
-    await p.evaluate(() => { window.SFF_BUILD_TEST = { stopAt: 'review' }; openWizard('k1'); W.subject = 'אנגלית'; $('fTopics').value = 'Colors\nNumbers !beyond';
+    await p2.evaluate(() => go('kids'));
+    await p2.evaluate(() => { window.SFF_BUILD_TEST = { stopAt: 'review' }; openWizard('k1'); W.subject = 'אנגלית'; $('fTopics').value = 'Colors\nNumbers !beyond';
       $('fText').value = 'a worksheet: colours and numbers'; W.step = 4; wizRender(); build(); });
-    await p.waitForFunction(() => CUR_BUILD && CUR_BUILD !== 'send', null, { timeout: 60000 }); const idS = await p.evaluate(() => CUR_BUILD);
-    await p.waitForFunction(() => /להמשיך מאיפה שנעצר/.test(document.getElementById('bActs').textContent), null, { timeout: 120000 });
+    await p2.waitForFunction(() => CUR_BUILD && CUR_BUILD !== 'send', null, { timeout: 60000 }); const idS = await p2.evaluate(() => CUR_BUILD);
+    await p2.waitForFunction(() => /להמשיך מאיפה שנעצר/.test(document.getElementById('bActs').textContent), null, { timeout: 120000 });
     const lg = (await list(`families/${fam}/builds/${idS}/log`)).sort((a, b2) => a.n - b2.n), parse = e => { try { return JSON.parse(e.v); } catch (x) { return null; } };
     const scanV = parse(lg.find(e => e.step === 'scan') || {}), gens = lg.filter(e => e.step === 'gen').map(parse).filter(Boolean);
     ok(scanV && Array.isArray(scanV.scope) && scanV.scope.length > 0, 'the scan step\'s answer (in the build\'s log) has the scope: ' + JSON.stringify(scanV && scanV.scope && scanV.scope[0]));
     ok(gens.length && gens.every(g => g.questions.every(q => /בחומר/.test(q.explanation))), `every gen call got the scope (${gens.length} calls)`);
-    const before = await p.evaluate(() => sets.filter(s => s.kidId === 'k1' && !s.src).length);
-    await p.evaluate(id => resumeBuild(id), idS);
-    await newSet(before + 1); await p.waitForTimeout(1500);
+    const before = await p2.evaluate(() => sets.filter(s => s.kidId === 'k1' && !s.src).length);
+    await p2.evaluate(id => resumeBuild(id), idS);
+    await p2.waitForFunction(n => sets.filter(s => s.kidId === 'k1' && !s.src).length >= n, before + 1, { timeout: 180000 }); await p2.waitForTimeout(1500);
     const bS = await bdoc(idS);
     ok(bS.status === 'done', 'the replayed build finished: ' + bS.status);
-    const sS = await p.evaluate(() => { const s = sets.filter(s => s.kidId === 'k1' && !s.src && !s.reinf).find(s => (s.topics || []).includes('Numbers !beyond'));
+    const sS = await p2.evaluate(() => { const s = sets.filter(s => s.kidId === 'k1' && !s.src && !s.reinf).find(s => (s.topics || []).includes('Numbers !beyond'));
       return s && { scope: s.scope, ctx: setAiCtx(s).scope, beyond: s.questions.filter(q => /!beyond/.test(q.question)).length, swapped: s.questions.filter(q => /^הוחלפה/.test(q.question)).length,
         log: (s.qa.log || []).filter(l => /^מחוץ לחומר/.test(l.why)).length }; });
     ok(sS && Array.isArray(sS.scope) && sS.scope.length && sS.ctx && sS.ctx.length === sS.scope.length, 'the set keeps the scope (never the files), and "more questions" / a new chapter send it (setAiCtx)');
     ok(sS && sS.beyond === 0 && sS.swapped > 0 && sS.log === sS.swapped, `the reviewer's "beyond" questions were replaced (${sS && sS.swapped}), none left`);
-    const fI = await p.evaluate(() => { const s = sets.find(s => (s.topics || []).includes('Numbers !beyond')); const id = makeFocus(s.id, true) || null; const f = id && sets.find(x => x.id === id); return { focus: !!(f && f.scope && f.scope.length), any: !!id }; });
+    const fI = await p2.evaluate(() => { const s = sets.find(s => (s.topics || []).includes('Numbers !beyond')); const id = makeFocus(s.id, true) || null; const f = id && sets.find(x => x.id === id); return { focus: !!(f && f.scope && f.scope.length), any: !!id }; });
     ok(!fI.any || fI.focus, 'a focused practice of it keeps the scope too');
   }
   console.log("6. a build in a teacher's group");

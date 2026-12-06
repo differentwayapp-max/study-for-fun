@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '';
 const DEV = [['SE', 375, 548], ['mini', 375, 629], ['14', 390, 664], ['ProMax', 430, 740], ['Android', 360, 740]];
-const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math7', 'data']];   // data: math7's coordinates chapter – a graph / table is shown as itself (4.12)
+const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math7', 'data'], ['math7', 'shape'], ['math8', 'shape']];   // data: math7's coordinates chapter – a graph / table is shown as itself (4.12); shape: the chapter with the most drawn shapes (the drawing whole, its labels inside and 11px+)
 (async () => {
   const b = await chromium.launch(); const fails = []; let n = 0;
   for (const lang of ['he', 'en']) for (const [dn, w, h] of DEV) {
@@ -24,6 +24,7 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
       const pick = await p.evaluate(async ([id, kind]) => { const s = applyImport(await loadShare(id), kidById('k1')).set, C = getChapters(s);
         const score = c => { const pool = noClash(modePool({ ...s, questions: c.qs }, 'match'), 'match'); if (pool.length < 4) return -1; const V = pool.map(qv);
           if (kind === 'data') return (/צירים|coordinate/i.test(c.title + ' ' + (c.title_en || '') + ' ' + lbl(c.title, s)) ? 1000 : 0) + pool.filter(dataPic).length;
+          if (kind === 'shape') return pool.filter(q => sceneShape(qv(q).scene)).length;
           if (kind === 'gap') return V.filter(q => matchParts(q.question).kind === 'in').length;
           if (kind === 'words') return V.filter(q => { const a = String(q.options[q.answer]); return q.question.length <= 24 && ((/[A-Za-z]/.test(q.question) && !/[֐-׿]/.test(q.question) && /[֐-׿]/.test(a)) || (/[A-Za-z]/.test(a) && !/[֐-׿]/.test(a) && /[֐-׿]/.test(q.question) && !/[?_]/.test(q.question))); }).length / V.length;
           return Math.max(...V.map(q => q.question.length)); };
@@ -67,7 +68,8 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
         for (let k = 0; k < r.n; k++) {
           const left = await p.evaluate(() => { const M = G.m; const i = M.lay === 'B' ? M.cur : M.slice.findIndex((_, x) => !M.done[x]); if (i < 0) return 0;
             if (dataPic(M.slice[i])) { const sc = document.querySelector('#mrows .scene.mBscene'), h = sc ? sc.getBoundingClientRect().height : 0, R = document.getElementById('mrows');
-              const tags = [...document.querySelectorAll('#mrows .mtag')].map(t => t.innerText); window.__dp = (window.__dp || []).concat([{ lay: M.lay, h: Math.round(h), tags, over: R.scrollHeight - R.clientHeight, q: qv(M.slice[i]).question.slice(0, 40) }]); }
+              const tags = [...document.querySelectorAll('#mrows .mtag')].map(t => t.innerText); const svg = sc && sc.querySelector('svg.shape'), F = sc && sc.getBoundingClientRect(), T = svg ? [...svg.querySelectorAll('text')].map(t => t.getBoundingClientRect()) : [];
+              window.__dp = (window.__dp || []).concat([{ svg: !!svg, px: svg ? +(svg.getScreenCTM().a * 11).toFixed(1) : 0, out: T.filter(r => r.left < F.left - 1 || r.right > F.right + 1 || r.top < F.top - 1 || r.bottom > F.bottom + 1).length, cards: sc ? sc.querySelectorAll('span').length : 0, lay: M.lay, h: Math.round(h), tags, over: R.scrollHeight - R.clientHeight, q: qv(M.slice[i]).question.slice(0, 40) }]); }
             if (M.lay === 'A') matchSel(i); matchTo(i);
             return M.slice.length - Object.keys(M.done).length; });
           await p.waitForTimeout(left ? 420 : 50); if (left) confetti += await p.evaluate(() => document.querySelectorAll('#burst i').length);
@@ -81,8 +83,10 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
       }
       const dp = await p.evaluate(() => { const v = window.__dp || []; window.__dp = []; return v; });
       dp.forEach(x => { if (x.lay !== 'B' || x.h < 150 || x.tags.length || x.over > 2) fails.push(`${tag}: a data picture "${x.q}" – ${x.lay}, ${x.h}px high, tags [${x.tags.join(' ')}], over ${x.over}`); });
+      dp.filter(x => x.svg).forEach(x => { if (x.px < 11 || x.out || x.cards) fails.push(`${tag}: the drawn shape of "${x.q}" – labels ${x.px}px, ${x.out} out of the picture, ${x.cards} text cards beside it`); });
+      if (kind === 'shape' && dp.filter(x => x.svg).length < 3) fails.push(`${tag}: ${dp.filter(x => x.svg).length} drawn shapes played`);
       if (kind === 'data' && !dp.length) fails.push(`${tag}: no data picture played`);
-      n++; console.log(`  ${tag}: ${lays.join(' ')}${dp.length ? ` · ${dp.length} data pictures (${Math.min(...dp.map(x => x.h))}–${Math.max(...dp.map(x => x.h))}px)` : ''}`);
+      n++; console.log(`  ${tag}: ${lays.join(' ')}${dp.length ? ` · ${dp.length} data pictures${dp.some(x => x.svg) ? `, ${dp.filter(x => x.svg).length} drawn shapes` : ''} (${Math.min(...dp.map(x => x.h))}–${Math.max(...dp.map(x => x.h))}px)` : ''}`);
     }
     await p.close();
   }

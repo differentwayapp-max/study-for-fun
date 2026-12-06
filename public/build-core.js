@@ -58,11 +58,29 @@ function distribute(n, topics){
 const TOO_NEW_SEQ=['🧑‍🌾','🧑‍🍳','🧑‍🏫','🧑‍🎓','🧑‍⚕️','🧑‍💻','🧑‍🚀','🧑‍🎨','🧑‍🔧','🧑‍🚒'];
 const TOO_NEW=new Set([...'🪑🪭🛝🪁🪀🟦🟥🟫🟩🟪🟧🟨🟢🩻🪼🫏🪿🪸🫧🧇🦘🩶🪢🫖🪴🪨🪵🛖🫐🫒🫑🫓🫔🫕🦬🦣🦫🦤🪶🦭🪲🪳🪰🪱🫀🫁🥷🫂🪄🪅🪆🧋🛻🛼🪃🪓🪔🪕🦯🦽🦾🧃🧉🧊🧄🧅🦩🦥🦦🦨🦪🧆🧈🧏🧍🧎🪐🪂🤿🥽🥼🦺🩰🩱🩲🩳🩸🩹🩺']);
 const tooNew=e=>TOO_NEW_SEQ.includes(e)||[...String(e)].some(c=>TOO_NEW.has(c));
+/* a drawn shape (geometry questions): one scene item {e:'\uFE0F', shape:{k, l:{role: label}, r?}} – drawn in the app as an SVG (shapeSvg
+   in index.html). Its e is an invisible sign, so an app from before shapes shows nothing for it (and the text cards beside it,
+   when a catalog set keeps them as a backup). The AI writes it as one item whose e is "SHAPE trap a=5 ס״מ | b=9 ס״מ | h=?". */
+const SHAPE_KEYS={tri:['b','h','s1','s2'], rtri:['a','b','c'], iso:['b','s','h'], para:['b','h','s'], trap:['a','b','h','s'], rect:['a','b','d'], sq:['a','d'], sqc:['a','r'], rhomb:['a','d1','d2']};
+const SHAPE_E='\uFE0F';
+function cleanShape(sh){
+  if(typeof sh==='string'){ const m=sh.trim().match(/^SHAPE\s+([a-z]+)\s*(.*)$/); if(!m) return null;
+    const l={}; m[2].split('|').forEach(p=>{ const k=p.indexOf('='); if(k>0) l[p.slice(0,k).trim()]=p.slice(k+1).trim(); }); sh={k:m[1], l}; }
+  if(!sh||typeof sh!=='object'||!SHAPE_KEYS[sh.k]||!sh.l||typeof sh.l!=='object') return null;
+  const l={}; SHAPE_KEYS[sh.k].concat('area','per').forEach(k=>{ const v=sh.l[k]; if((typeof v==='string'||typeof v==='number')&&String(v).trim()) l[k]=String(v).trim().slice(0,16); });
+  if(!Object.keys(l).length) return null;
+  const r=+sh.r; return {k:sh.k, l, ...(r>0?{r:Math.max(.35,Math.min(1,+r.toFixed(2)))}:{})};
+}
+const sceneShape=sc=>{ const it=Array.isArray(sc)&&sc.find(x=>x&&x.shape); return it?it.shape:null; };
 function cleanScene(sc){
   if(!Array.isArray(sc)||!sc.length) return null;
   sc=sc.filter(it=>!(it&&tooNew(it.e))); if(!sc.length) return null;
   const n=v=>Math.max(0,Math.min(100,+v||0));
+  let shp=null;   // one shape a picture; the AI's "SHAPE …" text becomes the item
+  sc=sc.filter(it=>{ if(!it) return false; const s=it.shape?cleanShape(it.shape):(typeof it.e==='string'&&/^SHAPE\s/.test(it.e.trim())?cleanShape(it.e):undefined);
+    if(s===undefined) return true; if(s&&!shp) shp=s; return false; });
   const out=sc.slice(0,12).filter(it=>it&&typeof it.e==='string'&&([...it.e].length<=4||(it.e.length<=16&&!PIC_CH.test(it.e)))).map(it=>({e:it.e.trim(),x:n(it.x),y:n(it.y),s:Math.max(10,Math.min(90,+it.s||40))}));
+  if(shp) out.push({e:SHAPE_E, x:50, y:50, s:10, shape:shp});
   return out.length?out:null;
 }
 function clean(arr, topics){
@@ -104,6 +122,7 @@ function codeChecks(qs){
     const a=ansOf(q), t=String(q.question).toLowerCase().replace(/[⁦-⁩]/g,'');
     if(words(a)>3) add(i,'התשובה ארוכה מ-3 מילים');
     if(!/^[\d\s.,/−+×÷:=%-]+$/.test(a) && a.length>=2 && !needOpts(q) && new RegExp('(^|[^\\p{L}])'+a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\p{L}]|$)','u').test(t)) add(i,'השאלה מסגירה את התשובה');
+    const sh=sceneShape(q.scene); if(sh && Object.values(sh.l).some(v=>val(v)===val(a))) add(i,'השרטוט מסגיר את התשובה – המידה המבוקשת מסומנת "?"');
     const k=String(q.question).trim().toLowerCase(); if(seen[k]!=null) add(i,'אותה שאלה מופיעה פעמיים'); seen[k]=i;
     const j=qs.findIndex((o,k2)=>k2<i && (o.ch??0)===(q.ch??0) && ansOf(o)!==a && val(ansOf(o))===val(a) && /\d/.test(a));
     if(j>=0 && !needOpts(q)) add(i,`התשובה "${a}" היא אותו ערך כמו התשובה "${ansOf(qs[j])}" של שאלה אחרת בפרק – לכתוב אותן באותה צורה`);
@@ -241,5 +260,5 @@ async function buildSet(I, askB, env={}){
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};

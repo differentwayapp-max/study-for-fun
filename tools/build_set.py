@@ -39,7 +39,31 @@ def OPTS(*es, y=52):
     n = len(es); s = min(40, 125 / n); step = min(92 / n, s / 1.6 * 1.35)
     return OptRow((e, round(50 + (j - (n - 1) / 2) * step, 1), y, round(s)) for j, e in enumerate(es))
 
-ns = {"COUNT": COUNT, "TXT": TXT, "OPTS": OPTS}
+class ShapeItem(tuple):
+    """The scene item of a drawn shape: an invisible sign (an app from before shapes draws nothing for it) + .shape."""
+def _num(t):
+    m = re.search(r"\d+(?:\.\d+)?", str(t or "")); return float(m.group(0)) if m else None
+def SHAPE(kind, **labels):
+    """A drawn shape with its measures (the app draws it as an SVG instead of the text cards; the cards stay in the picture
+    as the backup an older app shows):  TXT("בסיס 7 ס״מ", "גובה 4 ס״מ") + SHAPE("para", b="7 ס״מ", h="4 ס״מ")
+    The asked measure is "?"; a label is never the answer. Roles (pic_rules.SHAPE_KEYS):
+      tri b h s1 s2 · rtri a b c (legs, hypotenuse) · iso b s h · para b h s · trap a b h s (a = the top base) · rect a b d ·
+      sq a d · sqc a r (a square with a circle inside, r = its radius) · rhomb a d1 d2 (d1 = the long diagonal)   + area= / per= (a caption under the shape, e.g. "שטח 45 סמ״ר").
+    Not to scale, but never misleading: the longer of two known measures is drawn longer (legs, a rectangle's sides,
+    a trapezoid's bases, a rhombus's diagonals; an isosceles triangle whose base is not longer than its leg is drawn tall)."""
+    l = {k: str(v) for k, v in labels.items() if v is not None and str(v) != ""}
+    sh = {"k": kind, "l": l}
+    pair = {"rtri": ("a", "b"), "rect": ("b", "a"), "trap": ("a", "b"), "rhomb": ("d2", "d1")}.get(kind)   # (the shorter, the longer) as drawn
+    if pair:
+        x, y = _num(l.get(pair[0])), _num(l.get(pair[1]))
+        if x is not None and y is not None:
+            if x > y: l[pair[0]], l[pair[1]] = l[pair[1]], l[pair[0]]; x, y = y, x
+            if kind in ("rtri", "rect") and y: sh["r"] = round(max(.35, min(1, x / y)), 2)
+    if kind == "iso" and _num(l.get("b")) is not None and _num(l.get("s")) is not None and _num(l["b"]) <= _num(l["s"]): sh["r"] = round(max(.35, _num(l["b"]) / _num(l["s"])), 2)   # drawn tall
+    it = ShapeItem(("\uFE0F", 50, 50, 10)); it.shape = sh
+    return [it]
+
+ns = {"COUNT": COUNT, "TXT": TXT, "OPTS": OPTS, "SHAPE": SHAPE}
 exec(src.read_text(encoding="utf-8"), ns)
 SET, C = ns["SET"], ns["C"]
 
@@ -59,7 +83,7 @@ GENERIC = set("🤔 ❓ ❔ 🔢 ➕ ➖ ✖️ ➗ 🧮 💯 ✏️ 📝 ✍️
 def words(t): return len(str(t).split())
 def scene(s):
     if isinstance(s, str): return [{"e": s, "x": 50, "y": 52, "s": 56}]
-    return [{"e": e, "x": x, "y": y, "s": z} for e, x, y, z in s]
+    return [{"e": it[0], "x": it[1], "y": it[2], "s": it[3], **({"shape": it.shape} if isinstance(it, ShapeItem) else {})} for it in s]
 
 errors, warns, qs, chapters = [], [], [], []
 LISTEN = bool(SET.get("listen"))   # the enrichment sets for grades 1–2: the question is heard, the options are pictures (index.html: isListen)
@@ -77,6 +101,7 @@ pic_stats = {"rows": 0, "rows_answer_first": 0, "cards": 0}
 answer_slot, slot_bags, rows_by_n = {}, {}, {}
 POSITION_RE = re.compile(r"מימין|משמאל|ראשון|ראשונה|שני|שנייה|שלישי|רביעי|אחרון|אחרונה|במקום|בתור|לפני|אחרי|באמצע|\b(first|second|third|last|before|after|left|right|order|next to|between)\b", re.I)
 def option_picture_row(scn):
+    if any("shape" in it for it in scn): return None
     items = [it for it in scn if not is_text(it["e"])]
     if len(items) < 2 or len(items) != len(scn): return None
     if len({round(it["y"]) for it in items}) != 1 or len({it["e"] for it in items}) != len(items): return None
@@ -161,7 +186,13 @@ for ci, chap in enumerate(C):
         if not (LISTEN and not scn) and (not 1 <= len(scn) <= 12 or any(len(it["e"]) > 4 and not is_text(it["e"]) for it in scn)): errors.append(f"{tag}: bad scene")
         if LISTEN and not all(EMOJI_RE.search(o) or re.fullmatch(r"[A-Za-z0-9]{1,2}", o.strip()) for o in opts): errors.append(f"{tag}: a listening set's options are pictures (emoji), a letter or a number – never words to read")
         if len(scn) == 1 and scn[0]["e"] in GENERIC: errors.append(f"{tag}: the picture is decoration ({scn[0]['e']}) – show what the question is about, or the numbers as a card (TXT)")
+        shp = [it["shape"] for it in scn if "shape" in it]
+        if len(shp) > 1: errors.append(f"{tag}: one drawn shape a picture")
+        for sh in shp:
+            for prob in pic_rules.shape_check(q, right, sh): errors.append(f"{tag}: the drawn shape – {prob}")
+            if len(scn) < 2: errors.append(f"{tag}: a drawn shape keeps the text cards beside it (what an older app shows)")
         for it in scn:
+            if "shape" in it: continue
             if is_text(it["e"]):
                 if len(it["e"]) > 16: errors.append(f"{tag}: picture text too long \"{it['e']}\"")
                 if "→" in it["e"] and re.search(r"[\u0590-\u05FF]", it["e"]):   # a Hebrew card is drawn right-to-left: the arrow would point back
@@ -223,12 +254,13 @@ EN_SUBJECT = SET["subject"] == "אנגלית"        # an English set keeps the 
 HEB_SUBJECT = SET["subject"].startswith("עברית")   # a Hebrew set: only its name gets English
 def q_hash(q):    # what the translation was made from: the question, its options (source order), explanation and picture text
     i = qs.index(q)
-    return hashlib.sha1(json.dumps([q["question"], SRC_OPTS[i], q["explanation"], [it["e"] for it in q.get("scene", []) if is_text(it["e"])]], ensure_ascii=False).encode()).hexdigest()[:8]
+    return hashlib.sha1(json.dumps([q["question"], SRC_OPTS[i], q["explanation"], [it["e"] for it in q.get("scene", []) if is_text(it["e"])]] + [[it["shape"]["k"], it["shape"]["l"]] for it in q.get("scene", []) if "shape" in it], ensure_ascii=False).encode()).hexdigest()[:8]
 import hashlib
 def en_entry(q):
     i = qs.index(q)
     return {"he": q["question"], "a": q["options"][q["answer"]], "h": q_hash(q), "ho": SRC_OPTS[i], "hx": q["explanation"],
-            "hsc": {str(k): it["e"] for k, it in enumerate(q.get("scene", [])) if is_text(it["e"])}}
+            "hsc": {**{str(k): it["e"] for k, it in enumerate(q.get("scene", [])) if is_text(it["e"])},
+                    **{f"{k}.{r}": v for k, it in enumerate(q.get("scene", [])) if "shape" in it for r, v in it["shape"]["l"].items()}}}   # a drawn shape's labels: "<item>.<role>"
 def en_key(he, a): return he.strip() + "\u0001" + a.strip()
 EN = json.loads(EN_PATH.read_text(encoding="utf-8")) if EN_PATH.exists() else None
 OPTS_EN = re.compile(r"\bcorrect\b|\b(is|are) (correct|true|right|wrong|false)\b|^which (one|of these)\b|\bof these\b|odd one|doesn't belong|does not belong", re.I)
@@ -251,9 +283,11 @@ if __import__("os").environ.get("SFF_EN_DUMP"):
     for q in qs:
         e = en_entry(q); o = old.get(en_key(e["he"], e["a"]), {})
         keep = lambda t: "" if HE_RE.search(str(t)) else t      # text with no Hebrew (numbers, an English sentence) is copied as it is
+        osc = o.get("sc")
+        if osc is not None: osc = {**{k: v for k, v in osc.items() if k in e["hsc"]}, **{k: osc.get(k) or pic_rules.label_en(v) for k, v in e["hsc"].items() if "." in k and pic_rules.label_en(v) != v}}   # the labels of a shape added since: cm / cm² filled in
         out["questions"].append({**e, "q": o.get("q", keep(e["he"])), "o": o.get("o", [keep(x) for x in e["ho"]]), "x": o.get("x", keep(e["hx"])),
-                                 "sc": o.get("sc", {k: ("" if HE_RE.search(v) else re.sub(r"([\d?)])\s+:\s+([\d?(])", r"\1 ÷ \2", v)) for k, v in e["hsc"].items()
-                                                    if HE_RE.search(v) or re.search(r"[\d?)]\s+:\s+[\d?(]", v)}),   # a Hebrew card, or a division card ("24 : 4" → "24 ÷ 4"; a ratio stays ":")
+                                 "sc": osc if osc is not None else ({k: pic_rules.label_en(v) for k, v in e["hsc"].items() if "." in k and pic_rules.label_en(v) != v} | {k: ("" if HE_RE.search(v) else re.sub(r"([\d?)])\s+:\s+([\d?(])", r"\1 ÷ \2", v)) for k, v in e["hsc"].items()
+                                                    if "." not in k and (HE_RE.search(v) or re.search(r"[\d?)]\s+:\s+[\d?(]", v))}),   # a Hebrew card, or a division card ("24 : 4" → "24 ÷ 4"; a ratio stays ":")
                                  **({"stale": True} if o and o.get("h") != e["h"] else {})})
     dst = pathlib.Path(__import__("os").environ["SFF_EN_DUMP"]); dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"EN skeleton: {len(qs)} questions → {dst}"); sys.exit(0)
@@ -298,11 +332,19 @@ if EN is not None:
         if not ns.get("ANSWER_IN_Q_OK") and re.search(r"(?<!\w)" + re.escape(ea.lower()) + r"(?!\w)", eq.lower()): en_err(f"{tag}: the English question gives the answer away ({ea})")
         # the picture's text cards: each Hebrew card needs its English; only text cards may be replaced
         sc = {str(a): noiso(b) for a, b in (e.get("sc") or {}).items() if noiso(b)}
+        hsc = en_entry(q)["hsc"]
         for a, b in sc.items():
+            if "." in a:      # a drawn shape's label
+                if a not in hsc: en_err(f"{tag}: sc {a} is not a label of the drawn shape"); continue
+                for prob in pic_rules.label_en_check(hsc[a], b): en_err(f"{tag}: the shape's label \"{b}\" – {prob}")
+                if re.sub(r"\s", "", b).lower() == re.sub(r"\s", "", ea).lower(): en_err(f"{tag}: the shape's English label \"{b}\" is the answer")
+                continue
             if not a.isdigit() or int(a) >= len(q.get("scene", [])) or not is_text(q.get("scene", [])[int(a)]["e"]): en_err(f"{tag}: sc {a} is not a text card of the picture"); continue
             if len(b) > 16: en_err(f"{tag}: English card too long \"{b}\"")
             if "←" in b and not has_he(b): en_err(f"{tag}: English card with ← \"{b}\" – write it with →")
             if not EN_SUBJECT and has_he(b): en_err(f"{tag}: Hebrew left on the card \"{b}\"")
+        for a, v in hsc.items():
+            if "." in a and has_he(v) and a not in sc: en_err(f"{tag}: the shape's label \"{v}\" has no English")
         if not EN_SUBJECT:
             for k2, it in enumerate(q.get("scene", [])):
                 if is_text(it["e"]) and has_he(it["e"]) and str(k2) not in sc: en_err(f"{tag}: the card \"{it['e']}\" has no English")
@@ -366,7 +408,7 @@ for q in qs:                                   # one sample from different chapt
     seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q.get("scene", [])[:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
 entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "title": SET.get("title", SET["name"]),
          "desc": SET.get("desc", ""), "desc_en": SET.get("desc_en", ""), "tags": SET.get("tags", SET["topics"]), "questions": sum(1 for q in qs if q.get("lvl") != 2), **({"questions2": sum(1 for q in qs if q.get("lvl") == 2)} if any(q.get("lvl") == 2 for q in qs) else {}), "chapters": len(chapters),
-         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
+         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"shapes": sum(1 for q in qs if any("shape" in it for it in q.get("scene", [])))} if any("shape" in it for q in qs for it in q.get("scene", [])) else {}), **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
          **({"name_en": EN_OUT["name"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
 catalog["sets"] = [e for e in catalog["sets"] if e.get("id") != code_name] + [entry]
 cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")

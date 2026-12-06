@@ -8,6 +8,9 @@
 2. Any other question: the picture must NOT give the answer away – show all the options or the question's data,
    never the right option alone (build_set.py stops when the picture holds only the right option's emoji).
 3. No emoji newer than 2019 anywhere – older phones show an empty box.
+4. A drawn shape (SHAPE(...) in a set file, shape_check): the shape the question names; every measure of the question on it,
+   with the same unit; the asked measure is "?", and no label is the answer; a label up to 16 characters (one by a side: 10,
+   a diagonal inside a rectangle / square: 7, a radius: 6). Its English labels (label_en_check): the same numbers, cm / cm² / m.
 """
 import re
 
@@ -52,4 +55,76 @@ def check(question, answer, scene):
             ok = APPROVED.get(a, "")
         if not any(e in ok for e in ems):
             out.append(f"the picture {''.join(ems) or '(none)'} does not clearly show \"{answer}\" – use an approved picture or add the Hebrew meaning to the question")
+    return out
+
+
+# ---------- drawn shapes (SHAPE in build_set.py; drawn by shapeSvg in public/index.html; the same keys in build-core.js) ----------
+SHAPE_KEYS = {"tri": "b h s1 s2", "rtri": "a b c", "iso": "b s h", "para": "b h s", "trap": "a b h s", "rect": "a b d", "sq": "a d", "sqc": "a r", "rhomb": "a d1 d2"}
+SHAPE_WORD = {"tri": r"משולש", "rtri": r"ישר[- ]זווית|ניצב|יתר", "iso": r"שווה[- ]שוקיים", "para": r"מקבילית", "trap": r"טרפז", "rect": r"מלבן", "sq": r"ריבוע", "sqc": r"ריבוע.*עיגול", "rhomb": r"מעוין"}
+SHAPE_NOT = {"tri": r"ישר[- ]זווית|שווה[- ]שוקיים|ניצב", "rect": r"ריבוע", "sq": r"עיגול"}       # a more exact shape is named
+UNITS = {"ס״מ": "cm", "סמ״ר": "cm²", "מ״מ": "mm", "ק״מ": "km", "מ״ר": "m²", "מ'": "m", "מ׳": "m", "מטר": "m"}
+UNIT_RE = "|".join(sorted(map(re.escape, UNITS), key=len, reverse=True))
+WORDS_EN = {"שטח": "Area", "היקף": "Perimeter"}
+ISO = re.compile(r"[\u2066-\u2069\u202A-\u202E]")
+NUM = r"\d+(?:[.,]\d+)?"
+_flat = lambda t: re.sub(r"\s", "", ISO.sub("", str(t)))
+
+def _measures(text):
+    """[(number, unit or None)] of a text: a number's unit is the one written after it, else the next one of its sentence ("5 ו-9 ס״מ", "20 על 21 ס״מ")."""
+    t, out = ISO.sub("", str(text)), []
+    for m in re.finditer(NUM, t):
+        rest = t[m.end():]
+        u = re.match(r"\s*(" + UNIT_RE + r")", rest) or re.match(r"\s*(?:ו-?|על|,)\s*" + NUM + r"(?:\s*(?:ו-?|על|,)\s*" + NUM + r")?\s*(" + UNIT_RE + r")", rest)
+        if not u: u = re.match(r"[^.?!]*?(?<![\w֐-׿])(" + UNIT_RE + r")", rest)      # "בסיסים 6 ו-10, גובה 4 ס״מ": the unit written later in the sentence
+        out.append((m.group(0), u.group(1).replace("מ׳", "מ'") if u else None))
+    return out
+
+def shape_check(question, answer, sh):
+    """Problems of a drawn shape (empty when it is fine)."""
+    out, q, k, l = [], ISO.sub("", str(question)), sh.get("k"), sh.get("l") or {}
+    if k not in SHAPE_KEYS: return [f"unknown shape \"{k}\" – one of {', '.join(SHAPE_KEYS)}"]
+    roles = SHAPE_KEYS[k].split() + ["area", "per"]
+    for r in l:
+        if r not in roles: out.append(f"{k} has no \"{r}\" ({' '.join(roles)})")
+    if not l: out.append("no labels")
+    if not re.search(SHAPE_WORD[k], q): out.append(f"a {k} is drawn, but the question does not name it ({SHAPE_WORD[k]})")
+    if k in SHAPE_NOT and re.search(SHAPE_NOT[k], q): out.append(f"a plain {k} is drawn, but the question names a more exact shape")
+    for o, w in SHAPE_WORD.items():
+        if o != k and o not in ("tri", "rtri", "iso") and k not in ("tri", "rtri", "iso") and re.search(w, q) and not re.search(SHAPE_WORD[k], q): out.append(f"the question is about a {o}")
+    for r, v in l.items():
+        lim = 16 if r in ("area", "per") else 7 if r == "d" else 6 if r == "r" else 10
+        if len(v) > lim: out.append(f"label \"{v}\" is longer than {lim} characters")
+        if _flat(v).lower() == _flat(answer).lower(): out.append(f"the label \"{v}\" is the answer – the asked measure is \"?\"")
+        if "→" in v or "←" in v: out.append(f"label \"{v}\": no arrows")
+    asks = sum(1 for v in l.values() if "?" in v)
+    if asks > 1: out.append("more than one \"?\"")
+    last = re.split(r"[.:,]", q.rstrip(" ?"))[-1]
+    if not asks and not re.search(r"שטח|היקף", last): out.append("the asked measure is not marked – label it \"?\" (only an asked area / perimeter may go unmarked)")
+    # every measure of the question is on the drawing with the same unit, and the drawing adds none
+    qm, lm = _measures(q), [x for v in l.values() for x in _measures(v)]
+    for n, u in qm:
+        if (n, u) not in lm: out.append(f"the question's {n}{' ' + u if u else ''} is not on the drawing" + (" with that unit" if any(n == a for a, _ in lm) else ""))
+    for n, u in lm:
+        if (n, u) not in qm: out.append(f"the drawing's {n}{' ' + u if u else ''} is not in the question")
+    # never misleading: a height is shorter than the slanted side beside it, a leg shorter than the hypotenuse
+    f = lambda r: float(re.search(NUM, l[r]).group(0).replace(",", ".")) if r in l and re.search(NUM, l[r]) else None
+    for a, b in (("h", "s"), ("h", "s1"), ("h", "s2"), ("a", "c"), ("b", "c"), ("a", "d"), ("b", "d")):
+        if (k, a) in (("trap", "a"), ("para", "a")): continue
+        if f(a) is not None and f(b) is not None and f(a) >= f(b): out.append(f"{a} = {l[a]} is not shorter than {b} = {l[b]}")
+    return out
+
+def label_en(v):
+    """A shape's Hebrew label with its unit in English ("7 ס״מ" → "7 cm", "שטח 45 סמ״ר" → "Area 45 cm²") – what SFF_EN_DUMP fills in."""
+    v = re.sub(UNIT_RE, lambda m: UNITS[m.group(0)], str(v))
+    for he, en in WORDS_EN.items(): v = re.sub(r"^" + he + r"(?=\s)", en, v)
+    return v
+
+def label_en_check(he, en):
+    out = []
+    if HEBREW.search(en): out.append("Hebrew left")
+    if len(en) > (16 if re.match(r"שטח|היקף", he) else 10): out.append("too long")
+    if re.findall(NUM, he) != re.findall(NUM, en): out.append(f"not the numbers of \"{he}\"")
+    hu, eu = [UNITS[u] for u in re.findall(UNIT_RE, he)], re.findall(r"(?<![A-Za-z])(cm²|m²|cm|mm|km|m)(?![A-Za-z²])", en)
+    if hu != eu: out.append(f"the unit of \"{he}\" is {' '.join(hu) or 'none'}")
+    if ("?" in he) != ("?" in en): out.append("the \"?\" is the asked measure in both languages")
     return out

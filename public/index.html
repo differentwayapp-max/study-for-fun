@@ -304,7 +304,9 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 #vGame .stage.hasm .hud .chip{background:#fff;border:0}
 #vGame .stage.hasm .play{flex:1;min-height:0;display:flex;flex-direction:column;padding:0!important;background:none}
 #vGame .stage.hasm #gTop{flex:none}
-#vGame .stage.hasm .mhowto{font-size:14px;font-weight:400;color:#5B6585;margin:2px 16px 0;font-family:inherit}
+#vGame .stage.hasm .mhowto{font-size:17px;font-weight:700;color:var(--ink);margin:0 12px;line-height:1.12;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:10px}
+#vGame .stage.hasm .mhowto.flash{animation:mhflash .6s}@keyframes mhflash{25%,75%{background:#FFF2B3;color:#B54708}}
+.mqa.nudge{animation:shake .35s}
 .msegs{display:inline-flex;gap:5px;vertical-align:middle}.msegs i{width:22px;height:6px;border-radius:9px;background:#C9D3E6}.msegs i.ok{background:#24C78E}.msegs i.now{background:#2F6BFF}
 .mrows{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .mrows.mA{gap:10px;padding:12px 14px 12px}.mrows.mA>:first-child{margin-top:auto}.mrows.mA>:last-child{margin-bottom:auto}
@@ -4827,10 +4829,13 @@ function matchRound(){
   matchSegs(); matchFit();
   const words=!L&&slice.every(q0=>{ const q=qv(q0), a=String(q.options[q.answer]); return q.question.length<=24&&((EN_SAY(q.question)&&/[֐-׿]/.test(a))||(EN_SAY(a)&&/[֐-׿]/.test(q.question)&&!/[?_]/.test(q.question))); });
   // layout A first; if it does not fit (measured), the whole round is layout B
-  $('gTop').innerHTML=`<div class="mhowto">${L?'לוחצים על הרמקול, ואז על התמונה המתאימה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'}</div>`;
+  /* the instruction: bold, in one line (17px, down to 14px on a narrow phone) – measured before the layout is chosen */
+  $('gTop').innerHTML=`<div class="mhowto" id="mhow">👆 ${esc(sffTx(L?'לוחצים על הרמקול, ואז על התמונה המתאימה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'))}</div>`;
+  { const h=$('mhow'); let f=17; h.style.fontSize=f+'px'; while(f>14&&h.scrollWidth>h.clientWidth+1){ f-=1; h.style.fontSize=f+'px'; } }
   $('gPlay').innerHTML=`<div class="mrows mA" id="mrows">${slice.map((q,i)=>matchCardA(q,i)).join('')}</div>${matchTrayHtml()}`; hasmSync();
   matchTrayFit();
   if(!L&&!(R0.short&&matchFitsA())){ G.m.lay='B'; $('gTop').innerHTML=''; matchRenderB(); }
+  else matchSel(0);   // A: the first question is chosen already – a tap on an answer works at once (B has its question in the middle)
   if(L&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
 }
 // layout B: one question in the middle, pills above for the round's questions, "שאלה N מתוך M" under it; never scrolls –
@@ -4851,7 +4856,9 @@ function matchSel(i){ const M=G.m; if(!M||M.done[i]) return; if(M.lay==='B'){ if
   document.querySelectorAll('#mrows .mqa').forEach(b=>b.classList.remove('sel')); $('mq'+i)?.classList.add('sel'); M.sel=i; }
 function matchFlash(el,cls,ms){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),ms); }
 function matchTo(j){
-  const M=G.m; if(!M) return; const B=M.lay==='B', i=B?M.cur:M.sel; if(i==null||M.done[i]) return;
+  const M=G.m; if(!M) return; const B=M.lay==='B', i=B?M.cur:M.sel;
+  /* no question chosen (A): never ignored, never a mistake – the open questions and the instruction flash */
+  if(i==null||M.done[i]){ if(!B){ document.querySelectorAll('#mrows .mqa:not(.done)').forEach(c=>matchFlash(c,'nudge',400)); matchFlash($('mhow'),'flash',650); } return; }
   const dis=typeof j==='string'&&j[0]==='d', q=M.slice[i], slot=$('ms'+i);
   if(!dis&&M.rep) j=M.rep[j];   // a question that shares its answer has no pill of its own: the shared one
   if(!dis&&M.used[j]) return;
@@ -4863,6 +4870,7 @@ function matchTo(j){
     if(!B){ if(slot){ slot.outerHTML=`<span class="mgot" id="ms${i}">${isListen(G.set)?picHtml(a):`<bdi>${esc(a)}</bdi>`} ✓</span>`; matchFlash($('ms'+i),'pop',450); }
       const card=$('mq'+i); card.classList.remove('sel'); card.classList.add('done'); card.setAttribute('aria-disabled','true'); }
     const all=Object.keys(M.done).length===M.slice.length;
+    if(!B&&!all){ const n=M.slice.length; for(let k=1;k<=n;k++){ const x=(i+k)%n; if(!M.done[x]){ matchSel(x); break; } } }   // A: the next open question is chosen
     if(B&&!all){ M.cur=M.slice.findIndex((_,k)=>!M.done[k]); const cur=M.cur; setTimeout(()=>{ if(G.m!==M||M.cur!==cur||!$('mBtx')&&!document.querySelector('.mBcard')) return; M.slideIn=true; matchRenderB(); },350); if(slot){ slot.innerHTML=`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); matchFlash(slot,'pop',350); } }
     else if(B&&slot){ slot.innerHTML=`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); }
     if(all) setTimeout(()=>{ burst(); matchRoundDone(); },600);

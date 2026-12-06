@@ -6800,9 +6800,20 @@ function goShortcut(v){ if(v!=='continue'&&v!=='track') return;
   if(!window.SFF_PACKED){ const v=goOf(location.href); if(v!=='continue'&&v!=='track') return;
     try{ const u=new URL(location.href); u.searchParams.delete('go'); window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash); }catch(e){}
     goShortcut(v); return; }
+  // Deep links: a link to the site's root that Android gave to the app (/?pair=, /?add=, /?invite=, /?mail=1 …) is opened as the
+  // same address inside the app – the page starts again with the link's own query, so the handlers that read it at a start are
+  // the same ones as on the site. Only the site's own address; in the middle of a game it waits for the game's end.
+  const PUBH=(()=>{ try{ return new URL(window.SFF_PUBLIC).host; }catch(e){ return ''; } })();
+  const take=u=>{ let x; try{ x=new URL(u); }catch(e){ return; } if(x.protocol!=='https:'||x.host!==PUBH||x.pathname!=='/') return;
+    const go=x.searchParams.get('go'); if(go){ goShortcut(go); return; }
+    if(!x.search||x.search==='?') return;
+    const jump=()=>{ location.replace('/'+x.search+x.hash); };
+    const g=$('vGame'); if(g&&!g.classList.contains('hidden')){ const t=setInterval(()=>{ if(g.classList.contains('hidden')){ clearInterval(t); jump(); } },700); return; }
+    jump(); };
+  window.sffLinkIn=take;
   try{ const A=window.Capacitor.Plugins.App; if(!A) return;
-    A.addListener('appUrlOpen',e=>{ goShortcut(goOf(e&&e.url)); });
-    Promise.resolve(A.getLaunchUrl()).then(r=>{ const u=r&&r.url; if(!u||window.name==='sffL:'+u) return; window.name='sffL:'+u; goShortcut(goOf(u)); },()=>{}); }catch(e){} })();
+    A.addListener('appUrlOpen',e=>{ take(e&&e.url); });
+    Promise.resolve(A.getLaunchUrl()).then(r=>{ const u=r&&r.url; if(!u||window.name==='sffL:'+u) return; window.name='sffL:'+u; take(u); },()=>{}); }catch(e){} })();
 (function introShot(){ let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; } const v=q.get('intro'); if(!v||q.get('shot')!=='1') return;
   window.SFF_INTRO_SHOT=1; document.body.classList.add('ishot');
   const el=document.createElement('div'); el.id='introShot';

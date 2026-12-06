@@ -25,6 +25,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- links to the staging site's root (/?pair=, /?add=, /?invite=, /?mail=1 …) open the app – verified by the site's
+                 assetlinks.json (tools/staging.sh adds this app there). Only "/" : the guide / privacy / terms stay in the browser -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="study-for-fun-staging.web.app" android:path="/" />
+            </intent-filter>
+
             <!-- the icon's shortcuts (long press): "המשך תרגול" / "מעקב" – the same two as the site's manifest (?go=) -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
 

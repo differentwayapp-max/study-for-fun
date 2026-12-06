@@ -15,6 +15,10 @@
 //  8. stage 4: reading aloud and the share menu go to the phone's plugins under the browser's own names (speechSynthesis,
 //     navigator.share), the icon's shortcuts come from Android (getLaunchUrl / appUrlOpen), a link out of the docs opens
 //     outside, the daily reminder's plugin is there, the permissions are exactly the ones decided
+//  9. stage 5: a link to the site's root that opened the app (the launch address / appUrlOpen) starts the page again with the
+//     link's query – the same handlers as on the site (?pair= → kept for "של מי הטלפון הזה?", ?add=); only the site's own
+//     address; in a game it waits; Android's filter is only "/" of the staging site, and staging.sh adds the test app to
+//     the site's assetlinks.json for the upload only
 //  6. the site itself is unchanged: there the helpers do what the code did before (needs the app served on 8765)
 // Usage: python3 tools/serve.py 8765 &  →  node tools/tests/local_app_bundle.js
 const { chromium } = require('playwright');
@@ -82,7 +86,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
             if (window.__googleCancel) { const e = new Error('The user canceled the sign-in flow.'); e.code = 'canceled'; throw e; }
             return { credential: { providerId: 'google.com', idToken: 'TEST.ID.TOKEN' } }; },
           signInWithApple: async () => { window.__native('Auth', 'signInWithApple', ''); throw new Error('no'); }, signOut: async () => { window.__native('Auth', 'signOut', ''); } },
-        App: { addListener: (ev, fn) => { window.__native('App', 'addListener', ev); if (ev === 'backButton') window.__phoneBack = fn; return Promise.resolve({ remove() {} }); },
+        App: { addListener: (ev, fn) => { window.__native('App', 'addListener', ev); if (ev === 'backButton') window.__phoneBack = fn; if (ev === 'appUrlOpen') window.__phoneUrl = fn; return Promise.resolve({ remove() {} }); },
           minimizeApp: async () => { window.__native('App', 'minimizeApp', ''); }, exitApp: async () => { window.__native('App', 'exitApp', ''); } },
       } };
       // Android's web view has no speech and no share menu of its own
@@ -315,6 +319,40 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
     ok(/\?go=continue/.test(sc) && /\?go=track/.test(sc) && /shortcuts/.test(man) && !sc.includes(PROD), 'the icon has the two shortcuts (continue, tracking)');
     const pk = JSON.parse(rd('package.json')).dependencies;
     ok(['@capacitor-community/text-to-speech', '@capacitor/share', '@capacitor/local-notifications'].every(k => pk[k] && /^\d/.test(pk[k])), 'the plugins are in, at fixed versions');
+  }
+
+  // ---- 9. stage 5: deep links
+  console.log('9. deep links');
+  {
+    // the app opened by a barcode read with the phone's camera
+    const { p, ctx, log } = await open('he', { launch: SITE + '/?pair=abcd2345' }); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1200);
+    const a = await p.evaluate(() => ({ url: location.href, pair: sessionStorage.getItem('sff_pair'), name: window.name }));
+    ok(a.pair === 'ABCD2345' && a.url === APP + '/', 'opened by /?pair=…: the code is kept for the adult\'s app, the address is clean again (' + a.url + ')');
+    ok(log.native.filter(n => n[1] === 'getLaunchUrl').length === 2 && /^sffL:/.test(a.name), 'the page started again once with the link (no loop)');
+    // while the app is open: a set's link
+    await p.evaluate(u => window.__phoneUrl({ url: u }), SITE + '/?add=math4'); await p.waitForTimeout(1500); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {});
+    const b = await p.evaluate(() => ({ add: sessionStorage.getItem('sff_add'), url: location.href }));
+    ok(b.add === 'math4', 'a set\'s link while the app is open (appUrlOpen) reaches its handler (' + b.add + ')');
+    // not the site's address, not its root, no query
+    const loads = () => log.native.filter(n => n[1] === 'getLaunchUrl').length, n0 = loads();
+    for (const u of ['https://evil.example/?pair=ZZZZ9999', SITE + '/guide.html?pair=ZZZZ9999', 'http://study-for-fun-staging.web.app/?pair=ZZZZ9999', SITE + '/', 'not a url']) await p.evaluate(u => window.__phoneUrl({ url: u }), u);
+    await p.waitForTimeout(900);
+    ok(loads() === n0 && await p.evaluate(() => sessionStorage.getItem('sff_pair')) !== 'ZZZZ9999', 'another address, another page, http or no query: nothing happens');
+    // in the middle of a game the link waits
+    const g = await p.evaluate(async u => { const v = document.getElementById('vGame'); v.classList.remove('hidden'); window.__phoneUrl({ url: u }); await new Promise(r => setTimeout(r, 1000)); const during = location.search; v.classList.add('hidden'); return during; }, SITE + '/?add=sci7');
+    await p.waitForTimeout(1800); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {});
+    ok(g === '' && await p.evaluate(() => sessionStorage.getItem('sff_add')) === 'sci7', 'in a game the link waits for the game\'s end');
+    ok(log.errors.length === 0 && log.csp.length === 0, 'no script error, no CSP violation' + (log.errors.length + log.csp.length ? ': ' + [...log.errors, ...log.csp].join(' | ').slice(0, 300) : ''));
+    await ctx.close();
+
+    const A = path.join(ROOT, 'app'), rd = f => fs.readFileSync(path.join(A, f), 'utf8'), man = rd('android/app/src/main/AndroidManifest.xml');
+    const f = (man.match(/<intent-filter android:autoVerify="true">[\s\S]*?<\/intent-filter>/) || [''])[0], data = f.match(/<data [^>]*>/g) || [];
+    ok(data.length === 1 && /android:scheme="https"/.test(data[0]) && /android:host="study-for-fun-staging\.web\.app"/.test(data[0]) && /android:path="\/"/.test(data[0]) && !man.includes(PROD) && !/d-way\.app/.test(man), 'Android gives the app only the staging site\'s root address');
+    const e = JSON.parse(rd('assetlinks-staging.json')), live = fs.readFileSync(path.join(ROOT, 'public', '.well-known', 'assetlinks.json'), 'utf8'), sh = fs.readFileSync(path.join(ROOT, 'tools', 'staging.sh'), 'utf8');
+    ok(e.target.package_name === 'app.dway.studyforfun.dev' && e.target.sha256_cert_fingerprints.length === 1 && !live.includes('studyforfun.dev') && /assetlinks-staging\.json/.test(sh) && /checkout -q -- [^\n]*assetlinks\.json/.test(sh),
+      'the test app is added to assetlinks.json only in a staging upload – the repository\'s file does not list it');
+    const fp = execFileSync('keytool', ['-list', '-v', '-keystore', path.join(A, 'android', 'sff-debug.keystore'), '-storepass', 'android'], { encoding: 'utf8' }).match(/SHA256:\s*([0-9A-F:]+)/);
+    ok(fp && fp[1] === e.target.sha256_cert_fingerprints[0], 'its fingerprint is the test key\'s');
   }
 
   // ---- 6. the site is unchanged

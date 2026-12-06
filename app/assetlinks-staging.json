@@ -1,0 +1,12 @@
+{
+  "relation": [
+    "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.dway.studyforfun.dev",
+    "sha256_cert_fingerprints": [
+      "72:54:43:89:4E:A2:4A:0F:E9:83:28:31:B1:BC:7B:A8:16:51:DB:11:D1:F6:11:D4:EF:39:76:68:73:F5:AE:DD"
+    ]
+  }
+}

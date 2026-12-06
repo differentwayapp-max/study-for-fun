@@ -1160,6 +1160,7 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .shape .dm{stroke:#6B7280;stroke-width:1}
 .shape text{direction:ltr;unicode-bidi:normal;font-family:inherit;font-weight:700;font-size:11px;fill:var(--ink);stroke:#fff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
 .shape text.ask{fill:#C2255C}
+.shape text.vx{font-weight:800;fill:#4C5FB8}
 .scene.mini{aspect-ratio:4/3;max-height:none;border-radius:12px;border-width:1.5px;margin:0 0 4px}
 .scene.mini .ground{height:14%}
 .qbox.short{text-align:center;font-size:1.4em}
@@ -4667,7 +4668,8 @@ function sceneItems(sc){ return sc.flatMap(it=>{ if(!PIC_CH.test(it.e)) return [
 function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L[k]).trim()!=='';
   const T=(k,x,y,a)=>{ if(!has(k)) return; const v=String(L[k]).trim(), he=/[֐-׿]/.test(v);
     t.push(`<text data-k="${k}"${v==='?'?' class="ask"':''} x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" dy=".35em" text-anchor="${a||'middle'}">${esc(he?'‫'+v+'‬':v)}</text>`); };
-  const P=(...p)=>o.push(`<polygon class="sh" points="${p.map(v=>+v.toFixed(1)).join(' ')}"/>`);
+  let pts=[]; const P=(...p)=>{ pts=p; o.push(`<polygon class="sh" points="${p.map(v=>+v.toFixed(1)).join(' ')}"/>`); };
+  const TX=(k,v,x,y)=>t.push(`<text data-k="${k}" class="vx" x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" dy=".35em" text-anchor="middle">${esc(v)}</text>`);
   const LN=(c,x1,y1,x2,y2)=>o.push(`<line class="${c}" x1="${+x1.toFixed(1)}" y1="${+y1.toFixed(1)}" x2="${+x2.toFixed(1)}" y2="${+y2.toFixed(1)}"/>`);
   const RA=(x,y,dx,dy)=>o.push(`<path class="ra" d="M${+(x+6*dx).toFixed(1)} ${y} v${6*dy} h${-6*dx}"/>`);
   const TK=(x1,y1,x2,y2)=>{ const mx=(x1+x2)/2, my=(y1+y2)/2, d=Math.hypot(x2-x1,y2-y1)||1, nx=-(y2-y1)/d*3.2, ny=(x2-x1)/d*3.2; LN('tk',mx-nx,my-ny,mx+nx,my+ny); };
@@ -4682,7 +4684,7 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
   else if((sh.k==='para'||sh.k==='trap')&&+sh.r){ const tp=sh.k==='trap';   /* the height is longer than the base: a tall one, the height measured beside it */
     if(tp) P(86,B,132,B,122,15,96,15); else P(82,B,126,B,140,15,96,15); const hx=96;
     if(has('h')){ LN('da',hx,15,hx,B); RA(hx,B,1,-1); DIM(74,15,74,B); T('h',70,42,'end'); } if(tp) T('a',109,7); T('b',tp?109:104,81); T('s',tp?132:138,42,'start'); }
-  else if(sh.k==='para'){ P(50,B,130,B,152,15,72,15); if(has('h')){ LN('da',72,15,72,B); RA(72,B,1,-1); T('h',77,44,'start'); } T('b',90,81); T('s',146,44,'start'); }
+  else if(sh.k==='para'){ P(50,B,130,B,152,15,72,15); T('t',112,7); if(has('h')){ LN('da',72,15,72,B); RA(72,B,1,-1); T('h',77,44,'start'); } T('b',90,81); T('s',146,44,'start'); }
   else if(sh.k==='trap'){ P(40,B,150,B,126,15,70,15); if(has('h')){ LN('da',70,15,70,B); RA(70,B,1,-1); T('h',75,44,'start'); } T('a',98,7); T('b',95,81); T('s',144,44,'start'); }
   else if(sh.k==='rect'||sh.k==='sq'){ const sq=sh.k==='sq', q=sq?1:(+sh.r?r:.58), H=sq?62:(q>=.54?52:Math.max(34,96*q)), W=sq?62:(q>=.54?Math.min(96,52/q):96), x0=110-W/2, y0=B-H;
     P(x0,B,x0+W,B,x0+W,y0,x0,y0); if(sq){ TK(x0,B,x0+W,B); TK(x0+W,B,x0+W,y0); TK(x0+W,y0,x0,y0); TK(x0,y0,x0,B); }
@@ -4693,7 +4695,15 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
     if(has('d1')||has('d2')){ LN('da',cx-w,cy,cx+w,cy); LN('da',cx,cy-h,cx,cy+h); RA(cx,cy,-1,1); }
     if(has('d1')){ DIM(cx-w,cy+h+5,cx+w,cy+h+5); T('d1',cx,81); } if(has('d2')){ DIM(cx-w-6,cy-h,cx-w-6,cy+h); T('d2',cx-w-10,cy,'end'); }
     T('a',cx+w/2+7,cy-h/2-5,'start'); T('a2',cx+w/2+7,cy+h/2+5,'start'); }
-  if(has('area')&&has('per')){ T('area',52,93); T('per',148,93); } else { T('area',100,93); T('per',100,93); }
+  /* letters: the vertices (v), the diagonals' meeting point (x), the middle of an isosceles triangle's base (m) */
+  const n=pts.length/2, pt=i=>[pts[2*i],pts[2*i+1]], ord=sh.k==='rhomb'?[1,2,3,0]:n===3?[2,0,1]:[3,2,1,0];
+  if(has('x')&&n===4&&sh.k!=='rhomb'){ const a=pt(3), c=pt(1), b2=pt(2), d=pt(0), mx=(a[0]+c[0])/2, my=(a[1]+c[1])/2; LN('dg',a[0],a[1],c[0],c[1]); LN('dg',b2[0],b2[1],d[0],d[1]);
+    o.push(`<circle class="dot" cx="${+mx.toFixed(1)}" cy="${+my.toFixed(1)}" r="1.6"/>`); const v=String(L.x).trim(); if(v!=='.') TX('x',v.slice(0,1),mx,my-9); }
+  if(has('m')&&sh.k==='iso'){ const a=pt(2); LN('da',a[0],a[1],100,B); TX('m',String(L.m).trim().slice(0,1),100,B+7); }
+  if(has('v')&&n){ const cx=pts.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0)/n, cy=pts.filter((_,i)=>i%2).reduce((a,b)=>a+b,0)/n;
+    [...String(L.v).trim()].slice(0,n).forEach((ch,i)=>{ const p=pt(ord[i]), d=Math.hypot(p[0]-cx,p[1]-cy)||1; let x=p[0]+(p[0]-cx)/d*8, y=p[1]+(p[1]-cy)/d*7; if(y<7){ y=Math.max(7,p[1]); x=p[0]+(p[0]<cx?-9:9); }   /* a top vertex by the frame's edge: the letter beside it */
+      TX('v'+i,ch,x,y); }); }
+  const caps=['area','per','n1','n2'].filter(has); if(caps.length>1){ T(caps[0],52,93); T(caps[1],148,93); } else if(caps.length) T(caps[0],100,93);
   return `<svg class="shape" data-k="${esc(sh.k)}" direction="ltr" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" focusable="false">${o.join('')}${t.join('')}</svg>`; }
 function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
   return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);

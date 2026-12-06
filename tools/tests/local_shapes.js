@@ -16,6 +16,9 @@ const kinds = L => [
   { k: 'rect', l: { a: L.len(12.5), b: L.len(35), d: L.len(37.5) } }, { k: 'rect', r: 1, l: { a: L.len(20), b: L.len(21), d: '?' } }, { k: 'rect', r: .35, l: { a: L.len(35), b: L.len(12), d: '?', per: L.per, area: L.area } },
   { k: 'sq', l: { a: L.len(12.5), d: L.len(17) } }, { k: 'sq', l: { a: '?', area: L.area } },
   { k: 'sqc', l: { a: L.len(12.5), r: L.len(5), area: L.area } },
+  { k: 'iso', l: { v: 'ABC', m: 'D', n1: 'BC = 10', n2: 'BD = ?' } }, { k: 'iso', r: .6, l: { v: 'ABC', m: 'D', s: L.len(12.5) } }, { k: 'tri', l: { v: 'ABC', b: L.len(12.5), s1: L.len(13), s2: L.len(10.5) } }, { k: 'rtri', l: { v: 'ABC', a: L.len(12.5), b: L.len(16.5), c: '?' } },
+  { k: 'para', l: { v: 'ABCD', t: L.len(12.5), b: '?', s: L.len(10.5) } }, { k: 'para', l: { v: 'ABCD', x: 'M', n1: 'AC = 12', n2: 'AM = ?' } }, { k: 'trap', l: { v: 'ABCD', a: L.len(12.5), b: L.len(17.5), s: L.len(10.5) } },
+  { k: 'rect', l: { v: 'ABCD', x: 'M', a: L.len(12.5), b: L.len(35), n1: 'AC = 14', n2: 'BM = ?' } }, { k: 'sq', l: { v: 'ABCD', x: '.', a: L.len(12.5) } }, { k: 'rhomb', l: { v: 'ABCD', a: '2x+1', a2: 'x+6' } },
   { k: 'rhomb', l: { a: L.len(12.5), d1: L.len(24.5), d2: L.len(10.5), per: L.per } }, { k: 'rhomb', l: { a: '?', per: L.per } },
 ];
 (async () => {
@@ -37,7 +40,8 @@ const kinds = L => [
         const vb = { l: F.left + (F.width - 200 * k) / 2, t: F.top + (F.height - 100 * k) / 2 }; vb.r = vb.l + 200 * k; vb.b = vb.t + 100 * k;
         T.forEach((t, j) => { const r = R[j], s = t.textContent.replace(/[‪-‮]/g, '');
           if (r.left < Math.max(F.left, vb.l) - .5 || r.right > Math.min(F.right, vb.r) + .5 || r.top < Math.max(F.top, vb.t) - .5 || r.bottom > Math.min(F.bottom, vb.b) + .5) probs.push(`"${s}" (${t.dataset.k}) goes out of the frame`);
-          if (it.ans != null && s.replace(/\s/g, '').toLowerCase() === String(it.ans).replace(/[\s⁦-⁩]/g, '').toLowerCase()) probs.push(`the label "${s}" is the answer`);
+          const asked = T.some(x => x.textContent.includes('?'));   // a datum that equals the answer is fine when the asked measure is marked ("AB = 7. DC?")
+          if (it.ans != null && !asked && s.replace(/\s/g, '').toLowerCase() === String(it.ans).replace(/[\s⁦-⁩]/g, '').toLowerCase()) probs.push(`the label "${s}" is the answer`);
           if (/[֐-׿]/.test(s) && !t.textContent.startsWith('‫')) probs.push(`"${s}" is not marked right-to-left`); });
         for (let a = 0; a < R.length; a++) for (let c = a + 1; c < R.length; c++) {
           const ox = Math.min(R[a].right, R[c].right) - Math.max(R[a].left, R[c].left), oy = Math.min(R[a].bottom, R[c].bottom) - Math.max(R[a].top, R[c].top);

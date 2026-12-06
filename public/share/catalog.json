@@ -2136,7 +2136,7 @@
   },
   {
    "id": "math8",
-   "ver": "da78e834f2",
+   "ver": "4b981839d8",
    "subject": "מתמטיקה",
    "grade": 7,
    "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
@@ -2159,7 +2159,7 @@
     "דמיון משולשים",
     "פיתגורס"
    ],
-   "questions": 405,
+   "questions": 422,
    "chapters": 39,
    "reading": 0,
    "words": 0,
@@ -2181,7 +2181,7 @@
     }
    ],
    "status": "ready",
-   "shapes": 17,
+   "shapes": 32,
    "name_en": "Math – Grade 8",
    "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
    "tags_en": [

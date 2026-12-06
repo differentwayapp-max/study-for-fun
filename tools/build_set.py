@@ -49,6 +49,9 @@ def SHAPE(kind, **labels):
     The asked measure is "?"; a label is never the answer. Roles (pic_rules.SHAPE_KEYS):
       tri b h s1 s2 · rtri a b c (legs, hypotenuse) · iso b s h · para b h s · trap a b h s (a = the top base) · rect a b d ·
       sq a d · sqc a r (a square with a circle inside, r = its radius) · rhomb a a2 d1 d2 (d1 = the long diagonal, a2 = the side beside a – two expressions)   + area= / per= (a caption under the shape, e.g. "שטח 45 סמ״ר").
+    Letters: v="ABCD" names the vertices (a triangle from its top, a quadrilateral from its top left, clockwise; a rhombus from its top), x="M" draws both
+    diagonals of a para / rect / sq and names their meeting point ("." = no letter), m="D" the line from an isosceles triangle's top to the middle of its base,
+    t = a parallelogram's top side; n1= / n2= a caption for data named by letters ("AC = 12", "AM = ?"). At most two captions.
     Not to scale, but never misleading: the longer of two known measures is drawn longer (legs, a rectangle's sides,
     a trapezoid's bases, a rhombus's diagonals; an isosceles triangle whose base is not longer than its leg is drawn tall,
     and so is a parallelogram / trapezoid whose height is longer than its base)."""

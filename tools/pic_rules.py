@@ -59,8 +59,10 @@ def check(question, answer, scene):
 
 
 # ---------- drawn shapes (SHAPE in build_set.py; drawn by shapeSvg in public/index.html; the same keys in build-core.js) ----------
-SHAPE_KEYS = {"tri": "b h s1 s2", "rtri": "a b c", "iso": "b s h", "para": "b h s", "trap": "a b h s", "rect": "a b d", "sq": "a d", "sqc": "a r", "rhomb": "a a2 d1 d2"}
-SHAPE_WORD = {"tri": r"משולש", "rtri": r"ישר[- ]זווית|ניצב|יתר", "iso": r"שווה[- ]שוקיים", "para": r"מקבילית", "trap": r"טרפז", "rect": r"מלבן", "sq": r"ריבוע", "sqc": r"ריבוע.*עיגול", "rhomb": r"מעוין"}
+SHAPE_KEYS = {"tri": "b h s1 s2 v", "rtri": "a b c v", "iso": "b s h v m", "para": "b h s t v x", "trap": "a b h s v", "rect": "a b d v x", "sq": "a d v x", "sqc": "a r", "rhomb": "a a2 d1 d2 v"}
+SHAPE_CAPS = ["area", "per", "n1", "n2"]      # captions under the shape (at most two); n1 / n2: data named by letters ("AC = 12", "AM = ?")
+SHAPE_LETTERS = ("v", "x", "m")              # letters: the vertices ("ABCD"), the diagonals' meeting point, the middle of an isosceles base
+SHAPE_WORD = {"tri": r"משולש", "rtri": r"ישר[- ]זווית|ניצב|יתר", "iso": r"שווה[- ]שוקיים|AB ?= ?AC", "para": r"מקבילית", "trap": r"טרפז", "rect": r"מלבן", "sq": r"ריבוע", "sqc": r"ריבוע.*עיגול", "rhomb": r"מעוין"}
 SHAPE_NOT = {"tri": r"ישר[- ]זווית|שווה[- ]שוקיים|ניצב", "rect": r"ריבוע", "sq": r"עיגול"}       # a more exact shape is named
 UNITS = {"ס״מ": "cm", "סמ״ר": "cm²", "מ״מ": "mm", "ק״מ": "km", "מ״ר": "m²", "מ'": "m", "מ׳": "m", "מטר": "m"}
 UNIT_RE = "|".join(sorted(map(re.escape, UNITS), key=len, reverse=True))
@@ -83,7 +85,8 @@ def shape_check(question, answer, sh):
     """Problems of a drawn shape (empty when it is fine)."""
     out, q, k, l = [], ISO.sub("", str(question)), sh.get("k"), sh.get("l") or {}
     if k not in SHAPE_KEYS: return [f"unknown shape \"{k}\" – one of {', '.join(SHAPE_KEYS)}"]
-    roles = SHAPE_KEYS[k].split() + ["area", "per"]
+    roles = SHAPE_KEYS[k].split() + SHAPE_CAPS
+    if sum(1 for r in l if r in SHAPE_CAPS) > 2: out.append("at most two captions (area / per / n1 / n2)")
     for r in l:
         if r not in roles: out.append(f"{k} has no \"{r}\" ({' '.join(roles)})")
     if not l: out.append("no labels")
@@ -92,11 +95,20 @@ def shape_check(question, answer, sh):
     for o, w in SHAPE_WORD.items():
         if o != k and o not in ("tri", "rtri", "iso") and k not in ("tri", "rtri", "iso") and re.search(w, q) and not re.search(SHAPE_WORD[k], q): out.append(f"the question is about a {o}")
     for r, v in l.items():
-        lim = 16 if r in ("area", "per") else 7 if r == "d" else 6 if r == "r" else 10
+        if r in SHAPE_LETTERS:
+            n = {"v": 3 if k in ("tri", "rtri", "iso") else 4}.get(r, 1)
+            if not (re.fullmatch(r"[A-Z]{%d}" % n, v) or (r == "x" and v == ".")): out.append(f"{r} = \"{v}\": {n} capital letter(s)")
+            elif any(c not in q for c in v if c != ".") and r != "v": out.append(f"the letter {v} is not in the question")
+            continue
+        if r in ("n1", "n2") and "=" in v and "?" in "".join(l.values()) and all(n in re.findall(NUM, q) for n in re.findall(NUM, v)): pass
+        elif r in ("n1", "n2") and "=" in v and _flat(v.split("=", 1)[1]).lower() == _flat(answer).lower(): out.append(f"the caption \"{v}\" gives the answer – write \"= ?\"")
+        lim = 16 if r in SHAPE_CAPS else 7 if r == "d" else 6 if r == "r" else 10
         if len(v) > lim: out.append(f"label \"{v}\" is longer than {lim} characters")
-        if _flat(v).lower() == _flat(answer).lower(): out.append(f"the label \"{v}\" is the answer – the asked measure is \"?\"")
+        own = any("?" in x for x in l.values()) and re.findall(NUM, v) and all(n in re.findall(NUM, q) for n in re.findall(NUM, v))   # the question's own datum, and the asked measure is marked ("AB = 7. DC?")
+        if own: pass
+        elif _flat(v).lower() == _flat(answer).lower(): out.append(f"the label \"{v}\" is the answer – the asked measure is \"?\"")
         if "→" in v or "←" in v: out.append(f"label \"{v}\": no arrows")
-    expr = {r for r, v in l.items() if re.search(r"[a-z]", v)}          # a label with a letter: an expression ("2x", "x+4") – the unknown is its letter
+    expr = {r for r, v in l.items() if re.search(r"[a-z]", v) and r not in SHAPE_LETTERS}          # a label with a letter: an expression ("2x", "x+4") – the unknown is its letter
     asks = sum(1 for v in l.values() if "?" in v)
     if asks > 1: out.append("more than one \"?\"")
     last = re.split(r"[.:,]", q.rstrip(" ?"))[-1]
@@ -126,7 +138,7 @@ def label_en(v):
 def label_en_check(he, en):
     out = []
     if HEBREW.search(en): out.append("Hebrew left")
-    if len(en) > (16 if re.match(r"שטח|היקף", he) else 10): out.append("too long")
+    if len(en) > (16 if re.match(r"שטח|היקף|[A-Z]", he) else 10): out.append("too long")
     if re.findall(NUM, he) != re.findall(NUM, en): out.append(f"not the numbers of \"{he}\"")
     hu, eu = [UNITS[u] for u in re.findall(UNIT_RE, he)], re.findall(r"(?<![A-Za-z])(cm²|m²|cm|mm|km|m)(?![A-Za-z²])", en)
     if hu != eu: out.append(f"the unit of \"{he}\" is {' '.join(hu) or 'none'}")

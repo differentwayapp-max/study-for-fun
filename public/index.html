@@ -345,6 +345,7 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 .mtans{height:48px;box-sizing:border-box;border-radius:99px;background:#fff;border:2px solid #C9D3E6;box-shadow:0 2px 0 #C9D3E6;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;color:#1B2A4A;padding:0 12px;text-align:center;cursor:pointer;width:100%;margin:0;min-width:0;overflow:hidden}
 .mtans .mtl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.15;max-height:100%;unicode-bidi:plaintext;overflow-wrap:anywhere}
 .mtans.used{background:none;border:2px dashed #D5DEF2;box-shadow:none;pointer-events:none}.mtans.used *{visibility:hidden}
+.mtans.din{animation:mdin .2s ease-out}@keyframes mdin{from{opacity:0;transform:scale(.8)}}
 .mtans.no{animation:shake .35s;border-color:#E5484D}
 .mtans.lsa{container-type:inline-size;padding:2px}
 
@@ -4749,18 +4750,23 @@ const ansShape=a=>{ a=String(a).replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' 
   return a.replace(/\d+(?:[.,]\d+)*/g,'#').toLowerCase().split(' ').map(w=>/^[\u05D0-\u05EA"״׳']{3,}$/.test(w)?w.replace(/(ים|ות|ה)$/,''):/^[a-z]{4,}$/.test(w)?w.replace(/s$/,''):w).join(' '); };
 const qShape=q=>ansShape(qv(q).options[q.answer]);
 const isNumAns=a=>/^[\d\s.,:/%°₪+\-−–×÷=()<>]+$/.test(String(a).trim())&&/\d/.test(a);
-function matchDistractors(slice, chapterQs, need){
-  const A=[...new Map(slice.map(q=>[ansKey(q),String(qv(q).options[q.answer])])).values()], keys=new Set(slice.map(ansKey)), vals=new Set(slice.map(ansVal).filter(Boolean));
-  const num=A.every(isNumAns), word=A.every(a=>!isNumAns(a)), maxL=Math.max(...A.map(a=>a.length),3), out=[], seen=new Set();
+// o.open: the questions to serve (default: all the round's – the start of a round); o.inTray: the answers in the tray now (never
+// again, and they count for the shapes). The sources, in order: the open questions' wrong options – taken in turn, one of each
+// question before a second of any (each question gets its own) –, the solved ones' wrong options, then the chapter's other answers.
+function matchDistractors(slice, chapterQs, need, o={}){
+  const open=o.open||slice, inTray=o.inTray||null;
+  const A=[...new Map(open.map(q=>[ansKey(q),String(qv(q).options[q.answer])])).values()], keys=new Set(slice.map(ansKey)), vals=new Set(slice.map(ansVal).filter(Boolean));
+  const num=A.every(isNumAns), word=A.every(a=>!isNumAns(a)), maxL=Math.max(...A.map(a=>a.length),3), out=[], seen=new Set((inTray||[]).map(strKey));
   const base=d=>{ d=String(d).trim(); const k=strKey(d), v=strVal(d);
     return d && !keys.has(k) && !seen.has(k) && !(v&&vals.has(v)) && !DISTRACT_BAD.test(d) && d.length<=maxL*3; };
   const loose=d=>base(d)&&(!num||isNumAns(d))&&(!word||!isNumAns(d));   // the general kind (no answer in this shape anywhere)
   // the sources, in order: the round's wrong options, then the chapter's other answers (level A)
-  const src=[...shuffle(slice.flatMap(q=>{ const v=qv(q); return v.options.filter((o,k)=>k!==q.answer); })),
+  const wrongs=q=>shuffle(qv(q).options.filter((x,k)=>k!==q.answer)), turns=qs=>{ const L=shuffle(qs.slice()).map(wrongs), r=[]; for(let k=0;k<3;k++) L.forEach(l=>{ if(l[k]!=null) r.push(l[k]); }); return r; };
+  const src=[...turns(open), ...turns(slice.filter(q=>!open.includes(q))),
     ...shuffle((chapterQs||[]).filter(q=>q&&q.lvl!==2&&!slice.includes(q)).map(q=>qv(q).options[q.answer]))];
   const take=(ok,n)=>{ for(const d of src){ if(n<=0||out.length>=need) return; if(ok(d)){ out.push(String(d).trim()); seen.add(strKey(d)); n--; } } };
   // every question gets at least 2 answers in its own shape in the tray: the shapes short of 2 first, then the round's shapes
-  const cnt={}; A.forEach(a=>{ const h=ansShape(a); cnt[h]=(cnt[h]||0)+1; });
+  const cnt={}; A.forEach(a=>{ const h=ansShape(a); cnt[h]=0; }); (inTray||A).forEach(a=>{ const h=ansShape(a); if(cnt[h]!=null) cnt[h]++; });
   Object.keys(cnt).sort((a,b)=>cnt[a]-cnt[b]).forEach(h=>{ if(cnt[h]<2) take(d=>base(d)&&ansShape(d)===h, 2-cnt[h]); });
   take(d=>base(d)&&cnt[ansShape(d)]!=null, need);
   take(loose, need);   // no answer in the right shape: the general kind, as before
@@ -4791,9 +4797,24 @@ const mTags=q=>{ const c=matchCards(q); return c.length?`<span class="mtags">${c
 function matchCardA(q0,i){ const q=qv(q0), L=isListen(G.set), pic=matchPic(q);
   if(L) return `<button class="mqa lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="mqt"><span class="em">🔊</span> ${mBlank(i)}</span></button>`;
   return `<button class="mqa" id="mq${i}" onclick="matchSel(${i})" aria-label="${esc(q.question)}">${mTags(q)}<span class="mqrow"><span class="mqt">${matchSentence(q,i)}</span>${pic.length?`<span class="mpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</span>`:''}</span></button>`; }
-function matchTrayHtml(){ const M=G.m, L=isListen(G.set);
-  return `<div class="mtray" id="mtray"><div class="mtgrid">${M.tray.map(t=>{ const a=t.a, id=t.d!=null?'md'+t.d:'ma'+t.qi, arg=t.d!=null?`'d${t.d}'`:t.qi;
-    return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):esc(a)}</span></button>`; }).join('')}</div></div>`; }
+function mTrayCell(t, cls=''){ const L=isListen(G.set), a=t.a, id=t.d!=null?'md'+t.d:'ma'+t.qi, arg=t.d!=null?`'d${t.d}'`:t.qi;
+  return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}${cls}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):esc(a)}</span></button>`; }
+function matchTrayHtml(){ return `<div class="mtray" id="mtray"><div class="mtgrid">${G.m.tray.map(t=>mTrayCell(t)).join('')}</div></div>`; }
+// after a right answer, while questions are open the tray keeps 4 answers (the owner's decision, 6.12): a used place gets a new
+// distractor for the open questions, and a distractor that no open question shares its shape with is swapped for one that does –
+// never one the child already chose wrongly in this round (a plain mistake stays). Fewer than 4 only when the chapter has no more.
+function matchRefill(M){
+  const open=M.slice.filter((_,k)=>!M.done[k]); if(!open.length) return;
+  const shapes=new Set(open.map(qShape)), live=t=>!t.empty&&!(t.qi!=null&&M.used[t.qi]);
+  M.tray.forEach((t,s)=>{
+    const swap=live(t)&&t.d!=null&&!(M.bad&&M.bad['d'+t.d])&&!shapes.has(ansShape(t.a));
+    if(live(t)&&!swap) return;
+    const inTray=M.tray.filter((x,k)=>k!==s&&live(x)).map(x=>x.a);
+    const c=matchDistractors(M.slice, G.mchq, 1, {open, inTray})[0];
+    if(c==null||(swap&&!shapes.has(ansShape(c)))) return;
+    M.d.push(c); M.tray[s]={d:M.d.length-1, a:c};
+    const cell=document.querySelectorAll('#mtray .mtgrid > *')[s]; if(cell) cell.outerHTML=mTrayCell(M.tray[s], REDUCED()?'':' din'); });
+  matchTrayFit(); }
 // the game fills the screen down to the safe area (measured – no vh, no fixed height)
 function matchFit(){ const st=document.querySelector('#vGame .stage'); if(!st) return;
   const vh=Math.round((window.visualViewport&&visualViewport.height)||innerHeight), wrap=document.querySelector('.wrap');
@@ -4870,12 +4891,13 @@ function matchTo(j){
     if(!B){ if(slot){ slot.outerHTML=`<span class="mgot" id="ms${i}">${isListen(G.set)?picHtml(a):`<bdi>${esc(a)}</bdi>`} ✓</span>`; matchFlash($('ms'+i),'pop',450); }
       const card=$('mq'+i); card.classList.remove('sel'); card.classList.add('done'); card.setAttribute('aria-disabled','true'); }
     const all=Object.keys(M.done).length===M.slice.length;
+    if(!all) matchRefill(M);
     if(!B&&!all){ const n=M.slice.length; for(let k=1;k<=n;k++){ const x=(i+k)%n; if(!M.done[x]){ matchSel(x); break; } } }   // A: the next open question is chosen
     if(B&&!all){ M.cur=M.slice.findIndex((_,k)=>!M.done[k]); const cur=M.cur; setTimeout(()=>{ if(G.m!==M||M.cur!==cur||!$('mBtx')&&!document.querySelector('.mBcard')) return; M.slideIn=true; matchRenderB(); },350); if(slot){ slot.innerHTML=`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); matchFlash(slot,'pop',350); } }
     else if(B&&slot){ slot.innerHTML=`<bdi>${esc(a)}</bdi> ✓`; slot.classList.add('got'); }
     if(all) setTimeout(()=>{ burst(); matchRoundDone(); },600);
   } else {
-    M.first[i]=true; G.streak=0; hud(); buzz('bad');
+    M.first[i]=true; G.streak=0; hud(); buzz('bad'); if(dis) (M.bad=M.bad||{})[j]=1;
     matchFlash(slot,'no',400); const b=$(dis?'m'+j:'ma'+j); matchFlash(b,'no',400);
   }
 }

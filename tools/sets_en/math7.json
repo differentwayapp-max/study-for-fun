@@ -807,7 +807,7 @@
   {
    "he": "מלבן: אורך ⁦2x⁩, רוחב x. מה ההיקף?",
    "a": "⁦6x⁩",
-   "h": "05666f99",
+   "h": "d743b5a5",
    "q": "Rectangle: length 2x, width x. What is the perimeter?",
    "o": [
     "6x",
@@ -824,7 +824,7 @@
   {
    "he": "משולש שצלעותיו ⁦x⁩, ⁦x+2⁩, ⁦2x⁩. מה ההיקף?",
    "a": "⁦4x+2⁩",
-   "h": "d6743a7d",
+   "h": "18321466",
    "q": "A triangle has sides x, x+2 and 2x. What is the perimeter?",
    "o": [
     "4x+2",
@@ -1097,7 +1097,7 @@
   {
    "he": "מלבן: רוחב 3, אורך ⁦x+5⁩. מה השטח?",
    "a": "⁦3x+15⁩",
-   "h": "cd75bb32",
+   "h": "e21cac9f",
    "q": "Rectangle: width 3, length x+5. What is the area?",
    "o": [
     "3x+15",
@@ -1768,7 +1768,7 @@
   {
    "he": "מלבן: היקף 30 ס״מ, אורך 9 ס״מ. מה הרוחב?",
    "a": "6 ס״מ",
-   "h": "686e9ecc",
+   "h": "613f44f8",
    "q": "Rectangle: perimeter 30 cm, length 9 cm. What is the width?",
    "o": [
     "6 cm",
@@ -1779,7 +1779,9 @@
    "x": "2(9+x)=30 → 9+x=15",
    "sc": {
     "0": "Perimeter 30 cm",
-    "1": "Length 9 cm"
+    "1": "Length 9 cm",
+    "2.a": "9 cm",
+    "2.per": "Perimeter 30 cm"
    }
   },
   {
@@ -1955,7 +1957,7 @@
   {
    "he": "אורך מלבן גדול מהרוחב ב-3 ס״מ. ההיקף 26 ס״מ. מה הרוחב?",
    "a": "5 ס״מ",
-   "h": "97ae84f1",
+   "h": "d09bcd77",
    "q": "A rectangle's length is 3 cm more than its width. Perimeter: 26 cm. Width?",
    "o": [
     "5 cm",
@@ -1966,7 +1968,8 @@
    "x": "2(x+x+3)=26 → 4x+6=26",
    "sc": {
     "0": "Width x",
-    "1": "Length x + 3"
+    "1": "Length x + 3",
+    "2.per": "Perimeter 26 cm"
    }
   },
   {
@@ -3270,7 +3273,7 @@
   {
    "he": "משולש: בסיס ⁦2x⁩, גובה 6. מה השטח?",
    "a": "⁦6x⁩",
-   "h": "cf853931",
+   "h": "51eb1ec0",
    "q": "Triangle: base 2x, height 6. What is the area?",
    "o": [
     "6x",
@@ -3287,7 +3290,7 @@
   {
    "he": "מקבילית: בסיס 7 ס״מ, גובה 4 ס״מ. מה השטח?",
    "a": "28 סמ״ר",
-   "h": "863ac8ba",
+   "h": "1060adb4",
    "q": "Parallelogram: base 7 cm, height 4 cm. What is the area?",
    "o": [
     "28 cm²",
@@ -3299,7 +3302,9 @@
    "sc": {
     "0": "Parallelogram",
     "1": "Base 7 cm",
-    "2": "Height 4 cm"
+    "2": "Height 4 cm",
+    "3.b": "7 cm",
+    "3.h": "4 cm"
    }
   },
   {
@@ -3340,7 +3345,7 @@
   {
    "he": "משולש ישר-זווית, ניצבים 7 ס״מ ו-9 ס״מ. מה השטח?",
    "a": "31.5 סמ״ר",
-   "h": "a6bf2610",
+   "h": "0b2356bd",
    "q": "A right triangle has legs 7 cm and 9 cm. What is the area?",
    "o": [
     "31.5 cm²",
@@ -3350,13 +3355,15 @@
    ],
    "x": "A leg is a height: 7·9÷2=31.5 cm²",
    "sc": {
-    "1": "Legs 7, 9 cm"
+    "1": "Legs 7, 9 cm",
+    "2.a": "7 cm",
+    "2.b": "9 cm"
    }
   },
   {
    "he": "מקבילית: שטח 45 סמ״ר, בסיס 9 ס״מ. מה הגובה?",
    "a": "5 ס״מ",
-   "h": "151a28c5",
+   "h": "2a219280",
    "q": "Parallelogram: area 45 cm², base 9 cm. What is the height?",
    "o": [
     "5 cm",
@@ -3368,13 +3375,15 @@
    "sc": {
     "0": "Parallelogram",
     "1": "Area 45 cm²",
-    "2": "Base 9 cm"
+    "2": "Base 9 cm",
+    "3.b": "9 cm",
+    "3.area": "Area 45 cm²"
    }
   },
   {
    "he": "משולש: שטח 18 סמ״ר, בסיס 8 ס״מ. מה הגובה?",
    "a": "4.5 ס״מ",
-   "h": "25568a77",
+   "h": "bbc4440e",
    "q": "Triangle: area 18 cm², base 8 cm. What is the height?",
    "o": [
     "4.5 cm",
@@ -3385,13 +3394,15 @@
    "x": "8·h÷2=18 → 8·h=36",
    "sc": {
     "1": "Area 18 cm²",
-    "2": "Base 8 cm"
+    "2": "Base 8 cm",
+    "3.b": "8 cm",
+    "3.area": "Area 18 cm²"
    }
   },
   {
    "he": "משולש: בסיס 12 ס״מ, גובה 3 ס״מ. מה השטח?",
    "a": "18 סמ״ר",
-   "h": "0adf1701",
+   "h": "2968237d",
    "q": "Triangle: base 12 cm, height 3 cm. What is the area?",
    "o": [
     "18 cm²",
@@ -3402,7 +3413,9 @@
    "x": "12·3÷2=18",
    "sc": {
     "1": "Base 12 cm",
-    "2": "Height 3 cm"
+    "2": "Height 3 cm",
+    "3.b": "12 cm",
+    "3.h": "3 cm"
    }
   },
   {
@@ -3442,7 +3455,7 @@
   {
    "he": "טרפז: בסיסים x ו-⁦x+4⁩, גובה 4. מה השטח?",
    "a": "⁦4x+8⁩",
-   "h": "3f65923d",
+   "h": "6c674143",
    "q": "Trapezoid: bases x and x+4, height 4. What is the area?",
    "o": [
     "4x+8",
@@ -3478,7 +3491,7 @@
   {
    "he": "טרפז: בסיסים 5 ו-9 ס״מ, גובה 2.5 ס״מ. מה השטח?",
    "a": "17.5 סמ״ר",
-   "h": "0a947c43",
+   "h": "f1f5e2d4",
    "q": "Trapezoid: bases 5 and 9 cm, height 2.5 cm. What is the area?",
    "o": [
     "17.5 cm²",
@@ -3490,7 +3503,10 @@
    "sc": {
     "0": "Trapezoid",
     "1": "Bases 5, 9 cm",
-    "2": "Height 2.5 cm"
+    "2": "Height 2.5 cm",
+    "3.a": "5 cm",
+    "3.b": "9 cm",
+    "3.h": "2.5 cm"
    }
   },
   {
@@ -3512,7 +3528,7 @@
   {
    "he": "טרפז: בסיסים 3 ו-7 ס״מ, שטח 30 סמ״ר. מה הגובה?",
    "a": "6 ס״מ",
-   "h": "d0a07189",
+   "h": "aad07405",
    "q": "Trapezoid: bases 3 and 7 cm, area 30 cm². What is the height?",
    "o": [
     "6 cm",
@@ -3524,13 +3540,16 @@
    "sc": {
     "0": "Trapezoid",
     "1": "Bases 3, 7 cm",
-    "2": "Area 30 cm²"
+    "2": "Area 30 cm²",
+    "3.a": "3 cm",
+    "3.b": "7 cm",
+    "3.area": "Area 30 cm²"
    }
   },
   {
    "he": "טרפז: בסיסים 8 ו-12 ס״מ, גובה 5 ס״מ. מה השטח?",
    "a": "50 סמ״ר",
-   "h": "d69f719a",
+   "h": "a47a5e14",
    "q": "Trapezoid: bases 8 and 12 cm, height 5 cm. What is the area?",
    "o": [
     "50 cm²",
@@ -3542,7 +3561,10 @@
    "sc": {
     "0": "Trapezoid",
     "1": "Bases 8, 12 cm",
-    "2": "Height 5 cm"
+    "2": "Height 5 cm",
+    "3.a": "8 cm",
+    "3.b": "12 cm",
+    "3.h": "5 cm"
    }
   },
   {
@@ -3581,7 +3603,7 @@
   {
    "he": "מקבילית: בסיס 2.5 ס״מ, גובה 4 ס״מ. מה השטח?",
    "a": "10 סמ״ר",
-   "h": "2279499a",
+   "h": "1051c136",
    "q": "Parallelogram: base 2.5 cm, height 4 cm. What is the area?",
    "o": [
     "10 cm²",
@@ -3593,13 +3615,15 @@
    "sc": {
     "0": "Parallelogram",
     "1": "Base 2.5 cm",
-    "2": "Height 4 cm"
+    "2": "Height 4 cm",
+    "3.b": "2.5 cm",
+    "3.h": "4 cm"
    }
   },
   {
    "he": "טרפז: בסיסים 4 ו-6 ס״מ, גובה 10 ס״מ. מה השטח?",
    "a": "50 סמ״ר",
-   "h": "8ce59a37",
+   "h": "21631c33",
    "q": "Trapezoid: bases 4 and 6 cm, height 10 cm. What is the area?",
    "o": [
     "50 cm²",
@@ -3611,7 +3635,10 @@
    "sc": {
     "0": "Trapezoid",
     "1": "Bases 4, 6 cm",
-    "2": "Height 10 cm"
+    "2": "Height 10 cm",
+    "3.a": "4 cm",
+    "3.b": "6 cm",
+    "3.h": "10 cm"
    }
   },
   {
@@ -4767,7 +4794,7 @@
   {
    "he": "טרפז: בסיסים 7 ו-11 ס״מ, גובה 2 ס״מ. מה השטח?",
    "a": "18 סמ״ר",
-   "h": "b0e65e2d",
+   "h": "df538950",
    "q": "Trapezoid: bases 7 and 11 cm, height 2 cm. What is the area?",
    "o": [
     "18 cm²",
@@ -4779,13 +4806,16 @@
    "sc": {
     "0": "Trapezoid",
     "1": "Bases 7, 11 cm",
-    "2": "Height 2 cm"
+    "2": "Height 2 cm",
+    "3.a": "7 cm",
+    "3.b": "11 cm",
+    "3.h": "2 cm"
    }
   },
   {
    "he": "משולש: בסיס 9 ס״מ, גובה 5 ס״מ. מה השטח?",
    "a": "22.5 סמ״ר",
-   "h": "70b413a3",
+   "h": "66973262",
    "q": "Triangle: base 9 cm, height 5 cm. What is the area?",
    "o": [
     "22.5 cm²",
@@ -4796,7 +4826,9 @@
    "x": "9·5÷2=22.5",
    "sc": {
     "1": "Base 9 cm",
-    "2": "Height 5 cm"
+    "2": "Height 5 cm",
+    "3.b": "9 cm",
+    "3.h": "5 cm"
    }
   },
   {

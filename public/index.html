@@ -1151,6 +1151,19 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .ltr{unicode-bidi:isolate;direction:ltr}
 .scene span.tx.he{font-family:inherit;line-height:1.25;padding-top:0}
 .scene span.tx{font-family:var(--display);font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:.3em;padding:.08em .35em .12em;box-shadow:0 .08em 0 var(--ink)}
+.scene.shp{background:#fff}
+.scene svg.shape{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.shape .sh{fill:#EAF4FF;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.shape .da{stroke:var(--ink);stroke-width:1.3;stroke-dasharray:4 3}
+.shape .dg{stroke:var(--ink);stroke-width:1.4}
+.shape .ra{fill:none;stroke:var(--ink);stroke-width:1.1}
+.shape .ci{fill:#fff;stroke:var(--ink);stroke-width:1.6}
+.shape .dot{fill:var(--ink)}
+.shape .tk{stroke:var(--ink);stroke-width:1.5}
+.shape .dm{stroke:#6B7280;stroke-width:1}
+.shape text{direction:ltr;unicode-bidi:normal;font-family:inherit;font-weight:700;font-size:11px;fill:var(--ink);stroke:#fff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.shape text.ask{fill:#C2255C}
+.shape text.vx{font-weight:800;fill:#4C5FB8}
 .scene.mini{aspect-ratio:4/3;max-height:none;border-radius:12px;border-width:1.5px;margin:0 0 4px}
 .scene.mini .ground{height:14%}
 .qbox.short{text-align:center;font-size:1.4em}
@@ -2654,8 +2667,10 @@ const EN=()=>!!(window.SFF_LANG&&SFF_LANG()==='en');
    q.en = {k: the Hebrew question it was translated from, q, o: 4 options in the same order, x, sc: {item index: card text}};
    a question edited since (q.question !== q.en.k) shows in Hebrew. set.en = {labels: {Hebrew topic / chapter title / name: English}, texts: {chapter: passage}}. */
 const QV=new WeakMap();
+// a drawn shape's labels in English: q.en.sc['<item index>.<role>'] ("5.h": "4 cm") – an older app reads only whole indexes, so it skips them
+const enShape=(it,i,sc)=>{ if(!sc) return it; const l={...it.shape.l}; let n=0; Object.keys(l).forEach(k=>{ const v=sc[i+'.'+k]; if(v!=null&&String(v).trim()){ l[k]=String(v); n++; } }); return n?{...it,shape:{...it.shape,l}}:it; };
 function qvBase(q){ if(!q||!q.en||q.en.k!==q.question||!EN()) return q; const c=QV.get(q); if(c) return c;
-  const e=q.en, sc=Array.isArray(q.scene)?q.scene.map((it,i)=>e.sc&&e.sc[i]!=null?{...it,e:String(e.sc[i])}:it):q.scene;
+  const e=q.en, sc=Array.isArray(q.scene)?q.scene.map((it,i)=>it&&it.shape?enShape(it,i,e.sc):e.sc&&e.sc[i]!=null?{...it,e:String(e.sc[i])}:it):q.scene;
   const v={...q, question:String(e.q||q.question), options:Array.isArray(e.o)&&e.o.length===q.options.length?e.o.map(String):q.options,
     explanation:e.x!=null?String(e.x):q.explanation, ...(sc?{scene:sc,
     emoji:q.emoji&&/[\u0590-\u05FF]/.test(q.emoji)&&Array.isArray(q.scene)&&q.scene[0]&&q.emoji===q.scene[0].e&&sc[0]?sc[0].e:q.emoji}:{})};   // only a Hebrew card that was the emoji gets its English (a number / symbol stays the station's icon)
@@ -3582,7 +3597,10 @@ async function autoUpdateSets(){
     const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; } });
   if(fixed){ store.save(); rerender(); }
   for(const s of mine){
-    const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver||e.ver===s.ver) continue;
+    const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
+    // a copy this version of the set got from an app from before drawn shapes (its cleaner dropped them): brought once more
+    const hk='sff_shp_'+s.id; let heal=false; try{ heal=e.ver===s.ver&&!!e.shapes&&!localStorage.getItem(hk)&&!(s.questions||[]).some(q=>sceneShape(q.scene)); }catch(_){}
+    if(e.ver===s.ver&&!heal) continue; if(heal) try{ localStorage.setItem(hk,'1'); }catch(_){}
     try{ const p=pickTopics(await loadShare(e.id), s.pick), k=kidById(s.kidId); if(!k) continue;
       const keep={examDate:s.examDate, dailyGoal:s.dailyGoal};
       applyImport(p,k); Object.assign(s,keep); n++; }catch(err){}
@@ -4671,7 +4689,53 @@ const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter():null;
 function sceneItems(sc){ return sc.flatMap(it=>{ if(!PIC_CH.test(it.e)) return [it]; const g=SEG?[...SEG.segment(String(it.e))].map(x=>x.segment).filter(x=>x.trim()):[it.e];
   if(g.length<2) return [it]; const n=g.length, s=Math.min(it.s,125/n), step=Math.min(92/n,s/1.6*1.35), c=Math.min(Math.max(it.x,4+step*(n-1)/2),96-step*(n-1)/2);
   return g.map((e,j)=>({e,x:+(c+(j-(n-1)/2)*step).toFixed(1),y:it.y,s})); }); }
-function sceneHtml(sc, cls=''){ return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
+/* a drawn shape (a scene item with .shape – build-core.js cleanShape): an SVG in a 200×100 frame, drawn whole at every picture size.
+   Labels: the measure by its side ("7 ס״מ"), "?" for the asked one; the height is dashed with a right-angle mark; equal sides get a tick;
+   a rhombus's diagonals are measured outside (a line with ends); area / perimeter are a caption under the shape. A Hebrew label is
+   wrapped as right-to-left text (U+202B), so the anchors stay physical and a number never turns. Not to scale – but never misleading
+   (r = the sides' ratio of a rectangle / the legs of a right triangle, from the set). Test: local_shapes.js. */
+function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L[k]).trim()!=='';
+  const T=(k,x,y,a)=>{ if(!has(k)) return; const v=String(L[k]).trim(), he=/[֐-׿]/.test(v);
+    t.push(`<text data-k="${k}"${v==='?'?' class="ask"':''} x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" dy=".35em" text-anchor="${a||'middle'}">${esc(he?'‫'+v+'‬':v)}</text>`); };
+  let pts=[]; const P=(...p)=>{ pts=p; o.push(`<polygon class="sh" points="${p.map(v=>+v.toFixed(1)).join(' ')}"/>`); };
+  const TX=(k,v,x,y)=>t.push(`<text data-k="${k}" class="vx" x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" dy=".35em" text-anchor="middle">${esc(v)}</text>`);
+  const LN=(c,x1,y1,x2,y2)=>o.push(`<line class="${c}" x1="${+x1.toFixed(1)}" y1="${+y1.toFixed(1)}" x2="${+x2.toFixed(1)}" y2="${+y2.toFixed(1)}"/>`);
+  const RA=(x,y,dx,dy)=>o.push(`<path class="ra" d="M${+(x+6*dx).toFixed(1)} ${y} v${6*dy} h${-6*dx}"/>`);
+  const TK=(x1,y1,x2,y2)=>{ const mx=(x1+x2)/2, my=(y1+y2)/2, d=Math.hypot(x2-x1,y2-y1)||1, nx=-(y2-y1)/d*3.2, ny=(x2-x1)/d*3.2; LN('tk',mx-nx,my-ny,mx+nx,my+ny); };
+  const DIM=(x1,y1,x2,y2)=>{ LN('dm',x1,y1,x2,y2); const v=x1===x2; LN('dm',x1-(v?3:0),y1-(v?0:3),x1+(v?3:0),y1+(v?0:3)); LN('dm',x2-(v?3:0),y2-(v?0:3),x2+(v?3:0),y2+(v?0:3)); };
+  const r=Math.max(.35,Math.min(1,+sh.r||0)), B=70;
+  if(sh.k==='tri'){ P(50,B,150,B,76,15); if(has('h')){ LN('da',76,15,76,B); RA(76,B,1,-1); T('h',81,52,'start'); } T('b',100,81); T('s1',57,40,'end'); T('s2',115,38,'start'); }
+  else if(sh.k==='rtri'){ const q=+sh.r?r:.7, V=q>=.65?55:Math.max(30,85*q), H=q>=.65?Math.min(85,55/q):85, x0=108-H/2;
+    P(x0,B,x0+H,B,x0,B-V); RA(x0,B,1,-1); T('a',x0-4,B-V/2,'end'); T('b',x0+H/2,81); T('c',x0+H/2+5,B-V/2-5,'start'); }
+  else if(sh.k==='iso'&&+sh.r){ P(68,B,132,B,100,12); TK(68,B,100,12); TK(132,B,100,12);   /* the base is not longer than a leg: a tall one */
+    if(has('h')){ LN('da',100,12,100,B); RA(100,B,1,-1); T('h',96,58,'end'); } T('b',100,81); T('s',121,38,'start'); }
+  else if(sh.k==='iso'){ P(36,B,164,B,100,15); TK(36,B,100,15); TK(164,B,100,15); if(has('h')){ LN('da',100,15,100,B); RA(100,B,1,-1); T('h',96,60,'end'); } T('b',100,81); T('s',134,38,'start'); }
+  else if((sh.k==='para'||sh.k==='trap')&&+sh.r){ const tp=sh.k==='trap';   /* the height is longer than the base: a tall one, the height measured beside it */
+    if(tp) P(86,B,132,B,122,15,96,15); else P(82,B,126,B,140,15,96,15); const hx=96;
+    if(has('h')){ LN('da',hx,15,hx,B); RA(hx,B,1,-1); DIM(74,15,74,B); T('h',70,42,'end'); } if(tp) T('a',109,7); T('b',tp?109:104,81); T('s',tp?132:138,42,'start'); }
+  else if(sh.k==='para'){ P(50,B,130,B,152,15,72,15); T('t',112,7); if(has('h')){ LN('da',72,15,72,B); RA(72,B,1,-1); T('h',77,44,'start'); } T('b',90,81); T('s',146,44,'start'); }
+  else if(sh.k==='trap'){ P(40,B,150,B,126,15,70,15); if(has('h')){ LN('da',70,15,70,B); RA(70,B,1,-1); T('h',75,44,'start'); } T('a',98,7); T('b',95,81); T('s',144,44,'start'); }
+  else if(sh.k==='rect'||sh.k==='sq'){ const sq=sh.k==='sq', q=sq?1:(+sh.r?r:.58), H=sq?62:(q>=.54?52:Math.max(34,96*q)), W=sq?62:(q>=.54?Math.min(96,52/q):96), x0=110-W/2, y0=B-H;
+    P(x0,B,x0+W,B,x0+W,y0,x0,y0); if(sq){ TK(x0,B,x0+W,B); TK(x0+W,B,x0+W,y0); TK(x0+W,y0,x0,y0); TK(x0,y0,x0,B); }
+    if(has('d')){ LN('dg',x0,y0,x0+W,B); T('d',x0+W*.3,B-H*.27); } RA(x0,B,1,-1); T('a',x0+W/2,81); T('b',x0-5,B-H/2,'end'); }
+  else if(sh.k==='sqc'){ const S=62, x0=79, y0=B-S, cx=x0+S/2, cy=y0+S/2; P(x0,B,x0+S,B,x0+S,y0,x0,y0); o.push(`<circle class="ci" cx="${cx}" cy="${cy}" r="${S/2}"/>`);
+    if(has('r')){ LN('dg',cx,cy,cx+S/2,cy); o.push(`<circle class="dot" cx="${cx}" cy="${cy}" r="1.6"/>`); T('r',cx+S/4,cy-8); } T('a',cx,81); }
+  else if(sh.k==='rhomb'){ const cx=110, cy=40, w=52, h=28; P(cx-w,cy,cx,cy-h,cx+w,cy,cx,cy+h); TK(cx-w,cy,cx,cy-h); TK(cx,cy-h,cx+w,cy); TK(cx+w,cy,cx,cy+h); TK(cx,cy+h,cx-w,cy);
+    if(has('d1')||has('d2')){ LN('da',cx-w,cy,cx+w,cy); LN('da',cx,cy-h,cx,cy+h); RA(cx,cy,-1,1); }
+    if(has('d1')){ DIM(cx-w,cy+h+5,cx+w,cy+h+5); T('d1',cx,81); } if(has('d2')){ DIM(cx-w-6,cy-h,cx-w-6,cy+h); T('d2',cx-w-10,cy,'end'); }
+    T('a',cx+w/2+7,cy-h/2-5,'start'); T('a2',cx+w/2+7,cy+h/2+5,'start'); }
+  /* letters: the vertices (v), the diagonals' meeting point (x), the middle of an isosceles triangle's base (m) */
+  const n=pts.length/2, pt=i=>[pts[2*i],pts[2*i+1]], ord=sh.k==='rhomb'?[1,2,3,0]:n===3?[2,0,1]:[3,2,1,0];
+  if(has('x')&&n===4&&sh.k!=='rhomb'){ const a=pt(3), c=pt(1), b2=pt(2), d=pt(0), mx=(a[0]+c[0])/2, my=(a[1]+c[1])/2; LN('dg',a[0],a[1],c[0],c[1]); LN('dg',b2[0],b2[1],d[0],d[1]);
+    o.push(`<circle class="dot" cx="${+mx.toFixed(1)}" cy="${+my.toFixed(1)}" r="1.6"/>`); const v=String(L.x).trim(); if(v!=='.') TX('x',v.slice(0,1),mx,my-9); }
+  if(has('m')&&sh.k==='iso'){ const a=pt(2); LN('da',a[0],a[1],100,B); TX('m',String(L.m).trim().slice(0,1),100,B+7); }
+  if(has('v')&&n){ const cx=pts.filter((_,i)=>i%2===0).reduce((a,b)=>a+b,0)/n, cy=pts.filter((_,i)=>i%2).reduce((a,b)=>a+b,0)/n;
+    [...String(L.v).trim()].slice(0,n).forEach((ch,i)=>{ const p=pt(ord[i]), d=Math.hypot(p[0]-cx,p[1]-cy)||1; let x=p[0]+(p[0]-cx)/d*8, y=p[1]+(p[1]-cy)/d*7; if(y<7){ y=Math.max(7,p[1]); x=p[0]+(p[0]<cx?-9:9); }   /* a top vertex by the frame's edge: the letter beside it */
+      TX('v'+i,ch,x,y); }); }
+  const caps=['area','per','n1','n2'].filter(has); if(caps.length>1){ T(caps[0],52,93); T(caps[1],148,93); } else if(caps.length) T(caps[0],100,93);
+  return `<svg class="shape" data-k="${esc(sh.k)}" direction="ltr" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" focusable="false">${o.join('')}${t.join('')}</svg>`; }
+function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
+  return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
   const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
 // a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
 // the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
@@ -4768,7 +4832,7 @@ const ansKey=q=>{ const a=String(qv(q).options[q.answer]).normalize('NFC').repla
 /* Cards that look the same must have the same answer: in memory / match a question card shows only its picture (and its text
    when short), so two questions whose cards look alike (the same picture, the same text), or whose answers are the same value in
    another form ("20 ₪" / "20"), could each take the other's answer card. A later one of such a pair stays out of this game. */
-const cardFace=(q0,mode)=>{ if(G&&isListen(G.set)) return 'L:'+String(q0.question).toLowerCase(); const q=qv(q0), pic=q.scene?q.scene.map(x=>x.e).sort().join(''):(q.emoji||''), t=String(q.question).trim().toLowerCase().replace(/\s+/g,' ');
+const cardFace=(q0,mode)=>{ if(G&&isListen(G.set)) return 'L:'+String(q0.question).toLowerCase(); const q=qv(q0), pic=q.scene?q.scene.map(x=>x.shape?JSON.stringify(x.shape):x.e).sort().join(''):(q.emoji||''), t=String(q.question).trim().toLowerCase().replace(/\s+/g,' ');
   if(mode==='match') return matchPic(q).sort().join('')+matchCards(q).join('·')+'|'+t;   // a match row shows its emoji (never a card of the exercise) and always its text
   return pic+'|'+(cueTxt(q,mode==='match'?14:undefined)?t:''); };
 const ansVal=q=>{ const a=String(qv(q).options[q.answer]).replace(/[\s⁦-⁩]/g,'').replace(/(₪|ש״ח|ס״מ|מ״מ|ק״מ|ק״ג|גרם|מטר|ליטר|מ״ל|%)$/,''); return /\d/.test(a)?a:null; };
@@ -4784,7 +4848,7 @@ function noClash(qs, mode){ const out=[];
    together (A rounds), long ones together (B rounds). Neither scrolls. */
 const MATCH_WARN=/[🔺🔻⚠❗❕🛑⛔]/u;   // they read as a warning, not as a triangle / a stop – never shown
 const mNorm=t=>String(t).replace(/[\s⁦-⁩‎‏]/g,'').replace(/[−–]/g,'-').replace(/[x×]/gi,'×').replace(/[?_]+/g,'?');
-function matchPic(q){ const items=Array.isArray(q.scene)&&q.scene.length?sceneItems(q.scene):(q.emoji?[{e:q.emoji}]:[]);
+function matchPic(q){ const items=Array.isArray(q.scene)&&q.scene.length?sceneItems(q.scene.filter(it=>!it.shape)):(q.emoji?[{e:q.emoji}]:[]);
   return items.map(it=>String(it.e)).filter(e=>PIC_CH.test(e)&&!/[\d֐-׿A-Za-z]/.test(e)&&!MATCH_WARN.test(e)); }
 // a text card of the picture that says what the question does not (its data: "5 + 3" for "כמה שווה?") – a small tag above the
 // question; one the question already says (the exercise again) goes
@@ -4792,7 +4856,7 @@ const mToks=t=>(String(t).match(/[\p{L}\d]+/gu)||[]).map(x=>x.toLowerCase());
 /* a picture that IS the data (a graph, a table, an axis, a drawn shape with its measures: 3+ text items, or 2 set apart in both directions)
    is never cut into tags – mixed up, it cannot be read and its answer may stand among them (4.12: math7 "גרף: ק״מ לפי שעות").
    The match game shows the real picture (layout B, at least 150px high), never tags, never its emoji row. */
-function dataPic(q0){ const q=qv(q0); if(!Array.isArray(q.scene)) return false; const tx=q.scene.filter(it=>!PIC_CH.test(String(it.e))&&String(it.e).trim());
+function dataPic(q0){ const q=qv(q0); if(!Array.isArray(q.scene)) return false; if(sceneShape(q.scene)) return true; const tx=q.scene.filter(it=>!PIC_CH.test(String(it.e))&&String(it.e).trim());
   const n=k=>new Set(tx.map(it=>Math.round(it[k]/8))).size; return tx.length>=3||(tx.length===2&&n('x')>=2&&n('y')>=2); }   /* 2 cards in one column / row = a list (tags read fine) */
 function matchCards(q){ const T=new Set(mToks(q.question)), t=mNorm(q.question);
   return (Array.isArray(q.scene)?q.scene:[]).map(it=>String(it.e)).filter(e=>{ if(PIC_CH.test(e)||!e.trim()||t.includes(mNorm(e))) return false;

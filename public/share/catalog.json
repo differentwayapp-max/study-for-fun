@@ -245,71 +245,6 @@
    ]
   },
   {
-   "id": "math5",
-   "ver": "4e77ffeb31",
-   "subject": "מתמטיקה",
-   "grade": 4,
-   "title": "שברים · עשרוניים · אחוזים · ראשוניים והתחלקות · משולשים ומרובעים · שטחים · ממוצע",
-   "desc": "צמצום והרחבה, השוואת שברים, מספר מעורב, חיבור וחיסור שברים, שבר כפול מספר שלם וחלק מכמות, שברים עשרוניים וכפל וחילוק ב-10, 100, 1000, אחוזים, מחלקים וראשוניים, סימני התחלקות, מרובעים, סוגי משולשים וסכום הזוויות, גובה ושטחים, גרפים וממוצע",
-   "desc_en": "Simplifying and comparing fractions, mixed numbers, adding fractions, a fraction times a whole number and a fraction of a quantity, decimals and multiplying or dividing them by 10, 100, 1000, first percents, divisors and primes, divisibility rules, quadrilaterals, kinds of triangles and their angle sum, heights and areas, graphs and the mean",
-   "tags": [
-    "צמצום והרחבה",
-    "השוואת שברים",
-    "מספר מעורב",
-    "חיבור שברים",
-    "חלק מכמות",
-    "שברים עשרוניים",
-    "עשרוניים × 10, 100, 1000",
-    "אחוזים",
-    "ראשוניים ופריקים",
-    "סימני התחלקות",
-    "מרובעים",
-    "משולשים וזוויות",
-    "שטחים",
-    "ממוצע וגרפים"
-   ],
-   "questions": 400,
-   "chapters": 39,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "צמצמו את ⁦6/8⁩ ככל האפשר",
-     "e": "6/8",
-     "q_en": "Simplify 6/8 completely"
-    },
-    {
-     "q": "הרחיבו את ⁦2/5⁩ פי ⁦3⁩",
-     "e": "2/5",
-     "q_en": "Expand 2/5 by a factor of 3"
-    },
-    {
-     "q": "⁦3/4 ___ 2/3⁩",
-     "e": "3/4 ? 2/3",
-     "q_en": "3/4 ___ 2/3"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 5",
-   "title_en": "Fractions · Decimals · Percent · Primes and divisibility · Triangles and quadrilaterals · Area · Mean",
-   "tags_en": [
-    "Simplifying and expanding",
-    "Comparing fractions",
-    "Mixed numbers",
-    "Adding fractions",
-    "Part of a quantity",
-    "Decimals",
-    "Decimals × 10, 100, 1000",
-    "Percent",
-    "Prime and composite numbers",
-    "Divisibility rules",
-    "Quadrilaterals",
-    "Triangles and angles",
-    "Area",
-    "Mean and graphs"
-   ]
-  },
-  {
    "id": "sci1",
    "ver": "bad9efe4c1",
    "subject": "מדעים",
@@ -2009,7 +1944,7 @@
   },
   {
    "id": "math6",
-   "ver": "ab80747a3a",
+   "ver": "7dece74b01",
    "subject": "מתמטיקה",
    "grade": 5,
    "title": "כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
@@ -2052,6 +1987,7 @@
     }
    ],
    "status": "ready",
+   "shapes": 1,
    "name_en": "Math – Grade 6",
    "title_en": "Multiplying and dividing fractions · Decimals · Percent · Ratio and scale · Speed · Circles · Angles · Volume and surface area · Solids",
    "tags_en": [
@@ -2071,8 +2007,74 @@
    ]
   },
   {
+   "id": "math5",
+   "ver": "159cf49dd6",
+   "subject": "מתמטיקה",
+   "grade": 4,
+   "title": "שברים · עשרוניים · אחוזים · ראשוניים והתחלקות · משולשים ומרובעים · שטחים · ממוצע",
+   "desc": "צמצום והרחבה, השוואת שברים, מספר מעורב, חיבור וחיסור שברים, שבר כפול מספר שלם וחלק מכמות, שברים עשרוניים וכפל וחילוק ב-10, 100, 1000, אחוזים, מחלקים וראשוניים, סימני התחלקות, מרובעים, סוגי משולשים וסכום הזוויות, גובה ושטחים, גרפים וממוצע",
+   "desc_en": "Simplifying and comparing fractions, mixed numbers, adding fractions, a fraction times a whole number and a fraction of a quantity, decimals and multiplying or dividing them by 10, 100, 1000, first percents, divisors and primes, divisibility rules, quadrilaterals, kinds of triangles and their angle sum, heights and areas, graphs and the mean",
+   "tags": [
+    "צמצום והרחבה",
+    "השוואת שברים",
+    "מספר מעורב",
+    "חיבור שברים",
+    "חלק מכמות",
+    "שברים עשרוניים",
+    "עשרוניים × 10, 100, 1000",
+    "אחוזים",
+    "ראשוניים ופריקים",
+    "סימני התחלקות",
+    "מרובעים",
+    "משולשים וזוויות",
+    "שטחים",
+    "ממוצע וגרפים"
+   ],
+   "questions": 400,
+   "chapters": 39,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "צמצמו את ⁦6/8⁩ ככל האפשר",
+     "e": "6/8",
+     "q_en": "Simplify 6/8 completely"
+    },
+    {
+     "q": "הרחיבו את ⁦2/5⁩ פי ⁦3⁩",
+     "e": "2/5",
+     "q_en": "Expand 2/5 by a factor of 3"
+    },
+    {
+     "q": "⁦3/4 ___ 2/3⁩",
+     "e": "3/4 ? 2/3",
+     "q_en": "3/4 ___ 2/3"
+    }
+   ],
+   "status": "ready",
+   "shapes": 26,
+   "name_en": "Math – Grade 5",
+   "title_en": "Fractions · Decimals · Percent · Primes and divisibility · Triangles and quadrilaterals · Area · Mean",
+   "tags_en": [
+    "Simplifying and expanding",
+    "Comparing fractions",
+    "Mixed numbers",
+    "Adding fractions",
+    "Part of a quantity",
+    "Decimals",
+    "Decimals × 10, 100, 1000",
+    "Percent",
+    "Prime and composite numbers",
+    "Divisibility rules",
+    "Quadrilaterals",
+    "Triangles and angles",
+    "Area",
+    "Mean and graphs"
+   ]
+  },
+  {
    "id": "math7",
-   "ver": "f77ef9b320",
+   "ver": "e905ab8c52",
    "subject": "מתמטיקה",
    "grade": 6,
    "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
@@ -2114,6 +2116,7 @@
     }
    ],
    "status": "ready",
+   "shapes": 19,
    "name_en": "Math – Grade 7 – Full year",
    "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
    "tags_en": [
@@ -2133,7 +2136,7 @@
   },
   {
    "id": "math8",
-   "ver": "87976a5ecb",
+   "ver": "4b981839d8",
    "subject": "מתמטיקה",
    "grade": 7,
    "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
@@ -2156,7 +2159,7 @@
     "דמיון משולשים",
     "פיתגורס"
    ],
-   "questions": 405,
+   "questions": 422,
    "chapters": 39,
    "reading": 0,
    "words": 0,
@@ -2178,6 +2181,7 @@
     }
    ],
    "status": "ready",
+   "shapes": 32,
    "name_en": "Math – Grade 8",
    "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
    "tags_en": [

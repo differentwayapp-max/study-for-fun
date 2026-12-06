@@ -8,7 +8,7 @@
 
 // ---- the rules (moved here from public/index.html word for word) --------------------------------------------------
 const COPY_RULE = 'OWN WORDS ONLY (copyright): the parent\'s material is only for understanding what the test covers – topics, words, kinds of exercises and level. Write every question, sentence, story and explanation in new words of your own. Never reproduce the material\'s wording: no sentence, story, reading passage, table or exercise copied, not even with small changes, and never a whole exercise list or page. Single words, names of concepts, numbers and facts may be used.';
-const BUILD_RULES = 'QUESTION RULES: exactly 4 different options, max 3 words each, exactly ONE correct – no distractor may also be correct (not a synonym, not a looser true statement, not an odd but grammatical sentence); distractors in the SAME FORM as the answer (a pair → pairs, a tool → tools, same gender/number/tense) and plausible for the grade. The question never contains or hints the answer; a question that is right only relative to its options is worded "Which of these… / איזה מהם… / מה מהבאים…". MATCH GAME: all questions of a chapter meet in one game where each shows only its text and picture and the answer cards are the chapter\'s answers – no other answer of the same chapter may also answer a question (including the same value in another form: "20 ₪"/"20", "1 מטר"/"מטר", singular/plural, masculine/feminine); if two answers truly fit both, write them as identical text, otherwise make the question specific. No two questions alike in the set; a core fact (e.g. minutes in an hour) may come back only in a varied form. A picture that shows the options side by side lists them in a RANDOM order (the answer not always first); a question about place or order keeps the real order. Only emoji from before 2019.';
+const BUILD_RULES = 'QUESTION RULES: exactly 4 different options, max 3 words each, exactly ONE correct – no distractor may also be correct (not a synonym, not a looser true statement, not an odd but grammatical sentence); distractors in the SAME FORM as the answer (a pair → pairs, a tool → tools, same gender/number/tense) and plausible for the grade. The question never contains or hints the answer; a question that is right only relative to its options is worded "Which of these… / איזה מהם… / מה מהבאים…". MATCH GAME: all questions of a chapter meet in one game where each shows only its text and picture and the answer cards are the chapter\'s answers – no other answer of the same chapter may also answer a question (including the same value in another form: "20 ₪"/"20", "1 מטר"/"מטר", singular/plural, masculine/feminine); if two answers truly fit both, write them as identical text, otherwise make the question specific. No two questions alike in the set; a core fact (e.g. minutes in an hour) may come back only in a varied form. A SET BUILT FROM THE PARENT\'S MATERIAL asks only what the material has (its kinds of exercises, kinds of numbers, ranges, operations and formats) – never a decimal, a negative, a bigger number, a neighbouring topic or a "next step" the material does not have; the only addition is what the parent wrote (exam topics, pasted text, notes), at the material\'s level. A picture that shows the options side by side lists them in a RANDOM order (the answer not always first); a question about place or order keeps the real order. Only emoji from before 2019.';
 const PIC_RULE = 'PICTURE MUST BE RELATED: every scene shows what THIS question is about – never a decoration (no lone 🤔 ❓ 🔢 ➕ ➖ ✏️ 📝 🔟 💯 etc.). Several things = several items, ONE emoji per item (never "🍎🍎🍎" in one item), all inside 0-100 with room for their size. For number questions with nothing real to draw, a scene item may be a short text card instead of an emoji (max 16 chars, e.g. {"e":"12 → ?","x":50,"y":50,"s":30} or {"e":"5 + 3",...}) showing the given numbers – never the answer. For word problems show the story\'s objects (5 apples = five 🍎 items). '+'PICTURE NEVER GIVES THE ANSWER AWAY (strict): a child who does not know the answer must NOT be able to pick it by looking at the picture, and the picture must never confuse him. The picture shows only what the QUESTION gives: (1) naming questions ("What is this?", "Which animal?", "מה זה?", a verb): the picture IS the question – show exactly the thing to name, so the child thinks of that one word and no other option (a frog for "jump" is WRONG: he thinks "frog"; verbs: a person doing the action 🏃 run, 🏊 swim); (2) counting/arithmetic: the objects or the given numbers, never the result; (3) reading a table/graph/sentence/clock: that data; (4) every other question (knowledge, facts, categories, opposites, instruments, concepts): NEVER a picture of the right option alone – show ALL the options side by side, or the situation the question describes without its result (which tool measures mass? → show objects to weigh, NOT scales; which is a fruit? → show all four options). No picture where another option also fits. If nothing fits, use "scene": null rather than a misleading picture. Use only common emojis from before 2019. If no emoji shows a naming word clearly, put its Hebrew meaning in brackets in the question, e.g. "j_mp (לקפוץ)".';
 
 // ---- the fixed system prompt (cached: the same bytes in every call, so a model reuses it across a build) ------------
@@ -48,14 +48,23 @@ function ctxOf(d) {
   if (!subject) bad('subject');
   const topics = topicsOf(c.topics), pages = S(c.pages, 200, 'pages'), link = S(c.link, 300, 'link');
   const isEn = /אנגלית|english/i.test(subject);
+  // the scope of the parent's material (the scan step's answer, kept on the set): what the pages hold, per topic
+  const scope = A(c.scope, 10, 'scope', x => ({ topic: S(x && x.topic, 120, 'scope'), what: S(x && x.what, 300, 'scope'), not_in: S(x && x.not_in, 200, 'scope'),
+    examples: A(x && x.examples, 4, 'scope', e => S(e, 80, 'scope')) })).filter(x => x.topic && x.what);
   return {
-    gi, grade, subject, topics, isEn,
+    gi, grade, subject, topics, isEn, scope,
     text: `Student: Israeli school, grade ${grade} (grade index ${gi + 1} of 12). Subject: ${subject}. Exam topics set by the parent: ${JSON.stringify(topics)}.`
       + (pages ? ` The parent noted that the relevant sample questions are at: ${JSON.stringify(pages)}${link ? ' (in ' + JSON.stringify(link) + ')' : ''}; if the attached material shows page or exercise numbers, focus on those.` : ''),
     lang: isEn ? 'Write question stems and answer options in English (age-appropriate). Write every explanation in simple Hebrew, quoting the English words where needed.'
       : 'Write questions, options and explanations in Hebrew.'
   };
 }
+// a set built WITH material asks only what is in the material (the owner's decision, 6.12) – the one exception is what the parent
+// wrote in the form (the exam topics above, pasted text, notes): allowed too, at the material's level and in its formats
+const scopeBlock = c => !c.scope.length ? '' : `MATERIAL SCOPE (STRICT – the practice covers ONLY what is in the parent's material): ${JSON.stringify(c.scope)}
+Every question stays inside this scope: the same kinds of exercises, the same kinds of numbers (whole / negative / fractions / decimals) and ranges, the same operations and formats as "what" says; never anything "not_in" names. Do NOT extend: no decimals, negatives or bigger numbers, no neighbouring topic, no "next step", when the material does not have it. The "examples" show the structure only – write new exercises with other numbers, never copy them.
+ALLOWED BEYOND THE PAGES – only what the parent wrote: an exam topic of the parent's list that the scope does not cover is practised by the grade, at the material's level and in its formats.
+`;
 
 // ---- JSON schemas of the answers (structured outputs: every object closed, no numeric/length limits – checked in code) ----
 const obj = (props, req = Object.keys(props)) => ({ type: 'object', properties: props, required: req, additionalProperties: false });
@@ -71,8 +80,9 @@ const QFIELDS = '"topic","question","options" (4),"answer" (0-3),"explanation","
 const SONNET = 'claude-sonnet-5-5', OPUS = 'claude-opus-5-5', HAIKU = 'claude-haiku-5-5';
 const STEPS = {
   // 1. read the parent's material: what the test covers and how its questions look
-  scan: { model: SONNET, effort: 'medium', max_tokens: 6000, images: true,
-    schema: obj({ detected_topics: arr(str), styles: str, difficulty: str, missing_from_parent_list: arr(str) }),
+  scan: { model: SONNET, effort: 'medium', max_tokens: 8000, images: true,
+    schema: obj({ detected_topics: arr(str), styles: str, difficulty: str, missing_from_parent_list: arr(str),
+      scope: arr(obj({ topic: str, what: str, not_in: str, examples: arr(str) })) }),
     build(d, n) {
       const c = ctxOf(d), text = S(d.text, 8000, 'text');
       return `You are preparing exam practice for a child. ${c.text}
@@ -81,7 +91,8 @@ Read it carefully and describe it:
 - "detected_topics": the topics in the material;
 - "styles": Hebrew, 1-2 sentences: what kinds of questions appear, formats, wording style;
 - "difficulty": Hebrew, one sentence;
-- "missing_from_parent_list": topics clearly present in the material that the parent's list does not include ([] if none).${text ? `\n\n<material>\n${text}\n</material>` : ''}`;
+- "missing_from_parent_list": topics clearly present in the material that the parent's list does not include ([] if none);
+- "scope": an EXACT description of what the material holds – one item per topic (at most 10): "topic"; "what" (Hebrew, max 2 sentences): the kinds of exercises, the kinds of numbers and their ranges (whole / negative / fractions / decimals – up to what), the operations and formats; "not_in" (Hebrew, one sentence): what a practice might add but the material does NOT have (e.g. "אין עשרוניים מתחת לשורש", "אין מספרים שליליים"); "examples": 2-4 exercises with the same STRUCTURE but other numbers, in your own words (never copied). Practice questions will be written only inside this scope.${text ? `\n\n<material>\n${text}\n</material>` : ''}`;
     } },
 
   // 2. write the questions of one chapter (a build, more questions for a chapter, a new chapter, suggested topics)
@@ -98,7 +109,7 @@ Read it carefully and describe it:
       const mat = A(d.mat, 150, 'mat', m => S(m, 200, 'mat'));
       const chI = d.chapter && d.chapter.i != null ? I(d.chapter.i, 0, 99, 'chapter') : 0, chN = d.chapter && d.chapter.n != null ? I(d.chapter.n, 1, 100, 'chapters') : 1;
       return `${c.text}
-${styles ? 'Match the style of the sample material: ' + styles : ''} ${difficulty ? 'Difficulty: ' + difficulty : ''}
+${scopeBlock(c)}${styles ? 'Match the style of the sample material: ' + styles : ''} ${difficulty ? 'Difficulty: ' + difficulty : ''}
 ${n.images ? `The parent attached ${n.images} worksheet photo(s)/PDF(s): base the questions on the material, words and exercise types shown there (in your own words).\n` : ''}${B(d.nameIt) ? 'This is a NEW chapter built only from the attached worksheet(s): give it a short Hebrew "title" (2-4 words) that names the material.' : `This is chapter ${chI + 1} of ${chN} (${JSON.stringify(title)}, topics: ${JSON.stringify(chTopics)}); "title": "".`}
 ${mat.length ? `FOCUSED PRACTICE of the test material: the child practises ONLY what was in the material – these questions and answers ("question → answer") from it: ${JSON.stringify(mat)}.
 Every question asks about one of these words / facts, and its correct answer is a word or fact from this list – NEVER a word, name or fact that is not in it (the child has not learnt it). Ask about them in new ways (another picture, another sentence, the other direction). Distractors: prefer other words from this list; otherwise very common words of the grade.
@@ -145,7 +156,7 @@ ${JSON.stringify(qs)}`;
 
   // 5. review one chapter WITH its answers (what a blind solver cannot see: match-game clashes, form, duplicates, pictures)
   review: { model: OPUS, effort: 'high', max_tokens: 16000,
-    schema: obj({ flags: arr(obj({ i: int, kind: { type: 'string', enum: ['clash', 'form', 'duplicate', 'picture', 'grade'] }, note: str })) }),
+    schema: obj({ flags: arr(obj({ i: int, kind: { type: 'string', enum: ['clash', 'form', 'duplicate', 'picture', 'grade', 'beyond'] }, note: str })) }),
     build(d) {
       const c = ctxOf(d), qs = A(d.questions, MAX_Q, 'questions', (q, k) => { const x = qIn(q, k); if (x.answer == null) bad('answer');
         return { i: x.i, question: x.question, scene: x.scene, options: x.options, answer: x.options[x.answer], ...(x.locked ? { locked: true } : {}) }; });
@@ -156,7 +167,8 @@ These questions belong to ONE chapter. In the match / memory games all of them m
 - "form": a distractor is not in the same form as the answer (a pair answer with single distractors, a tool answer with non-tools, another gender/number/tense);
 - "duplicate": the same question (or almost the same, same answer) appears twice in the list;
 - "picture": the scene shows the right option alone, or only the answer and one distractor, in a question that does not ask to name what is pictured; or the scene is misleading;
-- "grade": unsuitable for the grade, or a factual / language error.
+- "grade": unsuitable for the grade, or a factual / language error.${c.scope.length ? `
+- "beyond": the question goes beyond the parent's material – a kind of number, a range, an operation, a format or a topic that is not in this SCOPE and not one of the parent's exam topics (e.g. a decimal under a root when the material has only whole squares and fractions): ${JSON.stringify(c.scope)}` : ''}
 Questions marked "locked" were already checked and stay as they are: never flag a locked question. When a locked question and another question clash or duplicate each other, flag the OTHER (not locked) one.
 "note": a short Hebrew note: what is wrong and with which other question.
 QUESTIONS:
@@ -171,7 +183,7 @@ ${JSON.stringify(qs)}`;
       if (!items.length) bad('items');
       const others = A(d.others, MAX_Q, 'others', (q, k) => { const x = qIn(q, k); return { question: x.question, answer: x.answer != null ? x.options[x.answer] : '' }; });
       return `${c.text}
-An independent checker flagged these practice questions ("why"). For each, decide: fix it (return a corrected question with 4 options, exactly one correct, and a correct explanation) or drop it if it cannot be fixed cleanly. ${c.lang}
+${scopeBlock(c)}${c.scope.length ? 'A question whose "why" starts with "מחוץ לחומר" goes beyond the material: REPLACE it with a NEW question on the same topic, strictly inside the scope (not a small edit).\n' : ''}An independent checker flagged these practice questions ("why"). For each, decide: fix it (return a corrected question with 4 options, exactly one correct, and a correct explanation) or drop it if it cannot be fixed cleanly. ${c.lang}
 ${others.length ? `The other questions of the same chapter stay as they are – a fixed question must not clash with them (no answer of theirs may also answer it): ${JSON.stringify(others)}\n` : ''}Each fixed question has: ${QFIELDS}.
 FLAGGED:
 ${JSON.stringify(items)}`;
@@ -236,4 +248,4 @@ QUESTIONS: ${JSON.stringify(qs.map(q => ({ i: q.i, question: q.question, options
     } },
 };
 
-module.exports = { SYSTEM, STEPS, MAX_Q, Bad, COPY_RULE, BUILD_RULES, PIC_RULE };
+module.exports = { SYSTEM, STEPS, MAX_Q, Bad, COPY_RULE, BUILD_RULES, PIC_RULE, scopeBlock };

@@ -793,14 +793,17 @@ function fakeAnswer(step, d) {
   const q = (topic, k, tag) => ({ topic, question: `${tag} ${k + 1}`, options: [`נכון ${k + 1}`, `לא ${k + 1}א`, `לא ${k + 1}ב`, `לא ${k + 1}ג`], answer: 0,
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
   if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
-    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)) }; }
+    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)),
+      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })) }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
-    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) out.push(q(t, k, `${String(t).slice(0, 20)} · שאלה`));
+    const sc = (ctx.scope || []).length ? ' · בחומר' : '';
+    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
     return { title: d.nameIt ? 'מדפי העבודה' : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
-  if (step === 'review') return { flags: (d.questions || []).filter(x => /!flag/.test(x.question) && !x.locked).map(x => ({ i: x.i, kind: 'clash', note: 'התנגשות' })) };
-  if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: `תוקנה ${x.i}` } })) };
+  if (step === 'review') return { flags: (d.questions || []).filter(x => (/!flag/.test(x.question) || (/!beyond/.test(x.question) && (ctx.scope || []).length)) && !x.locked)
+    .map(x => /!beyond/.test(x.question) ? { i: x.i, kind: 'beyond', note: 'עשרוני – לא בחומר' } : { i: x.i, kind: 'clash', note: 'התנגשות' }) };
+  if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: /^מחוץ לחומר/.test(x.why || '') ? `הוחלפה ${x.i}` : `תוקנה ${x.i}` } })) };
   if (step === 'report') return { is_error: false, feedback: d.lang === 'en' ? 'The question is correct' : 'השאלה תקינה', category: 'none', corrected: null };
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
@@ -970,7 +973,9 @@ function cleanInput(x) {
     // the pages already read on the phone (the scan step, before the summary – it found the topics): not read again here
     scan: x.scan == null ? null : (typeof x.scan !== 'object' || Array.isArray(x.scan)) ? bad('scan')
       : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
-        files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') } };
+        scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
+    // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
+    scope: core.cleanScope(x.scope) };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)

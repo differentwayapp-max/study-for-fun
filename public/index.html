@@ -2609,8 +2609,16 @@ function qvBase(q){ if(!q||!q.en||q.en.k!==q.question||!EN()) return q; const c=
 // "ברווז = ?", a letter's Hebrew sound) is left out of the games, as long as 4 of its chapter's questions are left (a chapter that
 // is all Hebrew stays whole – its number never moves). Hebrew mode, Hebrew sets, math / science: unchanged.
 const HE_CH=/[\u0590-\u05FF]/, HE_PAR=/\s*\([\u0590-\u05FF\s'"״׳\-,.]+\)/g, QV2=new WeakMap();
-function qv(q){ const v=qvBase(q); if(!EN()||!v||typeof v.question!=='string'||v.question.indexOf('(')<0) return v; const c=QV2.get(q); if(c) return c;
+function qvEn(q){ const v=qvBase(q); if(!EN()||!v||typeof v.question!=='string'||v.question.indexOf('(')<0) return v; const c=QV2.get(q); if(c) return c;
   const t=v.question.replace(HE_PAR,'').trim(), w=t!==v.question&&t&&!HE_CH.test(t)?{...v, question:t}:v; QV2.set(q,w); return w; }
+/* math in a Hebrew sentence of a set built before 6.12 (no isolates – "מהו √1.21?" showed "?1.21\ מהו" on an iPhone): wrapped when
+   shown (mathIso, build-core.js – the same as a new build's clean()); the stored question never changes, a question with nothing to
+   wrap is given back as it is; the cache follows an edit of the question */
+const QISO=new WeakMap();
+function qv(q){ const v=qvEn(q); if(!v||typeof v.question!=='string'||!Array.isArray(v.options)) return v;
+  const k=v.question+'\u0001'+v.options.join('\u0001')+'\u0001'+v.explanation, c=QISO.get(v); if(c&&c.k===k) return c.v;
+  const w=mathIsoQ({...v, scene:null}), same=w.question===v.question&&w.explanation===v.explanation&&w.options.every((o,i)=>o===v.options[i]);
+  const r=same?v:{...v, question:w.question, options:w.options, explanation:w.explanation}; QISO.set(v,{k,v:r}); return r; }
 const enSetMode=s=>EN()&&!!s&&/אנגלית|English/i.test(String(s.subject||''))&&!/עברית/.test(String(s.subject||''));
 const heNeeded=q=>{ const v=qv(q); return HE_CH.test(String(v.question||''))||(Array.isArray(v.options)&&v.options.some(o=>HE_CH.test(String(o)))); };
 const enKeep=(s,list)=>{ if(!enSetMode(s)) return list; const k=list.filter(q=>!heNeeded(q)); return k.length>=4?k:list; };
@@ -2788,7 +2796,7 @@ async function wizToSummary(){
     try{
       const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
       const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
-      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),files:canImages?images.length:0,auto:!own.length};
+      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
     }catch(e){
       W.scan=null; logFail('scan:wizard',e,W.subject);
@@ -3119,8 +3127,9 @@ async function build(){
   if(I.topics.length>MAX_TOPICS) return no(`עד ${MAX_TOPICS} נושאים בתרגול אחד – אפשר לבנות עוד תרגול לשאר.`);
   if(!I.kidId) return no('בחרו ילד/ה בשלב הראשון.');
   I.skip=poolSkip(I.kidId);
-  const scanned=wizScanOk()&&!W.reinf; if(scanned) I.scan={detected_topics:W.scan.detected,styles:W.scan.styles,difficulty:W.scan.difficulty,files:W.scan.files};
+  const scanned=wizScanOk()&&!W.reinf; if(scanned) I.scan={detected_topics:W.scan.detected,styles:W.scan.styles,difficulty:W.scan.difficulty,scope:W.scan.scope||[],files:W.scan.files};
   const src=I.reinf&&getSet(I.reinf); if(src) I.mat=reinfMat(src, I.topics);   // a focused build: only the source's own words / facts
+  if(src&&cleanScope(src.scope).length) I.scope=cleanScope(src.scope);           // …and inside its material's scope
 
   buildSteps(); $('buildErr').classList.add('hidden'); $('buildBack').classList.add('hidden');
   $('bTitle').textContent='⏳ שולחים את החומר…'; $('bSub').textContent='רגע – לא לסגור את האפליקציה עד שהחומר נשלח.'; $('bSub').classList.remove('hidden');
@@ -4695,7 +4704,7 @@ function memDone(){
 const optKey=(q,k)=>qv(q).options.some(o=>/\d/.test(o))?'אבגד'[k]:String(k+1);
 /* --- 3. match with lines --- */
 // Two questions with the same answer: either answer card is right for either question.
-const ansKey=q=>{ const a=String(qv(q).options[q.answer]).normalize('NFC').replace(/\s+/g,' ').trim(); return a.length>1?a.toLowerCase():a; };   // one letter keeps its case (D ≠ d)
+const ansKey=q=>{ const a=String(qv(q).options[q.answer]).normalize('NFC').replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim(); return a.length>1?a.toLowerCase():a; };   // one letter keeps its case (D ≠ d)
 /* Cards that look the same must have the same answer: in memory / match a question card shows only its picture (and its text
    when short), so two questions whose cards look alike (the same picture, the same text), or whose answers are the same value in
    another form ("20 ₪" / "20"), could each take the other's answer card. A later one of such a pair stays out of this game. */
@@ -4737,7 +4746,7 @@ function matchParts(text){ const t=String(text).trim(); let lead='', body=t;
 // ---- the round's 4 answers: the questions' own + distractors that are right for none of them ----
 const DISTRACT_BAD=/כל התשובות|אף תשובה|אף אחת|גם א וגם ב|כולם נכונים|none of (the )?(above|these)|all of (the )?(above|these)|both a and b/i;
 const strVal=a=>{ const v=String(a).replace(/[\s⁦-⁩]/g,'').replace(/(₪|ש״ח|ס״מ|מ״מ|ק״מ|ק״ג|גרם|מטר|ליטר|מ״ל|%)$/,''); return /\d/.test(v)?v:null; };
-const strKey=a=>{ const x=String(a).normalize('NFC').replace(/\s+/g,' ').trim(); return x.length>1?x.toLowerCase():x; };
+const strKey=a=>{ const x=String(a).normalize('NFC').replace(/[\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim(); return x.length>1?x.toLowerCase():x; };
 // the shape of an answer: digits → "#" ("9 ילדים" → "# ילדים", "3/8" → "#/#", "20 ₪" → "# ₪"), a unit's singular / plural alike
 // ("ילד" / "ילדים", "apple" / "apples"); no digit → "w" (a word / phrase). The tray shows answers of the questions' shapes, so the
 // shape alone never halves the choice
@@ -5522,6 +5531,7 @@ function makeFocus(setId, quiet){
     :used.map((c,k)=>{ const mine=qs.filter(q=>q.ch===k), tp=[...new Set(mine.map(q=>q.topic))]; return {title:'🎯 '+String((C[c]&&C[c].title)||tp.join(' + ')).slice(0,60), topics:tp, count:mine.length}; });
   const body={kidId:set.kidId, name:set.name, grade:set.grade, subject:'🎯 '+String(set.subject).replace(/^🎯\s*/,''), topics, questions:qs,
     chapters, examDate:set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'', dailyGoal:Math.min(10,chapters.length), perRound:qs.length, compete:false, shared:true, reinf:set.id,
+    ...(cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{}),
     qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[]};
   if(old){ Object.assign(old, body, {updated:Date.now()}); delete old.order; delete old.pos; }
   else sets.unshift({id, created:Date.now(), ...body});

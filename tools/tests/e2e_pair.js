@@ -223,8 +223,9 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
   const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   await put(`families/${FAM}`, { ...(await get(`families/${FAM}`)), kidTokens: { k1: 'OLDTOKEN1' } });      // (a family from before the switch still has the field – it opens nothing)
   const before = (await list(`families/${FAM}/devices`)).length;
-  for (const [name, lang, ua, want] of [['a computer / other browser', 'he', null, 'code'], ['Android browser', 'he', AND, 'gate'], ['Android browser, English', 'en', AND, 'gate'], ['iPhone', 'he', IOS, 'ios'], ['the Play app', 'he', AND, 'twa']]) {
+  for (const [name, lang, ua, want] of [['a computer / other browser', 'he', null, 'code'], ['Android browser', 'he', AND, 'gate'], ['Android browser, English', 'en', AND, 'gate'], ['iPhone', 'he', IOS, 'ios'], ['iPhone once its app is in the App Store', 'he', IOS, 'iosgate'], ['the Play app', 'he', AND, 'twa']]) {
     const c = await mk(null, { ua, lang }), p = await page(c, 'old:' + name);
+    if (want === 'iosgate') await p.addInitScript(() => { window.SFF_IOS_STORE = 'https://apps.apple.com/app/id6841653672'; });
     if (want === 'twa') await p.addInitScript(() => { Object.defineProperty(document, 'referrer', { get: () => 'android-app://app.dway.studyforfun/' }); });
     await p.goto(`${BASE}/?f=${FAM}&t=OLDTOKEN1#kid-k1`, { waitUntil: 'load' });
     await p.waitForSelector('#pairUpd', { timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1200);
@@ -233,8 +234,9 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
     ok(/נדרש עדכון גרסה|update/i.test(s.upd), `${name}: an old link shows "${s.upd.trim().slice(0, 40)}"`);
     ok(!/[?&]t=|OLDTOKEN/.test(s.addr) && !s.tok && s.kids === 0, `${name}: the token is dropped, nothing of the family is read`);
     if (want === 'gate') ok(/play\.google\.com\/store\/apps\/details\?id=app\.dway\.studyforfun/.test(s.store) && s.have && !s.qr, `${name}: the store first ("לחנות" / "יש לי כבר את האפליקציה")`);
+    else if (want === 'iosgate') ok(/apps\.apple\.com\/app\/id\d+/.test(s.store) && s.have && !s.qr && !s.ios, `${name}: the App Store first, no "add to the home screen"`);
     else ok(s.qr && !s.store, `${name}: straight to the barcode`);
-    if (want === 'ios') ok(s.ios, 'iPhone: "add to the home screen first" is explained');
+    if (want === 'ios') ok(s.ios, 'iPhone in Safari: "download the app from the store" is explained (no link, no "add to the home screen")');
     if (lang === 'en') ok(!s.he, 'English: no Hebrew left on the screen');
     await shot(p, 'old_' + want + '_' + lang);
     if (want === 'gate' && lang === 'he') { await p.click('#pairHave'); await p.waitForFunction(() => window.__sffPair && window.__sffPair.code, null, { timeout: 20000 }).catch(() => {});

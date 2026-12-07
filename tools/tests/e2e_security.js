@@ -11,6 +11,7 @@
 // 10. a new kid link: the old link and the phones that joined with it stop working
 // 11. teachers' groups: made by the server only (random id, ≤ 10), kind/ownerUid fixed, one teacher never sees another's
 // 12. a group: a phone joins only with a parent's consent and reads only its own student; requests/consents: the teacher, by the server
+// 13. a family: only its owner renames it (≤ 40 characters) or deletes it (deleteFamily); the last family is never deleted there
 // firebase emulators:exec --only functions,firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_security.js"
 const { chromium } = require('playwright');
 const FS = 'http://127.0.0.1:8080', AU = 'http://127.0.0.1:9099', PROJ = 'study-for-fun-7b03c';
@@ -328,6 +329,35 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     await admin(`users/${P.uid}/consentLog/c1`, { terms: '2026-11-21', privacy: '2026-12-01', at: 1, app: 'family', provider: 'google.com' });
     ok(await rdx(A, `users/${P.uid}/consentLog/c1`) === 403, "an app admin's phone cannot read another adult's approvals log");
     ok(await rdx(P, `users/${P.uid}/consentLog/c1`) === 200, '…its own adult can'); }
+
+  console.log('13. a family: only its owner renames or deletes it');
+  { const FN = 'http://127.0.0.1:5001/study-for-fun-7b03c/europe-west1';
+    const call = (u, data) => fetch(`${FN}/deleteFamily`, { method: 'POST', headers: u.H, body: JSON.stringify({ data }) }).then(async r => { const j = await r.json().catch(() => ({})); return r.status === 200 ? 'ok' : ((j.error && j.error.details && j.error.details.reason) || (j.error && j.error.status) || r.status); });
+    const O = await user('famowner@t.local'), X = await user('faminvited@t.local'), Tt = await user('famtutor@t.local'), K = await user(null);
+    const F = 'secAddedFamily0000001';
+    await admin(`families/${O.uid}`, { name: 'Owner', inviteToken: 'x'.repeat(24), createdAt: 1 });
+    await admin(`families/${O.uid}/members/${O.uid}`, { role: 'admin', name: 'Owner', at: 1 });
+    await admin(`users/${O.uid}`, { fams: [F], ownFams: [F], ownFamKeep: true });
+    await admin(`families/${F}`, { name: 'בית שני', ownerUid: O.uid, inviteToken: 'y'.repeat(24), createdAt: 1 });
+    await admin(`families/${F}/members/${O.uid}`, { role: 'admin', name: 'Owner', own: true, at: 1 });
+    await admin(`families/${F}/members/${X.uid}`, { role: 'admin', name: 'Invited', at: 1 });
+    await admin(`families/${F}/members/${Tt.uid}`, { role: 'tutor', name: 'Tutor', kids: [], at: 1 });
+    await admin(`families/${F}/devices/${K.uid}`, { kid: 'k1', at: 1 });
+    const title = (u, t) => write(u, `families/${F}`, { title: t }, '?updateMask.fieldPaths=title');
+    ok(await title(X, 'שלי') === 403, 'an invited admin cannot rename the family');
+    ok(await title(Tt, 'שלי') === 403 && await title(K, 'שלי') === 403, '…nor a tutor or a kid phone');
+    ok(await title(O, 'x'.repeat(41)) === 403, 'a name over 40 characters is refused');
+    ok(await title(O, 7) === 403, 'a name that is not text is refused');
+    ok(await title(O, 'בית סבא') === 200, 'the owner renames it');
+    ok(await call(X, { famId: F }) === 'not_owner', 'deleteFamily: an invited admin is refused');
+    ok(await call(Tt, { famId: F }) === 'not_owner', '…a tutor too');
+    ok(await call(K, { famId: F }) !== 'ok', '…and a kid phone');
+    ok(await call(X, { famId: O.uid }) === 'not_owner', "…and another adult's first family");
+    ok(await call(O, { famId: fam }) === 'not_owner', "the owner of one family cannot delete someone else's");
+    const dry = await fetch(`${FN}/deleteFamily`, { method: 'POST', headers: O.H, body: JSON.stringify({ data: { famId: F, dry: true } }) }).then(r => r.json());
+    ok(dry.result && dry.result.adults === 2 && dry.result.phones === 1 && !dry.result.first && !!(await fetch(`${DOCS}/families/${F}`, { headers: { Authorization: 'Bearer owner' } })).ok, 'a dry run counts and deletes nothing: ' + JSON.stringify(dry.result));
+    ok(await call(O, { famId: F }) === 'ok' && (await fetch(`${DOCS}/families/${F}`, { headers: { Authorization: 'Bearer owner' } })).status === 404, 'the owner deletes it');
+    ok(await call(O, { famId: O.uid }) === 'last_family', 'the last family is never deleted (deleteAccount does that)'); }
 
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();

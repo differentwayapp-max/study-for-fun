@@ -698,6 +698,20 @@ body:not(.cls) #tReport{display:none}body.cls #vStats>:not(#tReport){display:non
 .hero.focusc{box-shadow:0 0 0 4px #B9A7FF,0 6px 0 var(--ink)}.ffixed{display:inline-block;margin-top:6px;background:#DDF8EC;color:#0B6B4A;border-radius:99px;padding:3px 10px;font-size:.8em;font-weight:700}
 .fnew{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:rgba(27,42,74,.45);display:flex;align-items:flex-end;justify-content:center}
 #histDlg.hidden{display:none}
+/* "המשפחות שלי" */
+#famActDlg.hidden{display:none}
+.fmhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.fmhead .hint{margin:0}
+.fmcount{flex:none;background:#EAF0FF;color:var(--ink);border-radius:99px;padding:3px 10px;font-size:.82em;font-weight:700}
+.fmlist{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.fmcard{display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:4px 6px 4px 4px;box-shadow:0 2px 0 #E3E9F5}.fmcard.on{box-shadow:0 0 0 2px #2F6BFF}
+.fmmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;font:inherit;color:inherit;text-align:start;padding:10px 10px;min-height:56px;cursor:pointer}
+.fmmain b{font-size:1.02em}.fmmain small{color:var(--ink2);font-size:.82em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmon{flex:none;color:#2F6BFF;font-weight:800}
+.fmmore{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#F4F7FC;font:inherit;font-size:1.2em;cursor:pointer}
+.fmact{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;border-bottom:1px solid #EEF2F7}
+.fmact:last-of-type{border-bottom:0}.fmact.danger{color:#C0262D}
+#fmAdd[disabled]{opacity:.45;cursor:default}.fmwhy{margin-top:6px}
+.fmfoot{border-top:1.5px solid #E3E9F5;margin-top:18px;padding-top:10px;text-align:center}.fmgo{color:var(--ink2);font-weight:700}
 .hsheet{width:100%;max-width:520px;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px calc(18px + var(--sab,0px));display:flex;flex-direction:column;gap:12px;animation:fnup .25s ease-out;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;box-sizing:border-box}
 .hgrip{align-self:center;width:44px;height:5px;border-radius:9px;background:#D5DEF2}.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.hhead>b{font-family:var(--display);font-size:1.05em;min-width:0}
 .hx{width:44px;height:44px;border-radius:50%;border:0;background:#F4F7FC;font:inherit;cursor:pointer;flex:none}
@@ -1606,6 +1620,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 
   <!-- PARENT: the family – kids (their links) and the adults who help -->
   <section id="vFamily" class="hidden"><div id="famBody"></div></section>
+  <section id="vFams" class="hidden"><div id="famsBody"></div></section>
   <!-- TEACHERS' APP: a group's tabs (students · assignments · lessons) -->
   <section id="vTStud" class="hidden"><div id="tStudBody"></div></section>
   <section id="vTAsg" class="hidden"><div id="tAsgBody"></div></section>
@@ -1797,7 +1812,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-03'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-07'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -1846,6 +1861,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     const callClass = httpsCallable(fns, 'createClass');
     const callDelClass = httpsCallable(fns, 'deleteClass');
     const callNewFam = httpsCallable(fns, 'createFamily');
+    const callDelFam = httpsCallable(fns, 'deleteFamily');
     // the teacher's group: the parents' link, requests, students and consents – all through the server
     const classCall = n => { const f = httpsCallable(fns, n); return async d => { try { return (await f({ classId: W.__sffFamily?.famId, ...d })).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error').replace(/^functions\//, ''), message: e.message }; } }; };
     W.__sffClass = { link: classCall('joinLink'), approve: classCall('approveJoin'), reject: classCall('rejectJoin'),  revoke: classCall('revokeConsent') };
@@ -2008,7 +2024,9 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           const fd = fsn.data(); if (fd.kind === 'class') continue;
           // a family this parent added (createFamily): theirs – its owner, like the first one (the rules: ownerUid)
           const added = fid !== uid && fd.ownerUid === uid; if (added) r = 'owner';
-          famInfo.push({ id: fid, name: fd.name || '', role: r, member: m, token: fd.inviteToken, added, qf: typeof fd.ownerUid === 'string' ? fd.ownerUid : '' });
+          /* its own name ("המשפחות שלי" → שינוי שם: title); an added family's name is the one it was opened with */
+          const title = typeof fd.title === 'string' && fd.title.trim() ? fd.title.trim() : typeof fd.ownerUid === 'string' && fd.name ? fd.name : '';
+          famInfo.push({ id: fid, name: fd.name || '', title, role: r, member: m, token: fd.inviteToken, added, qf: typeof fd.ownerUid === 'string' ? fd.ownerUid : '' });
         } catch (e) {}
       }
       // the teachers' app: only groups and the families that invited this adult as a private tutor (the own family stays in the family app)
@@ -2074,7 +2092,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       W.__sffQuotaDocs = cur.qf && cur.qf !== famId ? async m => { const [u, b] = await Promise.all([F.getDoc(F.doc(fdb, `families/${cur.qf}/usage/${m}`)), F.getDoc(F.doc(fdb, `families/${cur.qf}/billing/main`))]);
         return { used: (u.exists() && u.data().builds) || 0, credits: (b.exists() && b.data().credits) || 0 }; } : null;
       W.__sffStage = 'role'; W.SFF_ROLE = cur.role; W.SFF_MEMBER = cur.member; W.SFF_UID = uid; W.SFF_EMAIL = (auth.currentUser && auth.currentUser.email) || ''; W.SFF_MYNAME = myName; W.SFF_INVITE_MSG = inviteMsg;
-      W.SFF_FAMS = famInfo.map(({ id, name, role, kind, cls, kidNames, added }) => ({ id, name, role, added: !!added, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
+      W.SFF_FAMS = famInfo.map(({ id, name, title, role, kind, cls, kidNames, added }) => ({ id, name, title: title || '', role, added: !!added, first: id === uid, kind: kind || 'family', teach: cls && cls.teach || '', grade: cls ? cls.grade : null, subject: cls && cls.subject || '', kids: kidNames || [] }));
       /* the family app: an adult who works in someone else's family and has no family of their own here may open one, on purpose
          (☰ "＋ לפתוח משפחה נוספת" → __sffFamily.addOwnFamily); a parent alone in a new, empty family gets a hint to ask for an invitation instead (renderKids) */
       /* more families (the owner's decision, 6.12): up to 5 of a parent's own in all – the first (families/{uid}, also an empty
@@ -2126,7 +2144,15 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           const ds = await F.getDocs(F.query(F.collection(fdb, `families/${famId}/devices`), F.where('kid', '==', kid)));
           await Promise.all(ds.docs.map(d => F.deleteDoc(d.ref)));
           return { url: `${location.origin}/?f=${famId}&t=${t}&k=${encodeURIComponent(kid)}#kid-${kid}`, devices: ds.size }; },
-        leave: async () => { await F.deleteDoc(F.doc(fdb, `families/${famId}/members/${uid}`)); await F.setDoc(F.doc(fdb, `users/${uid}`), { fams: F.arrayRemove(famId) }, { merge: true }); LS.removeItem(ACT); W.sffSoftReload('רגע…'); },
+        leave: async (fid = famId) => { await F.deleteDoc(F.doc(fdb, `families/${fid}/members/${uid}`)); await F.setDoc(F.doc(fdb, `users/${uid}`), { fams: F.arrayRemove(fid) }, { merge: true }); if (fid === famId) LS.removeItem(ACT); W.sffSoftReload('רגע…'); },
+        /* "המשפחות שלי": the kids' names of a family (its card), its own name (the owner only – rules), what deleting it would
+           take (the server counts) and deleting it (deleteFamily: the first family is emptied and hidden, its quota kept) */
+        kidNames: async fid => { const d = await F.getDoc(F.doc(fdb, `families/${fid}/fam/kids`)); return ((d.exists() && d.data().list) || []).map(k => String(k.name || '')).filter(Boolean); },
+        rename: async (fid, title) => F.updateDoc(F.doc(fdb, `families/${fid}`), { title: title ? title : F.deleteField() }),
+        delInfo: async fid => (await callDelFam({ famId: fid, dry: true })).data,
+        delFamily: async fid => { const r = (await callDelFam({ famId: fid })).data;
+          if (fid === famId) { const next = famInfo.find(x => x.id !== fid); LS.setItem(ACT, next ? next.id : uid); ['sff_kids', 'sff_sets', 'sff_history', 'sff_data_fam'].forEach(k => LS.removeItem(k)); }
+          return r; },
         // the own family, made now on purpose (☰ "＋ לפתוח משפחה נוספת": an adult who works in someone else's family, or a teacher
         // who is also a parent); kept shown from then on even while it is empty (users/{uid}.ownFamKeep)
         addOwnFamily: async () => { const own = F.doc(fdb, `families/${uid}`), os = await F.getDoc(own);
@@ -2973,7 +2999,7 @@ function viewTitle(v){
   if(isClassMode()&&(v==='vKids'||v==='vFamily')) return v==='vKids'?((window.SFF_CLASS||{}).name||''):'הקבוצה';
   if(v==='vPlaces') return 'הקבוצות שלי';
   if(v==='vTStud') return 'תלמידים'; if(v==='vTAsg') return 'משימות'; if(v==='vTLes') return 'שיעורים';
-  return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
+  return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vFams:'המשפחות שלי',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
     vReview:curSet?`${sub(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?sub(rs):'',vMe:'מה אני יודע',vProfile:'הדמות שלי',
     vModes:curSet?sub(curSet):'',vTopics:'נושאים'})[v]||'';
 }
@@ -3065,7 +3091,7 @@ function backAction(){
 // a tab beside a tab only fades. It moves with `left` (not a transform: the buttons pinned to a bar stay where they are) and
 // is in place and clickable from the first frame – the screen before it is gone at once. No motion: reduced motion, shot=1.
 let NAV_BACK=false;
-const VIEWS=['vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
+const VIEWS=['vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vFams','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
 const TAB_VIEWS=['vKids','vStats','vFamily','vKid','vAdmin','vPlaces','vTStud','vTAsg','vTLes'];
 function slideIn(el, how){ if(!el||REDUCED()) return; el.classList.remove('vin-f','vin-b','vin-t'); void el.offsetWidth; el.classList.add('vin-'+how);
   clearTimeout(el._vin); el._vin=setTimeout(()=>el.classList.remove('vin-'+how),260); }
@@ -6015,9 +6041,10 @@ function openMenu(){ const m=$('sideMenu'); $('dLogo').src=$('logoFull')?.src||'
   const F=window.__sffFamily, own=window.SFF_ROLE==='owner';
   const famTxt=F&&F.famName?(isClassMode()?'🏫 '+F.famName:own?'🏠 המשפחה שלי':'👨‍👩‍👧 מחובר/ת למשפחה של '+F.famName):'';
   { const fams=window.SFF_FAMS||[], T=!!window.SFF_TEACHER, box=$('dFams'), ownFam=fams.some(f=>f.kind!=='class'&&f.role==='owner');
-    const TA=window.SFF_APP==='teach', addOwn=!TA&&!!window.SFF_OWN_CAN_OPEN&&!isClassMode(), show=F&&(fams.length>1||T||TA||addOwn); box.classList.toggle('hidden',!show);
-    /* one family each: an adult who works in someone else's family may still open one of their own – only on purpose (openOwnFamily) */
-    const addBtn=addOwn?`<button class="ditem" id="dOpenOwn" onclick="openOwnFamily()"><span class="di">＋</span><span class="dl">לפתוח משפחה נוספת</span></button>`:'';
+    const TA=window.SFF_APP==='teach', show=F&&(fams.length>1||T||TA); box.classList.toggle('hidden',!show);
+    /* "המשפחות שלי" (7.12): opening, renaming, deleting and leaving families live in their own screen – ☰ only lists the families
+       (two or more) and ends with the way there; one family alone: the way is on "המשפחה והמבוגרים" (most families never need it) */
+    const addBtn=!TA&&!isClassMode()?`<button class="ditem dmanage" id="dManageFams" onclick="openFams()"><span class="dl">ניהול משפחות</span><span class="dchev" aria-hidden="true">‹</span></button>`:'';
     menuArrange(TA, T);
     if(show&&TA){ const WD=window.SFF_WORLDS||[], sch=fams.filter(f=>f.kind==='class'&&f.teach!=='private'), prv=fams.filter(f=>(f.kind==='class'&&f.teach==='private')||f.role==='tutor');
       const sec=(w,list)=>`<h4 class="dworld ${w}">${w==='private'?'👩‍🏫 תלמידים פרטיים':'🏫 בית הספר'}</h4><div class="dcard">${list.map(f=>placeItem(f,F.famId)).join('')}
@@ -6027,7 +6054,7 @@ function openMenu(){ const m=$('sideMenu'); $('dLogo').src=$('logoFull')?.src||'
         +(add.length?`<div class="dcard dadd">${add.map(w=>`<button class="ditem" onclick="newClass('${w}')"><span class="di">➕</span><span class="dl">${w==='private'?'להוסיף גם תלמידים פרטיים':'להוסיף גם כיתות בבית ספר'}</span></button>`).join('')}</div>`:'');
       $('dSub').innerHTML=[esc(window.SFF_EMAIL||''), WD.map(w=>w==='private'?'מורה פרטי/ת':'מורה בבית ספר').join(' · ')].filter(Boolean).join('<br>'); }
     else if(show&&fams.length>1) box.innerHTML=`<h4>המשפחות</h4><div class="dcard">${fams.map(f=>`<button class="ditem ${f.id===F.famId?'on':''}" onclick="closeMenu();${f.id===F.famId?'':`window.__sffFamily.switchTo('${f.id}')`}"><span class="dl">${famLabel(f)}</span>${f.id===F.famId?'<span class="dval">✓</span>':'<span class="dchev" aria-hidden="true">‹</span>'}</button>`).join('')}${addBtn}
-      </div>`; else if(show&&addOwn) box.innerHTML=`<div class="dcard">${addBtn}</div>`; else if(!TA) box.classList.add('hidden'); }   // a member sees whose family it is – not someone else's name as if it were theirs
+      </div>`; else if(!TA) box.classList.add('hidden'); }   // a member sees whose family it is – not someone else's name as if it were theirs
   if(window.SFF_APP!=='teach') $('dSub').innerHTML=[esc(window.SFF_EMAIL||''), esc(famTxt)].filter(Boolean).join('<br>');
   $('dVer').textContent=(EN()?'Version ':'גרסה ')+(document.querySelector('meta[name="sff-ver"]')?.content||'').replace(/^sff-v/,''); m.classList.remove('hidden'); }
 // the teachers' app's main screen: the classes and groups, by world – tap one to work in it
@@ -6297,7 +6324,59 @@ async function newOwnFamily(){
   if(name==null) return; const nm=String(name).trim().slice(0,40); if(!nm){ toast('צריך שם למשפחה'); return; }
   try{ await window.__sffFamily.newFamily(nm); }
   catch(e){ const r=e&&e.details&&e.details.reason; toast(r==='family_limit'?'⚠️ אפשר עד 5 משפחות':'⚠️ '+esc(e.code||e.message||e)); } }
-function famLabel(f){ return f.kind==='class'?`${'🏫'} ${esc(f.name||'')}`:f.role==='tutor'?'🧑‍🏫 התלמידים ממשפחת '+esc(f.name||''):f.role==='owner'?(f.added?'🏠 '+esc(f.name||''):'🏠 המשפחה שלי'):'👨‍👩‍👧 המשפחה של '+esc(f.name||''); }
+/* ---------- "המשפחות שלי" – managing a parent's families (the owner's decision, 7.12) ----------
+   From ☰ (two families or more) and from "המשפחה והמבוגרים" (always): a card per family – its name, kids, whose it is; the
+   open one ✓, a tap on another opens it; ⋯ = rename / delete (one's own) or leave (invited). "＋ לפתוח משפחה נוספת" at the
+   bottom (up to 5 of one's own – the server counts; the AI quota stays one per parent). Deleting: the server (deleteFamily). */
+const FAM_MAX=5;
+const famsList=()=>(window.SFF_FAMS||[]).filter(f=>f.kind!=='class'&&f.role!=='tutor');
+const famTypeName=f=>f.title||(f.role==='owner'&&!f.added?(EN()?'My family':'המשפחה שלי'):f.name||'');   /* what is typed to confirm a deletion – the name as shown */
+function openFams(){ closeMenu(); show('vFams'); renderFams(); }
+function renderFams(){ const el=$('famsBody'); if(!el) return; const F=window.__sffFamily, fams=famsList(), n=window.SFF_OWN_COUNT||0, can=!!window.SFF_OWN_CAN_OPEN;
+  el.innerHTML=`<div class="fmhead"><p class="hint">לכל משפחה ילדים, תרגולים והתקדמות משלה.</p><span class="fmcount" id="fmCount">${n} מתוך ${FAM_MAX}</span></div>
+    <div class="fmlist">${fams.map(f=>{ const on=F&&f.id===F.famId;
+      return `<div class="fmcard${on?' on':''}" data-fam="${esc(f.id)}"><button class="fmmain" onclick="famPick('${esc(f.id)}')"${on?' aria-current="true"':''}>
+        <b>${famLabel(f)}</b><small class="fmrole">${f.role==='owner'?'המשפחה שלי':f.title?'הוזמנתי למשפחה':'המשפחה של '+esc(f.name||'')}</small>
+        <small class="fmkids" data-kids="${esc(f.id)}">…</small></button>
+        ${on?'<span class="fmon" aria-label="פתוחה עכשיו">✓</span>':''}<button class="fmmore" onclick="famActs('${esc(f.id)}')" aria-label="אפשרויות">⋯</button></div>`; }).join('')}</div>
+    <button class="addline" id="fmAdd" onclick="famAdd()"${can?'':' disabled'}>＋ לפתוח משפחה נוספת</button>
+    <p class="hint center fmwhy">${can?'למי שמתרגל עם ילדים משני בתים':`אפשר עד ${FAM_MAX} משפחות`}</p>`;
+  fams.forEach(async f=>{ let k=[]; try{ k=await F.kidNames(f.id); }catch(e){}
+    const x=el.querySelector(`[data-kids="${f.id}"]`); if(x) x.innerHTML=k.length?k.map(n=>`<bdi translate="no">${esc(n)}</bdi>`).join(', '):'<span>עוד אין ילדים</span>'; }); }
+function famPick(id){ const F=window.__sffFamily; if(!F) return; if(id===F.famId){ go('kids'); return; } F.switchTo(id); }
+async function famAdd(){ if(!window.SFF_OWN_CAN_OPEN){ toast(`⚠️ אפשר עד ${FAM_MAX} משפחות`); return; } openOwnFamily(); }
+// ⋯ – a small sheet (the phone's back closes it)
+function famActs(id){ const f=famsList().find(x=>x.id===id); if(!f) return; const mine=f.role==='owner';
+  let d=$('famActDlg'); if(!d){ d=document.createElement('div'); d.id='famActDlg'; d.className='fnew hidden'; d.onclick=e=>{ if(e.target===d) closeFamActs(); }; document.body.appendChild(d); }
+  d.innerHTML=`<div class="hsheet" role="dialog" aria-modal="true"><span class="hgrip" aria-hidden="true"></span>
+    <div class="hhead"><b>${famLabel(f)}</b><button class="hx" onclick="closeFamActs()" aria-label="סגירה">✕</button></div>
+    <div class="hlist">${mine?`<button class="fmact" id="fmRename" onclick="famRename('${esc(id)}')"><span class="hico" aria-hidden="true">✏️</span><span>שינוי שם</span></button>
+      <button class="fmact danger" id="fmDelete" onclick="famDelete('${esc(id)}')"><span class="hico" aria-hidden="true">🗑</span><span>מחיקת המשפחה</span></button>`
+      :`<button class="fmact danger" id="fmLeave" onclick="famLeave('${esc(id)}')"><span class="hico" aria-hidden="true">🚪</span><span>לצאת מהמשפחה</span></button><p class="hint">המשפחה לא נמחקת – רק אתם יוצאים ממנה.</p>`}</div></div>`;
+  d.classList.remove('hidden'); ovOpen('famact',()=>closeFamActs(true)); }
+function closeFamActs(fromBack){ const d=$('famActDlg'); if(!d||d.classList.contains('hidden')) return; slideAway(d); d.classList.add('hidden'); if(!fromBack) ovDrop('famact'); }
+async function famRename(id){ closeFamActs(); const f=famsList().find(x=>x.id===id); if(!f) return; if(needNet()) return;
+  const v=await askSure({ico:'✏️',title:'שם חדש למשפחה',text:'השם מופיע ב-☰ ובמסך המשפחות, לכל המבוגרים במשפחה.',yes:'שמירה',input:{value:f.title||'',ph:'למשפחה של סבתא'}});
+  if(v==null) return; const nm=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40); if(!nm){ toast('צריך שם למשפחה'); return; }
+  try{ await window.__sffFamily.rename(id,nm); f.title=nm; renderFams(); toast('✓ השם נשמר'); }catch(e){ toast('⚠️ '+esc(e.code||e.message||e)); } }
+async function famLeave(id){ closeFamActs(); if(await askSure({ico:'🚪',title:'לצאת מהמשפחה הזו?',text:'לא תראו יותר את הילדים והתרגולים של המשפחה. אפשר לחזור רק עם הזמנה חדשה.',yes:'לצאת',danger:true})){
+  try{ sessionStorage.setItem('sff_after','יצאת מהמשפחה'); }catch(e){} window.__sffFamily.leave(id); } }
+async function famDelete(id){ closeFamActs(); const f=famsList().find(x=>x.id===id); if(!f) return;
+  /* the parent's last family is deleted only with the account */
+  if(famsList().length<2){ if(await askSure({ico:'🏠',title:'זו המשפחה היחידה שלכם',text:'אי אפשר למחוק אותה כאן. כדי למחוק הכול – מוחקים את החשבון.',yes:'למחיקת החשבון',no:'ביטול'})) openDelAcc(); return; }
+  if(needNet()) return;
+  let w; try{ toast('⏳'); w=await window.__sffFamily.delInfo(id); }catch(e){ toast('⚠️ '+esc(e.code||e.message||e)); return; }
+  const name=famTypeName(f), empty=!w.kids&&!w.sets&&!w.adults;
+  if(empty){ if(!await askSure({ico:'🗑',title:'למחוק את המשפחה הריקה?',text:'אין בה ילדים, תרגולים או מבוגרים נוספים.',yes:'מחיקה',danger:true})) return; }
+  else { const txt=`יימחקו: ילדים – ${w.kids}, תרגולים – ${w.sets}, וכל ההתקדמות.${w.phones?` טלפונים של ילדים שיתנתקו: ${w.phones}.`:''}${w.adults?` מבוגרים שיאבדו גישה: ${w.adults}.`:''} מכסת הבנייה החודשית לא משתנה. אי אפשר לבטל. כדי לאשר, הקלידו את שם המשפחה: ${name}`;
+    const v=await askSure({ico:'🗑',title:`למחוק את המשפחה?`,text:txt,yes:'מחיקה לצמיתות',danger:true,input:{ph:name}});
+    if(v==null) return; if(String(v).replace(/\s+/g,' ').trim()!==name.replace(/\s+/g,' ').trim()){ sayMsg('השם לא תואם','המשפחה לא נמחקה.'); return; } }
+  try{ await window.__sffFamily.delFamily(id); }
+  catch(e){ const r=e&&e.details&&e.details.reason; sayMsg(r==='last_family'?'זו המשפחה היחידה שלכם':'המשפחה לא נמחקה', r==='last_family'?'אי אפשר למחוק אותה כאן. כדי למחוק הכול – מוחקים את החשבון.':'('+(e.code||e.message||e)+')'); return; }
+  try{ sessionStorage.setItem('sff_after','✓ המשפחה נמחקה'); sessionStorage.setItem('sff_view',JSON.stringify({v:'vFams'})); }catch(e){}
+  window.sffSoftReload('רגע…'); }
+function famLabel(f){ return f.kind==='class'?`${'🏫'} ${esc(f.name||'')}`:f.role==='tutor'?'🧑‍🏫 התלמידים ממשפחת '+esc(f.name||'')
+  :f.title?(f.role==='owner'?'🏠 ':'👨‍👩‍👧 ')+`<bdi translate="no">${esc(f.title)}</bdi>`:f.role==='owner'?(f.added?'🏠 '+esc(f.name||''):'🏠 המשפחה שלי'):'👨‍👩‍👧 המשפחה של '+esc(f.name||''); }
 // a new group in a world (the school's classes / the private students) – the world is known, so no "which kind?";
 // a world the teacher has not worked in yet: its explanation screens first
 async function newClass(world){ closeMenu(); world=world==='private'||world==='school'?world:null;
@@ -6327,7 +6406,8 @@ async function renderFamily(){
     <div class="card"><h3 class="fh">🧒 הילדים ${isTutor()?'':'<span class="hint">קישור אישי לטלפון של כל ילד</span>'}</h3>${kidRows}</div>
     <div class="card"><h3 class="fh">👩‍👦 המבוגרים <span class="hint">כניסה עם Google</span></h3><div id="famAdults"><p class="hint">⏳</p></div>
       ${F&&canManage()?`<button class="addline" onclick="openInvite()">＋ הזמנת מבוגר</button>`:''}
-      ${F&&window.SFF_ROLE&&window.SFF_ROLE!=='owner'?`<button class="linkbtn" style="margin-top:10px" onclick="leaveFamily()">🚪 יציאה מהמשפחה</button>`:''}</div>`;
+      ${F&&window.SFF_ROLE&&window.SFF_ROLE!=='owner'?`<button class="linkbtn" style="margin-top:10px" onclick="leaveFamily()">🚪 יציאה מהמשפחה</button>`:''}</div>
+    ${F&&window.SFF_APP!=='teach'?`<div class="fmfoot"><button class="linkbtn fmgo" id="famManage" onclick="openFams()">ניהול משפחות ›</button></div>`:''}`;
   if(!F){ $('famAdults').innerHTML='<p class="hint">ניהול מבוגרים זמין אחרי כניסה עם Google</p>'; return; }
   let ms=[]; try{ ms=await F.members(); }catch(e){}
   const me=window.SFF_UID, kidNames=ids=>(ids||[]).map(id=>(kidById(id)||{}).name).filter(Boolean).join(', ');
@@ -7598,6 +7678,7 @@ function restoreView(){
     case 'vTStud': case 'vTAsg': case 'vTLes': go('kids'); return true;
     case 'vStats': go('stats'); return true;
     case 'vFamily': go('family'); return true;
+    case 'vFams': go('family'); openFams(); return true;
     case 'vKid': go('kid'); return true;
     case 'vReview': if(!set) return false; NAV_STACK=['vKids']; curSet=set; go('kids'); renderReview(set); show('vReview'); return true;
     case 'vCat': NAV_STACK=['vKids']; go('kids'); openCatalog(activeKid); return true;
@@ -7607,7 +7688,9 @@ function restoreView(){
   }
 }
 try{ if(!restoreView()) go(locked()?'kid':'kids'); }catch(e){ go(locked()?'kid':'kids'); }
-cloudInit().then(()=>{ const m=window.SFF_INVITE_MSG; if(!m) return;
+cloudInit().then(()=>{ try{ const a=sessionStorage.getItem('sff_after'); if(a){ sessionStorage.removeItem('sff_after'); setTimeout(()=>toast(esc(a)),600); } }catch(e){}
+    if($('vFams')&&!$('vFams').classList.contains('hidden')) renderFams();   /* opened before the family list came */
+    const m=window.SFF_INVITE_MSG; if(!m) return;
     if(m==='joined'){ toast(`✓ הצטרפת למשפחה של ${esc((window.__sffFamily||{}).famName||'')}`); go('family'); }
     else if(String(m).startsWith('bad')) toast('⚠️ ההזמנה כבר נוצלה או שפג תוקפה – בקשו הזמנה חדשה');
     if(window.SFF_APP!=='teach'&&window.SFF_ROLE&&window.SFF_ROLE!=='owner'&&$('footDel')) $('footDel').innerHTML='<span class="di">🚪</span>יציאה מהמשפחה';

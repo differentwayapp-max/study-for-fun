@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const errs = [];
   const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) errs.push(m); };
   const SCREENS = [
-    ['kid link', 'openKidLink("k1")'], ['invite an adult', 'go("family"); openInvite()'], ['family & adults', 'go("family")'],
+    ['kid link', 'openKidLink("k1")'], ['invite an adult', 'go("family"); openInvite()'], ['family & adults', 'go("family")'], ['my families', 'openFams()'],
     ['new practice set', 'openWizard("k1")'], ['report', 'openBug()'], ['profile', 'openProfile()'], ['kid settings', 'openKidEdit("k1")'],
     ['catalog', 'openCatalog("k1")'], ['share', 'openShare()'], ['practice share', 'openPracticeShare(sets[0])'], ['menu', 'openMenu()'],
     ['delete account', 'openDelAcc()'], ['admin: users', 'openUsers()'], ['admin: settings', 'openAdminCfg()'], ['admin: backups', 'openBackups()'],

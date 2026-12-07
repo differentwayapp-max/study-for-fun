@@ -67,6 +67,8 @@ const old = t => t.replace(/(inset(-inline(-start|-end)?)?):/g, 'x-$1:').replace
     await p.evaluate(() => closeReadySheet()); await p.waitForTimeout(350);
     await p.evaluate(() => openSetHistory('o1')); await p.waitForTimeout(350); await cover('#histDlg', 'the history sheet');
     await p.evaluate(() => closeSetHistory()); await p.waitForTimeout(350);
+    await p.evaluate(() => { window.SFF_FAMS = [{ id: 'fx1', role: 'owner', name: 'נועה' }]; famActs('fx1'); }); await p.waitForTimeout(350); await cover('#famActDlg', "a family's ⋯ sheet");
+    await p.evaluate(() => closeFamActs()); await p.waitForTimeout(350);
     // a picture and a memory card have a height; the match game's stage has its look
     const pics = await p.evaluate(async () => { const s = getSet('o1'); startGame(s, null, 'choice', 0); await new Promise(r => setTimeout(r, 400));
       const sc = document.querySelector('#vGame .scene'), out = { scene: sc ? Math.round(sc.getBoundingClientRect().height) : -1, items: sc ? [...sc.querySelectorAll('[data-cs]')].map(e => parseFloat(getComputedStyle(e).fontSize)) : [] };

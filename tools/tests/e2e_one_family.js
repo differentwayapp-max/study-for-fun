@@ -33,12 +33,16 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
     fams: (window.SFF_FAMS || []).map(f => f.id), own: !!window.SFF_OWN_CAN_OPEN, solo: !!window.SFF_SOLO, hidden: !!window.SFF_OWN_HIDDEN }));
   const menu = async (p, shot) => {
     await p.evaluate(() => openMenu()); await p.waitForTimeout(600);
-    const r = await p.evaluate(() => { const box = document.getElementById('dFams'), add = document.getElementById('dOpenOwn');
-      return { shown: !box.classList.contains('hidden'), title: !!box.querySelector('h4'), items: box.querySelectorAll('.ditem').length - (add ? 1 : 0), add: add ? add.innerText.replace(/\s+/g, ' ').trim() : '' }; });
+    // ☰ (7.12): the families (two or more) and "ניהול משפחות ›" last – no "＋" in ☰ any more ("המשפחות שלי" opens families)
+    const r = await p.evaluate(() => { const box = document.getElementById('dFams'), add = document.getElementById('dManageFams');
+      return { shown: !box.classList.contains('hidden'), title: !!box.querySelector('h4'), items: box.querySelectorAll('.ditem').length - (add ? 1 : 0), add: add && !box.classList.contains('hidden') ? add.innerText.replace(/\s+/g, ' ').trim() : '', plus: !!document.getElementById('dOpenOwn') }; });
     if (OUT && shot) await p.screenshot({ path: `${OUT}/menu_${shot}_${TAG}.png` });
     await p.evaluate(() => closeMenu()); await p.waitForTimeout(300);
     return r;
   };
+  const famScreen = async p => { await p.evaluate(() => go('family')); await p.waitForSelector('#famManage', { timeout: 10000 });
+    return p.evaluate(() => document.getElementById('famManage').innerText.replace(/\s+/g, ' ').trim()); };
+  const openAdd = async p => { await famScreen(p); await p.click('#famManage'); await p.waitForSelector('#fmAdd', { timeout: 10000 }); await p.waitForTimeout(300); await p.click('#fmAdd'); await p.waitForTimeout(500); };
   const kidsOf = (p, list) => p.evaluate(l => { kids.push(...l); saveKids(); }, list);
 
   console.log('0. parent A opens a family with a kid');
@@ -58,26 +62,27 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
     ok(!(await exists(`families/${s.uid}`)), 'no families/{uidB} was made');
     ok(s.fams.length === 1 && s.own && !s.solo, 'one family, may open one, no new-parent hint');
     let m = await menu(pB, lang === 'he' ? 'invited' : 'invited_en');
-    ok(m.shown && !m.title && m.items === 0, '☰: no families title and no switcher');
-    ok(m.add === (lang === 'he' ? '＋ לפתוח משפחה נוספת' : '＋ Open another family'), '☰ item: ' + m.add);
+    ok(!m.shown && !m.add && !m.plus, '☰: no families part at all (one family; no "＋")');
+    const fl = await famScreen(pB);
+    ok(fl === (lang === 'he' ? 'ניהול משפחות ›' : 'Manage families ›'), '"המשפחה והמבוגרים": the quiet line at the bottom: ' + fl);
     await pB.evaluate(() => go('kids')); await pB.waitForTimeout(500);
     ok(!(await pB.$('#kfPartner')), 'no invitation hint for an invited adult');
 
     console.log(`2. (${lang}) "＋ open another family" asks first: cancel → nothing; yes → a family of their own, both in ☰`);
-    await pB.evaluate(() => openMenu()); await pB.waitForTimeout(400); await pB.click('#dOpenOwn'); await pB.waitForTimeout(500);
+    await openAdd(pB);
     const q = await pB.evaluate(() => ({ t: document.getElementById('sureT').textContent, p: document.getElementById('sureP').textContent, y: document.getElementById('sureYes').textContent }));
     ok(lang === 'he' ? q.t === 'לפתוח משפחה נוספת?' && /משפחה נפרדת/.test(q.p) : q.t === 'Open another family?' && /separate family/.test(q.p) && !/[א-ת]/.test(q.p + q.y), 'the question: ' + q.t);
     if (OUT && lang === 'he') await pB.screenshot({ path: `${OUT}/ask_open_${TAG}.png` });
     await pB.click('#sureNo'); await pB.waitForTimeout(800);
     ok(!(await exists(`families/${s.uid}`)) && (await st(pB)).fam === uA, 'cancel: nothing made, still in A\'s family');
-    await pB.evaluate(() => openMenu()); await pB.waitForTimeout(400); await pB.click('#dOpenOwn'); await pB.waitForTimeout(400);
+    await openAdd(pB);
     await pB.click('#sureYes');
     await pB.waitForFunction(u => window.__sffFamily && window.__sffFamily.famId === u, s.uid, { timeout: 25000 }).catch(() => {}); await pB.waitForTimeout(1500);
     s = await st(pB);
     ok(await exists(`families/${s.uid}`), 'families/{uidB} made on purpose');
     ok(s.fam === s.uid && s.fams.length === 2 && s.own, 'B is now in the own family, both families listed (may open more – up to 5, e2e_multi_family)');
     m = await menu(pB);
-    ok(m.title && m.items === 2 && !!m.add, '☰: both families with the switch, "＋" still offered');
+    ok(m.title && m.items === 2 && /ניהול משפחות|Manage families/.test(m.add) && !m.plus, '☰: both families with the switch, then "ניהול משפחות ›"');
     const pB2 = await open(B, APP, lang, true); s = await st(pB2);
     ok(s.fams.length === 2 && !s.hidden, 'the own family stays listed while still empty (kept on purpose)');
     await pB2.close(); await pB.close();
@@ -93,7 +98,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
   ok(s.fam === uA && s.fams.length === 1 && s.hidden && s.own, 'C works in A\'s family, the empty own family hidden');
   ok(await exists(`families/${uC}`), 'families/{uidC} still there (nothing deleted)');
   let m = await menu(pC);
-  ok(!m.title && m.items === 0 && !!m.add, '☰: no switcher, "＋" offered');
+  ok(!m.shown && !m.plus && /ניהול משפחות/.test(await famScreen(pC)), '☰: no switcher; "ניהול משפחות ›" on the family screen');
 
   console.log('4. no choice saved on the phone: the family with kids opens');
   const pC2 = await open('pc');   // a new phone
@@ -109,7 +114,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
   s = await st(pD);
   ok(s.fams.length === 2 && s.fams.includes(uD) && s.fams.includes(uA) && s.fam === uA && !s.hidden, 'both families, the invitation\'s one open');
   m = await menu(pD, 'two');
-  ok(m.title && m.items === 2 && !!m.add, '☰: the families title + 2 items, "＋" offered');
+  ok(m.title && m.items === 2 && /ניהול משפחות/.test(m.add) && !m.plus, '☰: the families title + 2 items + "ניהול משפחות ›"');
   await pD.evaluate(u => window.__sffFamily.switchTo(u), uD);
   await pD.waitForFunction(u => window.__sffFamily && window.__sffFamily.famId === u, uD, { timeout: 25000 }).catch(() => {}); await pD.waitForTimeout(1500);
   ok(await pD.evaluate(() => kids.map(k => k.name).join()) === 'יואב', 'switched to the own family: its kid');
@@ -127,7 +132,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
     const h = await pE.evaluate(() => { const e = document.getElementById('kfPartner'); return e ? e.innerText : ''; });
     ok(lang === 'he' ? /בקשו מהם הזמנה/.test(h) && /הזמנת מבוגר/.test(h) : /Ask them for an invitation/.test(h) && !/[א-ת]/.test(h), `(${lang}) hint: ` + h.replace(/\s+/g, ' '));
     m = await menu(pE, lang === 'he' ? 'new' : 'new_en');
-    ok(!m.title && m.items === 0 && !!m.add, `(${lang}) ☰: no switcher, only "＋" (another family, 6.12)`);
+    ok(!m.shown && !m.plus, `(${lang}) ☰: no families part (one family – "ניהול משפחות ›" is on the family screen, 7.12)`);
     await kidsOf(pE, [{ id: 'e1', name: 'רוני', grade: 1, color: '#24C78E' }]); await pE.waitForTimeout(600);
     await pE.evaluate(() => { renderKids(); }); await pE.waitForTimeout(300);
     ok(!(await pE.$('#kfPartner')), `(${lang}) the hint goes once there is a kid`);
@@ -137,7 +142,7 @@ const exists = async path => (await fetch(FS + path, { headers: { Authorization:
   const kc = await b.newContext({ viewport: { width: 390, height: 844 } }); const kp = await kc.newPage(); kp.on('pageerror', e => errs.push('kid: ' + e.message));
   await kp.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; });
   await kp.goto(link, { waitUntil: 'load' }); await kp.waitForTimeout(7000);
-  ok(await kp.evaluate(() => !!localStorage.getItem('sff_fam') && kids.length === 1 && !document.getElementById('kfPartner') && !document.getElementById('dOpenOwn')), 'kid\'s phone: no hint, no "＋"');
+  ok(await kp.evaluate(() => !!localStorage.getItem('sff_fam') && kids.length === 1 && !document.getElementById('kfPartner') && !document.getElementById('dOpenOwn') && !document.getElementById('dManageFams') && !document.getElementById('famManage')), 'kid\'s phone: no hint, no "＋", no family management');
 
   console.log('7. a failed invitation, and an adult removed from the family they joined: a family of their own');
   const pF = await open('pf', APP + '?invite=' + uA + '.deadbeef');

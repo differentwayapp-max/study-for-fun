@@ -233,6 +233,63 @@ exports.createFamily = onCall({ region: 'europe-west1', invoker: 'public', maxIn
   });
   return { famId: fref.id };
 });
+/* "המשפחות שלי" (the owner's decision, 7.12): a parent deletes one of their own families – a family opened by mistake, or one
+   no longer needed. Only its owner (the rules' isOwner: the uid, or ownerUid of an added family), never a group (deleteClass).
+   An added family goes whole, as deleteAccount does: its kids, sets, progress, members, phones (and their sign-in accounts),
+   invitations, tutor views, builds; every adult who was in it loses it from users/{uid}.fams (the owner also from ownFams –
+   its place among the 5 is free again). The FIRST family (families/{uid}) holds the AI quota of all the parent's families
+   (usage + billing/main – scopeOf's quotaFam), so it is never deleted: it is emptied (everything else, the kid links made
+   anew – the old ones stop working) and hidden while the parent has another family (the phone's SFF_OWN_HIDDEN: empty and
+   no users/{uid}.ownFamKeep), and its usage / billing stay – deleting never gives the quota back. The parent's last family
+   is never deleted here (deleteAccount is for that). No recent sign-in is asked (deleteAccount asks one because the account
+   itself goes): the phone asks the family's name typed back before a family with content goes, and the account stays.
+   { dry: true } only counts what would go (the phone's warning). */
+async function famContent(id, owner) {
+  const ref = db.doc(`families/${id}`), cnt = async p => (await db.collection(p).count().get()).data().count;
+  const k = await db.doc(`${ref.path}/fam/kids`).get();
+  const [sets, phones, own] = await Promise.all([cnt(`${ref.path}/sets`), cnt(`${ref.path}/devices`), owner ? db.doc(`${ref.path}/members/${owner}`).get() : null]);
+  const adults = (await cnt(`${ref.path}/members`)) - (own && own.exists ? 1 : 0);   // the other adults (an added family has its owner as a member too)
+  return { kids: ((k.exists && k.data().list) || []).length, sets, adults, phones };
+}
+async function otherFamilyOf(uid, id) {
+  const u = await db.doc(`users/${uid}`).get(), ud = u.exists ? u.data() : {};
+  const ids = new Set([...(ud.ownFams || []), ...(ud.fams || [])].filter(x => typeof x === 'string' && famOk(x) && x !== id && x !== uid));
+  for (const f of ids) {
+    const fs = await db.doc(`families/${f}`).get(); if (!fs.exists || fs.data().kind === 'class') continue;
+    if (fs.data().ownerUid === uid) return true;
+    const m = await db.doc(`families/${f}/members/${uid}`).get(); if (m.exists && m.data().role !== 'tutor') return true;
+  }
+  if (id !== uid) {               // the first family counts while it is shown: kids or sets in it, or opened on purpose
+    const o = await db.doc(`families/${uid}`).get();
+    if (o.exists && (ud.ownFamKeep || (await famContent(uid)).kids || (await db.collection(`families/${uid}/sets`).limit(1).get()).size)) return true;
+  }
+  return false;
+}
+exports.deleteFamily = onCall({ region: 'europe-west1', invoker: 'public', timeoutSeconds: 300, maxInstances: 5 }, async function deleteFamily(request) {
+  const auth = parentOnly(request), uid = auth.uid, d = request.data || {}, id = d.famId;
+  if (!famOk(id)) throw new HttpsError('invalid-argument', 'bad_input');
+  const ref = db.doc(`families/${id}`), fs = await ref.get();
+  if (!fs.exists || fs.data().kind === 'class' || !(id === uid || fs.data().ownerUid === uid)) throw new HttpsError('permission-denied', 'not_owner', { reason: 'not_owner' });
+  const what = await famContent(id, uid);
+  if (d.dry === true) return { ...what, first: id === uid };
+  if (!(await otherFamilyOf(uid, id))) throw new HttpsError('failed-precondition', 'last_family', { reason: 'last_family' });
+  const members = (await db.collection(`${ref.path}/members`).select().get()).docs.map(x => x.id), phones = await deviceUids(ref.path);
+  if (id === uid) {
+    // the first family: everything but the quota (usage, billing) – then a fresh document (new links), hidden on the phone
+    for (const c of await ref.listCollections()) if (c.id !== 'usage' && c.id !== 'billing') await db.recursiveDelete(c);
+    const o = fs.data();
+    await ref.set({ inviteToken: hex(18), kidTokens: {}, createdAt: o.createdAt || Date.now(), name: o.name || '', emptied: Date.now() });
+    await db.doc(`users/${uid}`).set({ ownFamKeep: FieldValue.delete() }, { merge: true });
+  } else {
+    await db.recursiveDelete(ref);
+    await db.doc(`users/${uid}`).set({ fams: FieldValue.arrayRemove(id), ownFams: FieldValue.arrayRemove(id) }, { merge: true });
+  }
+  await deleteAuthUsers(phones);
+  for (const m of members) if (m !== uid) await db.doc(`users/${m}`).set({ fams: FieldValue.arrayRemove(id) }, { merge: true });
+  SCOPES.delete(id);
+  await serverLog({ fn: 'deleteFamily', kind: 'info', code: id === uid ? 'emptied' : 'ok', msg: `kids ${what.kids} · sets ${what.sets} · adults ${members.length} · phones ${phones.length}` });
+  return { ok: true, emptied: id === uid, ...what };
+});
 exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function createClass(request) {
   const auth = parentOnly(request);
   const d = request.data || {};

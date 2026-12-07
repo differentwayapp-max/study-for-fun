@@ -241,8 +241,9 @@ exports.createFamily = onCall({ region: 'europe-west1', invoker: 'public', maxIn
    (usage + billing/main – scopeOf's quotaFam), so it is never deleted: it is emptied (everything else, the kid links made
    anew – the old ones stop working) and hidden while the parent has another family (the phone's SFF_OWN_HIDDEN: empty and
    no users/{uid}.ownFamKeep), and its usage / billing stay – deleting never gives the quota back. The parent's last family
-   is never deleted here (deleteAccount is for that). No recent sign-in is asked (deleteAccount asks one because the account
-   itself goes): the phone asks the family's name typed back before a family with content goes, and the account stays.
+   is never deleted here (deleteAccount is for that). A family with content (kids, practice sets, other adults or kids'
+   phones) needs a recent sign-in, like deleteAccount (RECENT_LOGIN_MIN – the phone signs in again first, then the family's
+   name is typed back); an empty one (opened by mistake) goes with one question, no sign-in again (the owner's decision, 7.12).
    { dry: true } only counts what would go (the phone's warning). */
 async function famContent(id, owner) {
   const ref = db.doc(`families/${id}`), cnt = async p => (await db.collection(p).count().get()).data().count;
@@ -273,6 +274,9 @@ exports.deleteFamily = onCall({ region: 'europe-west1', invoker: 'public', timeo
   const what = await famContent(id, uid);
   if (d.dry === true) return { ...what, first: id === uid };
   if (!(await otherFamilyOf(uid, id))) throw new HttpsError('failed-precondition', 'last_family', { reason: 'last_family' });
+  const empty = !what.kids && !what.sets && !what.adults && !what.phones;
+  const age = Date.now() / 1000 - (auth.token.auth_time || 0) + (FAKE_OK() && typeof d.testAge === 'number' ? d.testAge : 0);   // testAge: the emulator only – an old sign-in
+  if (!empty && !(age < RECENT_LOGIN_MIN * 60)) throw new HttpsError('failed-precondition', 'recent_login', { reason: 'recent_login' });
   const members = (await db.collection(`${ref.path}/members`).select().get()).docs.map(x => x.id), phones = await deviceUids(ref.path);
   if (id === uid) {
     // the first family: everything but the quota (usage, billing) – then a fresh document (new links), hidden on the phone

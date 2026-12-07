@@ -151,7 +151,7 @@ A finished practice set moves to a separate section, **✓ Finished practice set
 For practising with kids from two homes: you can open up to 5 families, each with its own kids, practice sets and progress.
 - Open **Family & adults** → **Manage families** (with more than one family – also from ☰).
 - Tap a family to switch to it. ⋯ next to your own family: **Rename** or **Delete the family**; next to a family you were invited to: **Leave the family**.
-- Deleting removes the family's kids, practice sets, progress and links; the kids' phones are disconnected. To confirm, type the family's name. It can't be undone.
+- Deleting removes the family's kids, practice sets, progress and links; the kids' phones are disconnected. To confirm, sign in again (for a family with kids or practice sets) and type the family's name. It can't be undone. An empty family is deleted with one question.
 - The last family is not deleted here – delete the account instead.
 - The monthly build quota is one for all your families, and deleting does not reset it.
 

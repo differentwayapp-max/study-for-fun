@@ -11,7 +11,7 @@
 // 10. a new kid link: the old link and the phones that joined with it stop working
 // 11. teachers' groups: made by the server only (random id, ≤ 10), kind/ownerUid fixed, one teacher never sees another's
 // 12. a group: a phone joins only with a parent's consent and reads only its own student; requests/consents: the teacher, by the server
-// 13. a family: only its owner renames it (≤ 40 characters) or deletes it (deleteFamily); the last family is never deleted there
+// 13. a family: only its owner renames it (≤ 40 characters) or deletes it (deleteFamily – with content, a recent sign-in); the last family is never deleted there
 // firebase emulators:exec --only functions,firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_security.js"
 const { chromium } = require('playwright');
 const FS = 'http://127.0.0.1:8080', AU = 'http://127.0.0.1:9099', PROJ = 'study-for-fun-7b03c';
@@ -356,6 +356,7 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     ok(await call(O, { famId: fam }) === 'not_owner', "the owner of one family cannot delete someone else's");
     const dry = await fetch(`${FN}/deleteFamily`, { method: 'POST', headers: O.H, body: JSON.stringify({ data: { famId: F, dry: true } }) }).then(r => r.json());
     ok(dry.result && dry.result.adults === 2 && dry.result.phones === 1 && !dry.result.first && !!(await fetch(`${DOCS}/families/${F}`, { headers: { Authorization: 'Bearer owner' } })).ok, 'a dry run counts and deletes nothing: ' + JSON.stringify(dry.result));
+    ok(await call(O, { famId: F, testAge: 3600 }) === 'recent_login' && (await fetch(`${DOCS}/families/${F}`, { headers: { Authorization: 'Bearer owner' } })).ok, 'a family with content and an old sign-in: refused (recent_login), nothing deleted');
     ok(await call(O, { famId: F }) === 'ok' && (await fetch(`${DOCS}/families/${F}`, { headers: { Authorization: 'Bearer owner' } })).status === 404, 'the owner deletes it');
     ok(await call(O, { famId: O.uid }) === 'last_family', 'the last family is never deleted (deleteAccount does that)'); }
 

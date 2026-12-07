@@ -68,7 +68,7 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   ok(await P.evaluate(() => { openMenu(); const r = document.getElementById('dFams').classList.contains('hidden') && !document.getElementById('dOpenOwn'); closeMenu(); return r; }), 'one family: no families list and no "＋" in ☰');
   await toScreen(P);
   let sc = await screen(P);
-  ok(sc.title === 'המשפחות שלי' && sc.count === '1 מתוך 5' && sc.cards.length === 1 && sc.cards[0].on && /המשפחה שלי/.test(sc.cards[0].t) && /נועה/.test(sc.cards[0].t) && sc.add && /משני בתים/.test(sc.why), 'the screen from "המשפחה והמבוגרים": ' + JSON.stringify(sc));
+  ok(sc.title === 'המשפחות שלי' && sc.count === '1 מתוך 5' && sc.cards.length === 1 && sc.cards[0].on && (sc.cards[0].t.match(/המשפחה שלי/g) || []).length === 1 && /בבעלותי/.test(sc.cards[0].t) && /נועה/.test(sc.cards[0].t) && sc.add && /משני בתים/.test(sc.why), 'the screen from "המשפחה והמבוגרים": ' + JSON.stringify(sc));
   if (OUT) await P.screenshot({ path: `${OUT}/mf_screen_one.png` });
   await P.evaluate(() => goBack()); await P.waitForTimeout(600);
   ok(await P.evaluate(() => !document.getElementById('vFamily').classList.contains('hidden') && document.getElementById('vFams').classList.contains('hidden')), 'back → the family screen');
@@ -134,7 +134,7 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   const E = await open('dad_en', APP, 'en');
   await toScreen(E);
   const es = await E.evaluate(() => document.getElementById('vFams').innerText + ' ' + document.getElementById('topTitle').innerText);
-  ok(!/[֐-׿]/.test(es) && /My families/i.test(es) && /1 of 5/.test(es), 'the screen in English: ' + es.replace(/\s+/g, ' ').slice(0, 160));
+  ok(!/[֐-׿]/.test(es) && /My families/i.test(es) && /1 of 5/.test(es) && /\bMine\b/.test(es) && (es.match(/My family/g) || []).length === 1, 'the screen in English: ' + es.replace(/\s+/g, ' ').slice(0, 160));
   if (OUT) await E.screenshot({ path: `${OUT}/mf_screen_en.png` });
   const eUid = (await st(E)).uid;
   await act(E, eUid);
@@ -149,6 +149,9 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   await E.click('#sureNo'); await E.waitForTimeout(400);
   const lastSrv = await E.evaluate(async () => { try { await window.__sffFamily.delFamily(window.SFF_UID); return 'deleted'; } catch (e) { return (e.details && e.details.reason) || e.message; } });
   ok(lastSrv === 'last_family' && !!(await adminGet(`families/${eUid}`)), 'the server refuses the last family too: ' + lastSrv);
+  const ew = await E.evaluate(async () => { const a = askSure({ ico: '🗑', title: 'למחוק את המשפחה?', text: ['2 ילדים', 'תרגול אחד וכל ההתקדמות', '3 טלפונים של ילדים יתנתקו', 'מבוגר אחד יאבד גישה', 'מכסת הבנייה החודשית לא משתנה. אי אפשר לבטל.'].join('\n'), strong: 'כדי לאשר, הקלידו: בית סבתא', yes: 'מחיקה לצמיתות', danger: true, input: { ph: 'שם המשפחה' } });
+    await new Promise(r => setTimeout(r, 200)); const o = { p: document.getElementById('sureP').innerText, b: (document.querySelector('#sureP .surestrong') || {}).innerText, ph: document.getElementById('sureIn').placeholder, v: document.getElementById('sureIn').value }; sureAns(false); await a; return o; });
+  ok(!/[֐-׿]/.test(ew.p.replace('בית סבתא', '') + ew.ph) && ew.p.split('\n').length === 6 && ew.b === 'To confirm, type: בית סבתא' && ew.ph === "The family's name" && ew.v === '', 'the delete window in English, a line each, the bold line, an empty field: ' + JSON.stringify(ew));
   await E.click('#fmAdd'); await E.waitForTimeout(400);
   const ed = await E.evaluate(() => ({ t: document.getElementById('sureT').innerText, p: document.getElementById('sureP').innerText, ph: document.getElementById('sureIn').placeholder, y: document.getElementById('sureYes').innerText }));
   ok(!/[֐-׿]/.test(ed.t + ed.p + ed.ph + ed.y), 'no Hebrew left: ' + JSON.stringify(ed));
@@ -161,20 +164,27 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   await P.fill('#sureIn', 'בית סבתא <b>'); await P.click('#sureYes'); await P.waitForTimeout(1500);
   const t2 = await adminGet(`families/${f2}`);
   ok(t2.fields.title && t2.fields.title.stringValue === 'בית סבתא b' && t2.fields.name.stringValue === 'המשפחה של סבתא', 'families/{f2}.title saved (no < >), the name untouched: ' + (t2.fields.title || {}).stringValue);
-  ok(/בית סבתא/.test((await screen(P)).cards.find(c => c.id === f2).t), 'the card shows the new name');
+  const c2 = (await screen(P)).cards.find(c => c.id === f2).t;
+  ok(/בית סבתא/.test(c2) && /בבעלותי/.test(c2) && !/המשפחה שלי/.test(c2), 'the card shows the new name, "בבעלותי" under it: ' + c2);
   await P.evaluate(f => window.__sffFamily.rename(f, 'בית סבתא'), f2); await P.waitForTimeout(800);
   await G.reload({ waitUntil: 'load' }); await G.waitForFunction(() => window.SFF_ROLE && window.__sffFamily, null, { timeout: 25000 }); await G.waitForTimeout(1500);
   ok(await G.evaluate(f => (window.SFF_FAMS.find(x => x.id === f) || {}).title === 'בית סבתא', f2), 'the invited adult sees the new name');
   const gRen = await G.evaluate(async f => { try { await window.__sffFamily.rename(f, 'שלי'); return 'renamed'; } catch (e) { return e.code || e.message; } }, f2);
   ok(gRen !== 'renamed' && (await adminGet(`families/${f2}`)).fields.title.stringValue === 'בית סבתא', 'an invited admin cannot rename it (rules): ' + gRen);
   await toScreen(G);
+  const gc = (await screen(G)).cards.find(c => c.id === f2).t;
+  ok(/בית סבתא/.test(gc) && /הוזמנתי/.test(gc) && !/בבעלותי|המשפחה שלי/.test(gc), 'the invited adult\'s card: "הוזמנתי": ' + gc);
   await act(G, f2);
   ok(!(await G.$('#fmRename')) && !(await G.$('#fmDelete')) && !!(await G.$('#fmLeave')), 'the invited adult\'s ⋯: only "לצאת מהמשפחה"');
   await G.evaluate(() => closeFamActs());
   const gDel = await G.evaluate(async f => { try { await window.__sffFamily.delFamily(f); return 'deleted'; } catch (e) { return (e.details && e.details.reason) || e.code; } }, f2);
   ok(gDel === 'not_owner' && !!(await adminGet(`families/${f2}`)), 'the server refuses an invited admin\'s deletion: ' + gDel);
 
-  console.log('9. deleting an empty family: one question, its place is free again');
+  console.log('9. deleting an empty family: one question, no sign-in again, its place is free again');
+  // from here the emulator sees P's sign-in as an hour old on each deletion's first try (a test-only hook)
+  await ctxs.mom.addInitScript(() => { window.SFF_TEST_AUTH_AGE = 3600; }); await P.evaluate(() => { window.SFF_TEST_AUTH_AGE = 3600; });
+  const reqs = { del: 0, idp: 0 };
+  P.on('request', r => { const u = r.url(); if (u.includes('/deleteFamily')) reqs.del++; if (u.includes('signInWithIdp')) reqs.idp++; });
   s = await st(P);
   const f3 = s.fams.find(f => f.name === 'משפחה שלוש').id;
   await toScreen(P);
@@ -182,7 +192,9 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   ss = await sure(P);
   ok(ss.open && !ss.input && /למחוק את המשפחה הריקה/.test(ss.t), 'one question, no name to type: ' + ss.t);
   if (OUT) await P.screenshot({ path: `${OUT}/mf_del_empty.png` });
+  reqs.del = reqs.idp = 0;
   await P.click('#sureYes'); await reloaded(P);
+  ok(reqs.del === 1 && reqs.idp === 0, 'an empty family: one call, no sign-in again (' + JSON.stringify(reqs) + ')');
   s = await st(P);
   ok(!(await adminGet(`families/${f3}`)) && !(await adminGet(`families/${f3}/members/${uid}`)) && !s.fams.some(f => f.id === f3), 'the family is gone and not listed');
   ok(((await adminGet(`users/${uid}`)).fields.ownFams.arrayValue.values || []).length === 3 && s.n === 4 && s.can, 'ownFams 3, count 4, may open again');
@@ -203,14 +215,19 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   await toScreen(P);
   await act(P, f2, '#fmDelete');
   ss = await sure(P);
-  ok(ss.open && ss.input && /ילדים – 1,/.test(ss.p) && /שיתנתקו: 1\./.test(ss.p) && /גישה: 1\./.test(ss.p) && /בית סבתא/.test(ss.p), 'what goes is listed, the name asked: ' + ss.p);
+  const lines = ss.p.split('\n'), inp = await P.evaluate(() => ({ v: document.getElementById('sureIn').value, ph: document.getElementById('sureIn').placeholder, b: (document.querySelector('#sureP .surestrong') || {}).textContent, wait: [...document.querySelectorAll('.toast')].some(t => /⏳/.test(t.textContent)) }));
+  ok(ss.open && ss.input && lines.join('|') === 'ילד אחד|טלפון אחד של ילד יתנתק|מבוגר אחד יאבד גישה|מכסת הבנייה החודשית לא משתנה. אי אפשר לבטל.|כדי לאשר, הקלידו: בית סבתא', 'a line for each thing that is there (no practice sets – no line): ' + lines.join(' | '));
+  ok(inp.b === 'כדי לאשר, הקלידו: בית סבתא' && inp.v === '' && inp.ph === 'שם המשפחה', 'the bold line; the field empty, "שם המשפחה" as its hint: ' + JSON.stringify(inp));
+  ok(!inp.wait, 'no ⏳ behind the window');
   if (OUT) await P.screenshot({ path: `${OUT}/mf_del_full.png` });
   await P.fill('#sureIn', 'בית אחר'); await P.click('#sureYes'); await P.waitForTimeout(800);
   ss = await sure(P);
   ok(ss.open && /השם לא תואם/.test(ss.t) && !!(await adminGet(`families/${f2}`)), 'a wrong name: "השם לא תואם", nothing deleted');
   await P.click('#sureYes'); await P.waitForTimeout(400);
   await act(P, f2, '#fmDelete');
+  reqs.del = reqs.idp = 0;
   await P.fill('#sureIn', '  בית   סבתא '); await P.click('#sureYes'); await reloaded(P);
+  ok(reqs.del === 2 && reqs.idp === 1, 'with content and an old sign-in: refused (recent_login), signed in again, deleted (' + JSON.stringify(reqs) + ')');
   ok(!(await adminGet(`families/${f2}`)) && !(await adminGet(`families/${f2}/fam/kids`)) && !(await adminGet(`families/${f2}/members/${gUid}`)) && !(await adminGet(`families/${f2}/devices/${kUid}`)), 'the family and its content are gone (spaces do not matter)');
   ok(!(await authUsers([kUid])).length, 'the kid phone\'s sign-in account is deleted');
   const gU = await adminGet(`users/${gUid}`), pU = await adminGet(`users/${uid}`);
@@ -237,7 +254,14 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   ok(!!first && !!first.fields.emptied && !(await adminGet(`families/${uid}/fam/kids`)) && !(await adminGet(`families/${uid}/members/${uid}`)), 'families/{uid} stays, emptied (no kids, no members)');
   ok(+(await adminGet(`families/${uid}/usage/${month}`)).fields.builds.integerValue === usageBefore && usageBefore === 3, 'usage kept: ' + usageBefore);
   s = await st(P);
-  ok(!s.fams.some(f => f.id === uid) && s.fam !== uid && s.n === 4 && s.can, 'hidden, the count unchanged (' + s.n + ')');
+  ok(!s.fams.some(f => f.id === uid) && s.fam !== uid && s.n === 4 && s.can, 'hidden, the server\'s count unchanged (' + s.n + ')');
+  sc = await screen(P);
+  ok(sc.cards.length === 3 && sc.count === '3 מתוך 5' && sc.add, 'the screen counts the families it shows: ' + sc.count);
+  // "＋" now reopens the emptied first family (SFF_OWN_FIRST); a new one is still the server's (createFamily) – 4 + the hidden one = 5
+  await P.evaluate(async () => { await window.__sffFamily.newFamily('משפחה שבע'); }).catch(() => {}); await reloaded(P);
+  s = await st(P); await toScreen(P); sc = await screen(P);
+  ok(sc.cards.length === 4 && sc.count === '4 מתוך 5' && !sc.add && sc.why === 'אפשר עד 5 משפחות (כולל משפחה שרוקנתם)', '"＋" off because of the emptied family – said under it: ' + sc.count + ' · ' + sc.why);
+  if (OUT) await P.screenshot({ path: `${OUT}/mf_screen_emptied.png` });
   const r3 = await P.evaluate(async () => { try { return await window.__sffAI.start('מדעים'); } catch (e) { return { err: e.code }; } });
   ok(r3.err === 'quota', 'the monthly quota did not start again: ' + JSON.stringify(r3));
 
@@ -246,7 +270,7 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   await P.waitForFunction(() => /✓|⚠️/.test(document.getElementById('delAccMsg').textContent), null, { timeout: 60000 }).catch(() => {});
   const del = await P.evaluate(() => document.getElementById('delAccMsg').textContent);
   const leftF = s.fams.filter(f => f.added).map(f => f.id);
-  ok(leftF.length === 3 && !(await Promise.all(leftF.map(f => adminGet(`families/${f}`)))).some(Boolean) && !(await adminGet(`families/${uid}`)), 'the first and the added families are gone (' + JSON.stringify(del).slice(0, 80) + ')');
+  ok(leftF.length === 4 && !(await Promise.all(leftF.map(f => adminGet(`families/${f}`)))).some(Boolean) && !(await adminGet(`families/${uid}`)), 'the first and the added families are gone (' + JSON.stringify(del).slice(0, 80) + ')');
 
   console.log(errs.length ? 'page errors: ' + errs.join(' | ') : 'no page errors');
   if (errs.length) process.exitCode = 1;

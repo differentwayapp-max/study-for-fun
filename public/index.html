@@ -929,7 +929,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .rsec{margin:14px 2px 8px;font-size:1.08em}
 .cardcount{text-align:center;font-family:var(--display);font-weight:700;font-size:1.15em;margin-top:8px}
 #sureDlg{z-index:90}
-.suredlg{text-align:center;max-width:320px;width:100%}.suredlg h3{margin:6px 0 4px;font-family:var(--display);font-size:1.25em}.suredlg p{margin:0 0 14px}
+.suredlg{text-align:center;max-width:320px;width:100%}.surestrong{display:inline-block;margin-top:8px;color:var(--ink)}.suredlg h3{margin:6px 0 4px;font-family:var(--display);font-size:1.25em}.suredlg p{margin:0 0 14px}
 .sureico{font-size:44px;line-height:1}.sureinp{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:1.15em;text-align:center}.surebtns{display:flex;gap:10px;justify-content:center}.surebtns .btn{flex:1;justify-content:center}
 .btn.danger{background:#FF5C5C;color:#fff}
 .dlgwrap{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:60}
@@ -2114,6 +2114,24 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       let token = cur.token;
       W.SFF_APP_URL = `${location.origin}/?f=${famId}&t=${token}`;
       // 4. family management (rules decide what each role may really do)
+      /* a server call that wants a recent sign-in (deleteAccount; deleteFamily of a family with content): on 'recent_login' the
+         adult signs in again with the same provider (Google / Apple – the native sheet in the iPhone app, else a popup) and the
+         call runs once more. The error carries the server's reason as its code, and its details. */
+      const reauthGo = async call => {
+        const go = async () => { try { return (await call()).data; } catch (e) { const x = e.details || {}; throw Object.assign(new Error(x.reason || e.message), { code: x.reason || String(e.code || '').replace(/^functions\//, ''), details: x }); } };
+        try { return await go(); }
+        catch (e) {
+          if (e.code !== 'recent_login') throw e;
+          const ids = auth.currentUser.providerData.map(x => x.providerId), which = ids.includes('google.com') ? 'google' : ids.includes('apple.com') ? 'apple' : null;
+          if (!which) throw e;
+          const cred = (W.SFF_REST_EMU && W.SFF_TEST_GOOGLE) ? A.GoogleAuthProvider.credential(JSON.stringify(W.SFF_TEST_GOOGLE))   // tests only: the fake Google account on the local emulator
+            : await nativeCred(A, which);
+          if (cred) await A.reauthenticateWithCredential(auth.currentUser, cred);
+          else await A.reauthenticateWithPopup(auth.currentUser, which === 'apple' ? appleProvider(A) : new A.GoogleAuthProvider());
+          await auth.currentUser.getIdToken(true);
+          return await go();
+        }
+      };
       W.__sffFamily = {
         famId, famName: cur.name,
         members: async () => (await F.getDocs(F.collection(fdb, `families/${famId}/members`))).docs.map(d => ({ uid: d.id, ...d.data() })),
@@ -2150,7 +2168,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         kidNames: async fid => { const d = await F.getDoc(F.doc(fdb, `families/${fid}/fam/kids`)); return ((d.exists() && d.data().list) || []).map(k => String(k.name || '')).filter(Boolean); },
         rename: async (fid, title) => F.updateDoc(F.doc(fdb, `families/${fid}`), { title: title ? title : F.deleteField() }),
         delInfo: async fid => (await callDelFam({ famId: fid, dry: true })).data,
-        delFamily: async fid => { const r = (await callDelFam({ famId: fid })).data;
+        delFamily: async fid => { let n = 0;   // (a test may ask the emulator for an old sign-in on the first try: SFF_TEST_AUTH_AGE)
+          const r = await reauthGo(() => callDelFam({ famId: fid, ...(n++ === 0 && W.SFF_TEST_AUTH_AGE ? { testAge: W.SFF_TEST_AUTH_AGE } : {}) }));
           if (fid === famId) { const next = famInfo.find(x => x.id !== fid); LS.setItem(ACT, next ? next.id : uid); ['sff_kids', 'sff_sets', 'sff_history', 'sff_data_fam'].forEach(k => LS.removeItem(k)); }
           return r; },
         // the own family, made now on purpose (☰ "＋ לפתוח משפחה נוספת": an adult who works in someone else's family, or a teacher
@@ -2171,18 +2190,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
          A failure is shown, never swallowed. After it: signed out and nothing of the account left on this phone (wipeLocal). */
       if (role === 'parent') W.__sffDeleteAccount = async () => {
         const call = httpsCallable(fns, 'deleteAccount', { timeout: 540000 });
-        const go = async () => { try { return (await call({})).data; } catch (e) { const x = e.details || {}; throw Object.assign(new Error(x.reason || e.message), { code: x.reason || String(e.code || '').replace(/^functions\//, '') }); } };
-        try { await go(); }
-        catch (e) {
-          if (e.code !== 'recent_login') throw e;
-          const ids = auth.currentUser.providerData.map(x => x.providerId), which = ids.includes('google.com') ? 'google' : ids.includes('apple.com') ? 'apple' : null;
-          if (!which) throw Object.assign(new Error(W.sffT ? W.sffT('צריך להתחבר שוב ואז למחוק') : 'צריך להתחבר שוב ואז למחוק'), { code: 'recent_login' });
-          const cred = await nativeCred(A, which);
-          if (cred) await A.reauthenticateWithCredential(auth.currentUser, cred);
-          else await A.reauthenticateWithPopup(auth.currentUser, which === 'apple' ? appleProvider(A) : new A.GoogleAuthProvider());
-          await auth.currentUser.getIdToken(true);
-          await go();
-        }
+        await reauthGo(() => call({}));
         try { await A.signOut(auth); } catch (e) {}
         await W.wipeLocal();
       };
@@ -6332,15 +6340,17 @@ const FAM_MAX=5;
 const famsList=()=>(window.SFF_FAMS||[]).filter(f=>f.kind!=='class'&&f.role!=='tutor');
 const famTypeName=f=>f.title||(f.role==='owner'&&!f.added?(EN()?'My family':'המשפחה שלי'):f.name||'');   /* what is typed to confirm a deletion – the name as shown */
 function openFams(){ closeMenu(); show('vFams'); renderFams(); }
-function renderFams(){ const el=$('famsBody'); if(!el) return; const F=window.__sffFamily, fams=famsList(), n=window.SFF_OWN_COUNT||0, can=!!window.SFF_OWN_CAN_OPEN;
+function renderFams(){ const el=$('famsBody'); if(!el) return; const F=window.__sffFamily, fams=famsList(), can=!!window.SFF_OWN_CAN_OPEN;
+  /* the counter: my families on the screen (an emptied first family, hidden, is not shown – the server still counts it) */
+  const n=fams.filter(f=>f.role==='owner').length, why=can?'למי שמתרגל עם ילדים משני בתים':n<(window.SFF_OWN_COUNT||0)?`אפשר עד ${FAM_MAX} משפחות (כולל משפחה שרוקנתם)`:`אפשר עד ${FAM_MAX} משפחות`;
   el.innerHTML=`<div class="fmhead"><p class="hint">לכל משפחה ילדים, תרגולים והתקדמות משלה.</p><span class="fmcount" id="fmCount">${n} מתוך ${FAM_MAX}</span></div>
     <div class="fmlist">${fams.map(f=>{ const on=F&&f.id===F.famId;
       return `<div class="fmcard${on?' on':''}" data-fam="${esc(f.id)}"><button class="fmmain" onclick="famPick('${esc(f.id)}')"${on?' aria-current="true"':''}>
-        <b>${famLabel(f)}</b><small class="fmrole">${f.role==='owner'?'המשפחה שלי':f.title?'הוזמנתי למשפחה':'המשפחה של '+esc(f.name||'')}</small>
+        <b>${famLabel(f)}</b><small class="fmrole">${f.role==='owner'?'בבעלותי':f.title?'הוזמנתי':'המשפחה של '+esc(f.name||'')}</small>
         <small class="fmkids" data-kids="${esc(f.id)}">…</small></button>
         ${on?'<span class="fmon" aria-label="פתוחה עכשיו">✓</span>':''}<button class="fmmore" onclick="famActs('${esc(f.id)}')" aria-label="אפשרויות">⋯</button></div>`; }).join('')}</div>
     <button class="addline" id="fmAdd" onclick="famAdd()"${can?'':' disabled'}>＋ לפתוח משפחה נוספת</button>
-    <p class="hint center fmwhy">${can?'למי שמתרגל עם ילדים משני בתים':`אפשר עד ${FAM_MAX} משפחות`}</p>`;
+    <p class="hint center fmwhy">${why}</p>`;
   fams.forEach(async f=>{ let k=[]; try{ k=await F.kidNames(f.id); }catch(e){}
     const x=el.querySelector(`[data-kids="${f.id}"]`); if(x) x.innerHTML=k.length?k.map(n=>`<bdi translate="no">${esc(n)}</bdi>`).join(', '):'<span>עוד אין ילדים</span>'; }); }
 function famPick(id){ const F=window.__sffFamily; if(!F) return; if(id===F.famId){ go('kids'); return; } F.switchTo(id); }
@@ -6365,14 +6375,20 @@ async function famDelete(id){ closeFamActs(); const f=famsList().find(x=>x.id===
   /* the parent's last family is deleted only with the account */
   if(famsList().length<2){ if(await askSure({ico:'🏠',title:'זו המשפחה היחידה שלכם',text:'אי אפשר למחוק אותה כאן. כדי למחוק הכול – מוחקים את החשבון.',yes:'למחיקת החשבון',no:'ביטול'})) openDelAcc(); return; }
   if(needNet()) return;
-  let w; try{ toast('⏳'); w=await window.__sffFamily.delInfo(id); }catch(e){ toast('⚠️ '+esc(e.code||e.message||e)); return; }
-  const name=famTypeName(f), empty=!w.kids&&!w.sets&&!w.adults;
+  const wait=()=>document.querySelectorAll('.toast').forEach(t=>{ if(t.textContent.trim()==='⏳') t.remove(); });   /* the ⏳ never stays behind the window */
+  let w; try{ toast('⏳'); w=await window.__sffFamily.delInfo(id); }catch(e){ wait(); toast('⚠️ '+esc(e.code||e.message||e)); return; }
+  wait();
+  const name=famTypeName(f), empty=!w.kids&&!w.sets&&!w.adults&&!w.phones;
   if(empty){ if(!await askSure({ico:'🗑',title:'למחוק את המשפחה הריקה?',text:'אין בה ילדים, תרגולים או מבוגרים נוספים.',yes:'מחיקה',danger:true})) return; }
-  else { const txt=`יימחקו: ילדים – ${w.kids}, תרגולים – ${w.sets}, וכל ההתקדמות.${w.phones?` טלפונים של ילדים שיתנתקו: ${w.phones}.`:''}${w.adults?` מבוגרים שיאבדו גישה: ${w.adults}.`:''} מכסת הבנייה החודשית לא משתנה. אי אפשר לבטל. כדי לאשר, הקלידו את שם המשפחה: ${name}`;
-    const v=await askSure({ico:'🗑',title:`למחוק את המשפחה?`,text:txt,yes:'מחיקה לצמיתות',danger:true,input:{ph:name}});
+  else { /* a line for each thing that is there (never "0 …"), the quota and "no undo", then – bold – what to type; the field starts empty */
+    const L=[w.kids?(w.kids===1?'ילד אחד':`${w.kids} ילדים`):'', w.sets?(w.sets===1?'תרגול אחד וכל ההתקדמות':`${w.sets} תרגולים וכל ההתקדמות`):'',
+      w.phones?(w.phones===1?'טלפון אחד של ילד יתנתק':`${w.phones} טלפונים של ילדים יתנתקו`):'', w.adults?(w.adults===1?'מבוגר אחד יאבד גישה':`${w.adults} מבוגרים יאבדו גישה`):''].filter(Boolean);
+    const v=await askSure({ico:'🗑',title:`למחוק את המשפחה?`,text:[...L,'מכסת הבנייה החודשית לא משתנה. אי אפשר לבטל.'].join('\n'),strong:`כדי לאשר, הקלידו: ${name}`,yes:'מחיקה לצמיתות',danger:true,input:{ph:'שם המשפחה'}});
     if(v==null) return; if(String(v).replace(/\s+/g,' ').trim()!==name.replace(/\s+/g,' ').trim()){ sayMsg('השם לא תואם','המשפחה לא נמחקה.'); return; } }
   try{ await window.__sffFamily.delFamily(id); }
-  catch(e){ const r=e&&e.details&&e.details.reason; sayMsg(r==='last_family'?'זו המשפחה היחידה שלכם':'המשפחה לא נמחקה', r==='last_family'?'אי אפשר למחוק אותה כאן. כדי למחוק הכול – מוחקים את החשבון.':'('+(e.code||e.message||e)+')'); return; }
+  catch(e){ const r=(e&&e.details&&e.details.reason)||(e&&e.code);
+    if(r==='recent_login'){ sayMsg('צריך להתחבר שוב','כדי למחוק משפחה עם ילדים או תרגולים צריך להתחבר שוב, ואז למחוק.'); return; }
+    sayMsg(r==='last_family'?'זו המשפחה היחידה שלכם':'המשפחה לא נמחקה', r==='last_family'?'אי אפשר למחוק אותה כאן. כדי למחוק הכול – מוחקים את החשבון.':'('+(e.code||e.message||e)+')'); return; }
   try{ sessionStorage.setItem('sff_after','✓ המשפחה נמחקה'); sessionStorage.setItem('sff_view',JSON.stringify({v:'vFams'})); }catch(e){}
   window.sffSoftReload('רגע…'); }
 function famLabel(f){ return f.kind==='class'?`${'🏫'} ${esc(f.name||'')}`:f.role==='tutor'?'🧑‍🏫 התלמידים ממשפחת '+esc(f.name||'')
@@ -6453,9 +6469,11 @@ let SURE_RES=null;
 // the app's own question window (never the browser's alert / confirm / prompt): yes / no → true / false; with `input`
 // ({type, mode, value, ph}) it asks for a text – the text on "yes", null on "no" / back; with no:'' it is a message (OK only)
 let SURE_IN=false;
-function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null}){ const T=x=>window.sffT?sffT(x):x;
+function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null,strong=''}){ const T=x=>window.sffT?sffT(x):x;
   if(SURE_RES) sureAns(false);
-  $('sureIco').textContent=ico; $('sureT').textContent=T(title); $('sureP').textContent=T(text); $('sureP').classList.toggle('hidden',!text);
+  /* text: one line or several (each line translated on its own); strong: one bold line after it (what to type, …) */
+  $('sureIco').textContent=ico; $('sureT').textContent=T(title); $('sureP').textContent=String(text).split('\n').map(T).join('\n'); $('sureP').classList.toggle('hidden',!text&&!strong);
+  if(strong){ const b=document.createElement('b'); b.className='surestrong'; b.textContent=T(strong); if(text) $('sureP').appendChild(document.createTextNode('\n')); $('sureP').appendChild(b); }
   $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger);
   const inp=$('sureIn'); SURE_IN=!!input; inp.classList.toggle('hidden',!input);
   if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto';

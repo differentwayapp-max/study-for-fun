@@ -77,7 +77,7 @@
   {
    "he": "מה מהבאים שביר?",
    "a": "כוס זכוכית",
-   "h": "acd61eb1",
+   "h": "089837d3",
    "q": "Which of these is breakable?",
    "o": [
     "Glass cup",
@@ -85,7 +85,13 @@
     "Wool sock",
     "Sponge"
    ],
-   "x": "Glass breaks when it falls"
+   "x": "Glass breaks when it falls",
+   "sc": {
+    "0": "Rubber ball",
+    "1": "Glass cup",
+    "2": "Wool sock",
+    "3": "Sponge"
+   }
   },
   {
    "he": "איך נקרא חומר שמתכופף וחוזר לצורתו?",
@@ -642,13 +648,13 @@
   {
    "he": "מה מהבאים בוער?",
    "a": "עץ",
-   "h": "a6c38222",
+   "h": "6e68292a",
    "q": "Which of these burns?",
    "o": [
     "Wood",
     "Water",
-    "Glass",
-    "Stone"
+    "Stone",
+    "Glass"
    ],
    "x": "Wood is a fuel – it catches fire"
   },
@@ -668,7 +674,7 @@
   {
    "he": "שמים כוס הפוכה על נר דולק. מה יקרה?",
    "a": "הנר יכבה",
-   "h": "ac20f57a",
+   "h": "e206bffb",
    "q": "An upside-down glass is put over a burning candle. What will happen?",
    "o": [
     "The candle goes out",
@@ -676,7 +682,10 @@
     "Nothing changes",
     "The glass burns"
    ],
-   "x": "The oxygen in the glass runs out, and the fire goes out"
+   "x": "The oxygen in the glass runs out, and the fire goes out",
+   "sc": {
+    "1": "Inverted glass"
+   }
   },
   {
    "he": "למה הנר כבה מתחת לכוס?",
@@ -1313,12 +1322,12 @@
   {
    "he": "מה מהבאים מוליך חשמל?",
    "a": "מסמר ברזל",
-   "h": "36644fe9",
+   "h": "6d5f9a38",
    "q": "Which of these conducts electricity?",
    "o": [
     "Iron nail",
     "Rubber ball",
-    "Glass cup",
+    "Wooden ruler",
     "Plastic cap"
    ],
    "x": "Iron is a metal, and metals conduct electricity"

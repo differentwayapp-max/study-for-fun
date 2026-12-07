@@ -99,7 +99,7 @@ C.append(("Magic e: cake · kite · bike", [ME], [
  Q(ME, "c_be (קובייה)", ["u", "a", "o", "i"], 0, "c-u-be = cube: u ארוכה", "🎲"),
  Q(ME, "kit + e = ?", ["kite", "kit", "cute", "kid"], 0, "e בסוף משנה: kit ← kite", TXT("kit + e")),
  Q(ME, "Which word has a long a, like cake?", ["lake", "cat", "map", "bag"], 0, "l-a-ke: e בסוף ← a ארוכה", PW("🍰", "cake")),
- Q(ME, "Which number has a long i, like bike?", ["five", "big", "pig", "sit"], 0, "f-i-ve: e בסוף ← i ארוכה", PW("🚲", "bike")),
+ Q(ME, "Which of these has a long i, like bike?", ["five", "big", "pig", "sit"], 0, "f-i-ve: e בסוף ← i ארוכה", PW("🚲", "bike")),
  Q(ME, "In \"cake\", the last e is ___.", ["silent", "loud", "short", "long"], 0, "את ה-e בסוף לא שומעים – היא שקטה", "🍰"),
 ]))
 
@@ -443,7 +443,7 @@ C.append(("Plurals: one cat, two cats", [TH], [
  Q(TH, "My two ___ have ten fingers.", ["hands", "hand", "handes", "a hand"], 0, "שתיים ← hands עם s", COUNT(("✋", 2))),
  Q(TH, "six ___", ["birds", "bird", "a bird", "birdes"], 0, "שש ← birds עם s", COUNT(("🐦", 6))),
  Q(TH, "Which of these words means \"more than one\"?", ["pens", "pen", "a pen", "one pen"], 0, "pens עם s = כמה עטים", "🖊️"),
- Q(TH, "Which is only ONE thing?", ["ball", "balls", "pens", "cats"], 0, "ball בלי s = כדור אחד", TXT("1")),
+ Q(TH, "Which of these is only ONE thing?", ["ball", "balls", "pens", "cats"], 0, "ball בלי s = כדור אחד", TXT("1")),
 ]))
 
 C.append(("There is / are · this / these", [TH], [

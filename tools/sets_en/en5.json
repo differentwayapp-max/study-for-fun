@@ -5100,10 +5100,10 @@
    "x": "Adjective before the noun: a new dress"
   },
   {
-   "he": "It's cold and ___. Look at the snow!",
+   "he": "It's cold and ___. Everything is white!",
    "a": "snowy",
-   "h": "15500e03",
-   "q": "It's cold and ___. Look at the snow!",
+   "h": "b5ce5428",
+   "q": "It's cold and ___. Everything is white!",
    "o": [
     "snowy",
     "sunny",

@@ -66,6 +66,9 @@ const until = async (f, ms = 30000) => { const t = Date.now(); let v; while (!(v
   const n = Object.values(idx.topics || {}).reduce((a, t) => a + t.n, 0);
   ok(n === bank.length, `the topic index counts them (${n})`);
   ok(b1.bank.could === 0 && b1.bank.usd === 0 && b1.bank.cost > 0, 'the measure: an empty bank could have given nothing ' + JSON.stringify(b1.bank));
+  // the bank's AI calls are the app's own cost: on the month under app (the admins' AI usage screen), never on the build / family
+  const sp = await get(`meta/ai_spend_${month}`) || {}, ap = sp.app || {};
+  ok(ap.calls >= 1 && ap.usd > 0 && ap.steps && ap.steps.bank && ap.steps.bank.calls >= 1 && !(b1.doc.steps || {}).bank, 'the bank\'s calls are kept apart as the app\'s own cost ' + JSON.stringify(ap));
 
   console.log('2. a second build on the same topics: the measure');
   const b2 = await runBuild(T);

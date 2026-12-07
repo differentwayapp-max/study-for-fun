@@ -328,6 +328,24 @@
   Object.assign(T, { 'העולם שלי': 'My world', 'עיצוב המסלול': 'Road design', 'לבחור עולם': 'Choose a world', 'בחרו את העולם שלכם': 'Choose your world', 'המסלול שלכם ייראה ככה. תמיד אפשר להחליף.': 'Your road will look like this. You can always change it.',
     'יוצאים לדרך!': "Let's go!", 'אחר כך': 'Later', 'פתחת את היעד!': 'You reached the goal!', 'היעד': 'The goal',
     'דרקונים וטירות': 'Dragons & castles', 'נסיכות וארמונות': 'Princesses & palaces', 'חלל': 'Space', 'פיראטים ואוצר': 'Pirates & treasure', 'מתחת לים': 'Under the sea', 'דינוזאורים': 'Dinosaurs' });
+  // the admins' AI usage screen (☰ → שימוש ב-AI)
+  Object.entries({
+    'שימוש ב-AI': 'AI usage', '🤖 שימוש ב-AI': '🤖 AI usage', 'רק מנהלי האפליקציה. העלות משוערת לפי מה שהשרת רושם בכל קריאה ל-AI.': 'App admins only. The cost is an estimate, from what the server records on every AI call.',
+    'חודש': 'Month', 'מתוך': 'of', 'ביום לכל האפליקציה': 'a day for the whole app', 'התראה ב-': 'Alert at ', 'ההתראה נשלחה היום': 'The alert was sent today',
+    'החודש עד עכשיו': 'This month so far', 'סה״כ בחודש': 'Month total', 'קריאות ל-AI': 'AI calls', 'נענו במודל חלופי': 'Answered by a fallback model',
+    'שמור לקריאות שרצות עכשיו': 'Held for calls running now', 'מורה פרטי': 'Private tutor', 'מורה בכיתה': 'Class teacher', 'לחודש': 'a month',
+    'בניות החודש': 'Builds this month', 'החזרים': 'Refunds', 'עריכות קטנות': 'Small edits', '👪 לפי משפחה': '👪 By family', 'אין שימוש בחודש הזה': 'No usage this month',
+    '⚙️ לפי שלב': '⚙️ By step', 'קריאות': 'calls', 'לקריאה': 'a call', 'מזה של האפליקציה:': "Of it the app's own:", '🗃️ העלות של האפליקציה עצמה': "🗃️ The app's own cost",
+    'קריאות שלא שייכות לאף משפחה (מאגר השאלות אחרי בנייה) – לא נספרות על אף משפחה.': "Calls that belong to no family (the question bank after a build) – counted on no family.",
+    'מאגר השאלות ושאר הקריאות של האפליקציה': "The question bank and the app's other calls", 'לא נרשם בנפרד בחודש הזה': 'Not recorded separately this month',
+    'לא משויך לאף משפחה': 'Not tied to a family', '📅 לפי יום': '📅 By day', 'אין ימים עם קריאות': 'No days with calls', 'אין קריאות בחודש הזה': 'No calls this month',
+    'הבניות נשמרות 90 יום – בחודש ישן יותר מופיעים רק הסכומים.': 'Builds are kept 90 days – an older month shows only the totals.',
+    'קריאת הדפים': 'Reading the pages', 'כתיבת שאלות': 'Writing questions', 'תמונות': 'Pictures', 'פתרון לבדיקה': 'Solving to check', 'בדיקת השאלות': 'Reviewing the questions',
+    'תיקון שאלות': 'Fixing questions', 'בדיקת דיווח על שאלה': 'Checking a reported question', 'התאמת נושאים': 'Matching topics', 'בחירת שאלות': 'Choosing questions', 'סינון למאגר השאלות': 'Filtering for the question bank',
+    'עלות החודש': "This month's cost", 'בניות שנספרו במכסה': 'Builds counted in the quota', 'החזרים על בניות שנכשלו': 'Refunds of failed builds',
+    'נכשלו': 'failed', 'בוטלו': 'cancelled', 'רצות': 'running', 'עלות הבניות': 'Cost of the builds', 'בתשלום': 'Paid', 'בניות של מנהל': 'Admin builds', '🧱 הבניות': '🧱 The builds',
+    'הסתיימה': 'Finished', 'נכשלה': 'Failed', 'בוטלה': 'Cancelled', 'רצה': 'Running', 'חינם': 'Free', 'הוחזרה': 'Refunded'
+  }).forEach(([k, v]) => { if (!(k in T)) T[k] = v; });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
   // patterns for text with numbers or names in it
   const P = [

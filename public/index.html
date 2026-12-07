@@ -823,6 +823,13 @@ button.wchip{font:inherit;cursor:pointer}
 .ucard .uwho{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.ucard .hint{font-size:.8em;overflow-wrap:anywhere}.ucard .uterm{margin:6px 0 2px;font-size:.9em}
 .uok{color:#0B6B4A;font-weight:700}.ustat{font:inherit;cursor:pointer;border:var(--line)}.ustat.on{background:#FFE3EA}
 .urow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed #E3E1F2;font-size:.92em}.urow b{text-align:end;overflow-wrap:anywhere}
+.aumon{grid-column:1/-1;display:flex;align-items:center;gap:10px}.aumon select{flex:1;width:auto}
+.austat{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}.austat>b{font-size:1.6em}
+.aubar{position:relative;height:10px;border-radius:6px;background:#E9ECF5;overflow:hidden;margin:4px 0}.aubar>i{position:absolute;top:0;bottom:0;inset-inline-start:0;background:#2F6BFF;border-radius:6px}
+html[dir=rtl] .aubar>i{right:0}html[dir=ltr] .aubar>i{left:0}
+.aubar.hot>i{background:#E9A23B}.aubar>s{position:absolute;top:0;bottom:0;width:2px;background:#C2410C}
+.auh{margin:18px 0 6px}.auline{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.auline>b{font-size:1.15em}
+.audays{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.5em;align-items:center;gap:8px;font-size:.88em;padding:2px 0}.audays>b{text-align:end}
 .utab{width:100%;margin-top:12px;font-size:.9em}.utab td{vertical-align:top;padding:8px 4px;border-top:1px dashed #E3E1F2}.utab .hint{font-size:.8em;overflow-wrap:anywhere}.utab td:first-child{width:48%}
 .errrow{padding:8px 4px;border-bottom:1px dashed #E3E1F2}.errrow .hint{word-break:break-word;font-size:.8em}
 .pfoot{display:flex;justify-content:center;align-items:center;gap:10px;margin:28px 0 8px;font-size:.85em;color:var(--ink2)}
@@ -1497,6 +1504,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       </div></div>
       <div class="dgrp pside adminonly"><h4>ניהול האפליקציה</h4><div class="dcard">
         <button class="ditem " onclick="closeMenu();openUsers()" ><span class="di">👥</span><span class="dl">משתמשים רשומים</span><span class="dchev" aria-hidden="true">‹</span></button>
+        <button class="ditem " id="dAiUse" onclick="closeMenu();openAiUsage()" ><span class="di">🤖</span><span class="dl">שימוש ב-AI</span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem " onclick="closeMenu();openSuggestions()" ><span class="di">📤</span><span class="dl">הצעות לקטלוג</span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem " onclick="closeMenu();openBugList()" ><span class="di">🐞</span><span class="dl">דיווחים מהמשתמשים</span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem " onclick="closeMenu();openErrLog()" ><span class="di">🧾</span><span class="dl">יומן תקלות</span><span class="dchev" aria-hidden="true">‹</span></button>
@@ -1868,6 +1876,8 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     // a teacher's new group (the server makes it: a random id, at most 10 a teacher)
     W.__sffNewClass = async o => { try { const r = (await callClass(o)).data; try { sessionStorage.setItem('sff_yearnote', String(r.yearEnds || '')); } catch (e) {} return r.classId; } catch (e) { const d = e.details || {}; throw { code: d.reason || 'error', ...d, message: e.message }; } };
     W.__sffAdminUsers = async () => (await callUsers({})).data;
+    const callAiUse = httpsCallable(fns, 'adminAiUsage');
+    W.__sffAiUsage = async month => (await callAiUse(month ? { month } : {})).data;   // app admins only (the server checks)
     const callBackup = httpsCallable(fns, 'adminBackup', { timeout: 540000 });
     W.__sffBackup = async d => { try { return (await callBackup(d)).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error'), message: e.message }; } };   // app admins only (the server checks)
     if (W.SFF_REST_EMU) W.__sffAskRaw = d => callAsk(d).then(r => r.data);   // tests only (local emulators): a raw call, to see the server refuse it
@@ -2833,6 +2843,69 @@ function uOpen(i){ const p=U.P[i]; if(!p) return;
     ${row('הצטרפות',`<span dir="ltr">${uDT(p.created)}</span>`)}${row('כניסה אחרונה',`<span dir="ltr">${uDT(p.last)}</span>`)}${row('תרגולים החודש',String(p.builds||0))}</div>`;
   const was=!d.classList.contains('hidden'); d.classList.remove('hidden'); if(!was) ovOpen('user',()=>uClose(true)); }
 function uClose(fromBack){ const d=$('uDlg'); if(!d||d.classList.contains('hidden')) return; slideAway(d); d.classList.add('hidden'); if(!fromBack) ovDrop('user'); }
+/* ---------- the AI usage (app admins only, ☰ → שימוש ב-AI; adminAiUsage in functions/index.js) ----------
+   only what the server records on every call (reserve / settle): the month, each day against the daily cap, each quota
+   (a family by its owner's name and email – as on the users screen; a teacher), each step, the app's own calls */
+let AU=null;
+const AI_STEP={scan:'קריאת הדפים',gen:'כתיבת שאלות',pics:'תמונות',solve:'פתרון לבדיקה',review:'בדיקת השאלות',fix:'תיקון שאלות',report:'בדיקת דיווח על שאלה',match:'התאמת נושאים',select:'בחירת שאלות',bank:'סינון למאגר השאלות'};
+const auUsd=v=>'$'+(+v||0).toFixed(2);
+async function openAiUsage(month){
+  show('vUsers'); $('uStats').innerHTML=''; document.querySelector('#vUsers h2').textContent='🤖 שימוש ב-AI';
+  document.querySelector('#vUsers .hint').textContent='רק מנהלי האפליקציה. העלות משוערת לפי מה שהשרת רושם בכל קריאה ל-AI.';
+  $('uList').innerHTML='<p class="center">⏳</p>';
+  let d; try{ d=await window.__sffAiUsage(month); }catch(e){ $('uList').innerHTML=`<p class="notice err">⚠️ ${esc(e.message||e)}</p>`; return; }
+  AU=d; auRender();
+}
+function auBar(v,cap,mark){ const pc=cap?Math.min(100,100*(+v||0)/cap):0, hot=cap&&v>=cap*(mark||1);
+  return `<div class="aubar${hot?' hot':''}" role="img" aria-label="${Math.round(pc)}%"><i style="width:${pc.toFixed(1)}%"></i>${mark?`<s style="--ins:${(mark*100).toFixed(0)}%;inset-inline-start:${(mark*100).toFixed(0)}%"></s>`:''}</div>`; }
+function auRender(){ const d=AU; if(!d) return; const c=d.caps||{}, t=d.total||{}, app=d.app, F=d.fams||[];
+  const famSum=F.reduce((a,f)=>a+(+f.usd||0),0), other=(+t.usd||0)-famSum-(app?+app.usd||0:0);
+  $('uStats').innerHTML=`<label class="aumon"><span class="hint">חודש</span>
+      <select id="auMonth" onchange="openAiUsage(this.value)">${(d.months||[d.month]).map(m=>`<option value="${esc(m)}"${m===d.month?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
+    ${d.today?`<div class="stat austat" id="auToday"><span>היום</span><b dir="ltr">${auUsd(d.today.usd)}</b><span class="hint"><span>מתוך</span> <bdi dir="ltr">${auUsd(c.day)}</bdi> <span>ביום לכל האפליקציה</span></span>
+      ${auBar(d.today.usd,c.day,c.alert)}<span class="hint"><span>התראה ב-</span><bdi dir="ltr">${auUsd(c.day*c.alert)}</bdi>${d.today.alert?' · <span>⚠️ ההתראה נשלחה היום</span>':''}</span></div>`:''}
+    <div class="stat" id="auMonthTot"><b dir="ltr">${auUsd(t.usd)}</b><span>${d.now?'החודש עד עכשיו':'סה״כ בחודש'}</span></div>
+    <div class="stat"><b>${t.calls||0}</b><span>קריאות ל-AI</span></div>
+    <div class="stat"><b>${t.fallbacks||0}</b><span>נענו במודל חלופי</span></div>
+    ${t.held>0?`<div class="stat"><b dir="ltr">${auUsd(t.held)}</b><span>שמור לקריאות שרצות עכשיו</span></div>`:''}`;
+  const days=(d.days||[]).slice().reverse();
+  const steps=Object.entries(d.steps||{}).sort((a,b)=>b[1].usd-a[1].usd), aS=(app&&app.steps)||{};
+  const fRow=(f,i)=>`<button class="ucard aufam" onclick="auOpen(${i})">
+      <div class="uwho"><b dir="auto">${esc(f.name||'–')}${f.kind!=='family'?` <span class="pill">${f.kind==='private'?'מורה פרטי':'מורה בכיתה'}</span>`:''}</b><span class="hint" dir="ltr">${esc(f.email||'')}</span></div>
+      <div class="auline"><b dir="ltr">${auUsd(f.usd)}</b> <span class="hint"><span>מתוך</span> <bdi dir="ltr">${auUsd(f.kind==='family'?c.family:c.teacher)}</bdi> <span>לחודש</span></span></div>
+      ${auBar(f.usd,f.kind==='family'?c.family:c.teacher)}
+      <div class="hint"><span>בניות החודש</span> ${f.builds} · <span>החזרים</span> ${f.refunds}/${c.refunds} · <span>עריכות קטנות</span> ${f.light}${f.runs.n?` · <span>הסתיימו</span> ${f.runs.done}/${f.runs.n}`:''}</div></button>`;
+  $('uList').innerHTML=`<h3 class="auh">👪 לפי משפחה</h3>
+    <div class="ulist" id="auFams">${F.length?F.map(fRow).join(''):'<p class="hint center">אין שימוש בחודש הזה</p>'}</div>
+    <h3 class="auh">⚙️ לפי שלב</h3>
+    ${steps.length?`<table class="utab" id="auSteps"><tbody>${steps.map(([k,v])=>`<tr data-step="${esc(k)}"><td><b>${esc(AI_STEP[k]||k)}</b><div class="hint" dir="ltr" style="text-align:start">${esc(k)}</div></td>
+      <td><b dir="ltr">${auUsd(v.usd)}</b><div class="hint"><span>${v.calls}</span> <span>קריאות</span> · <bdi dir="ltr">${auUsd(v.calls?v.usd/v.calls:0)}</bdi> <span>לקריאה</span></div>
+      ${aS[k]?`<div class="hint"><span>מזה של האפליקציה:</span> <bdi dir="ltr">${auUsd(aS[k].usd)}</bdi></div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">אין קריאות בחודש הזה</p>'}
+    <h3 class="auh">🗃️ העלות של האפליקציה עצמה</h3>
+    <div class="hint">קריאות שלא שייכות לאף משפחה (מאגר השאלות אחרי בנייה) – לא נספרות על אף משפחה.</div>
+    <div id="auApp">${app?`<div class="urow"><span class="hint">מאגר השאלות ושאר הקריאות של האפליקציה</span><b><bdi dir="ltr">${auUsd(app.usd)}</bdi> · <span>${app.calls}</span> <span>קריאות</span></b></div>`
+      :`<div class="urow"><span class="hint">לא נרשם בנפרד בחודש הזה</span><b>–</b></div>`}
+    ${other>0.005?`<div class="urow"><span class="hint">לא משויך לאף משפחה</span><b dir="ltr">${auUsd(other)}</b></div>`:''}</div>
+    <h3 class="auh">📅 לפי יום</h3>
+    <div id="auDays">${days.length?days.map(x=>`<div class="audays"><span dir="ltr">${esc(x.day.slice(5))}</span>${auBar(x.usd,c.day,c.alert)}<b dir="ltr">${auUsd(x.usd)}</b></div>`).join(''):'<p class="hint">אין ימים עם קריאות</p>'}</div>
+    <p class="hint">הבניות נשמרות 90 יום – בחודש ישן יותר מופיעים רק הסכומים.</p>`;
+}
+// one family's (or teacher's) month: a sheet from the bottom (the phone's back closes it)
+function auOpen(i){ const f=AU&&AU.fams[i]; if(!f) return; const c=AU.caps||{}, r=f.runs||{};
+  let d=$('auDlg'); if(!d){ d=document.createElement('div'); d.id='auDlg'; d.className='fnew hidden'; d.onclick=e=>{ if(e.target===d) auClose(); }; document.body.appendChild(d); }
+  const row=(k,v)=>`<div class="urow"><span class="hint">${k}</span><b>${v}</b></div>`, st={done:'הסתיימה',failed:'נכשלה',cancelled:'בוטלה',running:'רצה'}, kn={free:'חינם',paid:'בתשלום',admin:'מנהל'};
+  const steps=Object.entries(f.steps||{}).sort((a,b)=>b[1].usd-a[1].usd);
+  d.innerHTML=`<div class="hsheet" role="dialog" aria-modal="true"><span class="hgrip" aria-hidden="true"></span>
+    <div class="hhead"><b dir="auto">${esc(f.name||'–')}</b><button class="hx" onclick="auClose()" aria-label="סגירה">✕</button></div>
+    <div class="hint" dir="ltr" style="text-align:start">${esc(f.email||'')}</div>
+    ${row('עלות החודש',`<bdi dir="ltr">${auUsd(f.usd)}</bdi> <span>מתוך</span> <bdi dir="ltr">${auUsd(f.kind==='family'?c.family:c.teacher)}</bdi>`)}
+    ${row('בניות שנספרו במכסה',String(f.builds))}${row('החזרים על בניות שנכשלו',`${f.refunds}/${c.refunds}`)}${row('עריכות קטנות',String(f.light))}
+    ${r.n?row('בניות החודש',`<span>${r.done}</span> <span>הסתיימו</span> · <span>${r.failed}</span> <span>נכשלו</span> · <span>${r.cancelled}</span> <span>בוטלו</span>${r.running?` · <span>${r.running}</span> <span>רצות</span>`:''}`)
+      +row('עלות הבניות',`<bdi dir="ltr">${auUsd(r.usd)}</bdi>`)+(r.paid?row('בתשלום',String(r.paid)):'')+(r.admin?row('בניות של מנהל',String(r.admin)):''):''}
+    ${steps.length?`<h4 class="auh">⚙️ לפי שלב</h4>${steps.map(([k,v])=>row(esc(AI_STEP[k]||k),`<bdi dir="ltr">${auUsd(v.usd)}</bdi> · <span>${v.calls}</span> <span>קריאות</span>`)).join('')}`:''}
+    ${(f.list||[]).length?`<h4 class="auh">🧱 הבניות</h4>${f.list.map(b=>row(`<span dir="ltr">${uDT(b.at)}</span>`,`<span>${st[b.status]||b.status}</span>${kn[b.kind]?` · <span>${kn[b.kind]}</span>`:''}${b.refunded?' · <span>הוחזרה</span>':''} · <bdi dir="ltr">${auUsd(b.usd)}</bdi>`)).join('')}`:''}</div>`;
+  const was=!d.classList.contains('hidden'); d.classList.remove('hidden'); if(!was) ovOpen('aiuse',()=>auClose(true)); }
+function auClose(fromBack){ const d=$('auDlg'); if(!d||d.classList.contains('hidden')) return; slideAway(d); d.classList.add('hidden'); if(!fromBack) ovDrop('aiuse'); }
 /* ---------- catalog suggestions: a parent offers a practice set → an admin checks and approves ---------- */
 async function suggestToCatalog(){ const set=curSet; if(!set||!window.__sffRoot) return;
   if(!(await askSure({ico:'📤',title:'להציע את התרגול לקטלוג?',text:'נבדוק אותו, ואם יתאים הוא יופיע בקטלוג לכל ההורים. בלי שם הילד ובלי פרטים אישיים.',yes:'שליחה'}))) return;

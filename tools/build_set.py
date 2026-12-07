@@ -87,7 +87,8 @@ EMOJI_RE = re.compile("[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\U0001F000-\U0001
 def is_text(e): return not EMOJI_RE.search(e)          # a picture item that is a number card / short text, e.g. "12 → ?"
 # a picture that has nothing to do with the question: only allowed next to other, real items
 GENERIC = set("🤔 ❓ ❔ 🔢 ➕ ➖ ✖️ ➗ 🧮 💯 ✏️ 📝 ✍️ 🔍 📚 💭 ✨ 🎯 🏆".split())
-def words(t): return len(str(t).split())
+PAIR_RE = re.compile(r"\((-?[\d.]+),(-?[\d.]+)\)")   # an ordered pair without the space
+def words(t): return len(re.sub(r"\((-?[\d.]+), (-?[\d.]+)\)", r"(\1,\2)", str(t)).split())   # a coordinate pair "(2, 180)" is one word
 def scene(s):
     if isinstance(s, str): return [{"e": s, "x": 50, "y": 52, "s": 56}]
     return [{"e": it[0], "x": it[1], "y": it[2], "s": it[3], **({"shape": it.shape} if isinstance(it, ShapeItem) else {})} for it in s]
@@ -190,6 +191,9 @@ for ci, chap in enumerate(C):
         if all(oem):
             shown = [i for i, e in enumerate(oem) if any(x in [it["e"] for it in scn] for x in e)]
             if len(shown) == 2 and opts.index(right) in shown: warns.append(f"{tag}: the picture shows only two options, one of them the answer")
+        # a coordinate pair is written with a space: "(2,180)" reads as two thousand one hundred eighty
+        for t in [q, *opts, expl, *[it["e"] for it in scn if is_text(it["e"])]]:
+            for m in PAIR_RE.finditer(str(t)): errors.append(f"{tag}: a coordinate pair needs a space after the comma – \"{m.group(0)}\" → \"({m.group(1)}, {m.group(2)})\"")
         if not (LISTEN and not scn) and (not 1 <= len(scn) <= 12 or any(len(it["e"]) > 4 and not is_text(it["e"]) for it in scn)): errors.append(f"{tag}: bad scene")
         if LISTEN and not all(EMOJI_RE.search(o) or re.fullmatch(r"[A-Za-z0-9]{1,2}", o.strip()) for o in opts): errors.append(f"{tag}: a listening set's options are pictures (emoji), a letter or a number – never words to read")
         if len(scn) == 1 and scn[0]["e"] in GENERIC: errors.append(f"{tag}: the picture is decoration ({scn[0]['e']}) – show what the question is about, or the numbers as a card (TXT)")
@@ -334,6 +338,8 @@ if EN is not None:
         ea = eo[SRC_OPTS[i].index(q["options"][q["answer"]])]
         if not EN_SUBJECT and any(has_he(t) for t in [eq, ex, *eo]): en_err(f"{tag}: Hebrew left in the English")
         if words(eq) > lim_q: en_err(f"{tag}: English question > {lim_q} words")
+        for t in [eq, ex, *eo, *[noiso(v) for v in (e.get("sc") or {}).values()]]:
+            for m in PAIR_RE.finditer(str(t)): en_err(f"{tag}: a coordinate pair needs a space after the comma in English – \"{m.group(0)}\"")
         if any(words(o) > 4 for o in eo): en_err(f"{tag}: English option > 4 words")
         if words(ex) > 14: en_err(f"{tag}: English explanation > 14 words")
         if not ns.get("ANSWER_IN_Q_OK") and re.search(r"(?<!\w)" + re.escape(ea.lower()) + r"(?!\w)", eq.lower()): en_err(f"{tag}: the English question gives the answer away ({ea})")

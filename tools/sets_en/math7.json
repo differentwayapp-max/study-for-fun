@@ -1973,10 +1973,10 @@
    }
   },
   {
-   "he": "באיזה רביע הנקודה ⁦(-5,3)⁩?",
+   "he": "באיזה רביע הנקודה ⁦(-5, 3)⁩?",
    "a": "שני",
-   "h": "1b22d93f",
-   "q": "Which quadrant is the point (-5,3) in?",
+   "h": "989323d9",
+   "q": "Which quadrant is the point (-5, 3) in?",
    "o": [
     "Second",
     "First",
@@ -1986,10 +1986,10 @@
    "x": "x negative and y positive → second quadrant"
   },
   {
-   "he": "באיזה רביע הנקודה ⁦(6,-2)⁩?",
+   "he": "באיזה רביע הנקודה ⁦(6, -2)⁩?",
    "a": "רביעי",
-   "h": "8ac245c9",
-   "q": "Which quadrant is the point (6,-2) in?",
+   "h": "d8262d68",
+   "q": "Which quadrant is the point (6, -2) in?",
    "o": [
     "Fourth",
     "First",
@@ -1999,10 +1999,10 @@
    "x": "x positive and y negative → fourth quadrant"
   },
   {
-   "he": "באיזה רביע הנקודה ⁦(-1,-4)⁩?",
+   "he": "באיזה רביע הנקודה ⁦(-1, -4)⁩?",
    "a": "שלישי",
-   "h": "7eba86dc",
-   "q": "Which quadrant is the point (-1,-4) in?",
+   "h": "27789f2d",
+   "q": "Which quadrant is the point (-1, -4) in?",
    "o": [
     "Third",
     "First",
@@ -2025,10 +2025,10 @@
    "x": "Right and up from the origin → first quadrant"
   },
   {
-   "he": "הנקודה ⁦(0,-6)⁩ נמצאת…",
+   "he": "הנקודה ⁦(0, -6)⁩ נמצאת…",
    "a": "על ציר y",
-   "h": "a2418868",
-   "q": "The point (0,-6) is…",
+   "h": "51ea5a0c",
+   "q": "The point (0, -6) is…",
    "o": [
     "On the y-axis",
     "On the x-axis",
@@ -2039,22 +2039,22 @@
   },
   {
    "he": "נקודה: 3 שמאלה מהראשית ו-2 למעלה. מה שיעוריה?",
-   "a": "⁦(-3,2)⁩",
-   "h": "7e83382f",
+   "a": "⁦(-3, 2)⁩",
+   "h": "e417a8cb",
    "q": "A point is 3 left of the origin and 2 up. Which of these are its coordinates?",
    "o": [
-    "(-3,2)",
-    "(3,-2)",
-    "(2,-3)",
-    "(-2,3)"
+    "(-3, 2)",
+    "(3, -2)",
+    "(2, -3)",
+    "(-2, 3)"
    ],
    "x": "Left → x negative, up → y positive"
   },
   {
-   "he": "מה שיעור ה-y של הנקודה ⁦(7,-5)⁩?",
+   "he": "מה שיעור ה-y של הנקודה ⁦(7, -5)⁩?",
    "a": "⁦-5⁩",
-   "h": "fb919c15",
-   "q": "What is the y-coordinate of the point (7,-5)?",
+   "h": "09f78e44",
+   "q": "What is the y-coordinate of the point (7, -5)?",
    "o": [
     "-5",
     "7",
@@ -2065,35 +2065,35 @@
   },
   {
    "he": "איזו נקודה בכרטיס נמצאת ברביע השני?",
-   "a": "⁦(-4,1)⁩",
-   "h": "f47e35b2",
+   "a": "⁦(-4, 1)⁩",
+   "h": "0f4119e8",
    "q": "Which point on the card is in the second quadrant?",
    "o": [
-    "(-4,1)",
-    "(4,-1)",
-    "(-4,-1)",
-    "(4,1)"
+    "(-4, 1)",
+    "(4, -1)",
+    "(-4, -1)",
+    "(4, 1)"
    ],
    "x": "In the second quadrant, x is negative and y positive"
   },
   {
-   "he": "מ-⁦(-2,3)⁩ זזים 5 ימינה. לאן מגיעים?",
-   "a": "⁦(3,3)⁩",
-   "h": "dd9a2eaf",
-   "q": "From (-2,3), move 5 to the right. Where do you end up?",
+   "he": "מ-⁦(-2, 3)⁩ זזים 5 ימינה. לאן מגיעים?",
+   "a": "⁦(3, 3)⁩",
+   "h": "2cbdb491",
+   "q": "From (-2, 3), move 5 to the right. Where do you end up?",
    "o": [
-    "(3,3)",
-    "(-7,3)",
-    "(-2,8)",
-    "(3,8)"
+    "(3, 3)",
+    "(-7, 3)",
+    "(-2, 8)",
+    "(3, 8)"
    ],
    "x": "Right → x grows by 5: -2+5=3"
   },
   {
-   "he": "מה המרחק בין ⁦(1,4)⁩ ל-⁦(1,-2)⁩?",
+   "he": "מה המרחק בין ⁦(1, 4)⁩ ל-⁦(1, -2)⁩?",
    "a": "⁦6⁩",
-   "h": "6375cdd3",
-   "q": "What is the distance between (1,4) and (1,-2)?",
+   "h": "ee732c9d",
+   "q": "What is the distance between (1, 4) and (1, -2)?",
    "o": [
     "6",
     "2",
@@ -2103,134 +2103,162 @@
    "x": "Same x → 4-(-2)=6"
   },
   {
-   "he": "גרף: ק״מ לפי שעות. כמה ק״מ אחרי 3 שעות?",
+   "he": "רכב נוסע. כמה ק״מ הוא עבר אחרי 3 שעות?",
    "a": "⁦180⁩",
-   "h": "5e9a7681",
-   "q": "Graph: km by hour. How many km after 3 hours?",
+   "h": "834eb309",
+   "q": "A car is driving. How many km has it gone after 3 hours?",
    "o": [
     "180",
     "120",
     "240",
     "3"
    ],
-   "x": "Above 3, the point is at 180"
+   "x": "Above 3, the point is at 180",
+   "sc": {
+    "7": "4 hours",
+    "11": "240 km"
+   }
   },
   {
-   "he": "גרף: ק״מ לפי שעות. אחרי כמה שעות עברו 120 ק״מ?",
+   "he": "רכב נוסע. אחרי כמה שעות הוא עבר 120 ק״מ?",
    "a": "⁦2⁩",
-   "h": "cd5f3666",
-   "q": "Graph: km by hour. After how many hours were 120 km covered?",
+   "h": "725909be",
+   "q": "A car is driving. After how many hours has it gone 120 km?",
    "o": [
     "2",
     "3",
     "1",
     "4"
    ],
-   "x": "The point at 120 is above 2"
+   "x": "The point at 120 is above 2",
+   "sc": {
+    "7": "4 hours",
+    "11": "240 km"
+   }
   },
   {
-   "he": "גרף: ק״מ לפי שעות. כמה ק״מ בין שעה 1 לשעה 4?",
+   "he": "רכב נוסע. כמה ק״מ הוא עבר בין שעה 1 לשעה 4?",
    "a": "⁦180⁩",
-   "h": "ceceb21b",
-   "q": "Graph: km by hour. How many km between hour 1 and hour 4?",
+   "h": "e26ce3d4",
+   "q": "A car is driving. How many km did it go between hour 1 and hour 4?",
    "o": [
     "180",
     "240",
     "60",
     "300"
    ],
-   "x": "At hour 4: 240, at hour 1: 60 → 240-60=180"
+   "x": "At hour 4: 240, at hour 1: 60 → 240-60=180",
+   "sc": {
+    "7": "4 hours",
+    "11": "240 km"
+   }
   },
   {
-   "he": "גרף: ק״מ לפי שעות. איזו נקודה על הגרף?",
-   "a": "⁦(2,120)⁩",
-   "h": "70a0b8ac",
-   "q": "Graph: km by hour. Which point is on the graph?",
+   "he": "רכב נוסע. איזו מהנקודות (שעות, ק״מ) נמצאת על הגרף?",
+   "a": "⁦(2, 120)⁩",
+   "h": "ad83b29f",
+   "q": "A car is driving. Which of these points (hours, km) is on the graph?",
    "o": [
-    "(2,120)",
-    "(120,2)",
-    "(3,120)",
-    "(2,180)"
+    "(2, 120)",
+    "(120, 2)",
+    "(3, 120)",
+    "(2, 180)"
    ],
-   "x": "Above 2, the point is at 120; x is written first"
+   "x": "Above 2, the point is at 120; x is written first",
+   "sc": {
+    "7": "4 hours",
+    "11": "240 km"
+   }
   },
   {
-   "he": "גרף: חום לפי שעה. מה החום בשעה 2?",
+   "he": "מודדים את החום כל שעתיים. מה החום בשעה 2?",
    "a": "⁦-4°⁩",
-   "h": "1cbc1e7a",
-   "q": "Graph: temperature by hour. What is the temperature at hour 2?",
+   "h": "60225db5",
+   "q": "The temperature is measured every 2 hours. What is it at hour 2?",
    "o": [
     "-4°",
     "4°",
     "2°",
     "0°"
    ],
-   "x": "Above 2, the point is at -4, below zero"
+   "x": "Above 2, the point is at -4, below zero",
+   "sc": {}
   },
   {
-   "he": "גרף: חום לפי שעה. באיזו שעה היה ⁦0°⁩?",
+   "he": "מודדים את החום כל שעתיים. באיזו שעה היה ⁦0°⁩?",
    "a": "⁦4⁩",
-   "h": "2f97d29a",
-   "q": "Graph: temperature by hour. At what hour was it 0°?",
+   "h": "be076286",
+   "q": "The temperature is measured every 2 hours. At what hour was it 0°?",
    "o": [
     "4",
     "2",
     "6",
     "0"
    ],
-   "x": "The point at 0 is above 4"
+   "x": "The point at 0 is above 4",
+   "sc": {}
   },
   {
-   "he": "גרף: חום לפי שעה. בכמה מעלות התחמם בין 2 ל-8?",
+   "he": "מודדים את החום כל שעתיים. בכמה מעלות התחמם בין 2 ל-8?",
    "a": "⁦12°⁩",
-   "h": "2879b486",
-   "q": "Graph: temperature by hour. How many degrees warmer did it get from hour 2 to hour 8?",
+   "h": "fb77ada2",
+   "q": "The temperature is measured every 2 hours. How many degrees warmer from hour 2 to 8?",
    "o": [
     "12°",
     "4°",
     "8°",
     "6°"
    ],
-   "x": "From -4 to 8: 8-(-4)=12"
+   "x": "From -4 to 8: 8-(-4)=12",
+   "sc": {}
   },
   {
-   "he": "גרף: ₪ בקופה לפי חודש. כמה ₪ בחודש 4?",
+   "he": "חוסכים כסף בקופה. כמה ₪ היו בה בחודש 4?",
    "a": "⁦150⁩",
-   "h": "72871f5e",
-   "q": "Graph: ₪ in a money box by month. How many ₪ in month 4?",
+   "h": "fbffb248",
+   "q": "We save money in a money box. How many ₪ were in it in month 4?",
    "o": [
     "150",
     "100",
     "50",
     "4"
    ],
-   "x": "Above 4, the point is at 150"
+   "x": "Above 4, the point is at 150",
+   "sc": {
+    "7": "4 months"
+   }
   },
   {
-   "he": "גרף: ₪ בקופה לפי חודש. בכמה גדל הסכום מחודש 2 עד 4?",
+   "he": "חוסכים כסף בקופה. בכמה גדל הסכום מחודש 2 עד 4?",
    "a": "⁦100⁩",
-   "h": "0aac48c1",
-   "q": "Graph: ₪ in a money box by month. How much did it grow from month 2 to 4?",
+   "h": "71a21fff",
+   "q": "We save money in a money box. How much did it grow from month 2 to 4?",
    "o": [
     "100",
     "150",
     "50",
     "200"
    ],
-   "x": "From 50 to 150: 150-50=100"
+   "x": "From 50 to 150: 150-50=100",
+   "sc": {
+    "7": "4 months"
+   }
   },
   {
-   "he": "גרף: ₪ בקופה לפי חודש. מתי הסכום לא השתנה?",
+   "he": "חוסכים כסף בקופה. מתי הסכום לא השתנה?",
    "a": "בין 1 ל-2",
-   "h": "327c230d",
-   "q": "Graph: ₪ in a money box by month. When did the amount not change?",
+   "h": "ade651b7",
+   "q": "We save money in a money box. When did the amount not change?",
    "o": [
     "Between 1 and 2",
     "Between 2 and 3",
     "Between 3 and 4",
     "Never"
    ],
-   "x": "Months 1 and 2 – the same height, 50"
+   "x": "Months 1 and 2 – the same height, 50",
+   "sc": {
+    "7": "4 months"
+   }
   },
   {
    "he": "הכלל ⁦y=2x+1⁩. מה y כש-⁦x=-4⁩?",
@@ -2338,14 +2366,14 @@
   },
   {
    "he": "איזו נקודה נמצאת על הגרף של ⁦y=3x-2⁩?",
-   "a": "⁦(2,4)⁩",
-   "h": "5a45e00b",
+   "a": "⁦(2, 4)⁩",
+   "h": "0a0b2a23",
    "q": "Which point is on the graph of y=3x-2?",
    "o": [
-    "(2,4)",
-    "(4,2)",
-    "(1,3)",
-    "(0,2)"
+    "(2, 4)",
+    "(4, 2)",
+    "(1, 3)",
+    "(0, 2)"
    ],
    "x": "3·2-2=4 ✓"
   },
@@ -2736,27 +2764,27 @@
   },
   {
    "he": "הגרף של ⁦y=2x⁩ עובר בנקודה…",
-   "a": "⁦(0,0)⁩",
-   "h": "031e14f2",
+   "a": "⁦(0, 0)⁩",
+   "h": "94af3715",
    "q": "The graph of y=2x passes through the point…",
    "o": [
-    "(0,0)",
-    "(0,2)",
-    "(2,0)",
-    "(1,1)"
+    "(0, 0)",
+    "(0, 2)",
+    "(2, 0)",
+    "(1, 1)"
    ],
    "x": "x=0 → y=2·0=0"
   },
   {
    "he": "באיזו נקודה הגרף של ⁦y=x+4⁩ חותך את ציר y?",
-   "a": "⁦(0,4)⁩",
-   "h": "6448fe64",
+   "a": "⁦(0, 4)⁩",
+   "h": "eba3c284",
    "q": "At which point does the graph of y=x+4 cross the y-axis?",
    "o": [
-    "(0,4)",
-    "(4,0)",
-    "(0,-4)",
-    "(-4,0)"
+    "(0, 4)",
+    "(4, 0)",
+    "(0, -4)",
+    "(-4, 0)"
    ],
    "x": "On the y-axis x=0 → y=4",
    "sc": {
@@ -4539,10 +4567,10 @@
    }
   },
   {
-   "he": "באיזה רביע הנקודה ⁦(-7,-2)⁩?",
+   "he": "באיזה רביע הנקודה ⁦(-7, -2)⁩?",
    "a": "שלישי",
-   "h": "6364919a",
-   "q": "Which quadrant is the point (-7,-2) in?",
+   "h": "316e2988",
+   "q": "Which quadrant is the point (-7, -2) in?",
    "o": [
     "Third",
     "Second",
@@ -4552,15 +4580,15 @@
    "x": "Both coordinates are negative → the third quadrant"
   },
   {
-   "he": "מ-⁦(4,-1)⁩ זזים 6 שמאלה ו-3 למעלה. לאן מגיעים?",
-   "a": "⁦(-2,2)⁩",
-   "h": "c509dd12",
-   "q": "From (4,-1), move 6 left and 3 up. Which of these points do you reach?",
+   "he": "מ-⁦(4, -1)⁩ זזים 6 שמאלה ו-3 למעלה. לאן מגיעים?",
+   "a": "⁦(-2, 2)⁩",
+   "h": "6cb486aa",
+   "q": "From (4, -1), move 6 left and 3 up. Which of these points do you reach?",
    "o": [
-    "(-2,2)",
-    "(10,2)",
-    "(-2,-4)",
-    "(1,5)"
+    "(-2, 2)",
+    "(10, 2)",
+    "(-2, -4)",
+    "(1, 5)"
    ],
    "x": "4-6=-2, -1+3=2",
    "sc": {

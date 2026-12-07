@@ -112,14 +112,20 @@ function mathIso(t){ t=String(t??''); if(!/[\d√∛π]/.test(t)) return t;
     if(c>o&&/\)$/.test(r)){ const rr=r.slice(0,-1); return wrapRun(rr)+m.slice(rr.length); }
     return wrapRun(r)+m.slice(r.length); })).join('');
   function wrapRun(r){ return r&&M_SIGN.test(r)&&/[\dπa-zA-Z]/.test(r)?'\u2066'+r+'\u2069':r; } }
+/* A coordinate pair is written with a space after the comma: "(2,180)" reads as 2,180 (two thousand…) – "(2, 180)". Idempotent.
+   "(1,500)" alone could be a thousands number: a second part of exactly 3 digits after 1–3 digits is a pair only when the question
+   speaks of points / axes / a graph (ctx). History keys (tkey / mNorm / ansVal) strip spaces, so they never move. */
+const PAIR_RE=/\((-?[\d.]+),(-?[\d.]+)\)/g, PAIR_CTX=/נקוד|ציר|גרף|שיעור|רביע|ראשית|point|axis|axes|graph|coordinat|quadrant|origin|\b[xy]\b/i;
+function pairSp(t, ctx){ return String(t??'').replace(PAIR_RE,(m,a,b)=>/^\d{1,3}$/.test(a)&&/^\d{3}$/.test(b)&&!PAIR_CTX.test(String(ctx||'')+' '+t)?m:'('+a+', '+b+')'); }
+const pairSpQ=q=>{ const ctx=[q.question,...q.options].join(' '); return {...q, question:pairSp(q.question,ctx), options:q.options.map(o=>pairSp(o,ctx)), explanation:pairSp(q.explanation,ctx)}; };
 const mathIsoQ=q=>({...q, question:mathIso(q.question), options:q.options.map(mathIso), explanation:mathIso(q.explanation),
   ...(Array.isArray(q.scene)?{scene:q.scene.map(it=>it&&/[\u0590-\u05FF]/.test(it.e)&&[...mathIso(it.e)].length<=18?{...it,e:mathIso(it.e)}:it)}:{})});
 function clean(arr, topics){
   if(!Array.isArray(arr)) return [];
   return arr.filter(q=>q && typeof q.question==='string' && Array.isArray(q.options) && q.options.length===4
       && Number.isInteger(+q.answer) && +q.answer>=0 && +q.answer<4 && new Set(q.options.map(o=>String(o).trim())).size===4)
-    .map(q=>mathIsoQ({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
-      question:String(q.question).trim(), options:q.options.map(o=>String(o).trim()), answer:+q.answer, explanation:String(q.explanation||'').trim(), emoji:(typeof q.emoji==='string'&&[...q.emoji].length<=4)?q.emoji.trim():'', ...(cleanScene(q.scene)?{scene:cleanScene(q.scene)}:{}), ...(Number.isInteger(q.ch)?{ch:q.ch}:{}), ...(q.core===true?{core:true}:{})}));
+    .map(q=>mathIsoQ(pairSpQ({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
+      question:String(q.question).trim(), options:q.options.map(o=>String(o).trim()), answer:+q.answer, explanation:String(q.explanation||'').trim(), emoji:(typeof q.emoji==='string'&&[...q.emoji].length<=4)?q.emoji.trim():'', ...(cleanScene(q.scene)?{scene:cleanScene(q.scene)}:{}), ...(Number.isInteger(q.ch)?{ch:q.ch}:{}), ...(q.core===true?{core:true}:{})})));
 }
 
 /* picture pass: every question gets a scene and a short stem that does not give the answer away */
@@ -136,9 +142,9 @@ async function picturePass(qs, ctx, askFn=ask, onProgress, want=needsPic){
     const r=await askFn('pics', {ctx, items:part.map(i=>({i, question:qs[i].question, options:qs[i].options, answer:qs[i].answer}))});
     (Array.isArray(r?.items)?r.items:[]).forEach(it=>{ const q=qs[it.i]; if(!q||!part.includes(it.i)) return;
       const sc=cleanScene(it.scene); if(sc) q.scene=sc;
-      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>mathIso(o.trim()));
-      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).replace(/[⁦-⁩]/g,'').toLowerCase())) q.question=mathIso(it.question.trim());
-      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=mathIso(it.explanation.trim()); });
+      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>mathIso(pairSp(o.trim(),q.question)));
+      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).replace(/[⁦-⁩]/g,'').toLowerCase())) q.question=mathIso(pairSp(it.question.trim(),q.options.join(' ')));
+      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=mathIso(pairSp(it.explanation.trim(),q.question)); });
   }
   }
   return qs;
@@ -294,5 +300,5 @@ async function buildSet(I, askB, env={}){
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};

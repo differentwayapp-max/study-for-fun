@@ -13,7 +13,12 @@ const gradeIx = g => { const n = parseInt(g, 10); return Number.isFinite(n) ? Ma
 
 // the student and the test – the server builds every prompt from this (functions/prompts.js)
 function aiCtx(gi, subject, topics, extra={}){ gi=gradeIx(gi); return {gi, grade:GRADES[gi], subject:String(subject||'').replace(/^🎯\s*/,''), topics:(topics||[]).slice(0,30), ...extra}; }
-const setAiCtx=set=>aiCtx(set.grade, set.subject, set.topics);
+// the scope of the parent's material (the scan step): per topic what the pages hold – kinds of exercises, numbers and ranges,
+// what is NOT there, examples of the structure. A set built with material keeps it (set.scope, never the files), so more
+// questions, a new chapter and focused practice stay inside it too (the owner's decision 6.12: only what is in the material)
+const cleanScope=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,10).map(x=>({topic:String(x.topic||'').trim().slice(0,120), what:String(x.what||'').trim().slice(0,300),
+  not_in:String(x.not_in||'').trim().slice(0,200), examples:(Array.isArray(x.examples)?x.examples:[]).map(e=>String(e||'').trim().slice(0,80)).filter(Boolean).slice(0,4)})).filter(x=>x.topic&&x.what):[];
+const setAiCtx=set=>aiCtx(set.grade, set.subject, set.topics, cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{});
 const qSend=(q,i,extra={})=>({i, topic:q.topic||'', question:q.question, options:q.options, answer:q.answer, explanation:q.explanation||'', emoji:q.emoji||'', scene:q.scene||null, ...extra});
 const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq = its source) – never re-solved or changed
 
@@ -58,18 +63,62 @@ function distribute(n, topics){
 const TOO_NEW_SEQ=['🧑‍🌾','🧑‍🍳','🧑‍🏫','🧑‍🎓','🧑‍⚕️','🧑‍💻','🧑‍🚀','🧑‍🎨','🧑‍🔧','🧑‍🚒'];
 const TOO_NEW=new Set([...'🪑🪭🛝🪁🪀🟦🟥🟫🟩🟪🟧🟨🟢🩻🪼🫏🪿🪸🫧🧇🦘🩶🪢🫖🪴🪨🪵🛖🫐🫒🫑🫓🫔🫕🦬🦣🦫🦤🪶🦭🪲🪳🪰🪱🫀🫁🥷🫂🪄🪅🪆🧋🛻🛼🪃🪓🪔🪕🦯🦽🦾🧃🧉🧊🧄🧅🦩🦥🦦🦨🦪🧆🧈🧏🧍🧎🪐🪂🤿🥽🥼🦺🩰🩱🩲🩳🩸🩹🩺']);
 const tooNew=e=>TOO_NEW_SEQ.includes(e)||[...String(e)].some(c=>TOO_NEW.has(c));
+/* a drawn shape (geometry questions): one scene item {e:'\uFE0F', shape:{k, l:{role: label}, r?}} – drawn in the app as an SVG (shapeSvg
+   in index.html). Its e is an invisible sign, so an app from before shapes shows nothing for it (and the text cards beside it,
+   when a catalog set keeps them as a backup). The AI writes it as one item whose e is "SHAPE trap a=5 ס״מ | b=9 ס״מ | h=?". */
+const SHAPE_KEYS={tri:['b','h','s1','s2','v'], rtri:['a','b','c','v'], iso:['b','s','h','v','m'], para:['b','h','s','t','v','x'], trap:['a','b','h','s','v'], rect:['a','b','d','v','x'], sq:['a','d','v','x'], sqc:['a','r'], rhomb:['a','a2','d1','d2','v']};
+// v = the vertices' letters ("ABCD": a triangle from its top, a quadrilateral from its top left, clockwise; a rhombus from its top), x = both diagonals and the
+// letter of their meeting point ("." = no letter), m = the line from an isosceles triangle's top to the middle of its base and the letter there, t = a parallelogram's top side;
+// n1 / n2 = a caption for data named by letters ("AC = 12", "AM = ?")
+const SHAPE_E='\uFE0F';
+function cleanShape(sh){
+  if(typeof sh==='string'){ const m=sh.trim().match(/^SHAPE\s+([a-z]+)\s*(.*)$/); if(!m) return null;
+    const l={}; m[2].split('|').forEach(p=>{ const k=p.indexOf('='); if(k>0) l[p.slice(0,k).trim()]=p.slice(k+1).trim(); }); sh={k:m[1], l}; }
+  if(!sh||typeof sh!=='object'||!SHAPE_KEYS[sh.k]||!sh.l||typeof sh.l!=='object') return null;
+  const l={}; SHAPE_KEYS[sh.k].concat('area','per','n1','n2').forEach(k=>{ const v=sh.l[k]; if((typeof v==='string'||typeof v==='number')&&String(v).trim()) l[k]=String(v).trim().slice(0,16); });
+  if(!Object.keys(l).length) return null;
+  const r=+sh.r; return {k:sh.k, l, ...(r>0?{r:Math.max(.35,Math.min(1,+r.toFixed(2)))}:{})};
+}
+const sceneShape=sc=>{ const it=Array.isArray(sc)&&sc.find(x=>x&&x.shape); return it?it.shape:null; };
 function cleanScene(sc){
   if(!Array.isArray(sc)||!sc.length) return null;
   sc=sc.filter(it=>!(it&&tooNew(it.e))); if(!sc.length) return null;
   const n=v=>Math.max(0,Math.min(100,+v||0));
+  let shp=null;   // one shape a picture; the AI's "SHAPE …" text becomes the item
+  sc=sc.filter(it=>{ if(!it) return false; const s=it.shape?cleanShape(it.shape):(typeof it.e==='string'&&/^SHAPE\s/.test(it.e.trim())?cleanShape(it.e):undefined);
+    if(s===undefined) return true; if(s&&!shp) shp=s; return false; });
   const out=sc.slice(0,12).filter(it=>it&&typeof it.e==='string'&&([...it.e].length<=4||(it.e.length<=16&&!PIC_CH.test(it.e)))).map(it=>({e:it.e.trim(),x:n(it.x),y:n(it.y),s:Math.max(10,Math.min(90,+it.s||40))}));
+  if(shp) out.push({e:SHAPE_E, x:50, y:50, s:10, shape:shp});
   return out.length?out:null;
 }
+/* Math inside a Hebrew sentence ("מהו √1.21?") goes in Unicode isolates ⁦…⁩, like the catalog's {…} (build_set.py) – otherwise the
+   right-to-left line mirrors √ (Bidi_Mirrored) and puts it after the number. The app draws each isolate as a left-to-right <bdi>.
+   Wrapped: a run with a math sign (√ ∛ ^ ² ³ π + − × ÷ · = < > /, or a minus between numbers) – in a text with Hebrew, or a text
+   that is only math (an option "√49"). Never a lone number ("3 ילדים"), never English text, never what is already isolated:
+   idempotent. History keys strip the isolates (tkey / ansVal / mNorm), so they never change. */
+const M_RUN=/(?:[-−](?=\d)|[\d√∛π(_]|[a-zA-Z](?=\s?[=+−×÷^²³<>·]))[\d\s.,:/^²³√∛π+\-−×÷·=<>()_?a-zA-Z]*/gu;
+const M_SIGN=/[√∛^²³π+−×÷·=<>/]|\d\s?-\s?\d|^[-−]\d|[\d)]\s?:\s?[-−(\d]/;
+function mathIso(t){ t=String(t??''); if(!/[\d√∛π]/.test(t)) return t;
+  const he=/[\u0590-\u05FF]/.test(t); if(!he&&/[A-Za-z]{2}/.test(t)) return t;            // English text: never
+  return t.split(/([\u2066-\u2068][^\u2069]*\u2069)/).map((s,k)=>k%2?s:s.replace(M_RUN,(m,at,all)=>{
+    const prev=at?all[at-1]:'';                                                                // (no lookbehind: Safari before 16.4 cannot parse it)
+    if(/[A-Za-z]/.test(m[0])&&/[\p{L}\d]/u.test(prev)) return m;                             // a letter inside a word
+    if(/[-−]/.test(m[0])&&/[\p{L}\d]/u.test(prev)) return m[0]+mathIso(m.slice(1));          // "ב-5": a hyphen, not a minus
+    let r=m.replace(/\s+$/,'');
+    while(/[.,?:]$/.test(r)&&!/[=]\s?\?$/.test(r)) r=r.slice(0,-1);                          // a sentence's "?" / "." stays outside ("5 + 3 = ?" keeps it)
+    if(/[A-Za-z]{2}/.test(r)) return m;                                                       // a word, not a variable
+    const o=(r.match(/\(/g)||[]).length, c=(r.match(/\)/g)||[]).length;
+    if(o>c&&r[0]==='(') { r=r.slice(1); return '('+wrapRun(r)+m.slice(r.length+1); }
+    if(c>o&&/\)$/.test(r)){ const rr=r.slice(0,-1); return wrapRun(rr)+m.slice(rr.length); }
+    return wrapRun(r)+m.slice(r.length); })).join('');
+  function wrapRun(r){ return r&&M_SIGN.test(r)&&/[\dπa-zA-Z]/.test(r)?'\u2066'+r+'\u2069':r; } }
+const mathIsoQ=q=>({...q, question:mathIso(q.question), options:q.options.map(mathIso), explanation:mathIso(q.explanation),
+  ...(Array.isArray(q.scene)?{scene:q.scene.map(it=>it&&/[\u0590-\u05FF]/.test(it.e)&&[...mathIso(it.e)].length<=18?{...it,e:mathIso(it.e)}:it)}:{})});
 function clean(arr, topics){
   if(!Array.isArray(arr)) return [];
   return arr.filter(q=>q && typeof q.question==='string' && Array.isArray(q.options) && q.options.length===4
       && Number.isInteger(+q.answer) && +q.answer>=0 && +q.answer<4 && new Set(q.options.map(o=>String(o).trim())).size===4)
-    .map(q=>({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
+    .map(q=>mathIsoQ({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
       question:String(q.question).trim(), options:q.options.map(o=>String(o).trim()), answer:+q.answer, explanation:String(q.explanation||'').trim(), emoji:(typeof q.emoji==='string'&&[...q.emoji].length<=4)?q.emoji.trim():'', ...(cleanScene(q.scene)?{scene:cleanScene(q.scene)}:{}), ...(Number.isInteger(q.ch)?{ch:q.ch}:{}), ...(q.core===true?{core:true}:{})}));
 }
 
@@ -87,9 +136,9 @@ async function picturePass(qs, ctx, askFn=ask, onProgress, want=needsPic){
     const r=await askFn('pics', {ctx, items:part.map(i=>({i, question:qs[i].question, options:qs[i].options, answer:qs[i].answer}))});
     (Array.isArray(r?.items)?r.items:[]).forEach(it=>{ const q=qs[it.i]; if(!q||!part.includes(it.i)) return;
       const sc=cleanScene(it.scene); if(sc) q.scene=sc;
-      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>o.trim());
-      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).toLowerCase())) q.question=it.question.trim();
-      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=it.explanation.trim(); });
+      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>mathIso(o.trim()));
+      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).replace(/[⁦-⁩]/g,'').toLowerCase())) q.question=mathIso(it.question.trim());
+      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=mathIso(it.explanation.trim()); });
   }
   }
   return qs;
@@ -101,9 +150,10 @@ function codeChecks(qs){
   const add=(i,why)=>{ if(!bad.some(b=>b.i===i)) bad.push({i,why}); };
   qs.forEach((q,i)=>{
     if(q.emoji && tooNew(q.emoji)) q.emoji='';                                   // an emoji older phones cannot show: just dropped
-    const a=ansOf(q), t=String(q.question).toLowerCase().replace(/[⁦-⁩]/g,'');
+    const a=ansOf(q).replace(/[⁦-⁩]/g,''), t=String(q.question).toLowerCase().replace(/[⁦-⁩]/g,'');
     if(words(a)>3) add(i,'התשובה ארוכה מ-3 מילים');
     if(!/^[\d\s.,/−+×÷:=%-]+$/.test(a) && a.length>=2 && !needOpts(q) && new RegExp('(^|[^\\p{L}])'+a.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\p{L}]|$)','u').test(t)) add(i,'השאלה מסגירה את התשובה');
+    const sh=sceneShape(q.scene); if(sh && !Object.values(sh.l).some(v=>String(v).includes('?')) && Object.values(sh.l).some(v=>val(v)===val(a))) add(i,'השרטוט מסגיר את התשובה – המידה המבוקשת מסומנת "?"');
     const k=String(q.question).trim().toLowerCase(); if(seen[k]!=null) add(i,'אותה שאלה מופיעה פעמיים'); seen[k]=i;
     const j=qs.findIndex((o,k2)=>k2<i && (o.ch??0)===(q.ch??0) && ansOf(o)!==a && val(ansOf(o))===val(a) && /\d/.test(a));
     if(j>=0 && !needOpts(q)) add(i,`התשובה "${a}" היא אותו ערך כמו התשובה "${ansOf(qs[j])}" של שאלה אחרת בפרק – לכתוב אותן באותה צורה`);
@@ -140,7 +190,7 @@ async function qaSet(qs, ctx, askFn=ask, o={}){
   let rdone=0; prog(`סוקרים את הפרקים… 0 מתוך ${chs.length}`);
   const rflags=await pmap(chs, QA_PAR, async ch=>{ const f=await review(chapterList(ch, qs)); prog(`סוקרים את הפרקים… ${++rdone} מתוך ${chs.length}`); return f; });
   rflags.forEach(fl=>fl.forEach(f=>{ const i=+f.i; if(!Number.isInteger(i)||i>=1000||!qs[i]||isPool(qs[i])||bad.some(b=>b.i===i)) return;
-      if(f.kind==='clash'&&needOpts(qs[i])) return; bad.push({i, why:String(f.note||f.kind).slice(0,200)}); }));
+      if(f.kind==='clash'&&needOpts(qs[i])) return; bad.push({i, why:(f.kind==='beyond'?'מחוץ לחומר: ':'')+String(f.note||f.kind).slice(0,200)}); }));
   const out=qs.slice();
   if(bad.length){
     const fixedIdx=[];
@@ -191,13 +241,16 @@ const tkey=t=>{ let h=2166136261; for(const c of String(t).replace(/[\s⁦-⁩]/
    progress(stepId, state, detail) – what the build screen shows · pool(kidId, gi, subject) – the ready chapters poolPick may
    use · rand – a random source (the server's is seeded by the build, so a build that goes on repeats the same choices).
    Errors marked ctl (a step that may go better later, a cancelled build, time to hand over) are not swallowed anywhere. */
-const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[]};
+const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[],scope:[]};
 async function buildSet(I, askB, env={}){
   const P=env.progress||(()=>{}), {gi, subject, topics, chapters}=I;
-  const ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link});
+  let ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link});
   /* 1. scan (the files were read when the build was sent – the answer comes from the build's log) */
   P('scan','run');
   const profile = (I.text || I.files) ? ((await askB('scan', {ctx, text:I.text})) || SCAN_NONE) : SCAN_NONE;
+  // with material: every later step stays inside its scope (a focused build of a set built with material: the source's scope)
+  const scope=cleanScope(profile.scope).length?cleanScope(profile.scope):cleanScope(I.scope);
+  if(scope.length) ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link, scope});
   P('scan','done', (I.text||I.files||profile.detected_topics?.length)?`נמצאו ${profile.detected_topics?.length||0} נושאים בחומר. ${profile.styles||''}`:'לא הועלה חומר – השאלות ייבנו לפי הנושאים והכיתה בלבד');
 
   /* 2. questions – one call per chapter (with checked questions from the pool where they fit, up to half a chapter) */
@@ -238,8 +291,8 @@ async function buildSet(I, askB, env={}){
 
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
   return {...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
-    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
+    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};

@@ -1009,7 +1009,7 @@
   {
    "he": "מלבן: אורך ⁦x+4⁩, רוחב ⁦x+1⁩. מה השטח?",
    "a": "⁦x²+5x+4⁩",
-   "h": "e491e120",
+   "h": "b73d8502",
    "q": "A rectangle: length x+4, width x+1. What is its area?",
    "o": [
     "⁦x²+5x+4⁩",
@@ -4096,37 +4096,41 @@
    "x": "180-25-25 = 130"
   },
   {
-   "he": "שווה שוקיים: שוק 7, בסיס 4. מה ההיקף?",
-   "a": "⁦18⁩",
-   "h": "2b878f1f",
-   "q": "Isosceles triangle: leg 7, base 4. What is the perimeter?",
+   "he": "שווה שוקיים: שוק 7 ס״מ, בסיס 4 ס״מ. מה ההיקף?",
+   "a": "18 ס״מ",
+   "h": "a804817e",
+   "q": "Isosceles triangle: leg 7 cm, base 4 cm. What is the perimeter?",
    "o": [
-    "⁦18⁩",
-    "⁦15⁩",
-    "⁦11⁩",
-    "⁦28⁩"
+    "18 cm",
+    "15 cm",
+    "11 cm",
+    "28 cm"
    ],
-   "x": "Two legs and a base: 7+7+4 = 18",
+   "x": "Two legs and a base: 7+7+4 = 18 cm",
    "sc": {
-    "0": "Leg 7",
-    "1": "Base 4"
+    "0": "Leg 7 cm",
+    "1": "Base 4 cm",
+    "2.s": "7 cm",
+    "2.b": "4 cm"
    }
   },
   {
-   "he": "שווה שוקיים: היקף 30, בסיס 12. מה אורך השוק?",
-   "a": "⁦9⁩",
-   "h": "18cbf1d5",
-   "q": "Isosceles triangle: perimeter 30, base 12. What is the length of a leg?",
+   "he": "שווה שוקיים: היקף 30 ס״מ, בסיס 12 ס״מ. מה אורך השוק?",
+   "a": "9 ס״מ",
+   "h": "75430e4d",
+   "q": "Isosceles triangle: perimeter 30 cm, base 12 cm. What is the length of a leg?",
    "o": [
-    "⁦9⁩",
-    "⁦18⁩",
-    "⁦12⁩",
-    "⁦6⁩"
+    "9 cm",
+    "18 cm",
+    "12 cm",
+    "6 cm"
    ],
-   "x": "30-12 = 18 for both legs → 18÷2 = 9",
+   "x": "30-12 = 18 for both legs → 18÷2 = 9 cm",
    "sc": {
-    "0": "P = 30",
-    "1": "Base 12"
+    "0": "P = 30 cm",
+    "1": "Base 12 cm",
+    "2.b": "12 cm",
+    "2.per": "Perimeter 30 cm"
    }
   },
   {
@@ -4197,7 +4201,7 @@
   {
    "he": "⁦AB=AC⁩, AD תיכון לבסיס, ⁦BC=10⁩. מה BD?",
    "a": "⁦5⁩",
-   "h": "c0cd3939",
+   "h": "231ec52c",
    "q": "AB=AC, AD is the median to the base, BC=10. What is BD?",
    "o": [
     "⁦5⁩",
@@ -4249,7 +4253,7 @@
   {
    "he": "⁦AB=AC⁩, AD גובה לבסיס, ⁦BD=4⁩. מה BC?",
    "a": "⁦8⁩",
-   "h": "5fe14bf7",
+   "h": "91762df6",
    "q": "AB=AC, AD is the height to the base, BD=4. What is BC?",
    "o": [
     "⁦8⁩",
@@ -4301,7 +4305,7 @@
   {
    "he": "במקבילית ABCD, ⁦AB=7⁩. מה אורך DC?",
    "a": "⁦7⁩",
-   "h": "92d6a262",
+   "h": "b214d135",
    "q": "In parallelogram ABCD, AB=7. What is the length of DC?",
    "o": [
     "⁦7⁩",
@@ -4353,7 +4357,7 @@
   {
    "he": "במקבילית האלכסונים נפגשים ב-M, ⁦AC=12⁩. מה AM?",
    "a": "⁦6⁩",
-   "h": "118eb020",
+   "h": "e45abb10",
    "q": "In a parallelogram, the diagonals meet at M, AC=12. What is AM?",
    "o": [
     "⁦6⁩",
@@ -4392,7 +4396,7 @@
   {
    "he": "במלבן ABCD האלכסון ⁦AC=10⁩. מה אורך BD?",
    "a": "⁦10⁩",
-   "h": "9417708c",
+   "h": "d0d693f5",
    "q": "In rectangle ABCD, diagonal AC=10. What is the length of BD?",
    "o": [
     "⁦10⁩",
@@ -4405,7 +4409,7 @@
   {
    "he": "במלבן האלכסונים נפגשים ב-M, ⁦AC=14⁩. מה BM?",
    "a": "⁦7⁩",
-   "h": "c3444d7c",
+   "h": "557b574c",
    "q": "In a rectangle, the diagonals meet at M, AC=14. What is BM?",
    "o": [
     "⁦7⁩",
@@ -4431,7 +4435,7 @@
   {
    "he": "במעוין ⁦AB=2x+1⁩ ו-⁦BC=x+6⁩. מה x?",
    "a": "⁦5⁩",
-   "h": "20072e05",
+   "h": "0ecc4e26",
    "q": "In a rhombus, AB=2x+1 and BC=x+6. What is x?",
    "o": [
     "⁦5⁩",
@@ -4533,17 +4537,20 @@
    "x": "Similar: equal angles, proportional sides"
   },
   {
-   "he": "יחס הדמיון 2. צלע במשולש הקטן 5. הצלע המתאימה בגדול?",
-   "a": "⁦10⁩",
-   "h": "ff159593",
-   "q": "Scale factor 2. A side of the small triangle is 5. Its matching side in the large one?",
+   "he": "יחס הדמיון 2. צלע במשולש הקטן 5 ס״מ. הצלע המתאימה בגדול?",
+   "a": "10 ס״מ",
+   "h": "01b352cd",
+   "q": "Scale factor 2. A small triangle's side is 5 cm. The matching large side?",
    "o": [
-    "⁦10⁩",
-    "⁦7⁩",
-    "⁦2.5⁩",
-    "⁦25⁩"
+    "10 cm",
+    "7 cm",
+    "2.5 cm",
+    "25 cm"
    ],
-   "x": "5·2 = 10"
+   "x": "5·2 = 10 cm",
+   "sc": {
+    "1": "5 cm → ?"
+   }
   },
   {
    "he": "⁦△ABC∼△DEF⁩, ⁦AB=4⁩, ⁦DE=12⁩. פי כמה DEF גדול?",
@@ -4624,17 +4631,20 @@
    "x": "AA: the third angle is equal too"
   },
   {
-   "he": "יחס הדמיון 3. היקף המשולש הקטן 10. היקף הגדול?",
-   "a": "⁦30⁩",
-   "h": "b590fbab",
-   "q": "Scale factor 3. The small triangle's perimeter is 10. The large one's perimeter?",
+   "he": "יחס הדמיון 3. היקף המשולש הקטן 10 ס״מ. היקף הגדול?",
+   "a": "30 ס״מ",
+   "h": "60460224",
+   "q": "Scale factor 3. The small triangle's perimeter is 10 cm. The large one's perimeter?",
    "o": [
-    "⁦30⁩",
-    "⁦13⁩",
-    "⁦90⁩",
-    "⁦10/3⁩"
+    "30 cm",
+    "13 cm",
+    "90 cm",
+    "10/3 cm"
    ],
-   "x": "Each side × 3 → the perimeter × 3"
+   "x": "Each side × 3 → the perimeter × 3",
+   "sc": {
+    "1": "P = 10 cm"
+   }
   },
   {
    "he": "⁦△ABC∼△DEF⁩, ⁦∠A=40°⁩, ⁦∠E=75°⁩. מה ⁦∠F⁩?",
@@ -4769,17 +4779,20 @@
    "x": "All the angles are 60° in both"
   },
   {
-   "he": "צלעות משולש 5, 6, 7. בדומה לו הקצרה 10. הארוכה?",
-   "a": "⁦14⁩",
-   "h": "770b6849",
-   "q": "A triangle's sides are 5, 6, 7. In a similar one, the shortest is 10. The longest?",
+   "he": "צלעות משולש 5, 6, 7 ס״מ. בדומה לו הקצרה 10 ס״מ. הארוכה?",
+   "a": "14 ס״מ",
+   "h": "d8201888",
+   "q": "Triangle sides: 5, 6, 7 cm. A similar one's shortest is 10 cm. Its longest?",
    "o": [
-    "⁦14⁩",
-    "⁦12⁩",
-    "⁦10⁩",
-    "⁦35⁩"
+    "14 cm",
+    "12 cm",
+    "10 cm",
+    "35 cm"
    ],
-   "x": "2 times: 7·2 = 14"
+   "x": "2 times: 7·2 = 14 cm",
+   "sc": {
+    "0": "5, 6, 7 cm"
+   }
   },
   {
    "he": "יחס הדמיון בין שני משולשים הוא 1. מעבר לדמיון, הם…",
@@ -4795,82 +4808,124 @@
    "x": "Factor 1 → all the sides are equal"
   },
   {
-   "he": "במשולש ישר זווית הניצבים 3 ו-4. מה אורך היתר?",
-   "a": "⁦5⁩",
-   "h": "0790848f",
-   "q": "A right triangle has legs 3 and 4. What is the length of the hypotenuse?",
+   "he": "במשולש ישר זווית הניצבים 3 ס״מ ו-4 ס״מ. מה אורך היתר?",
+   "a": "5 ס״מ",
+   "h": "0e44f97c",
+   "q": "A right triangle has legs 3 cm and 4 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦5⁩",
-    "⁦7⁩",
-    "⁦12⁩",
-    "⁦25⁩"
+    "5 cm",
+    "7 cm",
+    "12 cm",
+    "25 cm"
    ],
-   "x": "9+16 = 25 → √25 = 5"
+   "x": "9+16 = 25 → √25 = 5 cm",
+   "sc": {
+    "0": "Leg 3 cm",
+    "1": "Leg 4 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "3 cm",
+    "3.b": "4 cm"
+   }
   },
   {
-   "he": "הניצבים 6 ו-8. מה אורך היתר?",
-   "a": "⁦10⁩",
-   "h": "3e68abe0",
-   "q": "The legs are 6 and 8. What is the length of the hypotenuse?",
+   "he": "הניצבים 6 ס״מ ו-8 ס״מ. מה אורך היתר?",
+   "a": "10 ס״מ",
+   "h": "0abecab0",
+   "q": "The legs are 6 cm and 8 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦10⁩",
-    "⁦14⁩",
-    "⁦48⁩",
-    "⁦100⁩"
+    "10 cm",
+    "14 cm",
+    "48 cm",
+    "100 cm"
    ],
-   "x": "36+64 = 100 → 10"
+   "x": "36+64 = 100 → 10 cm",
+   "sc": {
+    "0": "Leg 6 cm",
+    "1": "Leg 8 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "6 cm",
+    "3.b": "8 cm"
+   }
   },
   {
-   "he": "הניצבים 5 ו-12. מה אורך היתר?",
-   "a": "⁦13⁩",
-   "h": "4ce0e7e1",
-   "q": "The legs are 5 and 12. What is the length of the hypotenuse?",
+   "he": "הניצבים 5 ס״מ ו-12 ס״מ. מה אורך היתר?",
+   "a": "13 ס״מ",
+   "h": "9f5f0af5",
+   "q": "The legs are 5 cm and 12 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦13⁩",
-    "⁦17⁩",
-    "⁦60⁩",
-    "⁦169⁩"
+    "13 cm",
+    "17 cm",
+    "60 cm",
+    "169 cm"
    ],
-   "x": "25+144 = 169 → 13"
+   "x": "25+144 = 169 → 13 cm",
+   "sc": {
+    "0": "Leg 5 cm",
+    "1": "Leg 12 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "5 cm",
+    "3.b": "12 cm"
+   }
   },
   {
-   "he": "היתר 10, וניצב אחד 6. מה הניצב השני?",
-   "a": "⁦8⁩",
-   "h": "9db7d16b",
-   "q": "The hypotenuse is 10, and one leg is 6. What is the other leg?",
+   "he": "היתר 10 ס״מ, וניצב אחד 6 ס״מ. מה הניצב השני?",
+   "a": "8 ס״מ",
+   "h": "893dc774",
+   "q": "The hypotenuse is 10 cm, and one leg is 6 cm. What is the other leg?",
    "o": [
-    "⁦8⁩",
-    "⁦4⁩",
-    "⁦16⁩",
-    "⁦64⁩"
+    "8 cm",
+    "4 cm",
+    "16 cm",
+    "64 cm"
    ],
-   "x": "100-36 = 64 → 8"
+   "x": "100-36 = 64 → 8 cm",
+   "sc": {
+    "0": "Hypotenuse 10 cm",
+    "1": "Leg 6 cm",
+    "2": "Other leg = ?",
+    "3.a": "6 cm",
+    "3.c": "10 cm"
+   }
   },
   {
-   "he": "היתר 13, וניצב אחד 5. מה הניצב השני?",
-   "a": "⁦12⁩",
-   "h": "9d240f1a",
-   "q": "The hypotenuse is 13, and one leg is 5. What is the other leg?",
+   "he": "היתר 13 ס״מ, וניצב אחד 5 ס״מ. מה הניצב השני?",
+   "a": "12 ס״מ",
+   "h": "8a710cf2",
+   "q": "The hypotenuse is 13 cm, and one leg is 5 cm. What is the other leg?",
    "o": [
-    "⁦12⁩",
-    "⁦8⁩",
-    "⁦18⁩",
-    "⁦144⁩"
+    "12 cm",
+    "8 cm",
+    "18 cm",
+    "144 cm"
    ],
-   "x": "169-25 = 144 → 12"
+   "x": "169-25 = 144 → 12 cm",
+   "sc": {
+    "0": "Hypotenuse 13 cm",
+    "1": "Leg 5 cm",
+    "2": "Other leg = ?",
+    "3.a": "5 cm",
+    "3.c": "13 cm"
+   }
   },
   {
-   "he": "היתר 25, וניצב אחד 7. מה הניצב השני?",
-   "a": "⁦24⁩",
-   "h": "387ece71",
-   "q": "The hypotenuse is 25, and one leg is 7. What is the other leg?",
+   "he": "היתר 25 ס״מ, וניצב אחד 7 ס״מ. מה הניצב השני?",
+   "a": "24 ס״מ",
+   "h": "a8b3f367",
+   "q": "The hypotenuse is 25 cm, and one leg is 7 cm. What is the other leg?",
    "o": [
-    "⁦24⁩",
-    "⁦18⁩",
-    "⁦32⁩",
-    "⁦576⁩"
+    "24 cm",
+    "18 cm",
+    "32 cm",
+    "576 cm"
    ],
-   "x": "625-49 = 576 → 24"
+   "x": "625-49 = 576 → 24 cm",
+   "sc": {
+    "0": "Hypotenuse 25 cm",
+    "1": "Leg 7 cm",
+    "2": "Other leg = ?",
+    "3.a": "7 cm",
+    "3.c": "25 cm"
+   }
   },
   {
    "he": "מה אומר משפט פיתגורס? (c – היתר)",
@@ -4899,43 +4954,208 @@
    "x": "The hypotenuse – the longest side, opposite 90°"
   },
   {
-   "he": "הניצבים 8 ו-15. מה אורך היתר?",
-   "a": "⁦17⁩",
-   "h": "717ac805",
-   "q": "The legs are 8 and 15. What is the length of the hypotenuse?",
+   "he": "הניצבים 8 ס״מ ו-15 ס״מ. מה אורך היתר?",
+   "a": "17 ס״מ",
+   "h": "96c10cb0",
+   "q": "The legs are 8 cm and 15 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦17⁩",
-    "⁦23⁩",
-    "⁦13⁩",
-    "⁦289⁩"
+    "17 cm",
+    "23 cm",
+    "13 cm",
+    "289 cm"
    ],
-   "x": "64+225 = 289 → 17"
+   "x": "64+225 = 289 → 17 cm",
+   "sc": {
+    "0": "Leg 8 cm",
+    "1": "Leg 15 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "8 cm",
+    "3.b": "15 cm"
+   }
   },
   {
-   "he": "הניצבים 1 ו-1. מה אורך היתר?",
-   "a": "⁦√2⁩",
-   "h": "9baa9504",
-   "q": "The legs are 1 and 1. What is the length of the hypotenuse?",
+   "he": "הניצבים 1 ס״מ ו-1 ס״מ. מה אורך היתר?",
+   "a": "√2 ס״מ",
+   "h": "1a972c6b",
+   "q": "The legs are 1 cm and 1 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦√2⁩",
-    "⁦2⁩",
-    "⁦1⁩",
-    "⁦1.5⁩"
+    "√2 cm",
+    "2 cm",
+    "1 cm",
+    "1.5 cm"
    ],
-   "x": "1+1 = 2 → √2"
+   "x": "1+1 = 2 → √2 cm",
+   "sc": {
+    "0": "Leg 1 cm",
+    "1": "Leg 1 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "1 cm",
+    "3.b": "1 cm"
+   }
   },
   {
-   "he": "הניצבים 9 ו-12. מה אורך היתר?",
-   "a": "⁦15⁩",
-   "h": "74f732c5",
-   "q": "The legs are 9 and 12. What is the length of the hypotenuse?",
+   "he": "הניצבים 15 ס״מ ו-36 ס״מ. מה אורך היתר?",
+   "a": "39 ס״מ",
+   "h": "bb0fd2a5",
+   "q": "The legs are 15 cm and 36 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦15⁩",
-    "⁦21⁩",
-    "⁦25⁩",
-    "⁦108⁩"
+    "39 cm",
+    "51 cm",
+    "21 cm",
+    "1521 cm"
    ],
-   "x": "81+144 = 225 → 15"
+   "x": "225+1296 = 1521 → 39 cm",
+   "sc": {
+    "0": "Leg 15 cm",
+    "1": "Leg 36 cm",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "הניצבים 18 מ' ו-24 מ'. מה אורך היתר?",
+   "a": "30 מ'",
+   "h": "71f1ed00",
+   "q": "The legs are 18 m and 24 m. What is the length of the hypotenuse?",
+   "o": [
+    "30 m",
+    "42 m",
+    "6 m",
+    "900 m"
+   ],
+   "x": "324+576 = 900 → 30 m",
+   "sc": {
+    "0": "Leg 18 m",
+    "1": "Leg 24 m",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "היתר 35 ס״מ, וניצב אחד 21 ס״מ. מה הניצב השני?",
+   "a": "28 ס״מ",
+   "h": "49d11176",
+   "q": "The hypotenuse is 35 cm, and one leg is 21 cm. What is the other leg?",
+   "o": [
+    "28 cm",
+    "14 cm",
+    "56 cm",
+    "784 cm"
+   ],
+   "x": "1225-441 = 784 → 28 cm",
+   "sc": {
+    "0": "Hypotenuse 35 cm",
+    "1": "Leg 21 cm",
+    "2": "Other leg = ?"
+   }
+  },
+  {
+   "he": "היתר 53 ס״מ, וניצב אחד 28 ס״מ. מה הניצב השני?",
+   "a": "45 ס״מ",
+   "h": "76be0a1b",
+   "q": "The hypotenuse is 53 cm, and one leg is 28 cm. What is the other leg?",
+   "o": [
+    "45 cm",
+    "25 cm",
+    "81 cm",
+    "2025 cm"
+   ],
+   "x": "2809-784 = 2025 → 45 cm",
+   "sc": {
+    "0": "Hypotenuse 53 cm",
+    "1": "Leg 28 cm",
+    "2": "Other leg = ?"
+   }
+  },
+  {
+   "he": "הניצבים 2 ס״מ ו-2 ס״מ. מה אורך היתר?",
+   "a": "√8 ס״מ",
+   "h": "4853ef44",
+   "q": "The legs are 2 cm and 2 cm. What is the length of the hypotenuse?",
+   "o": [
+    "√8 cm",
+    "4 cm",
+    "2 cm",
+    "8 cm"
+   ],
+   "x": "4+4 = 8 → √8 cm",
+   "sc": {
+    "0": "Leg 2 cm",
+    "1": "Leg 2 cm",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "היתר 61 מ״מ, וניצב אחד 11 מ״מ. מה הניצב השני?",
+   "a": "60 מ״מ",
+   "h": "2fe94de8",
+   "q": "The hypotenuse is 61 mm, and one leg is 11 mm. What is the other leg?",
+   "o": [
+    "60 mm",
+    "50 mm",
+    "72 mm",
+    "3600 mm"
+   ],
+   "x": "3721-121 = 3600 → 60 mm",
+   "sc": {
+    "0": "Hypotenuse 61 mm",
+    "1": "Leg 11 mm",
+    "2": "Other leg = ?"
+   }
+  },
+  {
+   "he": "הניצבים 14 ס״מ ו-48 ס״מ. מה אורך היתר?",
+   "a": "50 ס״מ",
+   "h": "da91c957",
+   "q": "The legs are 14 cm and 48 cm. What is the length of the hypotenuse?",
+   "o": [
+    "50 cm",
+    "62 cm",
+    "34 cm",
+    "2500 cm"
+   ],
+   "x": "196+2304 = 2500 → 50 cm",
+   "sc": {
+    "0": "Leg 14 cm",
+    "1": "Leg 48 cm",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "היתר 45 מ', וניצב אחד 27 מ'. מה הניצב השני?",
+   "a": "36 מ'",
+   "h": "c42f76c6",
+   "q": "The hypotenuse is 45 m, and one leg is 27 m. What is the other leg?",
+   "o": [
+    "36 m",
+    "18 m",
+    "72 m",
+    "1296 m"
+   ],
+   "x": "2025-729 = 1296 → 36 m",
+   "sc": {
+    "0": "Hypotenuse 45 m",
+    "1": "Leg 27 m",
+    "2": "Other leg = ?"
+   }
+  },
+  {
+   "he": "הניצבים 9 ס״מ ו-12 ס״מ. מה אורך היתר?",
+   "a": "15 ס״מ",
+   "h": "3b062314",
+   "q": "The legs are 9 cm and 12 cm. What is the length of the hypotenuse?",
+   "o": [
+    "15 cm",
+    "21 cm",
+    "25 cm",
+    "108 cm"
+   ],
+   "x": "81+144 = 225 → 15 cm",
+   "sc": {
+    "0": "Leg 9 cm",
+    "1": "Leg 12 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "9 cm",
+    "3.b": "12 cm"
+   }
   },
   {
    "he": "⁦c²=100⁩. מה אורך היתר c?",
@@ -4964,86 +5184,119 @@
    "x": "4+9 = 13"
   },
   {
-   "he": "מלבן 20 על 21. מה אורך האלכסון?",
-   "a": "⁦29⁩",
-   "h": "b06e9bee",
-   "q": "A rectangle is 20 by 21. What is the length of the diagonal?",
+   "he": "מלבן 20 על 21 ס״מ. מה אורך האלכסון?",
+   "a": "29 ס״מ",
+   "h": "3ebb776e",
+   "q": "A rectangle is 20 by 21 cm. What is the length of the diagonal?",
    "o": [
-    "⁦29⁩",
-    "⁦41⁩",
-    "⁦420⁩",
-    "⁦31⁩"
+    "29 cm",
+    "41 cm",
+    "420 cm",
+    "31 cm"
    ],
-   "x": "The diagonal is a hypotenuse: 400+441 = 841 → 29"
-  },
-  {
-   "he": "מלבן 12 על 35. מה אורך האלכסון?",
-   "a": "⁦37⁩",
-   "h": "629d251d",
-   "q": "A rectangle is 12 by 35. What is the length of the diagonal?",
-   "o": [
-    "⁦37⁩",
-    "⁦47⁩",
-    "⁦420⁩",
-    "⁦23⁩"
-   ],
-   "x": "144+1225 = 1369 → 37"
-  },
-  {
-   "he": "היתר 17, וניצב אחד 8. מה הניצב השני?",
-   "a": "⁦15⁩",
-   "h": "f8229ea9",
-   "q": "The hypotenuse is 17, and one leg is 8. What is the other leg?",
-   "o": [
-    "⁦15⁩",
-    "⁦9⁩",
-    "⁦25⁩",
-    "⁦12⁩"
-   ],
-   "x": "289-64 = 225 → 15"
-  },
-  {
-   "he": "משולש שווה שוקיים: שוק 5, בסיס 6. מה הגובה לבסיס?",
-   "a": "⁦4⁩",
-   "h": "6b0fa187",
-   "q": "Isosceles triangle: leg 5, base 6. What is the height to the base?",
-   "o": [
-    "⁦4⁩",
-    "⁦5⁩",
-    "⁦3⁩",
-    "⁦8⁩"
-   ],
-   "x": "Half the base is 3: 25-9 = 16 → 4",
+   "x": "The diagonal is a hypotenuse: 400+441 = 841 → 29 cm",
    "sc": {
-    "0": "Leg 5",
-    "1": "Base 6"
+    "1": "20 × 21 cm",
+    "2.a": "21 cm",
+    "2.b": "20 cm"
    }
   },
   {
-   "he": "הניצבים 0.6 ו-0.8. מה אורך היתר?",
-   "a": "⁦1⁩",
-   "h": "4b26aae3",
-   "q": "The legs are 0.6 and 0.8. What is the length of the hypotenuse?",
+   "he": "מלבן 12 על 35 ס״מ. מה אורך האלכסון?",
+   "a": "37 ס״מ",
+   "h": "0fad5e6d",
+   "q": "A rectangle is 12 by 35 cm. What is the length of the diagonal?",
    "o": [
-    "⁦1⁩",
-    "⁦1.4⁩",
-    "⁦0.1⁩",
-    "⁦0.48⁩"
+    "37 cm",
+    "47 cm",
+    "420 cm",
+    "23 cm"
    ],
-   "x": "0.36+0.64 = 1 → 1"
+   "x": "144+1225 = 1369 → 37 cm",
+   "sc": {
+    "1": "12 × 35 cm",
+    "2.a": "35 cm",
+    "2.b": "12 cm"
+   }
   },
   {
-   "he": "הניצבים 30 ו-40. מה אורך היתר?",
-   "a": "⁦50⁩",
-   "h": "b68eb1fc",
-   "q": "The legs are 30 and 40. What is the length of the hypotenuse?",
+   "he": "היתר 17 ס״מ, וניצב אחד 8 ס״מ. מה הניצב השני?",
+   "a": "15 ס״מ",
+   "h": "4692a067",
+   "q": "The hypotenuse is 17 cm, and one leg is 8 cm. What is the other leg?",
    "o": [
-    "⁦50⁩",
-    "⁦70⁩",
-    "⁦35⁩",
-    "⁦2500⁩"
+    "15 cm",
+    "9 cm",
+    "25 cm",
+    "12 cm"
    ],
-   "x": "900+1600 = 2500 → 50"
+   "x": "289-64 = 225 → 15 cm",
+   "sc": {
+    "0": "Hypotenuse 17 cm",
+    "1": "Leg 8 cm",
+    "2": "Other leg = ?",
+    "3.a": "8 cm",
+    "3.c": "17 cm"
+   }
+  },
+  {
+   "he": "משולש שווה שוקיים: שוק 5 ס״מ, בסיס 6 ס״מ. מה הגובה לבסיס?",
+   "a": "4 ס״מ",
+   "h": "1eb52549",
+   "q": "Isosceles triangle: leg 5 cm, base 6 cm. What is the height to the base?",
+   "o": [
+    "4 cm",
+    "5 cm",
+    "3 cm",
+    "8 cm"
+   ],
+   "x": "Half the base is 3: 25-9 = 16 → 4 cm",
+   "sc": {
+    "0": "Leg 5 cm",
+    "1": "Base 6 cm",
+    "2.s": "5 cm",
+    "2.b": "6 cm"
+   }
+  },
+  {
+   "he": "הניצבים 0.6 ס״מ ו-0.8 ס״מ. מה אורך היתר?",
+   "a": "1 ס״מ",
+   "h": "5fc1ad60",
+   "q": "The legs are 0.6 cm and 0.8 cm. What is the length of the hypotenuse?",
+   "o": [
+    "1 cm",
+    "1.4 cm",
+    "0.1 cm",
+    "0.48 cm"
+   ],
+   "x": "0.36+0.64 = 1 → 1 cm",
+   "sc": {
+    "0": "Leg 0.6 cm",
+    "1": "Leg 0.8 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "0.6 cm",
+    "3.b": "0.8 cm"
+   }
+  },
+  {
+   "he": "הניצבים 30 ס״מ ו-40 ס״מ. מה אורך היתר?",
+   "a": "50 ס״מ",
+   "h": "bbd7b998",
+   "q": "The legs are 30 cm and 40 cm. What is the length of the hypotenuse?",
+   "o": [
+    "50 cm",
+    "70 cm",
+    "35 cm",
+    "2500 cm"
+   ],
+   "x": "900+1600 = 2500 → 50 cm",
+   "sc": {
+    "0": "Leg 30 cm",
+    "1": "Leg 40 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "30 cm",
+    "3.b": "40 cm"
+   }
   },
   {
    "he": "הניצבים 4 ו-4. כמה ⁦c²⁩?",
@@ -5059,77 +5312,257 @@
    "x": "16+16 = 32"
   },
   {
-   "he": "שווה שוקיים: שוק 13, בסיס 10. מה הגובה לבסיס?",
-   "a": "⁦12⁩",
-   "h": "af42efdb",
-   "q": "Isosceles triangle: leg 13, base 10. What is the height to the base?",
+   "he": "שווה שוקיים: שוק 13 ס״מ, בסיס 10 ס״מ. מה הגובה לבסיס?",
+   "a": "12 ס״מ",
+   "h": "263103ba",
+   "q": "Isosceles triangle: leg 13 cm, base 10 cm. What is the height to the base?",
    "o": [
-    "⁦12⁩",
-    "⁦8⁩",
-    "⁦3⁩",
-    "⁦13⁩"
+    "12 cm",
+    "8 cm",
+    "3 cm",
+    "13 cm"
    ],
-   "x": "Half the base is 5: 169-25 = 144 → 12",
+   "x": "Half the base is 5: 169-25 = 144 → 12 cm",
    "sc": {
-    "0": "Leg 13",
-    "1": "Base 10"
+    "0": "Leg 13 cm",
+    "1": "Base 10 cm",
+    "2.s": "13 cm",
+    "2.b": "10 cm"
    }
   },
   {
-   "he": "שווה שוקיים: שוק 10, גובה לבסיס 8. מה הבסיס?",
-   "a": "⁦12⁩",
-   "h": "d7323a25",
-   "q": "Isosceles triangle: leg 10, height to the base 8. What is the base?",
+   "he": "שווה שוקיים: שוק 10 ס״מ, גובה לבסיס 8 ס״מ. מה הבסיס?",
+   "a": "12 ס״מ",
+   "h": "e50050f3",
+   "q": "Isosceles triangle: leg 10 cm, height to the base 8 cm. What is the base?",
    "o": [
-    "⁦12⁩",
-    "⁦6⁩",
-    "⁦16⁩",
-    "⁦18⁩"
+    "12 cm",
+    "6 cm",
+    "16 cm",
+    "18 cm"
    ],
    "x": "Half the base: 100-64 = 36 → 6, times 2",
    "sc": {
-    "0": "Leg 10",
-    "1": "Height 8"
+    "0": "Leg 10 cm",
+    "1": "Height 8 cm",
+    "2.s": "10 cm",
+    "2.h": "8 cm"
    }
   },
   {
-   "he": "במעוין האלכסונים 6 ו-8. מה אורך הצלע?",
-   "a": "⁦5⁩",
-   "h": "5cb9ec38",
-   "q": "In a rhombus, the diagonals are 6 and 8. What is the length of a side?",
+   "he": "במעוין האלכסונים 6 ס״מ ו-8 ס״מ. מה אורך הצלע?",
+   "a": "5 ס״מ",
+   "h": "647afab0",
+   "q": "In a rhombus, the diagonals are 6 cm and 8 cm. What is the length of a side?",
    "o": [
-    "⁦5⁩",
-    "⁦7⁩",
-    "⁦14⁩",
-    "⁦10⁩"
+    "5 cm",
+    "7 cm",
+    "14 cm",
+    "10 cm"
    ],
-   "x": "Half-diagonals 3 and 4, then Pythagoras: 5"
+   "x": "Half-diagonals 3 and 4, then Pythagoras: 5 cm",
+   "sc": {
+    "0": "Diagonal 6 cm",
+    "1": "Diagonal 8 cm",
+    "2.d1": "8 cm",
+    "2.d2": "6 cm"
+   }
   },
   {
-   "he": "במעוין האלכסונים 10 ו-24. מה ההיקף?",
-   "a": "⁦52⁩",
-   "h": "4ab8ac13",
-   "q": "In a rhombus, the diagonals are 10 and 24. What is the perimeter?",
+   "he": "במעוין האלכסונים 10 ס״מ ו-24 ס״מ. מה ההיקף?",
+   "a": "52 ס״מ",
+   "h": "10c38bf1",
+   "q": "In a rhombus, the diagonals are 10 cm and 24 cm. What is the perimeter?",
    "o": [
-    "⁦52⁩",
-    "⁦13⁩",
-    "⁦68⁩",
-    "⁦34⁩"
+    "52 cm",
+    "13 cm",
+    "68 cm",
+    "34 cm"
    ],
-   "x": "Side: 25+144 = 169 → 13, times 4"
+   "x": "Side: 25+144 = 169 → 13, times 4",
+   "sc": {
+    "0": "Diagonal 10 cm",
+    "1": "Diagonal 24 cm",
+    "2.d1": "24 cm",
+    "2.d2": "10 cm"
+   }
   },
   {
-   "he": "ריבוע שצלעו 5. מה אורך האלכסון?",
-   "a": "⁦√50⁩",
-   "h": "e30d32e6",
-   "q": "A square has a side of 5. What is the length of the diagonal?",
+   "he": "ריבוע שצלעו 5 ס״מ. מה אורך האלכסון?",
+   "a": "√50 ס״מ",
+   "h": "8b076197",
+   "q": "A square has a side of 5 cm. What is the length of the diagonal?",
    "o": [
-    "⁦√50⁩",
-    "⁦10⁩",
-    "⁦5⁩",
-    "⁦25⁩"
+    "√50 cm",
+    "10 cm",
+    "5 cm",
+    "25 cm"
    ],
-   "x": "5²+5² = 50 → √50"
+   "x": "5²+5² = 50 → √50 cm",
+   "sc": {
+    "0": "Side 5 cm",
+    "1.a": "5 cm"
+   }
+  },
+  {
+   "he": "הניצבים 1.5 ס״מ ו-2 ס״מ. מה אורך היתר?",
+   "a": "2.5 ס״מ",
+   "h": "bb2804df",
+   "q": "The legs are 1.5 cm and 2 cm. What is the length of the hypotenuse?",
+   "o": [
+    "2.5 cm",
+    "3.5 cm",
+    "0.5 cm",
+    "6.25 cm"
+   ],
+   "x": "2.25+4 = 6.25 → 2.5 cm",
+   "sc": {
+    "0": "Leg 1.5 cm",
+    "1": "Leg 2 cm",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "הניצבים 60 מ' ו-80 מ'. מה אורך היתר?",
+   "a": "100 מ'",
+   "h": "60e12c5c",
+   "q": "The legs are 60 m and 80 m. What is the length of the hypotenuse?",
+   "o": [
+    "100 m",
+    "140 m",
+    "20 m",
+    "70 m"
+   ],
+   "x": "3600+6400 = 10000 → 100 m",
+   "sc": {
+    "0": "Leg 60 m",
+    "1": "Leg 80 m",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "מלבן 16 על 30 ס״מ. מה אורך האלכסון?",
+   "a": "34 ס״מ",
+   "h": "788039b6",
+   "q": "A rectangle is 16 by 30 cm. What is the length of the diagonal?",
+   "o": [
+    "34 cm",
+    "46 cm",
+    "480 cm",
+    "23 cm"
+   ],
+   "x": "The diagonal is a hypotenuse: 256+900 = 1156 → 34 cm",
+   "sc": {
+    "0": "16 × 30 cm",
+    "1": "Diagonal = ?"
+   }
+  },
+  {
+   "he": "היתר 65 ס״מ, וניצב אחד 33 ס״מ. מה הניצב השני?",
+   "a": "56 ס״מ",
+   "h": "19a48887",
+   "q": "The hypotenuse is 65 cm, and one leg is 33 cm. What is the other leg?",
+   "o": [
+    "56 cm",
+    "32 cm",
+    "98 cm",
+    "44 cm"
+   ],
+   "x": "4225-1089 = 3136 → 56 cm",
+   "sc": {
+    "0": "Hypotenuse 65 cm",
+    "1": "Leg 33 cm",
+    "2": "Other leg = ?"
+   }
+  },
+  {
+   "he": "שווה שוקיים: שוק 17 ס״מ, בסיס 16 ס״מ. מה הגובה לבסיס?",
+   "a": "15 ס״מ",
+   "h": "42b6930e",
+   "q": "Isosceles: leg 17 cm, base 16 cm. What is the height to the base?",
+   "o": [
+    "15 cm",
+    "9 cm",
+    "1 cm",
+    "17 cm"
+   ],
+   "x": "Half the base is 8: 289-64 = 225 → 15 cm",
+   "sc": {
+    "0": "Leg 17 cm",
+    "1": "Base 16 cm",
+    "2": "Height = ?"
+   }
+  },
+  {
+   "he": "במעוין האלכסונים 12 ס״מ ו-16 ס״מ. מה אורך הצלע?",
+   "a": "10 ס״מ",
+   "h": "8b4eea65",
+   "q": "In a rhombus, the diagonals are 12 cm and 16 cm. What is the length of a side?",
+   "o": [
+    "10 cm",
+    "14 cm",
+    "28 cm",
+    "20 cm"
+   ],
+   "x": "Half-diagonals 6 and 8, then Pythagoras: 10 cm",
+   "sc": {
+    "0": "Diagonal 12 cm",
+    "1": "Diagonal 16 cm",
+    "2": "Side = ?"
+   }
+  },
+  {
+   "he": "ריבוע שצלעו 3 ס״מ. מה אורך האלכסון?",
+   "a": "√18 ס״מ",
+   "h": "dd85f68b",
+   "q": "A square has a side of 3 cm. What is the length of the diagonal?",
+   "o": [
+    "√18 cm",
+    "6 cm",
+    "3 cm",
+    "9 cm"
+   ],
+   "x": "3²+3² = 18 → √18 cm",
+   "sc": {
+    "0": "Side 3 cm",
+    "1": "Diagonal = ?"
+   }
+  },
+  {
+   "he": "הניצבים 1 ס״מ ו-2 ס״מ. מה אורך היתר?",
+   "a": "√5 ס״מ",
+   "h": "63bb49d7",
+   "q": "The legs are 1 cm and 2 cm. What is the length of the hypotenuse?",
+   "o": [
+    "√5 cm",
+    "3 cm",
+    "5 cm",
+    "√3 cm"
+   ],
+   "x": "1+4 = 5 → √5 cm",
+   "sc": {
+    "0": "Leg 1 cm",
+    "1": "Leg 2 cm",
+    "2": "Hypotenuse = ?"
+   }
+  },
+  {
+   "he": "היתר 7.5 ס״מ, וניצב אחד 4.5 ס״מ. מה הניצב השני?",
+   "a": "6 ס״מ",
+   "h": "c40047f3",
+   "q": "The hypotenuse is 7.5 cm, and one leg is 4.5 cm. What is the other leg?",
+   "o": [
+    "6 cm",
+    "3 cm",
+    "12 cm",
+    "36 cm"
+   ],
+   "x": "56.25-20.25 = 36 → 6 cm",
+   "sc": {
+    "0": "Hypot. 7.5 cm",
+    "1": "Leg 4.5 cm",
+    "2": "Other leg = ?"
+   }
   },
   {
    "he": "איזו שלשה, עם יתר 13, יוצרת משולש ישר זווית?",
@@ -5298,7 +5731,7 @@
   {
    "he": "מסך 36 על 48 ס״מ. מה אורך האלכסון?",
    "a": "60 ס״מ",
-   "h": "28162a6f",
+   "h": "5d0bd0dc",
    "q": "A screen is 36 by 48 cm. What is the length of the diagonal?",
    "o": [
     "60 cm",
@@ -5306,12 +5739,15 @@
     "12 cm",
     "42 cm"
    ],
-   "x": "1296+2304 = 3600 → 60"
+   "x": "1296+2304 = 3600 → 60 cm",
+   "sc": {
+    "1": "36 × 48 cm"
+   }
   },
   {
    "he": "מגרש 24 על 32 מ'. כמה מטרים הולכים באלכסון?",
    "a": "40 מ'",
-   "h": "1503b541",
+   "h": "6648f417",
    "q": "A field is 24 by 32 m. How many meters is it along the diagonal?",
    "o": [
     "40 m",
@@ -5319,7 +5755,10 @@
     "768 m",
     "8 m"
    ],
-   "x": "576+1024 = 1600 → 40"
+   "x": "576+1024 = 1600 → 40 m",
+   "sc": {
+    "1": "24 × 32 m"
+   }
   },
   {
    "he": "חבל 13 מ' מראש עמוד בגובה 12 מ'. כמה רחוק מהעמוד?",
@@ -5339,20 +5778,22 @@
    }
   },
   {
-   "he": "במלבן האלכסון 52, וצלע אחת 20. מה הצלע השנייה?",
-   "a": "⁦48⁩",
-   "h": "4340edf3",
-   "q": "In a rectangle, the diagonal is 52 and one side is 20. What is the other side?",
+   "he": "במלבן האלכסון 52 ס״מ, וצלע אחת 20 ס״מ. מה הצלע השנייה?",
+   "a": "48 ס״מ",
+   "h": "57513608",
+   "q": "A rectangle's diagonal is 52 cm, one side 20 cm. The other side?",
    "o": [
-    "⁦48⁩",
-    "⁦32⁩",
-    "⁦72⁩",
-    "⁦36⁩"
+    "48 cm",
+    "32 cm",
+    "72 cm",
+    "36 cm"
    ],
-   "x": "2704-400 = 2304 → 48",
+   "x": "2704-400 = 2304 → 48 cm",
    "sc": {
-    "0": "d = 52",
-    "1": "Side 20"
+    "0": "d = 52 cm",
+    "1": "Side 20 cm",
+    "2.b": "20 cm",
+    "2.d": "52 cm"
    }
   },
   {
@@ -5407,17 +5848,20 @@
    }
   },
   {
-   "he": "מלבן 3 על 4: בכמה האלכסון קצר מסכום שתי הצלעות?",
-   "a": "⁦2⁩",
-   "h": "e016ee62",
-   "q": "A 3 by 4 rectangle: how much shorter is the diagonal than the sum of the two sides?",
+   "he": "מלבן 3 על 4 ס״מ: בכמה ס״מ האלכסון קצר מסכום שתי הצלעות?",
+   "a": "2 ס״מ",
+   "h": "1eae5654",
+   "q": "A 3 by 4 cm rectangle: how many cm shorter is the diagonal than the two sides' sum?",
    "o": [
-    "⁦2⁩",
-    "⁦5⁩",
-    "⁦7⁩",
-    "⁦1⁩"
+    "2 cm",
+    "5 cm",
+    "7 cm",
+    "1 cm"
    ],
-   "x": "Diagonal 5, sum of the sides 3+4=7, difference 7-5=2"
+   "x": "Diagonal 5, sum of the sides 3+4=7, difference 7-5=2",
+   "sc": {
+    "1": "3 × 4 cm"
+   }
   },
   {
    "he": "מה השיפוע של ⁦y=-5x+3⁩?",
@@ -5686,17 +6130,24 @@
    "x": "14÷2 = 7"
   },
   {
-   "he": "הניצבים 12 ו-16. מה אורך היתר?",
-   "a": "⁦20⁩",
-   "h": "17ee66cd",
-   "q": "The legs are 12 and 16. What is the length of the hypotenuse?",
+   "he": "הניצבים 12 ס״מ ו-16 ס״מ. מה אורך היתר?",
+   "a": "20 ס״מ",
+   "h": "b167f59b",
+   "q": "The legs are 12 cm and 16 cm. What is the length of the hypotenuse?",
    "o": [
-    "⁦20⁩",
-    "⁦28⁩",
-    "⁦24⁩",
-    "⁦400⁩"
+    "20 cm",
+    "28 cm",
+    "24 cm",
+    "400 cm"
    ],
-   "x": "144+256 = 400 → 20"
+   "x": "144+256 = 400 → 20 cm",
+   "sc": {
+    "0": "Leg 12 cm",
+    "1": "Leg 16 cm",
+    "2": "Hypotenuse = ?",
+    "3.a": "12 cm",
+    "3.b": "16 cm"
+   }
   },
   {
    "he": "איזו שלשה אינה של משולש ישר זווית?",

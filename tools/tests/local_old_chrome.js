@@ -67,14 +67,21 @@ const old = t => t.replace(/(inset(-inline(-start|-end)?)?):/g, 'x-$1:').replace
     await p.evaluate(() => closeReadySheet()); await p.waitForTimeout(350);
     await p.evaluate(() => openSetHistory('o1')); await p.waitForTimeout(350); await cover('#histDlg', 'the history sheet');
     await p.evaluate(() => closeSetHistory()); await p.waitForTimeout(350);
+    await p.evaluate(() => { window.SFF_FAMS = [{ id: 'fx1', role: 'owner', name: 'נועה' }]; famActs('fx1'); }); await p.waitForTimeout(350); await cover('#famActDlg', "a family's ⋯ sheet");
+    await p.evaluate(() => closeFamActs()); await p.waitForTimeout(350);
     // a picture and a memory card have a height; the match game's stage has its look
     const pics = await p.evaluate(async () => { const s = getSet('o1'); startGame(s, null, 'choice', 0); await new Promise(r => setTimeout(r, 400));
       const sc = document.querySelector('#vGame .scene'), out = { scene: sc ? Math.round(sc.getBoundingClientRect().height) : -1, items: sc ? [...sc.querySelectorAll('[data-cs]')].map(e => parseFloat(getComputedStyle(e).fontSize)) : [] };
+      // a drawn shape (an SVG – no aspect-ratio / container units in it): the frame has a height, the drawing fills it, its labels 11px+
+      const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:336px;z-index:99999'; d.innerHTML = sceneHtml([{ e: SHAPE_E, shape: { k: 'trap', l: { a: '5 ס״מ', b: '9 ס״מ', h: '?' } } }]);
+      document.body.appendChild(d); await new Promise(r => setTimeout(r, 120)); const sv = d.querySelector('svg.shape'), sf = d.firstElementChild.getBoundingClientRect();
+      out.shape = { h: Math.round(sf.height), svg: Math.round(sv.getBoundingClientRect().height), px: +(sv.getScreenCTM().a * 11).toFixed(1) }; d.remove();
       quitGame && document.getElementById('vGame') && (G.res = []); startGame(s, null, 'match', 0); await new Promise(r => setTimeout(r, 500));
       const st = document.querySelector('#vGame .stage'); out.hasm = st.classList.contains('hasm'); out.stageBg = getComputedStyle(st).backgroundColor;
       return out; });
     ok(pics.scene !== 0 && (pics.scene < 0 || pics.scene > 100), `${lang}: a picture keeps its height (${pics.scene}px)`);
     ok(!pics.items.length || pics.items.every(x => x > 8), `${lang}: the picture's items have a size (${pics.items.slice(0, 4).join(', ')}px)`);
+    ok(pics.shape.h > 100 && pics.shape.svg >= pics.shape.h - 6 && pics.shape.px >= 11, `${lang}: a drawn shape keeps its size (frame ${pics.shape.h}px, drawing ${pics.shape.svg}px, labels ${pics.shape.px}px)`);
     ok(pics.hasm && /228, 241, 255/.test(pics.stageBg), `${lang}: the match game's stage has its look (${pics.stageBg})`);
     // the dialogs written with style="" in the page: the kid's link, a report, adding a practice set, deleting the account
     for (const [fn, sel, what] of [["openKidLink('k1')", '#linkDlg', "the kid's link"], ["openReport(getSet('o1'),0)", '#repDlg', 'a report'],

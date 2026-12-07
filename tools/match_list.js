@@ -15,6 +15,6 @@ d.chapters.forEach((c, ci) => {
   if (c.text) { console.log(`\n## ch${ci + 1} ${c.title} – reading passage: choice only`); return; }
   const ok = qs.filter(q => !needOpts(q) && String(q.options[q.answer]).length <= 40 && q.question.length <= 110);
   console.log(`\n## ch${ci + 1} ${c.title} – ${ok.length}/${qs.length} questions in the match game`);
-  ok.forEach(q => console.log(`- «${strip(q.question)}» → ${strip(q.options[q.answer])}   [picture: ${(q.scene || []).map(s => s.e).join(' ')}]`));
+  ok.forEach(q => console.log(`- «${strip(q.question)}» → ${strip(q.options[q.answer])}   [picture: ${(q.scene || []).some(s => s.shape) ? (q.scene.filter(s => s.shape).map(s => 'drawn ' + s.shape.k + ' ' + Object.entries(s.shape.l).map(([r, v]) => r + '=' + v).join(', ')).join(' ')) : (q.scene || []).map(s => s.e).join(' ')}]`));
   const keys = [...new Set(ok.map(ansKey))]; console.log(`  answer cards: ${keys.map(strip).join(' | ')}`);
 });

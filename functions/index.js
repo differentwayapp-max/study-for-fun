@@ -150,12 +150,15 @@ async function scopeOf(famId) {
   if (!famOk(famId)) return null;
   let s = SCOPES.get(famId);
   if (!s) { const f = await db.doc(`families/${famId}`).get(), d = f.exists ? f.data() : {};
-    s = d.kind === 'class' && typeof d.ownerUid === 'string' ? { cls: true, owner: d.ownerUid, priv: d.teach === 'private' } : { cls: false };
+    s = d.kind === 'class' && typeof d.ownerUid === 'string' ? { cls: true, owner: d.ownerUid, priv: d.teach === 'private' }
+      /* a parent's added family (createFamily: families/{random} with ownerUid) counts on the parent's own quota – the same
+         usage as their first family (families/{uid}), so opening families never adds free builds */
+      : typeof d.ownerUid === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(d.ownerUid) ? { cls: false, quotaFam: d.ownerUid } : { cls: false };
     if (f.exists) SCOPES.set(famId, s); }
   return s.cls
     /* a teacher's two worlds keep apart: the school's classes (usage/{month}) and the private students (usage/{month}-private) */
     ? { ...s, usage: (m = monthKey()) => db.doc(`teachers/${s.owner}/usage/${m}${s.priv ? '-private' : ''}`), free: TEACHER_FREE_BUILDS, cap: TEACHER_CAP_USD, capReason: 'teacher_budget' }
-    : { ...s, usage: (m = monthKey()) => db.doc(`families/${famId}/usage/${m}`), free: FREE_BUILDS, cap: FAMILY_CAP_USD, capReason: 'family_budget' };
+    : { ...s, usage: (m = monthKey()) => db.doc(`families/${s.quotaFam || famId}/usage/${m}`), free: FREE_BUILDS, cap: FAMILY_CAP_USD, capReason: 'family_budget' };
 }
 // the price of one answer: every attempt (usage.iterations when the API fell back) at the dearer of the asked and the served model
 function usdOf(model, u) {
@@ -208,6 +211,89 @@ async function settle(famId, id, step, buildId, usd, ran = true) {   // ran = fa
 // A teacher's new group: families/{random 20-character id} with kind 'class' and ownerUid – made here only, so the id is never
 // someone's uid and a teacher has at most MAX_CLASSES groups (counted in teachers/{uid}, which no client can write).
 const MAX_CLASSES = 10;
+/* More than one family for a parent (the owner's decision, 6.12): up to MAX_FAMILIES in all – the first is families/{uid}
+   (made on the phone), every other one is made here: families/{random 20} with ownerUid (the rules then treat the parent as
+   its owner; the phone can never write ownerUid), the parent a member of it (role admin – the phone's family list reads
+   members/{uid}) and in users/{uid}.fams + ownFams. Its AI builds count on the parent's first family (scopeOf → quotaFam). */
+const MAX_FAMILIES = 5;
+exports.createFamily = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function createFamily(request) {
+  const auth = parentOnly(request), uid = auth.uid;
+  const d = request.data || {};
+  const name = typeof d.name === 'string' ? d.name.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  if (!name) throw new HttpsError('invalid-argument', 'bad_input');
+  const uref = db.doc(`users/${uid}`), own = db.doc(`families/${uid}`), fref = db.collection('families').doc();
+  const myName = String(auth.token.name || (auth.token.email || '').split('@')[0] || '').replace(/[<>]/g, '').slice(0, 60);
+  await db.runTransaction(async tx => {
+    const u = await tx.get(uref), o = await tx.get(own);
+    const have = ((u.exists && Array.isArray(u.data().ownFams)) ? u.data().ownFams : []).length + (o.exists ? 1 : 0);
+    if (have >= MAX_FAMILIES) throw new HttpsError('resource-exhausted', 'family_limit', { reason: 'family_limit', max: MAX_FAMILIES });
+    tx.set(fref, { ownerUid: uid, name, inviteToken: hex(18), createdAt: Date.now() });
+    tx.set(db.doc(`families/${fref.id}/members/${uid}`), { role: 'admin', name: myName, kids: [], own: true, at: Date.now() });
+    tx.set(uref, { fams: FieldValue.arrayUnion(fref.id), ownFams: FieldValue.arrayUnion(fref.id) }, { merge: true });
+  });
+  return { famId: fref.id };
+});
+/* "המשפחות שלי" (the owner's decision, 7.12): a parent deletes one of their own families – a family opened by mistake, or one
+   no longer needed. Only its owner (the rules' isOwner: the uid, or ownerUid of an added family), never a group (deleteClass).
+   An added family goes whole, as deleteAccount does: its kids, sets, progress, members, phones (and their sign-in accounts),
+   invitations, tutor views, builds; every adult who was in it loses it from users/{uid}.fams (the owner also from ownFams –
+   its place among the 5 is free again). The FIRST family (families/{uid}) holds the AI quota of all the parent's families
+   (usage + billing/main – scopeOf's quotaFam), so it is never deleted: it is emptied (everything else, the kid links made
+   anew – the old ones stop working) and hidden while the parent has another family (the phone's SFF_OWN_HIDDEN: empty and
+   no users/{uid}.ownFamKeep), and its usage / billing stay – deleting never gives the quota back. The parent's last family
+   is never deleted here (deleteAccount is for that). A family with content (kids, practice sets, other adults or kids'
+   phones) needs a recent sign-in, like deleteAccount (RECENT_LOGIN_MIN – the phone signs in again first, then the family's
+   name is typed back); an empty one (opened by mistake) goes with one question, no sign-in again (the owner's decision, 7.12).
+   { dry: true } only counts what would go (the phone's warning). */
+async function famContent(id, owner) {
+  const ref = db.doc(`families/${id}`), cnt = async p => (await db.collection(p).count().get()).data().count;
+  const k = await db.doc(`${ref.path}/fam/kids`).get();
+  const [sets, phones, own] = await Promise.all([cnt(`${ref.path}/sets`), cnt(`${ref.path}/devices`), owner ? db.doc(`${ref.path}/members/${owner}`).get() : null]);
+  const adults = (await cnt(`${ref.path}/members`)) - (own && own.exists ? 1 : 0);   // the other adults (an added family has its owner as a member too)
+  return { kids: ((k.exists && k.data().list) || []).length, sets, adults, phones };
+}
+async function otherFamilyOf(uid, id) {
+  const u = await db.doc(`users/${uid}`).get(), ud = u.exists ? u.data() : {};
+  const ids = new Set([...(ud.ownFams || []), ...(ud.fams || [])].filter(x => typeof x === 'string' && famOk(x) && x !== id && x !== uid));
+  for (const f of ids) {
+    const fs = await db.doc(`families/${f}`).get(); if (!fs.exists || fs.data().kind === 'class') continue;
+    if (fs.data().ownerUid === uid) return true;
+    const m = await db.doc(`families/${f}/members/${uid}`).get(); if (m.exists && m.data().role !== 'tutor') return true;
+  }
+  if (id !== uid) {               // the first family counts while it is shown: kids or sets in it, or opened on purpose
+    const o = await db.doc(`families/${uid}`).get();
+    if (o.exists && (ud.ownFamKeep || (await famContent(uid)).kids || (await db.collection(`families/${uid}/sets`).limit(1).get()).size)) return true;
+  }
+  return false;
+}
+exports.deleteFamily = onCall({ region: 'europe-west1', invoker: 'public', timeoutSeconds: 300, maxInstances: 5 }, async function deleteFamily(request) {
+  const auth = parentOnly(request), uid = auth.uid, d = request.data || {}, id = d.famId;
+  if (!famOk(id)) throw new HttpsError('invalid-argument', 'bad_input');
+  const ref = db.doc(`families/${id}`), fs = await ref.get();
+  if (!fs.exists || fs.data().kind === 'class' || !(id === uid || fs.data().ownerUid === uid)) throw new HttpsError('permission-denied', 'not_owner', { reason: 'not_owner' });
+  const what = await famContent(id, uid);
+  if (d.dry === true) return { ...what, first: id === uid };
+  if (!(await otherFamilyOf(uid, id))) throw new HttpsError('failed-precondition', 'last_family', { reason: 'last_family' });
+  const empty = !what.kids && !what.sets && !what.adults && !what.phones;
+  const age = Date.now() / 1000 - (auth.token.auth_time || 0) + (FAKE_OK() && typeof d.testAge === 'number' ? d.testAge : 0);   // testAge: the emulator only – an old sign-in
+  if (!empty && !(age < RECENT_LOGIN_MIN * 60)) throw new HttpsError('failed-precondition', 'recent_login', { reason: 'recent_login' });
+  const members = (await db.collection(`${ref.path}/members`).select().get()).docs.map(x => x.id), phones = await deviceUids(ref.path);
+  if (id === uid) {
+    // the first family: everything but the quota (usage, billing) – then a fresh document (new links), hidden on the phone
+    for (const c of await ref.listCollections()) if (c.id !== 'usage' && c.id !== 'billing') await db.recursiveDelete(c);
+    const o = fs.data();
+    await ref.set({ inviteToken: hex(18), createdAt: o.createdAt || Date.now(), name: o.name || '', emptied: Date.now() });
+    await db.doc(`users/${uid}`).set({ ownFamKeep: FieldValue.delete() }, { merge: true });
+  } else {
+    await db.recursiveDelete(ref);
+    await db.doc(`users/${uid}`).set({ fams: FieldValue.arrayRemove(id), ownFams: FieldValue.arrayRemove(id) }, { merge: true });
+  }
+  await deleteAuthUsers(phones);
+  for (const m of members) if (m !== uid) await db.doc(`users/${m}`).set({ fams: FieldValue.arrayRemove(id) }, { merge: true });
+  SCOPES.delete(id);
+  await serverLog({ fn: 'deleteFamily', kind: 'info', code: id === uid ? 'emptied' : 'ok', msg: `kids ${what.kids} · sets ${what.sets} · adults ${members.length} · phones ${phones.length}` });
+  return { ok: true, emptied: id === uid, ...what };
+});
 exports.createClass = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function createClass(request) {
   const auth = parentOnly(request);
   const d = request.data || {};
@@ -297,7 +383,8 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
   if (!(Date.now() / 1000 - (auth.token.auth_time || 0) < RECENT_LOGIN_MIN * 60)) throw new HttpsError('failed-precondition', 'recent_login', { reason: 'recent_login' });
   const n = { classes: 0, phones: 0, memberships: 0, reports: 0 };
   // 1. the groups this adult teaches (by the group's own ownerUid – also one missing from users/{uid}.classes)
-  for (const c of (await db.collection('families').where('ownerUid', '==', uid).get()).docs) { n.phones += await wipeClass(c.id, uid); n.classes++; }
+  // (and the families they added – createFamily: the same ownerUid, no kind; deleted with their kids' phones the same way)
+  for (const c of (await db.collection('families').where('ownerUid', '==', uid).get()).docs) { n.phones += await wipeClass(c.id, uid); if (c.data().kind === 'class') n.classes++; else n.families = (n.families || 0) + 1; }
   // 2. the own family (its id is the uid) and its kids' phones
   const own = db.doc(`families/${uid}`), ownPhones = await deviceUids(own.path);
   await db.recursiveDelete(own);
@@ -952,14 +1039,17 @@ function fakeAnswer(step, d) {
   const q = (topic, k, tag) => ({ topic, question: `${tag} ${k + 1}`, options: [`נכון ${k + 1}`, `לא ${k + 1}א`, `לא ${k + 1}ב`, `לא ${k + 1}ג`], answer: 0,
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
   if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
-    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)) }; }
+    return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)),
+      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })) }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
-    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) out.push(q(t, k, `${String(t).slice(0, 20)} · שאלה`));
+    const sc = (ctx.scope || []).length ? ' · בחומר' : '';
+    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
     return { title: d.nameIt ? 'מדפי העבודה' : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
-  if (step === 'review') return { flags: (d.questions || []).filter(x => /!flag/.test(x.question) && !x.locked).map(x => ({ i: x.i, kind: 'clash', note: 'התנגשות' })) };
-  if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: `תוקנה ${x.i}` } })) };
+  if (step === 'review') return { flags: (d.questions || []).filter(x => (/!flag/.test(x.question) || (/!beyond/.test(x.question) && (ctx.scope || []).length)) && !x.locked)
+    .map(x => /!beyond/.test(x.question) ? { i: x.i, kind: 'beyond', note: 'עשרוני – לא בחומר' } : { i: x.i, kind: 'clash', note: 'התנגשות' }) };
+  if (step === 'fix') return { items: (d.items || []).map((x, k) => ({ i: x.i, action: 'fix', question: { ...q(x.topic, k, 'תוקנה'), question: /^מחוץ לחומר/.test(x.why || '') ? `הוחלפה ${x.i}` : `תוקנה ${x.i}` } })) };
   if (step === 'report') return { is_error: false, feedback: d.lang === 'en' ? 'The question is correct' : 'השאלה תקינה', category: 'none', corrected: null };
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
@@ -1129,13 +1219,15 @@ function cleanInput(x) {
     // the pages already read on the phone (the scan step, before the summary – it found the topics): not read again here
     scan: x.scan == null ? null : (typeof x.scan !== 'object' || Array.isArray(x.scan)) ? bad('scan')
       : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
-        files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') } };
+        scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
+    // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
+    scope: core.cleanScope(x.scope) };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)
 async function openBuild(auth, famId, subject, extra = {}) {
   const month = monthKey(), adminUser = isAdminUser(auth), sc = await scopeOf(famId);
-  const usageRef = sc.usage(month), billRef = sc.cls ? null : db.doc(`families/${famId}/billing/main`);
+  const usageRef = sc.usage(month), billRef = sc.cls ? null : db.doc(`families/${sc.quotaFam || famId}/billing/main`);
   const tRef = sc.cls ? db.doc(`teachers/${sc.owner}`) : null;
   // a teacher: one build to try with no students; from the second on, at least MIN_STUDENTS approved students in their groups
   const students = sc.cls && !adminUser ? await approvedStudents(sc.owner, sc.priv) : 0;
@@ -1177,7 +1269,7 @@ async function closeBuild(famId, buildId, status, extra = {}) {
     tx.update(ref, { status, endedAt: Date.now(), refunded: refund, prog: bareProg(d.prog), ...extra, ...(refund ? { resumable: false } : {}) });
     if (refund) tx.set(usageRef, { refunds: FieldValue.increment(1), ...(d.kind === 'free' ? { builds: FieldValue.increment(-1) } : {}) }, { merge: true });
     if (refund && sc.cls && d.kind === 'free') tx.set(db.doc(`teachers/${sc.owner}`), { [sc.priv ? 'buildsPriv' : 'builds']: FieldValue.increment(-1) }, { merge: true });
-    if (refund && d.kind === 'paid') tx.set(db.doc(`families/${famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
+    if (refund && d.kind === 'paid') tx.set(db.doc(`families/${sc.quotaFam || famId}/billing/main`), { credits: FieldValue.increment(1) }, { merge: true });
     return { refunded: refund, closed: true };
   });
 }

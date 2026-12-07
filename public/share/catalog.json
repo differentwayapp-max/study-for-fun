@@ -245,201 +245,6 @@
    ]
   },
   {
-   "id": "math5",
-   "ver": "4e77ffeb31",
-   "subject": "מתמטיקה",
-   "grade": 4,
-   "title": "שברים · עשרוניים · אחוזים · ראשוניים והתחלקות · משולשים ומרובעים · שטחים · ממוצע",
-   "desc": "צמצום והרחבה, השוואת שברים, מספר מעורב, חיבור וחיסור שברים, שבר כפול מספר שלם וחלק מכמות, שברים עשרוניים וכפל וחילוק ב-10, 100, 1000, אחוזים, מחלקים וראשוניים, סימני התחלקות, מרובעים, סוגי משולשים וסכום הזוויות, גובה ושטחים, גרפים וממוצע",
-   "desc_en": "Simplifying and comparing fractions, mixed numbers, adding fractions, a fraction times a whole number and a fraction of a quantity, decimals and multiplying or dividing them by 10, 100, 1000, first percents, divisors and primes, divisibility rules, quadrilaterals, kinds of triangles and their angle sum, heights and areas, graphs and the mean",
-   "tags": [
-    "צמצום והרחבה",
-    "השוואת שברים",
-    "מספר מעורב",
-    "חיבור שברים",
-    "חלק מכמות",
-    "שברים עשרוניים",
-    "עשרוניים × 10, 100, 1000",
-    "אחוזים",
-    "ראשוניים ופריקים",
-    "סימני התחלקות",
-    "מרובעים",
-    "משולשים וזוויות",
-    "שטחים",
-    "ממוצע וגרפים"
-   ],
-   "questions": 400,
-   "chapters": 39,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "צמצמו את ⁦6/8⁩ ככל האפשר",
-     "e": "6/8",
-     "q_en": "Simplify 6/8 completely"
-    },
-    {
-     "q": "הרחיבו את ⁦2/5⁩ פי ⁦3⁩",
-     "e": "2/5",
-     "q_en": "Expand 2/5 by a factor of 3"
-    },
-    {
-     "q": "⁦3/4 ___ 2/3⁩",
-     "e": "3/4 ? 2/3",
-     "q_en": "3/4 ___ 2/3"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 5",
-   "title_en": "Fractions · Decimals · Percent · Primes and divisibility · Triangles and quadrilaterals · Area · Mean",
-   "tags_en": [
-    "Simplifying and expanding",
-    "Comparing fractions",
-    "Mixed numbers",
-    "Adding fractions",
-    "Part of a quantity",
-    "Decimals",
-    "Decimals × 10, 100, 1000",
-    "Percent",
-    "Prime and composite numbers",
-    "Divisibility rules",
-    "Quadrilaterals",
-    "Triangles and angles",
-    "Area",
-    "Mean and graphs"
-   ]
-  },
-  {
-   "id": "math6",
-   "ver": "804dd7ddfb",
-   "subject": "מתמטיקה",
-   "grade": 5,
-   "title": "כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
-   "desc": "כפל וחילוק שברים ועשרוניים, שבר עשרוני ושבר פשוט, אחוזים והנחות, יחס וחלוקה לפי יחס, קנה מידה, מהירות, דרך וזמן, מעגל ועיגול, סכום הזוויות במשולש ובמרובע, נפח וליטר, שטח פנים, גופים ופריסות, ממוצע וגרפים",
-   "desc_en": "Multiplying and dividing fractions and decimals, decimals and fractions, percents and discounts, ratio, dividing by a ratio, map scale, speed, distance and time, circles (circumference and area), angle sums in triangles and quadrilaterals, volume and liters, surface area, solids and nets, mean, median and graphs",
-   "tags": [
-    "כפל וחילוק שברים",
-    "עשרוניים",
-    "אחוזים",
-    "הנחות",
-    "יחס",
-    "קנה מידה",
-    "מהירות, דרך וזמן",
-    "מעגל ועיגול",
-    "זוויות במשולש ובמרובע",
-    "נפח",
-    "שטח פנים",
-    "פריסות",
-    "ממוצע וגרפים"
-   ],
-   "questions": 383,
-   "chapters": 37,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "⁦2/3 × 3/4 =⁩",
-     "e": "2/3 × 3/4",
-     "q_en": "2/3 × 3/4 ="
-    },
-    {
-     "q": "⁦1 1/2 × 2/3 =⁩",
-     "e": "1 1/2 × 2/3",
-     "q_en": "1 1/2 × 2/3 ="
-    },
-    {
-     "q": "מה המספר ההופכי של ⁦3/4⁩?",
-     "e": "3/4",
-     "q_en": "What is the reciprocal of 3/4?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 6",
-   "title_en": "Multiplying and dividing fractions · Decimals · Percent · Ratio and scale · Speed · Circles · Angles · Volume and surface area · Solids",
-   "tags_en": [
-    "Multiplying and dividing fractions",
-    "Decimals",
-    "Percent",
-    "Discounts",
-    "Ratio",
-    "Scale",
-    "Speed, distance and time",
-    "Circles and circle area",
-    "Angles in triangles and quadrilaterals",
-    "Volume",
-    "Surface area",
-    "Nets",
-    "Mean and graphs"
-   ]
-  },
-  {
-   "id": "math8",
-   "ver": "7938a35f6e",
-   "subject": "מתמטיקה",
-   "grade": 7,
-   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
-   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
-   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
-   "tags": [
-    "פונקציה קווית",
-    "שיפוע",
-    "כפל מקוצר",
-    "חוקי חזקות",
-    "אי-שוויונות",
-    "מערכת משוואות",
-    "פתרון גרפי",
-    "יחס ופרופורציה",
-    "אחוזים וריבית",
-    "הסתברות",
-    "חפיפת משולשים",
-    "שווה שוקיים",
-    "מרובעים מיוחדים",
-    "דמיון משולשים",
-    "פיתגורס"
-   ],
-   "questions": 405,
-   "chapters": 39,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה השיפוע של ⁦y=3x+2⁩?",
-     "e": "y = 3x + 2",
-     "q_en": "What is the slope of y=3x+2?"
-    },
-    {
-     "q": "שיפוע הישר דרך ⁦(0,1)⁩ ו-⁦(2,5)⁩?",
-     "e": "(0,1)(2,5)",
-     "q_en": "What is the slope of the line through (0,1) and (2,5)?"
-    },
-    {
-     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
-     "e": "y = 2x + 5",
-     "q_en": "y=2x+5 crosses the y-axis at the point…"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 8",
-   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
-   "tags_en": [
-    "Linear functions",
-    "Slope",
-    "Special products",
-    "Laws of exponents",
-    "Inequalities",
-    "Systems of equations",
-    "Graphical solution",
-    "Ratio and proportion",
-    "Percent and interest",
-    "Probability",
-    "Congruent triangles",
-    "Isosceles triangles",
-    "Special quadrilaterals",
-    "Similar triangles",
-    "The Pythagorean theorem"
-   ]
-  },
-  {
    "id": "sci1",
    "ver": "bad9efe4c1",
    "subject": "מדעים",
@@ -2138,8 +1943,138 @@
    ]
   },
   {
+   "id": "math6",
+   "ver": "7dece74b01",
+   "subject": "מתמטיקה",
+   "grade": 5,
+   "title": "כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
+   "desc": "כפל וחילוק שברים ועשרוניים, שבר עשרוני ושבר פשוט, אחוזים והנחות, יחס וחלוקה לפי יחס, קנה מידה, מהירות, דרך וזמן, מעגל ועיגול, סכום הזוויות במשולש ובמרובע, נפח וליטר, שטח פנים, גופים ופריסות, ממוצע וגרפים",
+   "desc_en": "Multiplying and dividing fractions and decimals, decimals and fractions, percents and discounts, ratio, dividing by a ratio, map scale, speed, distance and time, circles (circumference and area), angle sums in triangles and quadrilaterals, volume and liters, surface area, solids and nets, mean, median and graphs",
+   "tags": [
+    "כפל וחילוק שברים",
+    "עשרוניים",
+    "אחוזים",
+    "הנחות",
+    "יחס",
+    "קנה מידה",
+    "מהירות, דרך וזמן",
+    "מעגל ועיגול",
+    "זוויות במשולש ובמרובע",
+    "נפח",
+    "שטח פנים",
+    "פריסות",
+    "ממוצע וגרפים"
+   ],
+   "questions": 383,
+   "chapters": 37,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "⁦2/3 × 3/4 =⁩",
+     "e": "2/3 × 3/4",
+     "q_en": "2/3 × 3/4 ="
+    },
+    {
+     "q": "⁦1 1/2 × 2/3 =⁩",
+     "e": "1 1/2 × 2/3",
+     "q_en": "1 1/2 × 2/3 ="
+    },
+    {
+     "q": "מה המספר ההופכי של ⁦3/4⁩?",
+     "e": "3/4",
+     "q_en": "What is the reciprocal of 3/4?"
+    }
+   ],
+   "status": "ready",
+   "shapes": 1,
+   "name_en": "Math – Grade 6",
+   "title_en": "Multiplying and dividing fractions · Decimals · Percent · Ratio and scale · Speed · Circles · Angles · Volume and surface area · Solids",
+   "tags_en": [
+    "Multiplying and dividing fractions",
+    "Decimals",
+    "Percent",
+    "Discounts",
+    "Ratio",
+    "Scale",
+    "Speed, distance and time",
+    "Circles and circle area",
+    "Angles in triangles and quadrilaterals",
+    "Volume",
+    "Surface area",
+    "Nets",
+    "Mean and graphs"
+   ]
+  },
+  {
+   "id": "math5",
+   "ver": "159cf49dd6",
+   "subject": "מתמטיקה",
+   "grade": 4,
+   "title": "שברים · עשרוניים · אחוזים · ראשוניים והתחלקות · משולשים ומרובעים · שטחים · ממוצע",
+   "desc": "צמצום והרחבה, השוואת שברים, מספר מעורב, חיבור וחיסור שברים, שבר כפול מספר שלם וחלק מכמות, שברים עשרוניים וכפל וחילוק ב-10, 100, 1000, אחוזים, מחלקים וראשוניים, סימני התחלקות, מרובעים, סוגי משולשים וסכום הזוויות, גובה ושטחים, גרפים וממוצע",
+   "desc_en": "Simplifying and comparing fractions, mixed numbers, adding fractions, a fraction times a whole number and a fraction of a quantity, decimals and multiplying or dividing them by 10, 100, 1000, first percents, divisors and primes, divisibility rules, quadrilaterals, kinds of triangles and their angle sum, heights and areas, graphs and the mean",
+   "tags": [
+    "צמצום והרחבה",
+    "השוואת שברים",
+    "מספר מעורב",
+    "חיבור שברים",
+    "חלק מכמות",
+    "שברים עשרוניים",
+    "עשרוניים × 10, 100, 1000",
+    "אחוזים",
+    "ראשוניים ופריקים",
+    "סימני התחלקות",
+    "מרובעים",
+    "משולשים וזוויות",
+    "שטחים",
+    "ממוצע וגרפים"
+   ],
+   "questions": 400,
+   "chapters": 39,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "צמצמו את ⁦6/8⁩ ככל האפשר",
+     "e": "6/8",
+     "q_en": "Simplify 6/8 completely"
+    },
+    {
+     "q": "הרחיבו את ⁦2/5⁩ פי ⁦3⁩",
+     "e": "2/5",
+     "q_en": "Expand 2/5 by a factor of 3"
+    },
+    {
+     "q": "⁦3/4 ___ 2/3⁩",
+     "e": "3/4 ? 2/3",
+     "q_en": "3/4 ___ 2/3"
+    }
+   ],
+   "status": "ready",
+   "shapes": 26,
+   "name_en": "Math – Grade 5",
+   "title_en": "Fractions · Decimals · Percent · Primes and divisibility · Triangles and quadrilaterals · Area · Mean",
+   "tags_en": [
+    "Simplifying and expanding",
+    "Comparing fractions",
+    "Mixed numbers",
+    "Adding fractions",
+    "Part of a quantity",
+    "Decimals",
+    "Decimals × 10, 100, 1000",
+    "Percent",
+    "Prime and composite numbers",
+    "Divisibility rules",
+    "Quadrilaterals",
+    "Triangles and angles",
+    "Area",
+    "Mean and graphs"
+   ]
+  },
+  {
    "id": "math7",
-   "ver": "c95f579997",
+   "ver": "e905ab8c52",
    "subject": "מתמטיקה",
    "grade": 6,
    "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
@@ -2181,6 +2116,7 @@
     }
    ],
    "status": "ready",
+   "shapes": 19,
    "name_en": "Math – Grade 7 – Full year",
    "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
    "tags_en": [
@@ -2196,6 +2132,74 @@
     "Ratio",
     "Area",
     "Angles"
+   ]
+  },
+  {
+   "id": "math8",
+   "ver": "4b981839d8",
+   "subject": "מתמטיקה",
+   "grade": 7,
+   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
+   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
+   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
+   "tags": [
+    "פונקציה קווית",
+    "שיפוע",
+    "כפל מקוצר",
+    "חוקי חזקות",
+    "אי-שוויונות",
+    "מערכת משוואות",
+    "פתרון גרפי",
+    "יחס ופרופורציה",
+    "אחוזים וריבית",
+    "הסתברות",
+    "חפיפת משולשים",
+    "שווה שוקיים",
+    "מרובעים מיוחדים",
+    "דמיון משולשים",
+    "פיתגורס"
+   ],
+   "questions": 422,
+   "chapters": 39,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה השיפוע של ⁦y=3x+2⁩?",
+     "e": "y = 3x + 2",
+     "q_en": "What is the slope of y=3x+2?"
+    },
+    {
+     "q": "שיפוע הישר דרך ⁦(0,1)⁩ ו-⁦(2,5)⁩?",
+     "e": "(0,1)(2,5)",
+     "q_en": "What is the slope of the line through (0,1) and (2,5)?"
+    },
+    {
+     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
+     "e": "y = 2x + 5",
+     "q_en": "y=2x+5 crosses the y-axis at the point…"
+    }
+   ],
+   "status": "ready",
+   "shapes": 32,
+   "name_en": "Math – Grade 8",
+   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
+   "tags_en": [
+    "Linear functions",
+    "Slope",
+    "Special products",
+    "Laws of exponents",
+    "Inequalities",
+    "Systems of equations",
+    "Graphical solution",
+    "Ratio and proportion",
+    "Percent and interest",
+    "Probability",
+    "Congruent triangles",
+    "Isosceles triangles",
+    "Special quadrilaterals",
+    "Similar triangles",
+    "The Pythagorean theorem"
    ]
   }
  ]

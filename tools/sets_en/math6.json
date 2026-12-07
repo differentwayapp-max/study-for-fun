@@ -3679,17 +3679,17 @@
    }
   },
   {
-   "he": "מה גדול יותר: עיגול ברדיוס ⁦2⁩ או ריבוע בצלע ⁦3⁩?",
+   "he": "מה גדול יותר: עיגול ברדיוס ⁦2⁩ ס״מ או ריבוע בצלע ⁦3⁩ ס״מ?",
    "a": "העיגול",
-   "h": "9d71ae2d",
-   "q": "Which has the greater area: a circle with radius 2, or a square with side 3?",
+   "h": "d73ccb30",
+   "q": "Which has the greater area: a circle with radius 2 cm, or a square with side 3 cm?",
    "o": [
     "The circle",
     "The square",
     "They are equal",
     "Can't tell"
    ],
-   "x": "Circle: 12.56, square: 9"
+   "x": "Circle: 12.56 cm², square: 9 cm²"
   },
   {
    "he": "שולחן עגול ברדיוס ⁦50⁩ ס״מ. מה שטחו? (⁦π ≈ 3.14⁩)",
@@ -3770,17 +3770,21 @@
    "x": "The diameter is 10, so the radius is 5: 25 × 3.14"
   },
   {
-   "he": "ריבוע בצלע ⁦10⁩, ובתוכו עיגול ברדיוס ⁦5⁩. מה השטח שביניהם?",
+   "he": "ריבוע בצלע ⁦10⁩ ס״מ, ובתוכו עיגול ברדיוס ⁦5⁩ ס״מ. מה השטח שביניהם?",
    "a": "21.5 סמ״ר",
-   "h": "46bd0c6f",
-   "q": "A square with side ⁦10⁩ has a circle of radius ⁦5⁩ inside. What is the area between them?",
+   "h": "8fd54a2b",
+   "q": "A circle of radius 5 cm inside a square of side 10 cm. The area between them?",
    "o": [
     "⁦21.5 cm²⁩",
     "⁦78.5 cm²⁩",
     "⁦100 cm²⁩",
     "⁦25 cm²⁩"
    ],
-   "x": "⁦100 − 78.5 = 21.5⁩"
+   "x": "⁦100 − 78.5 = 21.5⁩",
+   "sc": {
+    "3.a": "10 cm",
+    "3.r": "5 cm"
+   }
   },
   {
    "he": "מה מודדים ב-ס״מ ולא ב-סמ״ר?",

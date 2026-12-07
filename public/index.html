@@ -5174,13 +5174,21 @@ function refreshCurrentQ(){
 }
 /* ---------- sound: effects + English words read aloud ---------- */
 // sound and vibration – one switch like a phone's ring switch: 'on' (sound + vibration) → 'vib' (vibration only) → 'off' (silent).
-// A phone with no vibration (no navigator.vibrate, e.g. an iPhone) keeps two states: on / off. MUTE = no sound ('vib' and 'off').
-const CAN_VIB=typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+// A phone with no vibration (no navigator.vibrate – an iPhone's browser) keeps two states: on / off. MUTE = no sound ('vib' and 'off').
+// The iPhone APP vibrates through the phone itself (Capacitor's Haptics plugin); an app built before the plugin has none → two states.
+const HAPT=(()=>{ try{ const C=window.Capacitor; if(!C||!C.isNativePlatform||!C.isNativePlatform()) return null;
+  if(C.isPluginAvailable&&!C.isPluginAvailable('Haptics')) return null;
+  const h=C.Plugins&&C.Plugins.Haptics; return h&&typeof h.impact==='function'&&typeof h.notification==='function'?h:null; }catch(e){ return null; } })();
+const WEB_VIB=typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+const CAN_VIB=WEB_VIB||!!HAPT;
 let SOUND='on'; try{ const v=localStorage.getItem('sff_sound'); SOUND=v==='on'||v==='vib'||v==='off'?v:(localStorage.getItem('sff_mute')==='1'?'off':'on'); }catch(e){}
 if(SOUND==='vib'&&!CAN_VIB) SOUND='off';
 let MUTE=SOUND!=='on';
 const BUZZ={ok:15, bad:[30,40,30], win:[20,60,20,60,40]};
-function buzz(kind){ if(SOUND==='off'||!CAN_VIB) return; try{ navigator.vibrate(BUZZ[kind]||0); }catch(e){} }
+function buzz(kind){ if(SOUND==='off'||!CAN_VIB) return;
+  try{ if(WEB_VIB){ navigator.vibrate(BUZZ[kind]||0); return; }
+    const r=kind==='ok'?HAPT.impact({style:'LIGHT'}):HAPT.notification({type:kind==='win'?'SUCCESS':'ERROR'});   // never awaited: the game goes on
+    if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
 // the most natural voice the phone has for a language (enhanced / premium / neural ones first, never a "compact" one)
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function bestVoice(lang){ if(IOS) return null; try{ const all=speechSynthesis.getVoices(), base=String(lang).slice(0,2).toLowerCase();

@@ -23,7 +23,8 @@ Every rule below exists because a child got a wrong "טעות", saw the answer i
 - `C` = list of chapters `(title, [topics], [questions], optional reading passage text)`. Organise by **fine topics, about 20 questions per topic (two chapters of ~10)**, so a parent can tick only what the test covers, plus a mixed review chapter.
 - Question tuple: `(topic, question, [4 options], answer_index, explanation, scene)`; many sets use a `Q(...)` helper. The answer may be listed first – the build shuffles the options.
 - Optional: `MAX_Q_WORDS` (default 6), `ANSWER_IN_Q_OK`, `KINDS` (station type: abc / gram / word / read / rev), `WORD_LIST` (every word must be a correct answer somewhere), `OLD_CODES`.
-- Numbers and math inside Hebrew text go in `{…}` (wrapped in Unicode isolates by `W`), so "-5", "(3,-2)", "3/4" show the right way round.
+- Numbers and math inside Hebrew text go in `{…}` (wrapped in Unicode isolates by `W`), so "-5", "(3, -2)", "3/4" show the right way round.
+- A coordinate pair is written with a space after the comma: "(2, 180)", never "(2,180)" (it reads as 2,180 – a thousands number) – in the question, options, explanation, picture cards and the English file; the build refuses a pair without the space.
 - Reading passage chapter: 80–300 words, original text; its questions are played as multiple choice only.
 
 ## 2. Every question

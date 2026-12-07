@@ -560,7 +560,7 @@ C.append(("חזרה כללית", [BE, PS, PG, CT, PL, PN, PP, QW, PA, VD, VH, VT
  Q(PA, "Past of jump?", ["jumped", "jumpt", "jumpped", "jumps"], 0, "jump ← jumped", TXT("jump → ?")),
  Q(VD, "I have breakfast in the ___.", ["morning", "night", "evening", "afternoon"], 0, "ארוחת בוקר ← morning", "🥣"),
  Q(VH, "שמלה חדשה = ?", ["a new dress", "a dress new", "a new desk", "new a dress"], 0, "תואר לפני שם עצם: a new dress", "👗"),
- Q(VT, "It's cold and ___. Look at the snow!", ["snowy", "sunny", "hot", "dry"], 0, "שלג ← snowy", "⛄"),
+ Q(VT, "It's cold and ___. Everything is white!", ["snowy", "sunny", "hot", "dry"], 0, "שלג ← snowy", "⛄"),
  Q(VT, "You send letters at the ___.", ["post office", "bakery", "zoo", "pool"], 0, "דואר = post office", "✉️"),
 ]))
 

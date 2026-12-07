@@ -89,6 +89,28 @@ const QS = [
       });
       ok(cat.n > 1000 && !cat.diff.length, `catalog: codeChecks the same with the wrapping in all ${cat.sets} sets (${cat.n} questions; ${cat.changed} would be shown wrapped) ${cat.diff.join(',')}`);
       ok(!cat.idem && !cat.keyMoved, 'catalog: idempotent, no history key moves');
+      // coordinate pairs (7.12): "(2,180)" read as a thousands number – the catalog and a new AI build write "(2, 180)"; the history
+      // of a game played on the old text still counts on the new one (tkey / mNorm / ansVal strip the space)
+      const pr = await p.evaluate(() => {
+        const out = {};
+        out.sp = [pairSp('איזו נקודה (2,180)?'), pairSp('(-3,2.5)'), pairSp('(1,500) ₪'), pairSp('(1,500)', 'על הגרף'), pairSp(pairSp('(4,-1) ברביע'))];
+        const c = clean([{ question: 'איזו נקודה על ציר x? (3,0)', options: ['(3,0)', '(0,3)', '(-3,0)', '(0,-3)'], answer: 0, explanation: '(3,0): y=0', topic: 't' }], ['t'])[0];
+        out.clean = [c.question, ...c.options, c.explanation].map(t => t.replace(/[⁦-⁩]/g, ''));
+        out.cleanIdem = JSON.stringify(clean([c], ['t'])[0]) === JSON.stringify(c);
+        const oldQ = { question: 'רכב נוסע. איזו נקודה על הגרף? (2,120) או (120,2)', options: ['(2,120)', '(120,2)', '(3,120)', '(2,180)'], answer: 0 };
+        const newQ = { question: 'רכב נוסע. איזו נקודה על הגרף? (2, 120) או (120, 2)', options: ['(2, 120)', '(120, 2)', '(3, 120)', '(2, 180)'], answer: 0 };
+        out.keys = [tkey(oldQ.question) === tkey(newQ.question), oldQ.options.every((o, i) => tkey(o) === tkey(newQ.options[i]) && mNorm(o) === mNorm(newQ.options[i])), ansVal(oldQ) === ansVal(newQ)];
+        const S = { id: 'sPair', kidId: 'k1', name: 'נועה', grade: 6, subject: 'מתמטיקה', topics: ['t'], questions: [{ ...newQ, topic: 't', explanation: '', ch: 0 }],
+          chapters: [{ title: 'גרף', topics: ['t'], count: 1 }], examDate: '', dailyGoal: 2, perRound: 10, created: Date.now() };
+        sets.push(S); MEM = {}; const T = Date.now() - 3 * 864e5;
+        history.unshift({ at: T, kidId: 'k1', setId: 'sPair', ch: 0, right: 0, n: 1, mode: 'choice', retry: false, topics: {}, qr: ['0.0.3'], qk: [tkey(oldQ.question) + ':' + tkey(oldQ.options[3])] });
+        const m = memOf('k1'); out.mem = (m && m.s.sPair && m.s.sPair[tkey(newQ.question)]) || null;
+        return out;
+      });
+      ok(JSON.stringify(pr.sp) === JSON.stringify(['איזו נקודה (2, 180)?', '(-3, 2.5)', '(1,500) ₪', '(1, 500)', '(4, -1) ברביע']), 'pairSp: a space after the comma; "(1,500) ₪" stays a number unless the text speaks of a graph / point; idempotent ' + JSON.stringify(pr.sp));
+      ok(JSON.stringify(pr.clean) === JSON.stringify(['איזו נקודה על ציר x? (3, 0)', '(3, 0)', '(0, 3)', '(-3, 0)', '(0, -3)', '(3, 0): y=0']) && pr.cleanIdem, 'clean(): an AI build writes "(3, 0)" (question, options, explanation), idempotent ' + JSON.stringify(pr.clean));
+      ok(pr.keys.every(Boolean), 'an old pair "(2,120)" and the new "(2, 120)": the same tkey / mNorm / ansVal');
+      ok(Array.isArray(pr.mem) && pr.mem[0] === 1, 'a game played on the old text "(2,120)" still counts for the question written "(2, 120)" (per-question memory from the history) ' + JSON.stringify(pr.mem));
     }
     await p.context().close();
   }

@@ -1074,6 +1074,10 @@ html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 @keyframes wpop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-8deg)}70%{transform:scale(.95)}100%{transform:scale(1)}}
 @keyframes wfly{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
 #worldBtn{white-space:nowrap}
+/* the map's top bar holds two things at its end – "העולם שלי" and "חזרה": a column each (header.hasw, kept by show()),
+   else the back link fell to a second row, under the bar and over the map's header (7.12) */
+header.hasw{grid-template-columns:minmax(40px,auto) 1fr auto auto}header.hasw #worldBtn{grid-column:3;grid-row:1}header.hasw .topback{grid-column:4;grid-row:1}
+@media(max-width:359px){header.hasw #worldBtn{font-size:0;padding-left:10px;padding-right:10px}header.hasw #worldBtn::before{content:'🎨';font-size:18px}}
 .wpick h3{margin:2px 0 0;text-align:center;font-family:var(--display)}.wpick>p{margin:0;text-align:center;color:#3c4a6b;font-size:14px}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wc{border:2.5px solid #1B2A4A;border-radius:16px;overflow:hidden;background:#fff;padding:0;font:inherit;color:#1B2A4A;box-shadow:0 3px 0 #1B2A4A;text-align:center;cursor:pointer}
@@ -3201,7 +3205,7 @@ function slideIn(el, how){ if(!el||REDUCED()) return; el.classList.remove('vin-f
 function show(v){
   try{ chrome(v); }catch(e){}
   const prev=VIEWS.find(x=>!$(x).classList.contains('hidden'));
-  VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v)); $('worldBtn')?.classList.toggle('hidden',v!=='vRoad');
+  VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v)); $('worldBtn')?.classList.toggle('hidden',v!=='vRoad'); document.querySelector('header')?.classList.toggle('hasw',v==='vRoad');
   if(prev&&prev!==v&&document.body.classList.contains('ready')) slideIn($(v), TAB_VIEWS.includes(prev)&&TAB_VIEWS.includes(v)?'t':NAV_BACK?'b':'f');
   window.scrollTo(0,0); if(v==='vKids') fitCar();
 }
@@ -6256,7 +6260,11 @@ function IS_OWNER_PREVIEW_OFF(){ return lsGet('sff_unlock')==='1'; }
 (function(){ const R=document.documentElement.style, navs=['bNav','kNav'].map(id=>document.getElementById(id)).filter(Boolean);
   const set=()=>{ const h=document.querySelector('header'); if(h) R.setProperty('--hh',(getComputedStyle(h).display==='none'?0:h.offsetHeight)+'px');
     R.setProperty('--nh',Math.max(0,...navs.map(n=>n.offsetHeight))+'px'); fitCar(); };
-  try{ const ro=new ResizeObserver(set); ro.observe(document.querySelector('header')); navs.forEach(n=>ro.observe(n)); }catch(e){}
+  /* the header's height is border-box (58px + the safe area in its padding): a plain observer watches the content box and
+     never hears the safe area arrive after the first measure (an iPhone app / home-screen start) – the bar then covered the
+     top of every screen by the notch's height (7.12). So: the border box, and measured again a few times after the start */
+  try{ const ro=new ResizeObserver(set), h=document.querySelector('header'); try{ ro.observe(h,{box:'border-box'}); }catch(e){ ro.observe(h); } navs.forEach(n=>ro.observe(n)); }catch(e){}
+  [300,1200,3000].forEach(t=>setTimeout(set,t)); addEventListener('pageshow',set); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) set(); });
   addEventListener('resize',set); addEventListener('orientationchange',()=>setTimeout(set,250)); if(window.visualViewport) visualViewport.addEventListener('resize',set); set(); })();
 function closeReview(){ const k=curSet&&curSet.kidId, i=k?visibleKids().findIndex(x=>x.id===k):-1; if(i>=0) CAR_WANT.kidCar=i; go('kids'); }
 function openMenu(){ const m=$('sideMenu'); $('dLogo').src=$('logoFull')?.src||''; const nm=window.SFF_MYNAME||''; $('dName').textContent=nm;

@@ -344,7 +344,9 @@ if EN is not None:
             if "." in a:      # a drawn shape's label
                 if a not in hsc: en_err(f"{tag}: sc {a} is not a label of the drawn shape"); continue
                 for prob in pic_rules.label_en_check(hsc[a], b): en_err(f"{tag}: the shape's label \"{b}\" – {prob}")
-                if re.sub(r"\s", "", b).lower() == re.sub(r"\s", "", ea).lower(): en_err(f"{tag}: the shape's English label \"{b}\" is the answer")
+                flat = lambda t: re.sub(r"\s", "", noiso(t)).lower()
+                own = flat(hsc[a]) == flat(q["options"][q["answer"]])   # the Hebrew label already passed as the question's own datum ("AB = 7 ס״מ. DC?")
+                if not own and flat(b) == flat(ea): en_err(f"{tag}: the shape's English label \"{b}\" is the answer")
                 continue
             if not a.isdigit() or int(a) >= len(q.get("scene", [])) or not is_text(q.get("scene", [])[int(a)]["e"]): en_err(f"{tag}: sc {a} is not a text card of the picture"); continue
             if len(b) > 16: en_err(f"{tag}: English card too long \"{b}\"")

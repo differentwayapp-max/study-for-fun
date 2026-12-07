@@ -4199,17 +4199,21 @@
    "x": "In an isosceles triangle: vertex angle bisector = median = height"
   },
   {
-   "he": "⁦AB=AC⁩, AD תיכון לבסיס, ⁦BC=10⁩. מה BD?",
-   "a": "⁦5⁩",
-   "h": "231ec52c",
-   "q": "AB=AC, AD is the median to the base, BC=10. What is BD?",
+   "he": "⁦AB=AC⁩, AD תיכון לבסיס, ⁦BC=10⁩ ס״מ. מה BD?",
+   "a": "5 ס״מ",
+   "h": "df4e12a1",
+   "q": "AB=AC, AD is the median to the base, BC=10 cm. What is BD?",
    "o": [
-    "⁦5⁩",
-    "⁦10⁩",
-    "⁦20⁩",
-    "⁦2.5⁩"
+    "5 cm",
+    "10 cm",
+    "20 cm",
+    "2.5 cm"
    ],
-   "x": "A median goes to the midpoint of the base: 10÷2 = 5"
+   "x": "A median goes to the midpoint of the base: 10÷2 = 5 cm",
+   "sc": {
+    "1": "BC = 10 cm",
+    "2.n1": "BC = 10 cm"
+   }
   },
   {
    "he": "⁦AB=AC⁩, AD תיכון לבסיס. מה ⁦∠ADB⁩?",
@@ -4251,17 +4255,21 @@
    "x": "The median bisects the vertex angle: 25·2 = 50"
   },
   {
-   "he": "⁦AB=AC⁩, AD גובה לבסיס, ⁦BD=4⁩. מה BC?",
-   "a": "⁦8⁩",
-   "h": "91762df6",
-   "q": "AB=AC, AD is the height to the base, BD=4. What is BC?",
+   "he": "⁦AB=AC⁩, AD גובה לבסיס, ⁦BD=4⁩ ס״מ. מה BC?",
+   "a": "8 ס״מ",
+   "h": "feb3c80f",
+   "q": "AB=AC, AD is the height to the base, BD=4 cm. What is BC?",
    "o": [
-    "⁦8⁩",
-    "⁦4⁩",
-    "⁦2⁩",
-    "⁦16⁩"
+    "8 cm",
+    "4 cm",
+    "2 cm",
+    "16 cm"
    ],
-   "x": "The height is also a median: BD = DC = 4"
+   "x": "The height is also a median: BC = 4+4 = 8 cm",
+   "sc": {
+    "1": "BD = 4 cm",
+    "2.n1": "BD = 4 cm"
+   }
   },
   {
    "he": "⁦AB=AC⁩, D אמצע BC. ⁦△ABD⁩ ו-⁦△ACD⁩ חופפים לפי…",
@@ -4303,17 +4311,21 @@
    "x": "Two pairs of parallel opposite sides"
   },
   {
-   "he": "במקבילית ABCD, ⁦AB=7⁩. מה אורך DC?",
-   "a": "⁦7⁩",
-   "h": "b214d135",
-   "q": "In parallelogram ABCD, AB=7. What is the length of DC?",
+   "he": "במקבילית ABCD, ⁦AB=7⁩ ס״מ. מה אורך DC?",
+   "a": "7 ס״מ",
+   "h": "23468164",
+   "q": "In parallelogram ABCD, AB=7 cm. What is the length of DC?",
    "o": [
-    "⁦7⁩",
-    "⁦14⁩",
-    "⁦3.5⁩",
+    "7 cm",
+    "14 cm",
+    "3.5 cm",
     "Can't tell"
    ],
-   "x": "In a parallelogram, opposite sides are equal"
+   "x": "In a parallelogram, opposite sides are equal",
+   "sc": {
+    "1": "AB = 7 cm",
+    "2.t": "7 cm"
+   }
   },
   {
    "he": "במקבילית ABCD, ⁦∠A=70°⁩. מה ⁦∠C⁩?",
@@ -4355,17 +4367,21 @@
    "x": "The meeting point is the midpoint of each diagonal"
   },
   {
-   "he": "במקבילית האלכסונים נפגשים ב-M, ⁦AC=12⁩. מה AM?",
-   "a": "⁦6⁩",
-   "h": "e45abb10",
-   "q": "In a parallelogram, the diagonals meet at M, AC=12. What is AM?",
+   "he": "במקבילית האלכסונים נפגשים ב-M, ⁦AC=12⁩ ס״מ. מה AM?",
+   "a": "6 ס״מ",
+   "h": "518afbd0",
+   "q": "In a parallelogram, the diagonals meet at M, AC=12 cm. What is AM?",
    "o": [
-    "⁦6⁩",
-    "⁦12⁩",
-    "⁦24⁩",
-    "⁦3⁩"
+    "6 cm",
+    "12 cm",
+    "24 cm",
+    "3 cm"
    ],
-   "x": "The diagonals bisect each other: 12÷2 = 6"
+   "x": "The diagonals bisect each other: 12÷2 = 6 cm",
+   "sc": {
+    "0": "AC = 12 cm",
+    "2.n1": "AC = 12 cm"
+   }
   },
   {
    "he": "מקבילית עם זווית ישרה אחת היא…",
@@ -4394,30 +4410,38 @@
    "x": "In every parallelogram they bisect each other; in a rectangle they are also equal"
   },
   {
-   "he": "במלבן ABCD האלכסון ⁦AC=10⁩. מה אורך BD?",
-   "a": "⁦10⁩",
-   "h": "d0d693f5",
-   "q": "In rectangle ABCD, diagonal AC=10. What is the length of BD?",
+   "he": "במלבן ABCD האלכסון ⁦AC=10⁩ ס״מ. מה אורך BD?",
+   "a": "10 ס״מ",
+   "h": "2f5d3c9d",
+   "q": "In rectangle ABCD, diagonal AC=10 cm. What is the length of BD?",
    "o": [
-    "⁦10⁩",
-    "⁦5⁩",
-    "⁦20⁩",
+    "10 cm",
+    "5 cm",
+    "20 cm",
     "Can't tell"
    ],
-   "x": "In a rectangle, both diagonals are equal"
+   "x": "In a rectangle, both diagonals are equal",
+   "sc": {
+    "1": "AC = 10 cm",
+    "2.n1": "AC = 10 cm"
+   }
   },
   {
-   "he": "במלבן האלכסונים נפגשים ב-M, ⁦AC=14⁩. מה BM?",
-   "a": "⁦7⁩",
-   "h": "557b574c",
-   "q": "In a rectangle, the diagonals meet at M, AC=14. What is BM?",
+   "he": "במלבן האלכסונים נפגשים ב-M, ⁦AC=14⁩ ס״מ. מה BM?",
+   "a": "7 ס״מ",
+   "h": "8246456f",
+   "q": "In a rectangle, the diagonals meet at M, AC=14 cm. What is BM?",
    "o": [
-    "⁦7⁩",
-    "⁦14⁩",
-    "⁦28⁩",
-    "⁦3.5⁩"
+    "7 cm",
+    "14 cm",
+    "28 cm",
+    "3.5 cm"
    ],
-   "x": "BD = AC = 14, and M is the midpoint: 14÷2 = 7"
+   "x": "The diagonals are equal and bisect each other: 14÷2 = 7 cm",
+   "sc": {
+    "0": "AC = 14 cm",
+    "2.n1": "AC = 14 cm"
+   }
   },
   {
    "he": "מעוין הוא מרובע שבו…",
@@ -4553,30 +4577,39 @@
    }
   },
   {
-   "he": "⁦△ABC∼△DEF⁩, ⁦AB=4⁩, ⁦DE=12⁩. פי כמה DEF גדול?",
+   "he": "⁦△ABC∼△DEF⁩, ⁦AB=4⁩ ס״מ, ⁦DE=12⁩ ס״מ. פי כמה DEF גדול?",
    "a": "פי 3",
-   "h": "8e046480",
-   "q": "△ABC∼△DEF, AB=4, DE=12. How many times larger is DEF?",
+   "h": "10dad516",
+   "q": "△ABC∼△DEF, AB=4 cm, DE=12 cm. How many times larger is DEF?",
    "o": [
     "3 times",
     "8 times",
     "16 times",
     "4 times"
    ],
-   "x": "12÷4 = 3"
+   "x": "12÷4 = 3",
+   "sc": {
+    "0": "AB = 4 cm",
+    "1": "DE = 12 cm"
+   }
   },
   {
-   "he": "⁦△ABC∼△DEF⁩, ⁦AB=4⁩, ⁦DE=12⁩, ⁦BC=5⁩. מה EF?",
-   "a": "⁦15⁩",
-   "h": "4c5ebac4",
-   "q": "△ABC∼△DEF, AB=4, DE=12, BC=5. What is EF?",
+   "he": "⁦△ABC∼△DEF⁩, ⁦AB=4⁩, ⁦DE=12⁩, ⁦BC=5⁩ (בס״מ). מה EF?",
+   "a": "15 ס״מ",
+   "h": "6cdc330f",
+   "q": "△ABC∼△DEF, AB=4, DE=12, BC=5 (in cm). What is EF?",
    "o": [
-    "⁦15⁩",
-    "⁦13⁩",
-    "⁦20⁩",
-    "⁦60⁩"
+    "15 cm",
+    "13 cm",
+    "20 cm",
+    "60 cm"
    ],
-   "x": "3 times as large: 5·3 = 15"
+   "x": "3 times as large: 5·3 = 15 cm",
+   "sc": {
+    "0": "AB = 4 cm",
+    "1": "DE = 12 cm",
+    "2": "BC = 5 cm"
+   }
   },
   {
    "he": "⁦△ABC∼△DEF⁩. איזו צלע מתאימה ל-AC?",
@@ -4720,32 +4753,38 @@
    "x": "A line parallel to a side makes equal angles"
   },
   {
-   "he": "⁦DE∥BC⁩, ⁦AD=2⁩, ⁦AB=6⁩, ⁦DE=3⁩. מה BC?",
-   "a": "⁦9⁩",
-   "h": "b6a5fa80",
-   "q": "DE∥BC, AD=2, AB=6, DE=3. What is BC?",
+   "he": "⁦DE∥BC⁩, ⁦AD=2⁩, ⁦AB=6⁩, ⁦DE=3⁩ (בס״מ). מה BC?",
+   "a": "9 ס״מ",
+   "h": "cc33421a",
+   "q": "DE∥BC, AD=2, AB=6, DE=3 (in cm). What is BC?",
    "o": [
-    "⁦9⁩",
-    "⁦6⁩",
-    "⁦4⁩",
-    "⁦1⁩"
+    "9 cm",
+    "6 cm",
+    "4 cm",
+    "1 cm"
    ],
-   "x": "AB is 3 times AD → BC = 3·3"
+   "x": "AB is 3 times AD → BC = 3·3 = 9 cm",
+   "sc": {
+    "0": "AD = 2 cm",
+    "1": "AB = 6 cm",
+    "2": "DE = 3 cm"
+   }
   },
   {
-   "he": "⁦△ABC∼△DEF⁩ ביחס ⁦1:4⁩, ⁦EF=20⁩. מה BC?",
-   "a": "⁦5⁩",
-   "h": "da0a46c1",
-   "q": "△ABC∼△DEF in a ratio of 1:4, EF=20. What is BC?",
+   "he": "⁦△ABC∼△DEF⁩ ביחס ⁦1:4⁩, ⁦EF=20⁩ ס״מ. מה BC?",
+   "a": "5 ס״מ",
+   "h": "338edf6d",
+   "q": "△ABC∼△DEF in a ratio of 1:4, EF=20 cm. What is BC?",
    "o": [
-    "⁦5⁩",
-    "⁦80⁩",
-    "⁦16⁩",
-    "⁦24⁩"
+    "5 cm",
+    "80 cm",
+    "16 cm",
+    "24 cm"
    ],
-   "x": "BC is a quarter of EF: 20÷4 = 5",
+   "x": "BC is a quarter of EF: 20÷4 = 5 cm",
    "sc": {
-    "0": "1 : 4"
+    "0": "1 : 4",
+    "1": "EF = 20 cm"
    }
   },
   {
@@ -6117,17 +6156,20 @@
    "x": "BC is between ∠B and ∠C → ASA"
   },
   {
-   "he": "⁦△DEF⁩ גדול פי 2 מ-⁦△ABC⁩, ו-⁦DE=14⁩. מה AB?",
-   "a": "⁦7⁩",
-   "h": "48227227",
-   "q": "△DEF is 2 times as large as △ABC, and DE=14. What is AB?",
+   "he": "⁦△DEF⁩ גדול פי 2 מ-⁦△ABC⁩, ו-⁦DE=14⁩ ס״מ. מה AB?",
+   "a": "7 ס״מ",
+   "h": "b0a774f5",
+   "q": "△DEF is 2 times as large as △ABC, and DE=14 cm. What is AB?",
    "o": [
-    "⁦7⁩",
-    "⁦28⁩",
-    "⁦16⁩",
-    "⁦12⁩"
+    "7 cm",
+    "28 cm",
+    "16 cm",
+    "12 cm"
    ],
-   "x": "14÷2 = 7"
+   "x": "14÷2 = 7 cm",
+   "sc": {
+    "1": "DE = 14 cm"
+   }
   },
   {
    "he": "הניצבים 12 ס״מ ו-16 ס״מ. מה אורך היתר?",

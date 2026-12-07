@@ -1,5 +1,5 @@
-// Finished practice sets fold into their own section (test date passed / all stations done / a focused 🎯 practice
-// was opened for it); focused practice sits on top with a big 🎯. Parent card + kid screen. OUT=dir for screenshots.
+// Finished practice sets fold into their own section (test date passed / all stations done); a focused 🎯 practice never
+// closes its source (7.12) – it sits on top with a big 🎯, its source right after. Parent card + kid screen. OUT=dir for screenshots.
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never land in the repo
 (async () => {
@@ -11,7 +11,7 @@ const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never la
     kids.push({ id: 'k2', name: 'בן', grade: 6, color: '#2F6BFF' });
     const add = async (id, extra) => { const s = await loadShare(id); const o = { ...s, id: 'x' + id, kidId: 'k2', name: 'בן', questions: s.qs, shared: true, src: id, created: Date.now(), qa: {}, ...extra }; sets.push(o); return o; };
     const math = await add('math7-nov26', {});                                   // active
-    const sci = await add('sci7-materials', {});                                 // gets a focused practice → finished
+    const sci = await add('sci7-materials', {});                                 // gets a focused practice → stays open
     const en = await add('en7-nov26', { examDate: '2026-10-01' });               // test date passed → finished
     const heb = await add('heb1', {});                                           // every station done → finished
     getChapters(heb).forEach((c, i) => history.unshift({ at: Date.now(), kidId: 'k2', setId: heb.id, ch: i, right: 10, n: 10, mode: 'choice', qr: [], topics: {} }));
@@ -32,7 +32,9 @@ const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never la
   if (OUT) await p.screenshot({ path: `${OUT}/fin_kid.png`, fullPage: true });
   const kid = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#subCar h2')].map(h => h.textContent.trim()), done: document.querySelectorAll('#kidDone .prow').length }));
   console.log(JSON.stringify({ r, parent, kid }, null, 1));
-  const ok = parent.active.length === 2 && /מדעים/.test(parent.active[0]) && parent.fin.length === 3 && kid.cards.length === 2 && kid.done === 3;
+  const ok = parent.active.length === 3 && /מדעים/.test(parent.active[0]) && /תרגול ממוקד/.test(parent.active[0]) && /מדעים/.test(parent.active[1])
+    && parent.fin.length === 2 && kid.cards.length === 3 && /מדעים/.test(kid.cards[0]) && /מדעים/.test(kid.cards[1]) && kid.done === 2
+    && r.status.every(([sub, d]) => !/מדעים/.test(sub) || d === null);
   if (!ok) errs.push('finished section');
   console.log(JSON.stringify({ errs })); await b.close(); process.exit(errs.length ? 1 : 0);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

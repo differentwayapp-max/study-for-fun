@@ -1204,6 +1204,17 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .dots3 i:nth-child(2){animation-delay:.2s;background:var(--blue)}.dots3 i:nth-child(3){animation-delay:.4s;background:var(--mint)}
 @keyframes dot{40%{transform:translateY(-10px)}}
 .prow.pending{cursor:default;border-style:dashed;box-shadow:none}
+.kfoc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;padding:10px 14px;border:2px solid #F2C14E;border-radius:14px;background:#FFF6DC;color:var(--ink);font:inherit;font-weight:800;text-align:start;cursor:pointer}
+.kfoc.wait{background:#F3EEFF;border-color:#B9A7FF}.kfoc.done{background:#E6F8EF;border-color:#24C78E}
+.fsheet .fsone{margin:4px 0 10px}.fsheet .fsbody{max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.fsheet .fsqs{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}.fsheet .fsqs li{line-height:1.35}
+.fsheet .fsnums{margin:12px 0 6px;font-weight:800}.fsheet .fsfacts{margin:0 0 14px;padding-inline-start:20px;color:#4A5578;display:flex;flex-direction:column;gap:4px}
+.fsheet #fsGo{width:100%;justify-content:center}.fsheet #fsNo{display:block;margin:10px auto 0}
+.sknow .sksub{display:block;margin-top:2px}.sknow .sktop{font:inherit;font-weight:700;padding:0;text-decoration:underline}
+.sfbt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.sfbt small{font-size:.72em;font-weight:600;opacity:.8}
+.stopics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.stqs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.stq{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:8px 12px;border:2px solid #E3E1F2;border-radius:12px;background:#fff;font:inherit;cursor:pointer}.stq.sel{border-color:var(--ink)}
+.ftopline{margin:6px 0 2px;font-weight:700}
 .toast{position:fixed;bottom:calc(var(--nh,0px) + 12px);left:50%;transform:translateX(-50%);z-index:95;background:var(--mint);border:var(--line);border-radius:18px;padding:12px 18px;font-family:var(--display);font-weight:700;box-shadow:0 4px 0 var(--ink);cursor:pointer;animation:rise .3s}
 
 /* avatars */
@@ -3179,7 +3190,12 @@ function stepClock(){ if(stepT) return; stepT=setInterval(()=>{ const run=[...do
 // a message while an intro screen is open waits for it to close (it would cover the intro's text or buttons)
 var TOAST_Q=[];
 function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push([html,onclick]); return; }
-  const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); setTimeout(()=>t.remove(),9000); }
+  const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t);
+  setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); }   // a confirmation: 4 s; anything else: 9 s
+// never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋)
+function toastLift(t){ let top=innerHeight; document.querySelectorAll('#sFocus:not(.hidden) .btn, #wNext, .pickgo, body.thapp.thgroup .thfab').forEach(e=>{ if(!e.offsetParent) return; const r=e.getBoundingClientRect();
+    if(r.height&&r.bottom>innerHeight*0.6&&r.top<innerHeight) top=Math.min(top,r.top); });
+  if(top<innerHeight) t.style.bottom=Math.round(innerHeight-top+10)+'px'; }
 function toastHold(){ document.querySelectorAll('.toast').forEach(t=>{ TOAST_Q.push([t.innerHTML,t._cb]); t.remove(); }); }
 function toastFlush(){ if(document.getElementById('intro')) return; const q=TOAST_Q; TOAST_Q=[]; q.forEach(([h,c])=>toast(h,c)); }
 
@@ -3785,10 +3801,12 @@ function roundsDone(s){ return chaptersDone(s).size; }
 // finished: the test date passed, every station is done, or the parent opened a focused (🎯) practice for it
 function setDone(s){ if(!s||s.demo) return null;
   if(s.examDate && daysLeft(s.examDate)<0 && !s.to) return 'exam';          // an assignment past its date stays, marked
-  if(!s.reinf && sets.some(x=>x!==s && x.reinf===s.id)) return 'focus';
   if(roundsDone(s)>=roundsTotal(s)) return 'done';
   return null; }
-const DONE_LBL={exam:'🏁 המבחן עבר', done:'⭐ הושלם', focus:'🎯 עבר לתרגול ממוקד'};
+const DONE_LBL={exam:'🏁 המבחן עבר', done:'⭐ הושלם'};   // (a focused set never closes its source – 7.12)
+// a list of open sets: every focused set first, its source right after it (7.12), then the rest in their order
+function focusOrder(L){ const out=[]; L.filter(x=>x.reinf).forEach(f=>{ out.push(f); const src=L.find(x=>x.id===f.reinf); if(src&&!out.includes(src)) out.push(src); });
+  L.forEach(x=>{ if(!out.includes(x)) out.push(x); }); return out; }
 function setProgress(s){ return Math.min(1, roundsDone(s)/roundsTotal(s)); }
 function nextChapter(s){ const d=chaptersDone(s), n=roundsTotal(s); for(let i=0;i<n;i++) if(!d.has(i)) return i; return -1; } // -1 = review of everything
 function chapterQs(s,ch){ const C=getChapters(s); if(ch>=0&&C[ch]) return C[ch].qs; const dn=chaptersDone(s);
@@ -3963,7 +3981,7 @@ function renderKids(){
           return `<span class="prmid"><span class="t">${esc(base)}${x.compete?' 🏅':''}${x.reinf?' <span class="pill focuspill">🎯 תרגול ממוקד</span>':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
         <span class="prring">${ringSvg(v,clr,'#EAF0FF',52,6)}<span><b>${Math.round(v*100)}%</b><small>${S?'מוכנות':'התקדמות'}</small></span></span></button>`; })()}`; };
     // active first (focused practice on top), finished ones folded away below
-    const act=ss.filter(x=>!setDone(x)).sort((a,b)=>(!!b.reinf)-(!!a.reinf)), fin=ss.filter(x=>setDone(x));
+    const act=focusOrder(ss.filter(x=>!setDone(x))), fin=ss.filter(x=>setDone(x));
     const rows=act.map(x=>row(x)).join('')+(act.length?'':`<p class="hint center" style="margin:4px 0">${ss.length?'🎉 כל התרגולים הסתיימו – ':''}מוסיפים תרגול מהקטלוג 📚</p>`)
       +(fin.length?`<details class="donesec"><summary>✓ תרגולים שהסתיימו · ${fin.length}</summary><div class="donelist">${fin.map(x=>row(x,setDone(x))).join('')}</div></details>`:'');
     const pend=BUILDS.filter(b=>b.kidId===k.id&&!b.hidden&&(b.status==='running'||b.status==='failed')).map(b=>{ const err=b.status==='failed';
@@ -3971,6 +3989,7 @@ function renderKids(){
     return `<div class="card herocard kidhero"><div class="khbody">
       <div class="who">${avatarHtml(k,72)}<div><h2>${esc(k.name)}${k.nick?` <span class="hint">(${esc(k.nick)})</span>`:''}</h2><span class="khsub"><span class="hint">כיתה ${GRADES[k.grade]}</span><span class="khstat" title="${esc(sffTx('ימים ברצף'))}"><span aria-hidden="true">🔥</span> ${kidStreak(k)}</span><span class="khstat" title="${esc(sffTx('גביעים'))}"><span aria-hidden="true">🏆</span> ${kidTrophies(k)}</span></span></div><span style="display:flex;gap:6px;margin-inline-start:auto"><button class="btn ghost small kmore" onclick="kidMenu(this,'${k.id}')" aria-label="עוד" aria-haspopup="menu">⋯</button></span></div>
       <div style="display:flex;flex-direction:column;gap:10px">${pend}${rows}</div>${anyReady?`<div class="rdlegend2"><span>מוכנות למבחן:</span><span><i style="background:#F2A63B"></i>בדרך</span><span><i style="background:#2F6BFF"></i>כמעט שם</span><span><i style="background:#24C78E"></i>מוכנים</span></div>`:''}</div>
+      ${focusRowFor(k)}
       <button class="btn ${ss.length?'ghost':'big'} khadd" style="justify-content:center" onclick="openCatalog('${k.id}')">＋ תרגול ל${esc(k.name)}</button>
     </div>`; });
   if(canManage()) slides.push(`<div class="card herocard kidhero addcard" id="kidForm">
@@ -4140,7 +4159,7 @@ function renderKidSets(){
     if(waiting) setTimeout(()=>{ if(!$('vKid').classList.contains('hidden')) renderKidSets(); },2500);
     return;
   }
-  const act=mine.filter(s=>!setDone(s)).sort((a,b)=>(!!b.reinf)-(!!a.reinf)), fin=mine.filter(s=>setDone(s));
+  const act=focusOrder(mine.filter(s=>!setDone(s))), fin=mine.filter(s=>setDone(s));
   const list = act.length ? act : mine.length ? [] : [DEMO];
   $('kidDone').innerHTML = fin.length ? `<details class="donesec"><summary>✓ סיימתי · ${fin.length}</summary><div class="donelist">${fin.map(s=>{ const [c,ico]=subjStyle(s.subject);
       return `<button class="prow fin" onclick="openRoad('${s.id}')"><span class="subjico" style="background:${c};color:#fff">${ico}</span><span><span class="t">${esc(String(s.subject).replace(/^🎯\s*/,''))}</span><span class="hint">${DONE_LBL[setDone(s)]}</span></span><span class="hint">▶</span></button>`; }).join('')}</div></details>` : '';
@@ -4478,28 +4497,35 @@ function openMe(){
   $('meBody').innerHTML = mine.length ? mine.map(set=>{
     const C=getChapters(set), dn=chaptersDone(set), best=chapterBest(set);
     const again=C.map((_,i)=>i).filter(i=>!dn.has(i)&&best[i]!=null);
-    const items=wordStats(set,history);
-    const practise=items.filter(x=>x.bad&&(x.bad>=x.ok||!x.seq[x.seq.length-1][1])).sort((a,b)=>b.bad-a.bad);
-    const know=items.filter(x=>!practise.includes(x)&&x.ok);
+    // the same words / questions – and the same number – as the parent's button and the sheet (focusOf / focusN, 7.12)
+    const items=wordStats(set,history), F=focusOf(set), say=isEnSet(set)||focusSays(F), pk=new Set(F.items.map(x=>x.label));
+    const practise=items.filter(x=>pk.has(x.label)).sort((a,b)=>b.bad-a.bad), pN=focusN(set,F);
+    const know=items.filter(x=>!pk.has(x.label)&&x.ok);
+    const byTopic=(L,cls)=>{ const per={}; L.forEach(x=>{ (per[x.q.topic]=per[x.q.topic]||[]).push(x); });
+      return `<div class="wlist">${Object.entries(per).sort((a,b)=>b[1].length-a[1].length).map(([t,M])=>`<button class="wchip ${cls}" onclick="meTopic(this,'${set.id}',${esc(JSON.stringify(M.map(x=>set.questions.indexOf(x.q))))})"><span dir="auto" translate="no">${esc(lbl(t,set))}</span> · ${fT(`${M.length} ${M.length===1?'שאלה':'שאלות'}`)}</button>`).join('')}</div>`; };
     const [c,ico]=subjStyle(set.subject);
     return `<div class="card mecard"><div class="mehead"><span class="subjico" style="background:${c};color:#fff">${ico}</span><b>${esc(set.subject)}</b>
         <button class="btn ghost small" onclick="openRoad('${set.id}')">🗺️ ${dn.size}/${C.length}</button></div>
       ${items.length?'<p class="hint" style="margin:6px 0 0">👆 לוחצים על מילה כדי לראות מאיזו שאלה היא</p>':''}
       ${again.length?`<h3>🔁 פרקים לנסות שוב</h3><div class="mebtns">${again.map(i=>`<button class="btn small sun" onclick="startStation('${set.id}',${i})">פרק ${i+1} · ${Math.round(best[i]*100)}%</button>`).join('')}</div>`:''}
-      <h3>💪 לתרגל שוב <span class="hint">${practise.length}</span></h3>
-      ${practise.length?`<div class="wlist">${practise.map(x=>`<button class="wchip ${x.bad>=2?'r':'o'}" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})"><i>✗${x.bad}</i>${esc(x.disp)}</button>`).join('')}</div>
+      <h3>💪 לתרגל שוב <span class="hint">${pN}</span></h3>
+      ${practise.length?`${say?`<div class="wlist">${practise.map(x=>`<button class="wchip ${x.bad>=2?'r':'o'}" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})"><i>✗${x.bad}</i>${esc(x.disp)}</button>`).join('')}</div>`:byTopic(practise,'o')}
         <button class="btn big" style="width:100%;justify-content:center;margin-top:12px" onclick="practiseWeak('${set.id}')">🎯 לתרגל אותן עכשיו</button>`:`<p class="sub" style="margin:4px 0 0">${items.length?'🌟 אין מה לתרגל שוב – כל הכבוד!':'▶ עוד לא שיחקת – מתחילים!'}</p>`}
       <h3>✅ אני יודע <span class="hint">${know.length}</span></h3>
-      ${know.length?`<div class="wlist">${know.map(x=>`<button class="wchip g" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})">${esc(x.disp)}</button>`).join('')}</div>`:'<p class="hint" style="margin:4px 0 0">…</p>'}
+      ${know.length?(say?`<div class="wlist">${know.map(x=>`<button class="wchip g" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})">${esc(x.disp)}</button>`).join('')}</div>`:byTopic(know,'g')):'<p class="hint" style="margin:4px 0 0">…</p>'}
     </div>`; }).join('') : '<div class="card center"><p class="sub">▶</p></div>';
   show('vMe');
 }
+// a topic's questions ("מה אני יודע", math): the questions themselves, never their bare answers
+function meTopic(btn,setId,ix){ const s=getSet(setId); if(!s) return;
+  popMenu(btn, ix.map(i=>qv(s.questions[i])).filter(Boolean).slice(0,10).map(q=>[`<span class="wfq" dir="auto">❓ ${esc(q.question)}</span><span class="wfa" dir="auto">✓ ${esc(q.options[q.answer])}</span>`,''])); }
 function wordFrom(btn,setId,i){ const s=getSet(setId), q=qv(s&&s.questions[i]); if(!q) return;
   popMenu(btn,[[`<span class="wfq" dir="auto">❓ ${esc(q.question)}</span><span class="wfa" dir="auto">✓ ${esc(q.options[q.answer])}</span>`,'']]); }
 function practiseWeak(setId){
   const set=getSet(setId); if(!set) return;
   const items=wordStats(set,history), weak=new Set(items.filter(x=>x.bad&&(x.bad>=x.ok||!x.seq[x.seq.length-1][1])).map(x=>x.label.toLowerCase()));
-  const qs=set.questions.filter(q=>weak.has(String(q.options[q.answer]).trim().toLowerCase())&&!passageOf(set,q));
+  let qs=set.questions.filter(q=>weak.has(String(q.options[q.answer]).trim().toLowerCase())&&!passageOf(set,q));
+  if(!qs.length) qs=focusOf(set).qs;                       // all fixed since: the same list the screen shows
   if(!qs.length) return toast('🌟');
   startGame(set, shuffle(qs).slice(0,set.perRound||13), 'choice'); G.retry=true;
 }
@@ -5690,7 +5716,10 @@ function sayWord(t){ rdStop(); if(mutedNote()) return; try{ const u=new SpeechSy
    focusOf(set) is the one place that says what is left to strengthen in a practice set – the progress screen, the kid's card at
    home (an adult's) and "חדש!" all use it, never the progress screen's state. The one button: mistakes on words / questions →
    a focused set right away, with no AI and no monthly build (makeFocus); only weak topics → "✨ תרגול ממוקד לנושאים" (an AI
-   build, buildReinforce). A focused set is marked reinf: <its source>; the source then counts as done (setDone → 'focus'). */
+   build, buildReinforce). A focused set is marked reinf: <its source>; the source stays open (7.12 – it is finished only when it
+   really is: every station, or the test passed), and the focused set is listed first beside it, for the parent and the kid.
+   Nothing is made at a tap: the sheet first (openFocusSheet – what is in it, the numbers, "ליצור" / ביטול). One number
+   everywhere (focusN): words in an English set, questions in any other; the questions of an English one only as a detail. */
 const FOCUS_LINE='האפליקציה בונה לבד תרגול רק מהטעויות של הילד – בחינם, בלחיצה';
 const TRACK_LINE='מזהים בדיוק באילו נושאים נדרש חיזוק. בלחיצת כפתור, האפליקציה בונה תרגול ייעודי שמתאים במיוחד לנושאים האלה.';   // the intro's "רואים מה יושב" only
 const fT=(str,...names)=>{ let t=esc(window.sffT?sffT(str):str); names.filter(Boolean).forEach(n=>{ const e=esc(n), shown=esc(window.sffT?sffT(n):n); t=t.split(e).join(`<bdi>${shown}</bdi>`); }); /* the name as the rest of the screen shows it */ return `<span translate="no">${t}</span>`; };
@@ -5706,20 +5735,52 @@ function focusOf(set, H=history){
     pct:qn?Math.round(qr/qn*100):null, played:HS.length>0};
 }
 const focusUnit=(set,n)=>isEnSet(set)?(n===1?'מילה':'מילים'):(n===1?'שאלה':'שאלות');
-// the one button (+ its line): a focused set from the mistakes, or – only weak topics – a focused build for the topics
+const FOCUS_MIN=2;                                                   // never a focused practice of one word / question
+const focusN=(set,F)=>isEnSet(set)?F.items.length:F.qs.length;      // the one number: words (English) / questions (the rest)
+const focusTxt=(set,F)=>{ const n=focusN(set,F); return `${n} ${focusUnit(set,n)}`; };
+// the answers say something alone (words, letters) – else (math: "11", "3/4", "1,000,000") the topics and the questions are shown
+const focusSays=F=>F.items.length>0&&F.items.every(x=>/\p{L}/u.test(x.label)&&x.label.length<=24);
+function focusTopicsOf(set,F){ const per={}; F.qs.forEach(q=>{ per[q.topic]=(per[q.topic]||0)+1; }); return Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([t,n])=>({t,n,l:lbl(t,set)})); }
+const focusTopicTxt=(set,F)=>{ const T=focusTopicsOf(set,F); return T.slice(0,2).map(x=>x.l).join(', ')+(T.length>2?'…':''); };
+// the two kinds, one name – told apart by the line under them (the owner, 7.12)
+const FOCUS_SUB='מהטעויות · מיידי, בחינם', FOCUS_SUB_T='שאלות חדשות בנושא · בנייה אחת מהמכסה';
+// the one button (+ its line): a focused set from the mistakes (the sheet first), or – only weak topics – a focused build for the topics
 function focusBtn(set, F, o={}){
   const kid=kidOfSet(set); if(!kid) return '';
-  if(F.items.length) return `<button class="btn focusbtn ${o.cls||''}" onclick="makeFocus('${esc(set.id)}')">🎯 ${o.label||`תרגול ממוקד · ${F.items.length} ${focusUnit(set,F.items.length)}`}</button>
-    <div class="hint focusline">${o.line||FOCUS_LINE}</div>`;
-  if(F.topics.length&&sample&&canManage()) return `<button class="btn focusbtn ${o.cls||''}" onclick="focusTopics('${esc(set.id)}')">✨ תרגול ממוקד לנושאים</button>
-    <div class="hint focusline qleft">בנייה לפי הנושאים לחיזוק</div>`;
+  if(focusN(set,F)>=FOCUS_MIN) return `<button class="btn focusbtn ${o.cls||''}" onclick="openFocusSheet('${esc(set.id)}')">🎯 ${o.label||`תרגול ממוקד · ${focusTxt(set,F)}`}</button>
+    <div class="hint focusline">${o.line||FOCUS_SUB}</div>`;
+  if(F.topics.length&&sample&&canManage()) return `<button class="btn focusbtn ${o.cls||''}" onclick="focusTopics('${esc(set.id)}')">✨ תרגול ממוקד</button>
+    <div class="hint focusline qleft">${FOCUS_SUB_T}</div>`;
   return '';
 }
+/* the sheet before a focused set is made (every "תרגול ממוקד" button): for whom, what is in it (the words – or the questions,
+   never their bare answers), one line of numbers, free / the full practice stays / where the kid finds it; "ליצור" / ביטול.
+   No link and no WhatsApp: the kid sees it first when the app opens. The phone's back closes it. */
+function openFocusSheet(setId){ const set=getSet(setId); if(!set) return; const F=focusOf(set), n=focusN(set,F); if(n<FOCUS_MIN) return;
+  closeFocusSheet(true); const k=kidOfSet(set), nm=k?kidName(k):'', en=isEnSet(set), qn=F.qs.length, min=Math.max(1,Math.round(qn*.18));
+  const say=en||focusSays(F), LMAX=12;
+  const list=say?`<div class="wlist fslist" dir="${en?'ltr':'auto'}">${F.items.slice(0,LMAX*2).map(x=>`<span class="wchip o" translate="no">${esc(x.disp||x.label)}</span>`).join('')}${F.items.length>LMAX*2?`<span class="hint">+${F.items.length-LMAX*2}</span>`:''}</div>`
+    :`<ol class="fsqs">${F.qs.slice(0,LMAX).map(q=>`<li dir="auto" translate="no">${esc(qv(q).question)}</li>`).join('')}</ol>${qn>LMAX?`<p class="hint">${fT(`ועוד ${qn-LMAX} שאלות`)}</p>`:''}`;
+  const nums=en?`${n} מילים · ${qn} ${qn===1?'שאלה':'שאלות'} · כ-${min} דקות`:`${n} שאלות · כ-${min} דקות`;
+  const d=document.createElement('div'); d.id='focusSheet'; d.className='fnew'; d.dataset.set=set.id; d.onclick=e=>{ if(e.target===d) closeFocusSheet(); };
+  d.innerHTML=`<div class="hsheet fsheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><span class="hgrip" aria-hidden="true"></span>
+    <div class="hhead"><b id="fsTitle">${IC.sv('#946200',20,IC.target,2.2)} ${fT(`תרגול ממוקד ל${nm}`, nm)}</b><button class="hx" onclick="closeFocusSheet()" aria-label="סגירה">✕</button></div>
+    <p class="fsone">${fT(`תרגול קצר רק ממה ש${nm} טעה/תה בו.`, nm)}</p>
+    <div class="fsbody">${list}</div>
+    <div class="fsnums" id="fsNums">${fT(nums)}</div>
+    <ul class="fsfacts"><li>${fT('בחינם, לא מוריד בנייה מהמכסה')}</li><li>${fT('התרגול המלא נשאר')}</li><li>${fT(`התרגול יחכה ל${nm} ראשון, בפתיחת האפליקציה.`, nm)}</li></ul>
+    <button class="btn big" id="fsGo" onclick="focusSheetGo('${esc(set.id)}')">ליצור</button><button class="linkbtn" id="fsNo" onclick="closeFocusSheet()">ביטול</button></div>`;
+  document.body.appendChild(d); ovOpen('fsheet',()=>closeFocusSheet(true)); }
+function closeFocusSheet(fromBack){ const d=$('focusSheet'); if(!d) return; slideAway(d); d.remove(); if(!fromBack) ovDrop('fsheet'); }
+// "ליצור": made, the sheet closes, and the parent sees the kid's card on "ילדים" – its line now "🎯 מחכה ל<name>"
+function focusSheetGo(setId){ closeFocusSheet(); const set=getSet(setId), k=set&&kidOfSet(set); const r=makeFocus(setId,true); if(!r) return;
+  const nm=k?kidName(k):''; toast(`🎯 ${fT(`מחכה ל${nm}`, nm)} ✓`);
+  if(k&&visibleKids().includes(k)&&!window.SFF_KID_DEVICE){ go('kids'); const i=visibleKids().indexOf(k); setTimeout(()=>carGo('kidCar',i),60); } }
 function focusTopics(setId){ const set=getSet(setId); if(!set) return; const F=focusOf(set), kid=kidOfSet(set);
   buildReinforce(set.subject, F.topics.map(w=>w.t), set.grade, (kid||{}).name||set.name, set.id); }
 // the monthly builds left, on the lines of the topic buttons
 async function fillQuotaLines(){ const els=document.querySelectorAll('.qleft'); if(!els.length) return; const q=await getQuota(); if(!q) return;
-  const left=Math.max(0,qFree()-q.used)+(q.credits||0); els.forEach(e=>{ e.textContent=`בנייה לפי הנושאים · נשארו ${left} בניות החודש`; }); }
+  const left=Math.max(0,qFree()-q.used)+(q.credits||0); els.forEach(e=>{ const t=`${FOCUS_SUB_T} · נשארו ${left} בניות החודש`; e.textContent=window.sffT?sffT(t):t; }); }
 // a small practice set for the same kid with exactly the words / questions that had mistakes – no AI, ready at once, listed first
 function makeFocus(setId, quiet){
   const set=getSet(setId); if(!set) return null; const F=focusOf(set);
@@ -5740,13 +5801,32 @@ function makeFocus(setId, quiet){
     qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[]};
   if(old){ Object.assign(old, body, {updated:Date.now()}); delete old.order; delete old.pos; }
   else sets.unshift({id, created:Date.now(), ...body});
-  store.save(); if(!quiet) toast(`🎯 תרגול ממוקד · ${qs.length} ${focusUnit(set,qs.length)} ✓`);
+  store.save(); if(!quiet){ const n=isEnSet(set)?F.items.length:qs.length; toast(`🎯 תרגול ממוקד · ${n} ${focusUnit(set,n)} ✓`); }
   rerender(); return id;
 }
 // a focused set's words / questions the kid answered right in it: "תוקנו: which, kitchen ✓"
 function focusFixed(fs){ const done=new Set();
   history.filter(h=>h.setId===fs.id&&Array.isArray(h.qr)&&h.mode!=='memory').forEach(h=>qrEntries(fs,h).forEach(({i,ok})=>{ const q=fs.questions[i]; if(ok&&q) done.add(String(q.options[q.answer]).trim()); }));
   return [...done]; }
+// a focused set's tally in the same unit as everywhere: words (English) / questions – "תוקנו 5 מתוך 7"
+function focusDone(fs){ const en=isEnSet(fs), ok=new Set(), key=q=>String(q.options[q.answer]).trim().toLowerCase();
+  history.filter(h=>h.setId===fs.id&&Array.isArray(h.qr)&&h.mode!=='memory').forEach(h=>qrEntries(fs,h).forEach(({i,ok:o})=>{ const q=fs.questions[i]; if(o&&q) ok.add(en?key(q):i); }));
+  const total=en?new Set(fs.questions.map(key)).size:fs.questions.length; return {fixed:Math.min(ok.size,total), total}; }
+/* the line on a kid's card on "ילדים" (an adult's – never a kid's phone or a group), above "＋ תרגול ל…": one of three
+   "🎯 7 מילים לחזק ›" (the sheet; only when it fits the moment – focusMoment), "🎯 מחכה ל<name>" (made, not played yet),
+   "🎯 תוקנו 5 מתוך 7 ✓" (played – for FC.finDays after its last game; → מעקב) */
+function focusRowFor(k){
+  if(!k||window.SFF_KID_DEVICE||isClassMode()) return '';
+  const mine=sets.filter(s=>!s.demo&&kidOfSet(s)===k), nm=kidName(k), lastAt=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
+  const fs=mine.filter(s=>s.reinf).sort((a,b)=>(+b.updated||+b.created||0)-(+a.updated||+a.created||0))[0];
+  if(fs){ const at=lastAt(fs);
+    if(!at&&!setDone(fs)) return `<button class="kfoc wait" data-st="wait" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`מחכה ל${nm}`, nm)}</span></button>`;
+    if(at&&Date.now()-at<FC.finDays*864e5){ const D=focusDone(fs);
+      return `<button class="kfoc done" data-st="done" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`תוקנו ${D.fixed} מתוך ${D.total} ✓`)}</span><span aria-hidden="true">›</span></button>`; } }
+  const c=mine.filter(s=>!setDone(s)&&!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>focusN(x.s,x.F)>=FOCUS_MIN)
+    .map(x=>({...x,M:focusMoment(x.s,x.F,mine)})).filter(x=>x.M).sort((a,b)=>(b.M.soon-a.M.soon)||(focusN(b.s,b.F)-focusN(a.s,a.F)))[0];
+  if(!c) return '';
+  return `<button class="kfoc" data-st="open" onclick="openFocusSheet('${esc(c.s.id)}')"><span>🎯 ${fT(`${focusTxt(c.s,c.F)} לחזק`)}</span><span aria-hidden="true">›</span></button>`; }
 // the progress screen: the set's card, scrolled to (from the home card and "חדש!")
 function openFocusIn(setId){ const set=getSet(setId), kid=set&&kidOfSet(set); if(kid&&visibleKids().includes(kid)) statsKid(kid.id, setId); else go('stats'); }
 /* the kid's card at home, an adult's (a parent, a helper, a tutor – its own kids): one card, two states, only when it fits the moment
@@ -5791,15 +5871,16 @@ function focusCardFor(me){
         :`<p class="fall">🌟 הכול יושב!</p><button class="btn" onclick="openCatalog('${esc(me.id)}')">📚 לתרגול חדש מהקטלוג</button>`}
         <button class="linkbtn" onclick="focusLater('${esc(fin.id)}','fin')">אחר כך</button></div></div>`; }
   // 2. an open set with mistakes, no focused set yet – the subject with the most to strengthen
-  const open=mine.filter(s=>!setDone(s)&&!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>x.F.items.length)
+  const open=mine.filter(s=>!setDone(s)&&!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>focusN(x.s,x.F)>=FOCUS_MIN)
     .filter(x=>!(x.s.focusSeen&&x.F.items.length<=(+x.s.focusSeen.n||0))).map(x=>({...x,M:focusMoment(x.s,x.F,mine)})).filter(x=>x.M)
     .sort((a,b)=>(b.M.soon-a.M.soon)||(b.F.items.length-a.F.items.length));
   if(!open.length) return '';
   const {s,F,M}=open[0], subj=esc(String(s.subject).replace(/^🎯\s*/,'')), more=mine.filter(x=>x!==s&&!x.reinf&&!setDone(x)&&x.subject!==s.subject).map(x=>({x,F:focusOf(x)})).filter(y=>y.F.topics.length||y.F.items.length)[0];
-  return `<div class="card fcard f2" data-set="${esc(s.id)}"><div class="fhead2"><span class="ftgt">${IC.sv('#1B2A4A',22,IC.target,2.2)}</span><div><b>${fT(`${F.items.length} ${focusUnit(s,F.items.length)} לחזק · ${String(s.subject).replace(/^🎯\s*/,'')}`)}</b>
+  return `<div class="card fcard f2" data-set="${esc(s.id)}"><div class="fhead2"><span class="ftgt">${IC.sv('#1B2A4A',22,IC.target,2.2)}</span><div><b>${fT(`${focusTxt(s,F)} לחזק · ${String(s.subject).replace(/^🎯\s*/,'')}`)}</b>
       <div class="fsub">${M.soon?fT(`${M.dl===0?'המבחן היום':M.dl===1?'המבחן מחר':`המבחן בעוד ${M.dl} ימים`} · מהטעויות של ${kidName(me)}`, kidName(me)):fT(`מהטעויות של ${kidName(me)}`, kidName(me))}</div></div></div>
     ${fChips(F)}
-    ${focusBtn(s,F,{label:fT(`תרגול ממוקד ל${kidName(me)}`, kidName(me)), line:fT(`מוכן מיד · בחינם · מופיע ל${kidName(me)} ראשון`, kidName(me))})}
+    ${focusSays(F)||isEnSet(s)?'':`<div class="ftopline"><bdi translate="no">${esc(focusTopicTxt(s,F))}</bdi></div>`}
+    ${focusBtn(s,F,{label:fT(`תרגול ממוקד ל${kidName(me)}`, kidName(me))})}
     ${more?`<button class="linkbtn fmore" onclick="openFocusIn('${esc(more.x.id)}')">${(()=>{ const n=more.F.topics.length||more.F.items.length, sub=String(more.x.subject).replace(/^🎯\s*/,''); return fT(n===1?`ועוד נושא אחד לחזק ב${sub} ›`:`ועוד ${n} נושאים לחזק ב${sub} ›`); })()}</button>`:''}
     <button class="linkbtn" onclick="focusLater('${esc(s.id)}','open',${F.items.length})">אחר כך</button></div>`;
 }
@@ -5844,7 +5925,7 @@ function makeWordDrill(setId){ return makeFocus(setId); }
    2 · one kid (ST.kid): a tab per practice set (the most to strengthen first; finished ones under "הסתיימו"), a summary, the
        trend against last week, what to strengthen (weakest first) and the words with mistakes, "sits well" folded, the
        mistakes and the history as rows; the focused-practice button pinned above the bottom bar. */
-const ST={kid:null, tab:null, range:7, sel:null, info:false};
+const ST={kid:null, tab:null, range:7, sel:null, selT:null, info:false};
 const activeSets=k=>kidSets(k).filter(s=>!s.demo&&!setDone(s));
 const kidGames=(k,since=0)=>history.filter(h=>(h.kidId?h.kidId===k.id:h.kid===k.name)&&h.at>=since);
 const dayStart=t=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
@@ -5856,13 +5937,17 @@ function examWhen(s){ const n=daysLeft(s.examDate); return n===0?'היום':n===
 function kidNow(k){
   const act=activeSets(k);
   if(!kidSets(k).some(s=>!s.demo)) return {kind:'none'};
-  const cand=act.filter(s=>!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>x.F.items.length||x.F.topics.length)
-    .sort((a,b)=>b.F.items.length-a.F.items.length||b.F.topics.length-a.F.topics.length);
+  const fN=x=>focusN(x.s,x.F)>=FOCUS_MIN?focusN(x.s,x.F):0;
+  const cand=act.filter(s=>!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>fN(x)||x.F.topics.length)
+    .sort((a,b)=>fN(b)-fN(a)||b.F.topics.length-a.F.topics.length);
   if(cand.length){ const {s,F}=cand[0], subj=String(s.subject).replace(/^🎯\s*/,'');
-    if(F.items.length){ const w=F.items.slice(0,3).map(x=>x.label).join(', ');
-      return {kind:'focus', set:s, text:`${fT(`${F.items.length} ${focusUnit(s,F.items.length)} לחזק ב${subj}:`)} <bdi dir="${isEnSet(s)?'ltr':'auto'}" translate="no">${esc(w)}</bdi>`,
-        btn:`<button class="btn sbtn" onclick="stFocus('${esc(s.id)}')">${esc(sffT?sffT('תרגול ממוקד'):'תרגול ממוקד')}</button>`}; }
-    if(sample&&canManage()) return {kind:'focus', set:s, text:`${fT(`${F.topics.length===1?'נושא אחד':F.topics.length+' נושאים'} לחזק ב${subj}:`)} <bdi translate="no">${esc(F.topics.slice(0,2).map(t=>t.t).join(', '))}</bdi>`,
+    if(fN(cand[0])){ const say=isEnSet(s)||focusSays(F);
+      // words: the words themselves; math and the like: the topic and how many questions – a tap shows the questions (the sheet)
+      const what=say?`<bdi dir="${isEnSet(s)?'ltr':'auto'}" translate="no">${esc(F.items.slice(0,3).map(x=>x.label).join(', '))}</bdi>`
+        :`<button class="linkbtn sktop" onclick="openFocusSheet('${esc(s.id)}')"><bdi translate="no">${esc(focusTopicTxt(s,F))}</bdi> · ${fT(focusTxt(s,F))}</button>`;
+      return {kind:'focus', set:s, text:`${fT(say?`${focusTxt(s,F)} לחזק ב${subj}:`:`לחזק ב${subj}:`)} ${what}<span class="hint sksub">${fT(FOCUS_SUB)}</span>`,
+        btn:`<button class="btn sbtn" onclick="openFocusSheet('${esc(s.id)}')">${esc(sffT?sffT('תרגול ממוקד'):'תרגול ממוקד')}</button>`}; }
+    if(sample&&canManage()) return {kind:'focus', set:s, text:`${fT(`${F.topics.length===1?'נושא אחד':F.topics.length+' נושאים'} לחזק ב${subj}:`)} <bdi translate="no">${esc(F.topics.slice(0,2).map(t=>lbl(t.t,s)).join(', '))}</bdi><span class="hint sksub qleft">${fT(FOCUS_SUB_T)}</span>`,
       btn:`<button class="btn sbtn" onclick="focusTopics('${esc(s.id)}')">✨ ${esc(sffT?sffT('תרגול ממוקד'):'תרגול ממוקד')}</button>`}; }
   const last=Math.max(0,...kidGames(k).map(h=>h.at)), idle=last?Math.round((dayStart(Date.now())-dayStart(last))/864e5):null, ex=examSoon(k);
   if(act.length&&(idle===null||idle>=3)){
@@ -5880,7 +5965,7 @@ async function fillReminders(){
       :`${nm}, ${idle?`לא תרגלת כבר ${idle} ימים`:'עוד לא התחלת לתרגל'} 🙂${ex?` המבחן ${ex}.`:''} הנה הקישור שלך לתרגול 🎮\n${url}`;
     a.href='https://wa.me/?text='+encodeURIComponent(msg); }
 }
-function stFocus(id){ const r=makeFocus(id); if(r&&ST.kid){ ST.tab=r; } renderStats(); }
+function stFocus(id){ openFocusSheet(id); }   // the sheet first (7.12) – never made at the tap
 function weekStrip(k,R){ const today=dayStart(Date.now()), H=kidGames(k,today-(R-1)*864e5), days=new Set(H.map(h=>dayStart(h.at)));
   const cells=[]; for(let i=R-1;i>=0;i--){ const d=today-i*864e5; cells.push(`<i class="${days.has(d)?'on':''} ${i===0?'today':''}"></i>`); }
   const qn=H.reduce((a,h)=>a+h.n,0), qr=H.reduce((a,h)=>a+h.right,0);
@@ -5901,7 +5986,7 @@ function statsAll(){
     ${cards||`<div class="card center"><p class="sub" style="margin:0">עוד אין ילדים</p></div>`}
     ${gs.length?`<button class="srow" onclick="openChamps()"><b>🏅 לוח האלופים</b><span aria-hidden="true">›</span></button>`:''}`;
   $('sFocus').classList.add('hidden'); $('sBody').classList.remove('withfocus');
-  fillReminders();
+  fillReminders(); fillQuotaLines();
 }
 function openChamps(){ const gs=competeGroups(); let d=$('champDlg'); if(!d){ d=document.createElement('div'); d.id='champDlg'; d.className='dlgwrap'; d.onclick=e=>{ if(e.target===d) d.classList.add('hidden'); }; document.body.appendChild(d); }
   d.innerHTML=`<div class="card"><div class="dlghead"><b>🏅 לוח האלופים</b><button class="btn ghost small" onclick="$('champDlg').classList.add('hidden')" aria-label="סגירה">✕</button></div>${gs.map(g=>lbHtml(g,false)).join('<hr style="border:0;border-top:2px dashed #E3E1F2;margin:16px 0">')}</div>`;
@@ -5910,8 +5995,10 @@ function openChamps(){ const gs=competeGroups(); let d=$('champDlg'); if(!d){ d=
 function statsKid(id, tab){ ST.kid=id; ST.tab=tab||null; ST.sel=null; ST.info=false; renderStats(); show('vStats'); }
 function stTabs(k){
   const act=kidSets(k).filter(s=>!s.demo&&!setDone(s)), fin=kidSets(k).filter(s=>!s.demo&&setDone(s));
-  const n=s=>s.reinf?0:focusOf(s).items.length, nt=s=>s.reinf?0:focusOf(s).topics.length, lastAt=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
-  act.sort((a,b)=>n(b)-n(a)||nt(b)-nt(a)||(!!a.reinf)-(!!b.reinf)||lastAt(b)-lastAt(a));
+  const n=s=>{ if(s.reinf) return 0; const F=focusOf(s), m=focusN(s,F); return m>=FOCUS_MIN?m:0; }, nt=s=>s.reinf?0:focusOf(s).topics.length, lastAt=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
+  // a focused set first, right before its source (7.12); then the most to strengthen
+  act.sort((a,b)=>n(b)-n(a)||nt(b)-nt(a)||lastAt(b)-lastAt(a));
+  act.filter(x=>x.reinf).forEach(f=>{ const i=act.indexOf(f), j=act.findIndex(x=>x.id===f.reinf); act.splice(i,1); act.splice(j>=0?act.findIndex(x=>x.id===f.reinf):0,0,f); });
   return {act, fin, n}; }
 function statsKidView(){
   const k=kidById(ST.kid); if(!k||!visibleKids().includes(k)){ ST.kid=null; return statsAll(); }
@@ -5926,9 +6013,9 @@ function statsKidView(){
     $('sFocus').classList.add('hidden'); $('sBody').classList.remove('withfocus'); return; }
   $('sBody').innerHTML=tabs+statsSet(k,s);
   // the focused-practice button, pinned above the bottom bar (not on a focused set itself)
-  const F=s.reinf?{items:[],topics:[]}:focusOf(s), btn=F.items.length?`<button class="btn big sfbtn" onclick="stFocus('${esc(s.id)}')">${IC.sv('#F2A63B',20,IC.target,2.2)}<span>${fT(`תרגול ממוקד ל${kidName(k)} · ${F.items.length} ${focusUnit(s,F.items.length)}`, kidName(k))}</span></button>`
-    :(F.topics.length&&sample&&canManage()?`<button class="btn big sfbtn" onclick="focusTopics('${esc(s.id)}')">✨ <span>${esc(sffT?sffT('תרגול ממוקד לנושאים'):'תרגול ממוקד לנושאים')}</span></button>`:'');
-  $('sFocus').innerHTML=btn; $('sFocus').classList.toggle('hidden',!btn); $('sBody').classList.toggle('withfocus',!!btn);
+  const F=s.reinf?{items:[],qs:[],topics:[]}:focusOf(s), btn=focusN(s,F)>=FOCUS_MIN?`<button class="btn big sfbtn" onclick="openFocusSheet('${esc(s.id)}')">${IC.sv('#F2A63B',20,IC.target,2.2)}<span class="sfbt"><span>${fT(`תרגול ממוקד ל${kidName(k)} · ${focusTxt(s,F)}`, kidName(k))}</span><small>${fT(FOCUS_SUB)}</small></span></button>`
+    :(F.topics.length&&sample&&canManage()?`<button class="btn big sfbtn" onclick="focusTopics('${esc(s.id)}')">✨ <span class="sfbt"><span>${esc(sffT?sffT('תרגול ממוקד'):'תרגול ממוקד')}</span><small class="qleft">${fT(FOCUS_SUB_T)}</small></span></button>`:'');
+  $('sFocus').innerHTML=btn; $('sFocus').classList.toggle('hidden',!btn); $('sBody').classList.toggle('withfocus',!!btn); fillQuotaLines();
 }
 function statsSet(k,s){
   const HS=history.filter(h=>h.setId===s.id), qn=HS.reduce((a,h)=>a+h.n,0), qr=HS.reduce((a,h)=>a+h.right,0), pct=qn?Math.round(qr/qn*100):0;
@@ -5947,8 +6034,9 @@ function statsSet(k,s){
   const what=`<div class="card swhat"><div class="swh"><h3>${esc(sffT?sffT('מה לחזק'):'מה לחזק')}</h3><button class="sinfo" aria-label="${esc(sffT?sffT('מה הצבעים אומרים'):'מה הצבעים אומרים')}" aria-expanded="${ST.info}" onclick="ST.info=!ST.info;renderStats()">ⓘ</button></div>
     ${ST.info?`<p class="hint sinfot">${esc(sffT?sffT('לחזק = מתחת ל-60% · כמעט שם = עד 80% · יושב טוב = 80% ומעלה'):'לחזק = מתחת ל-60% · כמעט שם = עד 80% · יושב טוב = 80% ומעלה')}</p>`:''}
     ${weak.length||mid.length?`<div class="strows">${[...weak,...mid].map(row).join('')}</div>`:`<p class="sub" style="margin:4px 0">${esc(sffT?sffT('🌟 אין נושאים לחזק'):'🌟 אין נושאים לחזק')}</p>`}
-    ${bad.length?`<div class="wlist swords" dir="${en?'ltr':'auto'}">${bad.map(x=>`<button class="wchip ${wState(x)} ${sel===x?'sel':''}" translate="no" onclick="ST.sel=${esc(JSON.stringify(x.label))};renderStats()">${esc(x.disp)} <i>×${x.bad}</i></button>`).join('')}</div>
-      ${sel?wDetail(sel,en):`<p class="hint" style="margin:6px 0 0">${esc(sffT?sffT('לחיצה על מילה – באיזה משחק טעה/תה ומה ענה/תה'):'לחיצה על מילה – באיזה משחק טעה/תה ומה ענה/תה')}</p>`}`:''}</div>`;
+    ${bad.length?(en||focusSays({items:bad})?`<div class="wlist swords" dir="${en?'ltr':'auto'}">${bad.map(x=>`<button class="wchip ${wState(x)} ${sel===x?'sel':''}" translate="no" onclick="ST.sel=${esc(JSON.stringify(x.label))};renderStats()">${esc(x.disp)} <i>×${x.bad}</i></button>`).join('')}</div>
+      ${sel?wDetail(sel,en):`<p class="hint" style="margin:6px 0 0">${esc(sffT?sffT('לחיצה על מילה – באיזה משחק טעה/תה ומה ענה/תה'):'לחיצה על מילה – באיזה משחק טעה/תה ומה ענה/תה')}</p>`}`
+      :statsTopicsHtml(s,bad,sel)):''}</div>`;
   const all=s.words&&s.words.length?s.words:[...new Set(s.questions.map(q=>String(q.options[q.answer]).trim()))], seen=new Set(items.map(x=>x.label.toLowerCase()));
   const notYet=all.filter(w=>![...seen].some(l=>l===w.toLowerCase()||l.startsWith(w.toLowerCase()+' ')||l.endsWith(' '+w.toLowerCase()))).length;
   const goodN=good.length+okW.length;
@@ -5962,6 +6050,13 @@ function statsSet(k,s){
     +(ms.length?`<button class="srow" onclick="openMistakes('${esc(s.id)}')"><b>🔎 ${esc(sffT?sffT('לראות את הטעויות'):'לראות את הטעויות')}</b><span class="hint">${mo}${mf?` (ועוד ${mf} תוקנו)`:''}</span><span aria-hidden="true">›</span></button>`:'')
     +`<button class="srow" onclick="openSetHistory('${esc(s.id)}')"><b>${esc(sffT?sffT('היסטוריה'):'היסטוריה')}</b><span class="hint">${fT(`${H14} משחקים ב-14 ימים`)}</span><span aria-hidden="true">›</span></button>`;
 }
+/* math and the like (an answer that says nothing alone – "8", "1,000,000"): the topic and how many questions ("מספרים גדולים ·
+   9 שאלות"); a tap opens the topic's questions, a question opens what was answered (wDetail) */
+function statsTopicsHtml(s,bad,sel){ const per={}; bad.forEach(x=>{ (per[x.q.topic]=per[x.q.topic]||[]).push(x); });
+  const T=Object.entries(per).sort((a,b)=>b[1].length-a[1].length), open=ST.selT||null;
+  return `<div class="stopics">${T.map(([t,L])=>`<button class="wchip ${open===t?'sel':''} stopic" translate="no" onclick="ST.selT=${esc(JSON.stringify(open===t?null:t))};ST.sel=null;renderStats()"><span dir="auto">${esc(lbl(t,s))}</span> · ${fT(`${L.length} ${L.length===1?'שאלה':'שאלות'}`)}</button>`).join('')}</div>
+    ${open&&per[open]?`<div class="stqs">${per[open].map(x=>`<button class="stq ${sel===x?'sel':''}" onclick="ST.sel=${esc(JSON.stringify(x.label))};renderStats()"><span dir="auto" translate="no">${esc(qv(x.q).question)}</span><i>×${x.bad}</i></button>`).join('')}</div>`:''}
+    ${sel?wDetail(sel,false):`<p class="hint" style="margin:6px 0 0">${esc(sffT?sffT('לחיצה על נושא – השאלות שבהן טעה/תה'):'לחיצה על נושא – השאלות שבהן טעה/תה')}</p>`}`; }
 // a word / question with mistakes: in which games it was missed and what was answered instead
 function wDetail(sel,en){ const q=qv(sel.q); return `<div class="wdetail"><div class="wtop"><span class="wemo">${esc(q.emoji||'⭐')}</span><div><b dir="${en?'ltr':'auto'}" translate="no" style="font-size:1.25em">${esc(sel.disp)}</b>
     ${en&&EN_SAY(sel.disp)?`<button class="btn ghost small" onclick="sayWord(${esc(JSON.stringify(sel.disp))})" aria-label="השמעה">🔊</button>`:''}

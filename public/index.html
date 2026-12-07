@@ -5720,7 +5720,7 @@ function sayWord(t){ rdStop(); if(mutedNote()) return; try{ const u=new SpeechSy
    really is: every station, or the test passed), and the focused set is listed first beside it, for the parent and the kid.
    Nothing is made at a tap: the sheet first (openFocusSheet – what is in it, the numbers, "ליצור" / ביטול). One number
    everywhere (focusN): words in an English set, questions in any other; the questions of an English one only as a detail. */
-const FOCUS_LINE='האפליקציה בונה לבד תרגול רק מהטעויות של הילד – בחינם, בלחיצה';
+const FOCUS_LINE='האפליקציה בונה לבד תרגול קצר רק מהטעויות של הילד – בחינם, והתרגול המלא נשאר';
 const TRACK_LINE='מזהים בדיוק באילו נושאים נדרש חיזוק. בלחיצת כפתור, האפליקציה בונה תרגול ייעודי שמתאים במיוחד לנושאים האלה.';   // the intro's "רואים מה יושב" only
 const fT=(str,...names)=>{ let t=esc(window.sffT?sffT(str):str); names.filter(Boolean).forEach(n=>{ const e=esc(n), shown=esc(window.sffT?sffT(n):n); t=t.split(e).join(`<bdi>${shown}</bdi>`); }); /* the name as the rest of the screen shows it */ return `<span translate="no">${t}</span>`; };
 function focusOf(set, H=history){
@@ -5819,13 +5819,12 @@ function focusRowFor(k){
   if(!k||window.SFF_KID_DEVICE||isClassMode()) return '';
   const mine=sets.filter(s=>!s.demo&&kidOfSet(s)===k), nm=kidName(k), lastAt=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
   const fs=mine.filter(s=>s.reinf).sort((a,b)=>(+b.updated||+b.created||0)-(+a.updated||+a.created||0))[0];
-  if(fs){ const at=lastAt(fs);
-    if(!at&&!setDone(fs)) return `<button class="kfoc wait" data-st="wait" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`מחכה ל${nm}`, nm)}</span></button>`;
-    if(at&&Date.now()-at<FC.finDays*864e5){ const D=focusDone(fs);
-      return `<button class="kfoc done" data-st="done" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`תוקנו ${D.fixed} מתוך ${D.total} ✓`)}</span><span aria-hidden="true">›</span></button>`; } }
+  const at=fs?lastAt(fs):0;
+  if(fs&&!at&&!setDone(fs)) return `<button class="kfoc wait" data-st="wait" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`מחכה ל${nm}`, nm)}</span></button>`;
   const c=mine.filter(s=>!setDone(s)&&!s.reinf&&!sets.some(x=>x.reinf===s.id)).map(s=>({s,F:focusOf(s)})).filter(x=>focusN(x.s,x.F)>=FOCUS_MIN)
     .map(x=>({...x,M:focusMoment(x.s,x.F,mine)})).filter(x=>x.M).sort((a,b)=>(b.M.soon-a.M.soon)||(focusN(b.s,b.F)-focusN(a.s,a.F)))[0];
-  if(!c) return '';
+  if(!c){ if(fs&&at&&Date.now()-at<FC.finDays*864e5){ const D=focusDone(fs);   // a new need first; else what the last focused set fixed
+      return `<button class="kfoc done" data-st="done" onclick="openFocusIn('${esc(fs.id)}')"><span>🎯 ${fT(`תוקנו ${D.fixed} מתוך ${D.total} ✓`)}</span><span aria-hidden="true">›</span></button>`; } return ''; }
   return `<button class="kfoc" data-st="open" onclick="openFocusSheet('${esc(c.s.id)}')"><span>🎯 ${fT(`${focusTxt(c.s,c.F)} לחזק`)}</span><span aria-hidden="true">›</span></button>`; }
 // the progress screen: the set's card, scrolled to (from the home card and "חדש!")
 function openFocusIn(setId){ const set=getSet(setId), kid=set&&kidOfSet(set); if(kid&&visibleKids().includes(kid)) statsKid(kid.id, setId); else go('stats'); }
@@ -5855,7 +5854,7 @@ function focusCardFor(me){
   if(!me||window.SFF_KID_DEVICE||isClassMode()) return '';
   const mine=sets.filter(s=>!s.demo&&kidOfSet(s)===me), last=s=>Math.max(0,...history.filter(h=>h.setId===s.id).map(h=>h.at));
   const sub=s=>String(s.subject).replace(/^🎯\s*/,'').trim(), ansN=s=>history.filter(h=>h.setId===s.id&&h.mode!=='memory').reduce((a,h)=>a+(+h.n||0),0);
-  const fin=mine.filter(s=>['done','exam'].includes(setDone(s))&&!s.finSeen&&last(s)>0&&Date.now()-last(s)<FC.finDays*864e5&&ansN(s)>=FC.finQ
+  const fin=mine.filter(s=>['done','exam'].includes(setDone(s))&&!s.finSeen&&!sets.some(x=>x.reinf===s.id)&&last(s)>0&&Date.now()-last(s)<FC.finDays*864e5&&ansN(s)>=FC.finQ
     &&!mine.some(x=>x!==s&&!x.reinf&&sub(x)===sub(s)&&(+x.created||0)>last(s))).sort((a,b)=>last(b)-last(a))[0];
   const name=esc(kidName(me));
   if(fin){ const F=focusOf(fin), why=setDone(fin), subj=esc(String(fin.subject).replace(/^🎯\s*/,'')), top=F.topics.slice(0,2);
@@ -5906,9 +5905,9 @@ function maybeFocusNew(n=0){
     <span class="fnewico">${IC.sv('#1B1440',36,IC.target,2)}</span><b class="fnewh">תרגול ממוקד</b>
     <span class="fnewp">${esc(FOCUS_LINE)}.</span>
     <div class="fnewsteps">${best?`<div><i class="n1">1</i><span>${fT(`${nm0} טעה/תה ב-${w}`, nm0, w)}</span></div>
-      <div><i class="n2">2</i><span>${fT(`לחיצה אחת – ותרגול רק על ${isEnSet(best.s)?'המילים':'השאלות'} האלה מחכה ל${nm0} ראשון`, nm0)}</span></div>`
+      <div><i class="n2">2</i><span>${fT(`רואים מה ייכנס, לוחצים "ליצור" – ותרגול רק על ${isEnSet(best.s)?'המילים':'השאלות'} האלה מחכה ל${nm0} ראשון`, nm0)}</span></div>`
       :`<div><i class="n1">1</i><span>הילד משחק, והאפליקציה זוכרת כל מילה ושאלה שטעה בה</span></div>
-      <div><i class="n2">2</i><span>לחיצה אחת – ותרגול רק על הטעויות מחכה לו ראשון</span></div>`}
+      <div><i class="n2">2</i><span>רואים מה ייכנס, לוחצים "ליצור" – ותרגול רק על הטעויות מחכה לו ראשון</span></div>`}
       <div><i class="n3">3</i><span>רואים מה תוקן – ומה עוד לחזק</span></div></div>
     ${best?`<button class="btn big" onclick="focusNewGo('${esc(best.s.id)}')">${fT(`לראות מה לחזק אצל ${nm0}`, nm0)}</button>`:''}
     <button class="${best?'linkbtn':'btn big'}" onclick="focusNewClose()">הבנתי</button></div>`;

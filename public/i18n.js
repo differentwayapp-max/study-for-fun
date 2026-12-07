@@ -290,9 +290,9 @@
     'מזמינים בקישור – בוואטסאפ': 'Invite with a link – on WhatsApp', 'בלי רכישות': 'No purchases', 'בלי אימייל לילד': 'No email for the kid',
     'חדש!': 'New!', 'רק מהטעויות של הילד': "from your kid's mistakes only", 'רואים מה תוקן – ומה עוד לחזק': "See what's fixed – and what's left to strengthen",
     'הילד משחק, והאפליקציה זוכרת כל מילה ושאלה שטעה בה': 'Your kid plays, and the app remembers every word and question they got wrong',
-    'לחיצה אחת – ותרגול רק על הטעויות מחכה לו ראשון': 'One tap – and practice on just the mistakes waits for them first', 'הבנתי': 'Got it', 'תוקנו': 'Fixed',
+    'רואים מה ייכנס, לוחצים "ליצור" – ותרגול רק על הטעויות מחכה לו ראשון': 'See what goes in, tap "Create" – and practice on just the mistakes waits for them first', 'הבנתי': 'Got it', 'תוקנו': 'Fixed',
     'מילים לחיזוק': 'Words to strengthen',
-    'האפליקציה בונה לבד תרגול רק מהטעויות של הילד – בחינם, בלחיצה.': "The app builds a practice set from your kid's mistakes only – free, in one tap."
+    'האפליקציה בונה לבד תרגול קצר רק מהטעויות של הילד – בחינם, והתרגול המלא נשאר.': "The app builds a short practice set from your kid's mistakes only – free, and the full set stays."
   }).forEach(([k, v]) => { if (!(k in T)) T[k] = v; });
 
   // English for the rest of the app (docs/english-ui-fix-prompt.md, 30.11) – these replace any older entry
@@ -434,7 +434,7 @@
     [/^מהטעויות של (.+)$/, (m, n) => `From ${n}'s mistakes`], [/^מוכן מיד · בחינם · מופיע ל(.+) ראשון$/, (m, n) => `Ready at once · free · comes first for ${n}`],
     [/^ועוד (\d+) נושאים לחזק ב(.+) ›$/, (m, n, x) => `and ${n} more topics to strengthen in ${tr(x)} ›`], [/^ועוד נושא אחד לחזק ב(.+) ›$/, (m, x) => `and one more topic to strengthen in ${tr(x)} ›`],
     [/^(.+) טעה\/תה ב-(.+)$/, (m, n, w) => `${n} got ${w} wrong`],
-    [/^לחיצה אחת – ותרגול רק על (המילים|השאלות) האלה מחכה ל(.+) ראשון$/, (m, u, n) => `One tap – and practice on just these ${u === 'המילים' ? 'words' : 'questions'} is waiting for ${n}, first thing`],
+    [/^רואים מה ייכנס, לוחצים "ליצור" – ותרגול רק על (המילים|השאלות) האלה מחכה ל(.+) ראשון$/, (m, u, n) => `See what goes in, tap "Create" – and practice on just these ${u === 'המילים' ? 'words' : 'questions'} is waiting for ${n}, first thing`],
     [/^לראות מה לחזק אצל (.+)$/, (m, n) => `See what ${n} should strengthen`],
     [/^תרגול ממוקד ל(?!נושאים$)(.+)$/, (m, n) => `Focused practice for ${n}`],
     [/^תרגול ממוקד · (\d+) (מילים|מילה|שאלות|שאלה)$/, (m, n, u) => `Focused practice · ${n} ${/מיל/.test(u) ? (n === '1' ? 'word' : 'words') : (n === '1' ? 'question' : 'questions')}`],
@@ -690,7 +690,7 @@
     if (lang === 'en') { mo.observe(D.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS }); if (D.body) walk(D.body); D.title = D.documentElement.classList.contains('teachapp') ? 'SFF Teachers' : 'Study for fun'; }   // the teachers' app: "SFF Teachers" (the owner's decision, 29.11)
   }
   W.SFF_LANG = () => lang;
-  W.sffT = s => lang === 'en' ? tr(s) : s;
+  W.sffT = s => lang === 'en' ? keepNames(null, s, tr(s)) : s;   // a name of this family stays itself, as on the rest of the screen
   W.setLang = l => { if (l === lang) return; try { localStorage.setItem('sff_lang', l); } catch (e) {} location.reload(); };
   W.toggleLang = () => W.setLang(lang === 'he' ? 'en' : 'he');
   D.documentElement.lang = lang; D.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';

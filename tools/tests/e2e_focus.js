@@ -69,15 +69,30 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   let C = await card(p);
   ok(C && /f1/.test(C.cls) && /התרגול הסתיים!/.test(C.text) && /סיים\/ה את אנגלית א/.test(C.text) && /% הצלחה/.test(C.text), 'a set that ended: "התרגול הסתיים!" – ' + (C && C.text.slice(0, 90)));
   ok(C && C.words.length > 0 && C.words.every(w => wrongA.includes(w)), 'its words are the kid\'s real mistakes: ' + (C && C.words.join(', ')));
-  ok(C && /תרגול ממוקד ·/.test(C.text) && /בחינם, בלחיצה/.test(C.text) && /לראות את ההתקדמות/.test(C.text) && /אחר כך/.test(C.text), 'one button "🎯 תרגול ממוקד · N", the line, "לראות את ההתקדמות", "אחר כך"');
+  ok(C && /תרגול ממוקד ·/.test(C.text) && /מהטעויות · מיידי, בחינם/.test(C.text) && /לראות את ההתקדמות/.test(C.text) && /אחר כך/.test(C.text), 'one button "🎯 תרגול ממוקד · N", the line, "לראות את ההתקדמות", "אחר כך"');
   const small = await p.evaluate(() => [...document.querySelectorAll('#focusCard button')].filter(x => x.getBoundingClientRect().height < 44).map(x => x.textContent.trim()));
   ok(!small.length, 'every button ≥ 44 px ' + small.join(' | '));
   await p.screenshot({ path: `${OUT}/f_card1_he.png`, fullPage: true });
   const before = await p.evaluate(async () => (await getQuota()).used);
-  await p.click('#focusCard .focusbtn'); await p.waitForTimeout(1500);
+  // the button opens the sheet first (7.12) – nothing is made at the tap
+  await p.click('#focusCard .focusbtn'); await p.waitForTimeout(600);
+  const sh = await p.evaluate(id => { const d = document.getElementById('focusSheet'), F = focusOf(getSet(id)); return d ? { text: d.innerText.replace(/\s+/g, ' '), chips: [...d.querySelectorAll('.fslist .wchip')].map(x => x.textContent.trim()),
+    nums: d.querySelector('#fsNums').textContent.trim(), n: focusN(getSet(id), F), qn: F.qs.length, links: d.querySelectorAll('a').length, made: sets.some(s => s.reinf === id) } : null; }, ids.A);
+  ok(sh && !sh.made && /תרגול ממוקד לנועה/.test(sh.text) && /תרגול קצר רק ממה שנועה טעה\/תה בו/.test(sh.text) && sh.chips.length === sh.n && sh.chips.every(w => wrongA.includes(w)), 'the sheet: for נועה, one sentence, the words themselves – not made yet: ' + (sh && sh.text.slice(0, 80)));
+  ok(sh && sh.nums.startsWith(`${sh.n} מילים · ${sh.qn} שאלות · כ-`) && /בחינם, לא מוריד בנייה מהמכסה/.test(sh.text) && /התרגול המלא נשאר/.test(sh.text) && /התרגול יחכה לנועה ראשון, בפתיחת האפליקציה/.test(sh.text) && !sh.links && !/וואטסאפ|WhatsApp/.test(sh.text), 'the numbers, free, the full practice stays, where it waits – no link, no WhatsApp: ' + (sh && sh.nums));
+  await p.screenshot({ path: `${OUT}/f_sheet_he.png` });
+  await p.goBack(); await p.waitForTimeout(500);
+  ok(await p.evaluate(id => !document.getElementById('focusSheet') && !sets.some(s => s.reinf === id) && !document.getElementById('vKid').classList.contains('hidden'), ids.A), "the phone's back closes the sheet – nothing made, still on the kid's screen");
+  await p.click('#focusCard .focusbtn'); await p.waitForTimeout(500); await p.click('#fsNo'); await p.waitForTimeout(400);
+  ok(await p.evaluate(id => !document.getElementById('focusSheet') && !sets.some(s => s.reinf === id), ids.A), '"ביטול": closed, nothing made');
+  await p.click('#focusCard .focusbtn'); await p.waitForTimeout(500); await p.click('#fsGo'); await p.waitForTimeout(1500);
   const after = await p.evaluate(async () => (await getQuota()).used);
-  const made = await p.evaluate(id => { const r = sets.find(s => s.reinf === id); return r ? { id: r.id, n: r.questions.length, first: document.querySelector('#subCar .hero h2')?.textContent || '' } : null; }, ids.A);
-  ok(made && made.n > 0 && before === after, `the button: a focused set at once (${made && made.n} questions) – the monthly builds unchanged (${before} → ${after})`);
+  const made = await p.evaluate(id => { const r = sets.find(s => s.reinf === id); return r ? { id: r.id, n: r.questions.length } : null; }, ids.A);
+  ok(made && made.n === sh.qn && before === after, `"ליצור": a focused set (${made && made.n} questions) – the monthly builds unchanged (${before} → ${after})`);
+  const row = await p.evaluate(() => ({ kids: !document.getElementById('vKids').classList.contains('hidden'), row: [...document.querySelectorAll('#kidCar .kfoc')].map(x => x.textContent.trim()), toast: [...document.querySelectorAll('.toast')].map(x => x.textContent.trim()) }));
+  ok(row.kids && row.row.some(t => /מחכה לנועה/.test(t)), 'after it: the "ילדים" screen, the kid\'s card says "🎯 מחכה לנועה": ' + row.row.join(' | ') + ' · toast: ' + row.toast.join(' | '));
+  await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(800);
+  made.first = await p.evaluate(() => document.querySelector('#subCar .hero h2')?.textContent || '');
   C = await card(p);
   ok(made && /🎯/.test(made.first) && !(C && /f1/.test(C.cls)), 'the "done" card is gone, and the focused set is first: ' + (made && made.first));
   // the kid answers one of them right in the focused set → "תוקנו: … ✓"
@@ -89,14 +104,24 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await p.waitForTimeout(500);
   const fx = await p.evaluate(() => (document.querySelector('#subCar .hero.focusc .ffixed') || {}).textContent || '');
   ok(new RegExp('תוקנו:.*' + fixedW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '.*✓').test(fx), 'the focused set shows "' + fx + '"');
+  await p.evaluate(() => go('kids')); await p.waitForTimeout(500);
+  const rowF = await p.evaluate(rid => ({ row: [...document.querySelectorAll('#kidCar .kfoc')].map(x => x.textContent.trim()), D: focusDone(getSet(rid)) }), made.id);
+  ok(rowF.row.some(t => t.includes(`תוקנו ${rowF.D.fixed} מתוך ${rowF.D.total} ✓`)) && rowF.D.fixed === 1, 'played: the kid\'s card says "' + rowF.row.join(' | ') + '"');
+  await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(500);
 
   console.log('5. an open set with mistakes: "N מילים לחזק" – not at its start (one station), from the second station');
   C = await card(p); ok(!C, 'one station played (3 mistakes): no card yet – the start of a set');
   wrongB.push(...await play(p, ids.B, 'k1', 1 < ids.chB ? 1 : 0, 2, 7000e3)); await p.evaluate(() => renderKidSets()); await p.waitForTimeout(300);   // the second station
   C = await card(p);
   const nB = await p.evaluate(id => focusOf(getSet(id)).items.length, ids.B);   // words, not questions: two questions may share an answer
-  ok(C && /f2/.test(C.cls) && new RegExp(nB + ' (מילים|שאלות|מילה|שאלה) לחזק').test(C.text) && /אנגלית ב/.test(C.text) && C.words.every(w => wrongB.includes(w)) && /מוכן מיד · בחינם · מופיע ל/.test(C.text), 'state 2: ' + (C && C.text.slice(0, 90)));
+  ok(C && /f2/.test(C.cls) && new RegExp(nB + ' (מילים|שאלות|מילה|שאלה) לחזק').test(C.text) && /אנגלית ב/.test(C.text) && C.words.every(w => wrongB.includes(w)) && /מהטעויות · מיידי, בחינם/.test(C.text), 'state 2: ' + (C && C.text.slice(0, 90)));
   await p.screenshot({ path: `${OUT}/f_card2_he.png`, fullPage: true });
+  await p.evaluate(() => go('kids')); await p.waitForTimeout(500);
+  const rowB = await p.evaluate(() => [...document.querySelectorAll('#kidCar .kfoc')].map(x => x.textContent.trim()));
+  ok(rowB.some(t => t.includes(`${nB} מילים לחזק`)), `a new need on the kid's card: "${rowB.join(' | ')}" (the same ${nB} as the card)`);
+  await p.click('#kidCar .kfoc[data-st="open"]'); await p.waitForTimeout(500);
+  ok(await p.evaluate(n => !!document.getElementById('focusSheet') && document.getElementById('fsNums').textContent.startsWith(n + ' מילים'), nB), 'its tap opens the sheet with the same number');
+  await p.click('#fsNo'); await p.waitForTimeout(300); await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(500);
   await p.click('#focusCard .fcard .linkbtn:last-of-type'); await p.waitForTimeout(1800);
   p = await parent(c1, { wait: 3000 }); await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(800);
   ok(!(await card(p)), '"אחר כך": not back after a reload (kept on the set – synced for every adult)');

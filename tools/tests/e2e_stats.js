@@ -1,7 +1,7 @@
 // The parent's tracking ("מעקב"), two levels, on the emulators (firestore, auth; functions for the kid link):
 // a family of 3 – נועה (English with mistakes + math), יואב (no practice for 4 days, a test in 2 days), תמר (no practice sets).
 // Level 1: one short card per kid with the right "most important now" (words / not practising + the test / no practice sets);
-//   "תרגול ממוקד" makes a focused (reinf) set at once, no build; "תזכורת בוואטסאפ" opens wa.me with the kid's link; 7 / 30 days
+//   "תרגול ממוקד" opens a sheet, "ליצור" makes a focused (reinf) set, no build; "תזכורת בוואטסאפ" opens wa.me with the kid's link; 7 / 30 days
 //   changes the squares and the numbers; a tutor sees only their kids; with 3 kids at most ~1.5 screens at 390×844.
 // Level 2: the first tab is the set with the most to strengthen, the weakest first, "sits well" folded, the focused-practice
 //   button seen with no scrolling and above the bottom bar; back to everyone.
@@ -63,9 +63,11 @@ const GOOGLE = { sub: 'statsP', email: 'statsp@t.local', email_verified: true, n
   await p.click('.srange button:nth-child(1)'); await p.waitForTimeout(300);
   // "תרגול ממוקד" on level 1: a focused set at once, no build
   const before = await p.evaluate(() => ({ sets: sets.length, builds: (typeof BUILDS !== 'undefined' ? BUILDS.length : 0) }));
-  await p.click('.skcard[data-kid="k1"] .skbtns .btn:first-child'); await p.waitForTimeout(800);
+  await p.click('.skcard[data-kid="k1"] .skbtns .btn:first-child'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => { const d = document.getElementById('focusSheet'); return !!d && !d.classList.contains('hidden') && sets.filter(s => s.reinf).length === 0; }), 'תרגול ממוקד: a sheet first, nothing made yet');
+  await p.click('#fsGo'); await p.waitForTimeout(800);
   const after = await p.evaluate(a => ({ reinf: sets.filter(s => s.reinf === a).length, sets: sets.length, builds: (typeof BUILDS !== 'undefined' ? BUILDS.length : 0), now: document.querySelector('.skcard[data-kid="k1"] .sknow').className }), ids.A);
-  ok(after.reinf === 1 && after.sets === before.sets + 1 && after.builds === before.builds, 'תרגול ממוקד: a focused set (reinf) made at once, no build');
+  ok(after.reinf === 1 && after.sets === before.sets + 1 && after.builds === before.builds, 'תרגול ממוקד: ליצור makes a focused set (reinf), no build');
 
   console.log('3. level 2 – one kid');
   // a fresh source with mistakes again (the focused set exists now): open נועה's details

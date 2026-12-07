@@ -59,7 +59,7 @@ const doc = path => fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bearer
   await pf.click('#fcFam'); await pf.waitForFunction(() => window.SFF_KIND === 'family' && window.SFF_ROLE, null, { timeout: 25000 }); await pf.waitForTimeout(1500);
   ok(await pf.evaluate(() => window.__sffFamily.famId === window.SFF_UID && window.SFF_FAMS.length === 1 && window.SFF_APP === 'family'), '"open a family": made and opened – the only place in the family app');
   await pf.evaluate(() => openMenu()); await pf.waitForTimeout(300);
-  ok(await pf.evaluate(() => document.getElementById('dFams').classList.contains('hidden') && document.getElementById('dOtherApp')?.getAttribute('href') === '/teach'), 'its ☰: no classes – "to the teachers\' app" under the account');
+  ok(await pf.evaluate(() => (() => { const b = document.getElementById('dFams'); return b.classList.contains('hidden') || [...b.querySelectorAll('.ditem')].every(x => x.id === 'dOpenOwn'); })() && document.getElementById('dOtherApp')?.getAttribute('href') === '/teach'), 'its ☰: no classes (only "＋ another family", 6.12) – "to the teachers\' app" under the account');
   await pf.close();
   const pt = await page(c1); await pt.waitForFunction(() => window.SFF_ROLE, null, { timeout: 25000 });
   ok(await pt.evaluate(() => window.SFF_FAMS.length === 2 && window.SFF_FAMS.every(f => f.kind === 'class')), 'the teachers\' app: still the two groups (the family not among them)');

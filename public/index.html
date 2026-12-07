@@ -5220,7 +5220,7 @@ if(SOUND==='vib'&&!CAN_VIB) SOUND='off';
 let MUTE=SOUND!=='on';
 const BUZZ={ok:15, bad:[30,40,30], win:[20,60,20,60,40]};
 function buzz(kind){ if(SOUND==='off'||!CAN_VIB) return;
-  try{ if(WEB_VIB){ navigator.vibrate(BUZZ[kind]||0); return; }
+  try{ if(!HAPT){ navigator.vibrate(BUZZ[kind]||0); return; }   // the app's own haptics first: an iPhone's web view may have a navigator.vibrate that does nothing
     const r=kind==='ok'?HAPT.impact({style:'LIGHT'}):HAPT.notification({type:kind==='win'?'SUCCESS':'ERROR'});   // never awaited: the game goes on
     if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
 // the most natural voice the phone has for a language (enhanced / premium / neural ones first, never a "compact" one)

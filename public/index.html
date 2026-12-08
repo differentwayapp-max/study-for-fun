@@ -4264,7 +4264,7 @@ function renderKidSets(){
       <div class="ringplay">${ringSvg(setProgress(s),dark?'#1B2A4A':'#F2A63B',dark?'#ffffff88':'#ffffff44')}<button class="play" onclick="openRoad('${s.id}')" aria-label="לשחק">${PLAY}</button></div>
       <div class="cardcount">🗺️ ${Math.min(dn.size,tot)}/${tot}</div>
       <div class="daypips">${pips}<span>${done>=g?'🏆':''}</span></div>
-    </div>`; }), list.map(s=>s.demo?esc(subjOf(s)):setNameHtml(s,true)));
+    </div>`; }), setTabNames(list));
   const k=kids.length>1?'':(me?`<style>#whoami{display:none}</style>`:'');
 }
 
@@ -6095,7 +6095,7 @@ function statsKidView(){
   const {act,fin,n}=stTabs(k), all=[...act,...fin];
   if(!all.length){ $('sBody').innerHTML=`<div class="card center"><p class="sub">${esc(sffT?sffT('עוד אין תרגולים'):'עוד אין תרגולים')}</p>${canManage()?`<button class="btn" onclick="openCatalog('${esc(k.id)}')">＋ תרגול</button>`:''}</div>`; $('sFocus').classList.add('hidden'); return; }
   let s=all.find(x=>x.id===ST.tab)||(ST.tab==='done'?null:act[0])||null; if(s) ST.tab=s.id; else if(!act.length) ST.tab='done';
-  const lbl=x=>{ const m=n(x); return `${x.reinf?'🎯 ':''}${setNameHtml(x,true)}${m?` <span>${fT(`· ${m} לחזק`)}</span>`:''}`; };
+  const TN=setTabNames(act), lbl=x=>{ const m=n(x); return `${x.reinf?'🎯 ':''}${TN[act.indexOf(x)]}${m?` <span>${fT(`· ${m} לחזק`)}</span>`:''}`; };
   const doneOpen=fin.some(x=>x.id===ST.tab)||ST.tab==='done';
   const tabs=`<div class="stabs" role="tablist" aria-label="תרגול">${act.map(x=>`<button role="tab" aria-selected="${x===s}" class="${x===s?'on':''}" onclick="ST.tab='${esc(x.id)}';ST.sel=null;renderStats()">${lbl(x)}</button>`).join('')}
     ${fin.length?`<button role="tab" aria-selected="${doneOpen}" class="${doneOpen?'on':''}" onclick="ST.tab='done';ST.sel=null;renderStats()">✓ ${esc(sffT?sffT('הסתיימו'):'הסתיימו')} · ${fin.length}</button>`:''}</div>`;
@@ -6206,6 +6206,9 @@ function setName(s, d=0){ if(!s) return ''; const raw=setNameRaw(s,d); if(!EN())
   return s.sname?raw:snameFrom((s.topics||[]).map(t=>lbl(t,s)))||raw; }
 // the short name for the tabs above a kid's card: its first two parts
 const setNameShort=s=>setName(s).split(' · ').slice(0,2).join(' · ');
+// tabs side by side: two with the same name (two whole-year sets of different subjects) get their subject in front
+function setTabNames(list){ const sh=list.map(x=>x.demo?subjOf(x):setNameShort(x)), n={}; sh.forEach(t=>n[t]=(n[t]||0)+1);
+  return list.map((x,i)=>`<span class="sname" translate="no" dir="auto">${esc(n[sh[i]]>1&&!x.demo?subjOf(x)+' · '+sh[i]:sh[i])}</span>`); }
 // the name as HTML: never translated by i18n.js (it is already in the right language), its own direction
 const setNameHtml=(s, short)=>`<span class="sname" translate="no" dir="auto">${esc(short?setNameShort(s):setName(s))}</span>`;
 // the date line: a test to come → "מבחן ב-13.12 · עוד 5 ימים"; otherwise the day it was added – "מ-2.12"

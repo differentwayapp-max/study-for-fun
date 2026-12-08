@@ -1,0 +1,178 @@
+// The recycle bin (a family's practice sets): a deleted set goes to the bin for 30 days, then the server deletes it for good.
+// 1. the parent deletes → in the bin (set.binAt in the cloud), gone from every screen, "ביטול" in the toast brings it back
+// 2. restore from the bin's sheet: the progress, the mistakes and the focused practice are all there again
+// 3. the kid's phone never shows a set in the bin (the SDK and kid-rest.js)
+// 4. a helper and a tutor: no bin row, and the rules refuse them putting a set in / taking it out
+// 5. a focused set in the bin; its source then has no focused practice
+// 6. "מחיקה לצמיתות"; 7. after 30 days the nightly cleaning deletes it with its progress (testClean); 8. English
+// Usage: firebase emulators:exec --only functions,firestore,auth … "node tools/tests/e2e_bin.js"
+const { chromium } = require('playwright');
+const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`, APP = 'http://localhost:8765/';
+const FN = `http://127.0.0.1:5001/${PROJ}/europe-west1`;
+const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x }
+  : typeof x === 'number' ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x }) : Array.isArray(x) ? { arrayValue: { values: x.map(enc) } } : { mapValue: { fields: encF(x) } };
+const encF = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => [k, enc(v)]));
+const dec = v => !v ? undefined : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue
+  : 'nullValue' in v ? null : 'arrayValue' in v ? (v.arrayValue.values || []).map(dec) : 'mapValue' in v ? decF(v.mapValue.fields || {}) : undefined;
+const decF = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, dec(v)]));
+const put = (path, obj) => fetch(`${DOCS}/${path}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: encF(obj) }) }).then(r => { if (!r.ok) throw new Error(path + ' ' + r.status); });
+const get = async path => { const r = await fetch(`${DOCS}/${path}`, { headers: { Authorization: 'Bearer owner' } }); if (r.status === 404) return null; const j = await r.json(); return j.fields ? decF(j.fields) : null; };
+const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(500); } };
+
+(async () => {
+  const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
+  const errs = [];
+  const open = async (sub, lang = 'he', extra = {}) => { const c = await b.newContext({ viewport: { width: 360, height: 720 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push(sub + ': ' + e.message));
+    await p.addInitScript(([g, l, x]) => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; if (g) window.SFF_TEST_GOOGLE = g;
+      localStorage.setItem('sff_lang', l); for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v); },
+      [sub ? { sub, email: sub + '@t.local', email_verified: true, name: sub } : null, lang, extra]);
+    return { c, p }; };
+  const boot = async (p, url = APP) => { await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(2500); if (await p.$('#fbGo')) await p.click('#fbGo');
+    await p.waitForFunction(() => window.SFF_ROLE, null, { timeout: 20000 }); await p.waitForFunction(() => window.__setsFresh, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); };
+
+  console.log('1. the parent deletes a set → the bin');
+  const O = await open('binpar'); await boot(O.p);
+  const fam = await O.p.evaluate(() => window.SFF_UID);
+  const ids = await O.p.evaluate(async () => { kids.push({ id: 'k1', name: 'נועה', grade: 6, color: '#FF5C8A' }); saveKids();
+    applyImport(await loadShare('math7-nov26'), kidById('k1')); await new Promise(r => setTimeout(r, 20)); applyImport(await loadShare('sci7-materials'), kidById('k1'));
+    const S = sets.find(s => s.subject === 'מדעים'), M = sets.find(s => s.subject !== 'מדעים' && !s.demo);
+    // a game with mistakes in the science set (so it has progress, mistakes and a focused practice)
+    const qs = getChapters(S)[0].qs, bad = qs.slice(0, 3), at = Date.now() - 3600e3;
+    history.unshift({ at, kidId: 'k1', setId: S.id, ch: 0, right: qs.length - 3, n: qs.length, mode: 'choice', retry: false,
+      qr: qs.map(q => S.questions.indexOf(q) + '.' + (bad.includes(q) ? '0.' + (q.answer + 1) % q.options.length : '1')),
+      qk: qs.map(q => tkey(q.question) + (bad.includes(q) ? ':' + tkey(q.options[(q.answer + 1) % q.options.length]) : '')), topics: { [qs[0].topic]: { r: qs.length - 3, n: qs.length } } });
+    saveHistoryLocal(); memRecord('k1', S.id, qs.map(q => ({ q, ok: !bad.includes(q) })), at); pushProgress('k1'); go('kids');
+    return { sci: S.id, math: M.id, name: setName(S) }; });
+  await until(async () => (await get(`families/${fam}/sets/${ids.sci}`)) && (await get(`families/${fam}/progress/k1`)));
+  await boot(O.p);   // a fresh start: the sets come from the cloud
+  const before = await O.p.evaluate(id => ({ fN: focusN(getSet(id), focusOf(getSet(id))), h: history.filter(h => h.setId === id).length, mem: Object.keys((memOf('k1') || { s: {} }).s[id] || {}).length }), ids.sci);
+  ok(before.h === 1 && before.fN >= 2 && before.mem > 0, `the science set has progress, mistakes and memory ${JSON.stringify(before)}`);
+  const focus = await O.p.evaluate(id => { const r = makeFocus(id, true); return r && sets.find(s => s.reinf === id)?.id; }, ids.sci);
+  ok(!!focus, 'a focused practice was made from it');
+  await O.p.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); }, ids.sci);
+  await O.p.click('.rhead [aria-label="אפשרויות"]'); await O.p.waitForTimeout(400); await O.p.click('#rDel'); await O.p.waitForTimeout(500);
+  const sure = await O.p.evaluate(() => document.getElementById('sureText')?.innerText || document.querySelector('.sure p, #sureDlg p')?.innerText || '');
+  ok(/התרגול יעבור לסל המחזור ויימחק סופית בעוד 30 יום/.test(await O.p.evaluate(() => document.body.innerText)), `the question says "סל המחזור" (${sure.slice(0, 60)})`);
+  await O.p.click('#sureYes'); await O.p.waitForTimeout(600);
+  const t1 = await O.p.evaluate(id => ({ inSets: sets.some(s => s.id === id), inBin: BIN.some(s => s.id === id), get: !!getSet(id), undo: !!document.getElementById('binUndo'),
+    toast: document.querySelector('.toast')?.innerText || '', row: [...document.querySelectorAll('.binrow')].map(e => e.innerText).join('|') }), ids.sci);
+  ok(!t1.inSets && t1.inBin && !t1.get, 'out of the sets, in the bin');
+  ok(t1.undo && /סל המחזור/.test(t1.toast), `the toast says it, with "ביטול" (${t1.toast})`);
+  ok(/סל מחזור · 2/.test(t1.row) || /סל מחזור · 1/.test(t1.row), `the kid's card: "${t1.row}"`);
+  ok(await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number'), 'the cloud keeps the set with set.binAt');
+  const screens = await O.p.evaluate(async ([id, nm, fid]) => { const out = {}, has = () => document.body.innerText.includes(nm);
+    go('kids'); await new Promise(r => setTimeout(r, 300)); out.kids = [...document.querySelectorAll('#kidCar .prow .t')].map(e => e.innerText).join('|');
+    go('stats'); await new Promise(r => setTimeout(r, 400)); out.stats = has();
+    try { statsKid('k1'); await new Promise(r => setTimeout(r, 400)); out.statsKid = has(); } catch (e) { out.statsKid = 'err ' + e.message; }
+    out.focusCard = JSON.stringify(focusCardFor(kidById('k1')) || null).includes(id); out.kidSets = kidSets(kidById('k1')).map(s => s.id);
+    out.focusSet = sets.some(s => s.id === fid); go('kids'); return out; }, [ids.sci, ids.name, focus]);
+  ok(!screens.kids.includes(ids.name), `not on the kids screen (${screens.kids})`);
+  ok(screens.stats === false && screens.statsKid === false, 'not in מעקב (all kids, the kid)');
+  ok(!screens.focusCard && !screens.kidSets.includes(ids.sci), 'not in kidSets / the focus card');
+  ok(screens.focusSet, 'its focused practice stays and behaves as before');
+  // ביטול
+  await O.p.evaluate(() => document.getElementById('binUndo').click()); await O.p.waitForTimeout(800);
+  ok(await O.p.evaluate(id => sets.some(s => s.id === id) && !BIN.some(s => s.id === id) && !getSet(id).binAt, ids.sci), '"ביטול" brings it back');
+  ok(await until(async () => { const d = await get(`families/${fam}/sets/${ids.sci}`); return d && d.set && d.set.binAt === undefined; }), 'the cloud: binAt gone');
+
+  console.log('2. the bin\'s sheet: restore');
+  await O.p.evaluate(id => { curSet = getSet(id); binSet(id); go('kids'); }, ids.sci); await O.p.waitForTimeout(800);
+  await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
+  await boot(O.p);   // from the cloud: still in the bin
+  ok(await O.p.evaluate(id => BIN.some(s => s.id === id) && !sets.some(s => s.id === id), ids.sci), 'after a new start: still in the bin');
+  await O.p.click('.binrow'); await O.p.waitForTimeout(500);
+  const sheet = await O.p.evaluate(() => document.getElementById('binSheet')?.innerText || '');
+  ok(/סל מחזור/.test(sheet) && /נמחק ב-\d+\.\d+/.test(sheet) && /יימחק סופית בעוד (29|30) ימים/.test(sheet) && /תרגולים נמחקים סופית אחרי 30 יום/.test(sheet) && sheet.includes(ids.name), 'the sheet: name, deleted on, days left, the 30-day line');
+  await O.p.screenshot({ path: (process.env.OUT || '/tmp') + '/bin_sheet_he.png' });
+  await O.p.evaluate(() => window.history.back()); await O.p.waitForTimeout(500);
+  ok(await O.p.evaluate(() => !document.getElementById('binSheet') && !document.getElementById('vKids')?.classList.contains('hidden')), 'the phone\'s back closes the sheet');
+  await O.p.click('.binrow'); await O.p.waitForTimeout(400); await O.p.click('#binSheet .bnback'); await O.p.waitForTimeout(800);
+  const after = await O.p.evaluate(id => ({ s: !!getSet(id), fN: focusN(getSet(id), focusOf(getSet(id))), h: history.filter(h => h.setId === id).length, mem: Object.keys((memOf('k1') || { s: {} }).s[id] || {}).length,
+    toast: document.querySelector('.toast')?.innerText || '', sheet: !!document.getElementById('binSheet') }), ids.sci);
+  ok(after.s && after.h === before.h && after.fN === before.fN && after.mem === before.mem, `restored with its progress, mistakes and memory ${JSON.stringify(after)}`);
+  ok(/שוחזר/.test(after.toast) && !after.sheet, 'a short message; the empty sheet closes');
+
+  console.log('3. the kid\'s phone');
+  await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
+  const link = await O.p.evaluate(() => window.__sffFamily.kidLink('k1'));
+  for (const mode of ['sdk', 'lockdown']) {
+    const K = await open(null);
+    if (mode === 'lockdown') await K.p.route(APP + '?**', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+    await K.p.goto(link, { waitUntil: 'load' }); await K.p.waitForTimeout(8000);
+    const k = await K.p.evaluate(([id, nm]) => ({ sets: sets.filter(s => !s.demo).map(s => s.id), bin: BIN.length, txt: document.body.innerText.includes(nm), via: window.__sffVia || '' }), [ids.sci, ids.name]);
+    ok(k.sets.length >= 1 && !k.sets.includes(ids.sci) && !k.bin && !k.txt, `${mode}: the kid's phone does not have it (${k.sets.length} sets, ${k.via})`);
+    await K.c.close();
+  }
+
+  console.log('4. a helper and a tutor');
+  for (const role of ['helper', 'tutor']) {
+    const X = await open('bin' + role); await boot(X.p);
+    const uid = await X.p.evaluate(() => window.SFF_UID);
+    await put(`families/${fam}/members/${uid}`, { role, name: role, kids: ['k1'], invite: 'C' + role, at: Date.now() }); await put(`users/${uid}`, { fams: [fam] });
+    await X.p.evaluate(f => { localStorage.setItem('sff_active_fam', f); localStorage.setItem('sff_active_teach', f); }, fam);
+    await boot(X.p, role === 'tutor' ? APP + 'teach' : APP);
+    const r = await X.p.evaluate(async id => { go('kids'); await new Promise(r => setTimeout(r, 400));
+      const out = { role: window.SFF_ROLE, row: !!document.querySelector('.binrow'), binOf: binOf(kids[0] || {}).length, inSets: sets.some(s => s.id === id) };
+      const s = sets.find(x => !x.demo && x.kidId === 'k1');
+      try { const { order, pos, cloud, ...body } = JSON.parse(JSON.stringify(s)); await DB.collection('sets').doc(s.id).set({ set: { ...body, binAt: Date.now() } }); out.put = 'allowed'; } catch (e) { out.put = e.code || e.message; }
+      return out; }, ids.sci);
+    ok(r.role === role && !r.row && !r.binOf && !r.inSets, `${role}: no bin row, the set is not there ${JSON.stringify(r)}`);
+    ok(r.put !== 'allowed', `${role}: the rules refuse putting a set in the bin (${r.put})`);
+    const raw = await X.p.evaluate(async id => { try { const d = await DB.collection('sets').doc(id).get(); const v = d.data && d.data(); if (!v) return 'none';
+      const { binAt, ...rest } = v.set; await DB.collection('sets').doc(id).set({ set: rest }); return 'allowed'; } catch (e) { return e.code || e.message; } }, ids.sci);
+    ok(raw !== 'allowed', `${role}: the rules refuse taking it out of the bin (${raw})`);
+    await X.c.close();
+  }
+
+  console.log('5. a focused set in the bin');
+  await O.p.evaluate(id => unbinSet(id), ids.sci); await O.p.waitForTimeout(600);
+  const fz = await O.p.evaluate(([src, fid]) => { const out = {}; curSet = getSet(fid); out.bin = binSet(fid); out.has = !!getSet(fid);
+    out.focusFor = sets.some(s => s.reinf === src); out.row = JSON.stringify(focusRowFor(kidById('k1')) || '').includes('מחכה');
+    out.binN = binOf(kidById('k1')).length; return out; }, [ids.sci, focus]);
+  ok(fz.bin && !fz.has && !fz.focusFor && !fz.row && fz.binN === 1, `the focused set is in the bin; its source has no focused practice ${JSON.stringify(fz)}`);
+
+  console.log('6. delete forever');
+  await O.p.evaluate(() => go('kids')); await O.p.waitForTimeout(300); await O.p.click('.binrow'); await O.p.waitForTimeout(400);
+  await O.p.click('#binSheet .bnkill'); await O.p.waitForTimeout(400);
+  ok(/אי אפשר לבטל/.test(await O.p.evaluate(() => document.body.innerText)), 'one more question: "אי אפשר לבטל"');
+  await O.p.click('#sureYes'); await O.p.waitForTimeout(800);
+  ok(await O.p.evaluate(fid => !BIN.some(s => s.id === fid) && !sets.some(s => s.id === fid) && !document.querySelector('.binrow'), focus), 'gone from the bin and the row');
+  ok(await until(async () => !(await get(`families/${fam}/sets/${focus}`))), 'gone from the cloud');
+
+  console.log('7. after 30 days: the nightly cleaning');
+  await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
+  const pBefore = await get(`families/${fam}/progress/k1`);
+  ok((pBefore.history || []).some(h => h.setId === ids.sci) && !!(pBefore.mem && pBefore.mem.s && pBefore.mem.s[ids.sci]), 'the cloud has its progress before');
+  const clean = async now => (await (await fetch(`${FN}/testClean`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { now, only: ['bin'] } }) })).json()).result;
+  const r29 = await clean(Date.now() + 29 * 864e5);
+  ok(r29 && r29.bin === 0 && !!(await get(`families/${fam}/sets/${ids.sci}`)), `day 29: still there (${JSON.stringify(r29)})`);
+  const r31 = await clean(Date.now() + 31 * 864e5);
+  const pAfter = await get(`families/${fam}/progress/k1`);
+  ok(r31 && r31.bin === 1 && !(await get(`families/${fam}/sets/${ids.sci}`)), `day 31: deleted (${JSON.stringify(r31)})`);
+  ok(!(pAfter.history || []).some(h => h.setId === ids.sci) && !(pAfter.mem && pAfter.mem.s && pAfter.mem.s[ids.sci]), 'its progress in the cloud too');
+  ok(!!(await get(`families/${fam}/sets/${ids.math}`)), 'the other set is untouched');
+  // the phone: an old bin entry is dropped from its own copy
+  const local = await O.p.evaluate(id => { const s = BIN.find(x => x.id === id); if (s) s.binAt = Date.now() - 31 * 864e5; storeSaveLocal(); store.load(); return BIN.some(x => x.id === id) || sets.some(x => x.id === id); }, ids.sci);
+  ok(!local, 'the phone drops a set whose 30 days have passed');
+
+  console.log('8. a group\'s set and the demo: deleted at once, as before');
+  ok(await O.p.evaluate(() => !binnable({ id: 'x', to: 'all' }) && !binnable({ id: 'y', ass: { by: 'u' } }) && !binnable(DEMO) && binnable({ id: 'z', kidId: 'k1' })), 'binnable: never an assignment / the demo');
+
+  console.log('9. English');
+  const E = await open('binpar', 'en'); await boot(E.p);
+  await E.p.evaluate(async () => { const s = sets.find(x => !x.demo); binSet(s.id); go('kids'); }); await E.p.waitForTimeout(700);
+  const row = await E.p.evaluate(() => document.querySelector('.binrow')?.innerText || '');
+  await E.p.click('.binrow'); await E.p.waitForTimeout(600);
+  const en = await E.p.evaluate(() => document.getElementById('binSheet')?.innerText || '');
+  ok(/Recycle bin/.test(row) && /Recycle bin/.test(en) && /Restore/.test(en) && /Delete forever/.test(en) && /Deleted on \d+\.\d+/.test(en) && /Deleted for good in (29|30) days/.test(en) && /after 30 days/.test(en), 'the bin in English');
+  const heLeft = en.replace(/[֐-׿][^\n]*/g, m => m).match(/(נמחק|שחזור|סל מחזור|לצמיתות|סופית)/);
+  ok(!heLeft, 'no Hebrew of the bin left (' + (heLeft || [''])[0] + ')');
+  await E.p.screenshot({ path: (process.env.OUT || '/tmp') + '/bin_sheet_en.png' });
+  await E.c.close();
+
+  ok(!errs.length, 'no page errors ' + JSON.stringify(errs.slice(0, 3)));
+  await b.close();
+})().catch(e => { console.error('FAIL', e); process.exit(1); });

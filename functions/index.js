@@ -1778,6 +1778,29 @@ async function cleanOldBuilds(now) {
   }
   return n;
 }
+// the recycle bin: a family's practice set deleted (set.binAt) more than BIN_DAYS ago goes for good – the set, and its progress in
+// the cloud (its games in the kid's history and its per-question memory). Runs whether or not anyone opens the app.
+const BIN_DAYS = 30;
+async function cleanBin(now) {
+  let n = 0;
+  for await (const docs of olderThan('sets', 'set.binAt', now - BIN_DAYS * 864e5)) {
+    for (const d of docs) {
+      const m = /^families\/([^/]+)\/sets\/([^/]+)$/.exec(d.ref.path); if (!m) continue;
+      const setId = m[2], kid = (d.data().set || {}).kidId, pRef = typeof kid === 'string' && kid ? db.doc(`families/${m[1]}/progress/${kid}`) : null;
+      await db.runTransaction(async tx => {
+        const cur = await tx.get(d.ref); if (!cur.exists || !((cur.data().set || {}).binAt < now - BIN_DAYS * 864e5)) return;   // restored meanwhile
+        const p = pRef ? await tx.get(pRef) : null;
+        if (p && p.exists) { const P = p.data() || {}, up = {};
+          if (Array.isArray(P.history) && P.history.some(h => h && h.setId === setId)) up.history = P.history.filter(h => !(h && h.setId === setId));
+          if (P.mem && P.mem.s && P.mem.s[setId]) { const { [setId]: _, ...rest } = P.mem.s; up.mem = { ...P.mem, s: rest }; }
+          if (Object.keys(up).length) tx.update(pRef, up); }
+        tx.delete(d.ref);
+      });
+      n++;
+    }
+  }
+  return n;
+}
 // bug reports after BUGREPORT_DAYS, the server log after SERVERLOG_DAYS
 const BUGREPORT_DAYS = 180, SERVERLOG_DAYS = 90;
 async function deleteOlder(col, days, now) {
@@ -1785,7 +1808,7 @@ async function deleteOlder(col, days, now) {
   for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
     const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
 }
-const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, bin: cleanBin, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page) };
 async function cleanAll(now, only, o = {}) {
   const out = {};
   for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;

@@ -77,6 +77,8 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   console.log(JSON.stringify({ n: r1.n, pool: r1.pool.length, perCh: r1.perCh, qa: { ...r1.qa, log: r1.qa.log.length } }));
   ok(r1.n > 0 && r1.pool.length > 0, `the set was built (${r1.n} questions, ${r1.pool.length} of them ready ones)`);
   ok(r1.onReview, 'the phone that waited on the build screen opens the new set');
+  const nm1 = await p.evaluate(() => { const s = sets.find(s => s.kidId === 'k1' && !s.src); return { sname: s.sname, shown: setName(s), title: document.getElementById('rTitle').textContent }; });
+  ok(nm1.sname === 'Rhymes & sounds' && nm1.shown === nm1.sname && nm1.title === nm1.sname, 'the AI\'s name (checked: made of the topics) is the set\'s name and its title ' + JSON.stringify(nm1));
   ok(r1.perCh.every(([k, c]) => k <= Math.floor(c / 2)), 'ready questions: at most half of each chapter');
   ok(!r1.solvedBack, 'a question the kid already answered correctly (in a deleted set) is not taken');
   ok(!r1.shared, 'the shared copy carries no source marks');
@@ -110,7 +112,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   const r2 = await p.evaluate(() => { const S = sets.filter(s => s.kidId === 'k1' && !s.src); const a = new Set(S[1].questions.map(q => q.srcq).filter(Boolean)); return S[0].questions.filter(q => q.srcq && a.has(q.srcq)).length; });
   ok(r2 === 0, 'the second build gives the kid no ready question the first one gave');
   // a step that stops the build (the AI declined): the build waits; "▶ continue" goes on from its log
-  const id3 = await runBuild(T5, { stopAt: 'solve' });
+  const id3 = await runBuild(T5.replace('Rhymes & sounds', 'Rhymes !badname'), { stopAt: 'solve' });   // the fake AI names it after a real place – refused
   await p.waitForFunction(() => /להמשיך מאיפה שנעצר/.test(document.getElementById('bActs').textContent), null, { timeout: 120000 });
   await p.screenshot({ path: `${OUT}/build_stopped.png` });
   const b3a = await bdoc(id3);
@@ -120,6 +122,8 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   await newSet(3); await p.waitForTimeout(1500);
   const b3 = await bdoc(id3);
   ok(b3.status === 'done' && b3.steps.gen.calls === 5 , `it went on from where it stopped, on the same build (${b3.steps.gen.calls} chapters)`);
+  const nm3 = await p.evaluate(id => { const s = sets.find(s => s.id === id); return s && s.sname; }, b3.setId);
+  ok(nm3 && !/ירושלים|הגליל/.test(nm3) && /^Rhymes !badname · Short vowels$|^Rhymes !badname$/.test(nm3), `a name the code refuses (a real place) → the first two topics: "${nm3}"`);
 
   console.log('6. the phone is closed in the middle of a build');
   const ctx2 = p.context();
@@ -147,6 +151,8 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     const bR = await bdoc(idR);
     ok(f && f.n > 0 && f.srcq === 0 && /^🎯/.test(f.subject), `the focused set: ${f && f.n} questions, ${f && f.srcq} ready ones from the catalog (the source had ${src.n} on these topics)`);
     ok(bR && bR.steps && bR.steps.gen && !bR.steps.match && !bR.steps.select, 'no catalog steps on the build (' + Object.keys((bR && bR.steps) || {}).join(',') + ')');
+    const nmR = await p2.evaluate(id => { const s = sets.find(s => s.reinf === id), src = getSet(id); return s && { sname: s.sname, want: 'חיזוק: ' + setNameRaw(src) }; }, src.id);
+    ok(nmR && nmR.sname === nmR.want.slice(0, 40), 'a focused build: "חיזוק: <the source\'s name>" ' + JSON.stringify(nmR));
   }
 
   console.log('8. a build that is over keeps only its steps\' states; the leftovers are cleaned page by page; after 90 days it goes');

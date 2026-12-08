@@ -998,7 +998,8 @@ input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:bo
 .hero .hname{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;min-width:0}
 .hero .hname h2{font-size:1.9em;line-height:1.15;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .hero .hsub{font-family:var(--display);font-weight:600;font-size:1em;opacity:.9}.hero .hwhen{font-size:.85em;opacity:.85;font-weight:600}
-.cartab .sname{display:block;max-width:14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartab .tsub{white-space:nowrap}
+.cartab .sname{display:inline-block;vertical-align:bottom;max-width:14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .flagtag{background:#fff;color:var(--ink);border:var(--line);border-radius:999px;padding:3px 12px;font-family:var(--display);font-weight:700}
 .ringplay{position:relative;width:220px;height:220px}
 .ringplay svg{position:absolute;top:0;right:0;bottom:0;left:0}
@@ -6208,7 +6209,7 @@ function setName(s, d=0){ if(!s) return ''; const raw=setNameRaw(s,d); if(!EN())
 const setNameShort=s=>setName(s).split(' · ').slice(0,2).join(' · ');
 // tabs side by side: two with the same name (two whole-year sets of different subjects) get their subject in front
 function setTabNames(list){ const sh=list.map(x=>x.demo?subjOf(x):setNameShort(x)), n={}; sh.forEach(t=>n[t]=(n[t]||0)+1);
-  return list.map((x,i)=>`<span class="sname" translate="no" dir="auto">${esc(n[sh[i]]>1&&!x.demo?subjOf(x)+' · '+sh[i]:sh[i])}</span>`); }
+  return list.map((x,i)=>x.demo?esc(sh[i]):`${n[sh[i]]>1?`<span class="tsub">${esc(subjOf(x))} ·</span> `:''}<span class="sname" translate="no" dir="auto">${esc(sh[i])}</span>`); }
 // the name as HTML: never translated by i18n.js (it is already in the right language), its own direction
 const setNameHtml=(s, short)=>`<span class="sname" translate="no" dir="auto">${esc(short?setNameShort(s):setName(s))}</span>`;
 // the date line: a test to come → "מבחן ב-13.12 · עוד 5 ימים"; otherwise the day it was added – "מ-2.12"

@@ -21,7 +21,7 @@ ECO, HAB = "יצרנים, צרכנים ומפרקים · מארג מזון", "ב
 TEC = "מערכת טכנולוגית – קלט, פלט, בקרה ומשוב"
 ALL = [ENT, ECH, PRD, LSH, LRF, SND, CIR, CON, MAG, EYE, LNS, EAR, ECO, HAB, TEC]
 
-SET = dict(name="מדעים ו'", grade=5, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה ו׳", name="מדעים ו'", grade=5, subject="מדעים",
            title="אנרגיה · אור וקול · חשמל ומגנטים · העין, העדשות והאוזן · מערכת אקולוגית · מערכת טכנולוגית",
            desc="סוגי אנרגיה, המרות ושרשראות אנרגיה, ייצור חשמל וחיסכון, אור וצללים, החזרה, שקיפות וצבעים, קול – גובה ועוצמה, מעגל חשמלי טורי ומקבילי, מוליכים ובטיחות בחשמל, מגנטים ואלקטרומגנט, העין, שבירת אור, עדשות וליקויי ראייה, האוזן, יצרנים, צרכנים ומפרקים, פוטוסינתזה, בתי גידול בישראל והשפעת האדם, ומערכת טכנולוגית",
            desc_en="Types of energy, energy conversions and chains, producing electricity and saving energy, light and shadows, reflection, transparency and colours, sound – pitch and loudness, series and parallel circuits, conductors and electrical safety, magnets and the electromagnet, the eye, refraction, lenses and vision defects, the ear, producers, consumers and decomposers, photosynthesis, habitats in Israel and human influence, and a technological system",

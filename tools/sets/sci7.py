@@ -16,7 +16,7 @@ EF, EC, ES, HT = ("צורות אנרגיה", "המרות אנרגיה", "מקו�
 LV, CL, LO, HB, PL = ("מאפייני היצור החי", "התא והמיקרוסקופ", "רמות ארגון", "מערכת ההובלה באדם", "הובלה בצמח")
 HQ, RS, PR, TC = ("חום וטמפרטורה", "מערכת הנשימה", "פוטוסינתזה ונשימה תאית", "תיכון הנדסי ומערכות טכנולוגיות")
 
-SET = dict(name="מדעים ז' – אנרגיה, התא והמודל החלקיקי", grade=6, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה ז׳", name="מדעים ז' – אנרגיה, התא והמודל החלקיקי", grade=6, subject="מדעים",
            title="מודל חלקיקי · שינוי כימי · אנרגיה · חום · התא · הובלה ונשימה · טכנולוגיה",
            desc="המודל החלקיקי, שינוי פיזיקלי וכימי, תערובות ותמיסות, צורות ומקורות אנרגיה, מעבר חום, חום וטמפרטורה, היצור החי, התא, רמות ארגון, מערכות הובלה באדם ובצמח, מערכת הנשימה, פוטוסינתזה ונשימה תאית, תיכון הנדסי ומערכות טכנולוגיות",
            desc_en="The particle model, physical and chemical changes, mixtures and solutions, energy forms, conversions and sources, heat transfer, living things, the cell, levels of organisation, transport in humans and plants, heat and temperature, the respiratory system, photosynthesis and cellular respiration, engineering design and technological systems",

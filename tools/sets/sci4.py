@@ -15,7 +15,7 @@ VRT, INV = ("בעלי חוליות", "חסרי חוליות, התאמות ומי
 TSY, MAC = ("מערכת טכנולוגית", "מכונות פשוטות ובחירת חומרים")
 ALL = [VOL, STA, WAT, CYC, AIR, SKE, SKN, ATM, LBS, VRT, INV, TSY, MAC]
 
-SET = dict(name="מדעים ד'", grade=3, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה ד׳", name="מדעים ד'", grade=3, subject="מדעים",
            title="חומרים · מים ואוויר · מעטפות כדור הארץ · גוף האדם · בעלי חיים · טכנולוגיה",
            desc="נפח וכמות חומר, מצבי צבירה, מים ומחזור המים, אוויר, שלד ושרירים, העור ובריאות, אטמוספרה ומזג אוויר, ליתוספרה וביוספרה, בעלי חוליות וחסרי חוליות, מערכת טכנולוגית ומכונות פשוטות",
            desc_en="Volume and mass, states of matter, water and the water cycle, air, skeleton and muscles, skin and health, atmosphere and weather, lithosphere and biosphere, vertebrates and invertebrates, technological systems and simple machines",

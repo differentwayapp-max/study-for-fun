@@ -13,7 +13,7 @@ MU, PO = "כפל ביטויים ונוסחאות הכפל המקוצר", "חוק
 GS, IS, QD = "פתרון גרפי של מערכת משוואות", "משולש שווה שוקיים", "מרובעים מיוחדים"
 ALL = [SL, YI, GR, MU, PO, IQ, SY, GS, SW, RA, PC, PH, PR, CG, IS, QD, SM, PY, PW]
 
-SET = dict(name="מתמטיקה ח'", grade=7, subject="מתמטיקה",
+SET = dict(sname="כל השנה · כיתה ח׳", name="מתמטיקה ח'", grade=7, subject="מתמטיקה",
            title="פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
            desc="שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
            desc_en="Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",

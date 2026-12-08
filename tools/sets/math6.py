@@ -15,7 +15,7 @@ STA = "ממוצע, חציון, שכיח וגרפים"
 SPD, ANG, SAR = "מהירות, דרך וזמן", "סכום הזוויות במשולש ובמרובע", "שטח פנים של תיבה וקובייה"
 ALL = [FMU, FDV, D10, DMD, DFR, PCQ, PFD, RAT, RDV, SCL, SPD, CIR, DSC, ANG, VOL, SAR, SOL, STA]
 
-SET = dict(name="מתמטיקה ו'", grade=5, subject="מתמטיקה",
+SET = dict(sname="כל השנה · כיתה ו׳", name="מתמטיקה ו'", grade=5, subject="מתמטיקה",
            title="כפל וחילוק שברים · עשרוניים · אחוזים · יחס וקנה מידה · מהירות · מעגל · זוויות · נפח ושטח פנים · גופים",
            desc="כפל וחילוק שברים ועשרוניים, שבר עשרוני ושבר פשוט, אחוזים והנחות, יחס וחלוקה לפי יחס, קנה מידה, מהירות, דרך וזמן, מעגל ועיגול, סכום הזוויות במשולש ובמרובע, נפח וליטר, שטח פנים, גופים ופריסות, ממוצע וגרפים",
            desc_en="Multiplying and dividing fractions and decimals, decimals and fractions, percents and discounts, ratio, dividing by a ratio, map scale, speed, distance and time, circles (circumference and area), angle sums in triangles and quadrilaterals, volume and liters, surface area, solids and nets, mean, median and graphs",

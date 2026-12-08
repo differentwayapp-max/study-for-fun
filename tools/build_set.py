@@ -98,6 +98,13 @@ LISTEN = bool(SET.get("listen"))   # the enrichment sets for grades 1–2: the q
 SRC_OPTS = []   # each question's options in the source order (the English file lists them so)
 # core facts (tools/core_facts.json: set id → question texts): they come back in later stations as review questions, in another game
 _nq = lambda t: re.sub(r"[\s\u0591-\u05C7\u2066-\u2069]", "", str(t))
+# the set's short display name (shown big in the app, the subject and date small under it): tells two sets of a subject apart
+SNAME_MAX, SNAME_EN_MAX = 24, 28
+_sn = str(SET.get("sname", "")).strip()
+if not _sn: errors.append("SET: no sname (a short display name: \"כל השנה · כיתה ד׳\" or the set's topics)")
+elif len(_sn) > SNAME_MAX: errors.append(f"SET: sname «{_sn}» has {len(_sn)} characters (≤ {SNAME_MAX})")
+elif "כיתה" in _sn and not re.fullmatch(r"כל השנה · כיתה [א-ח]׳", _sn): errors.append(f"SET: sname «{_sn}» – a grade only as \"כל השנה · כיתה X׳\"")
+elif "כיתה" in _sn and _sn[-2] != "אבגדהוזח"[SET["grade"]]: errors.append(f"SET: sname «{_sn}» – not the set's grade")
 try: CORE_Q = {_nq(t) for t in json.loads((pathlib.Path(__file__).resolve().parent / "core_facts.json").read_text(encoding="utf-8")).get(src.stem.replace("_", "-"), [])}
 except FileNotFoundError: CORE_Q = set()
 rng = random.Random(src.stem)   # same file → same option order
@@ -285,8 +292,8 @@ EN_OUT = None
 if __import__("os").environ.get("SFF_EN_DUMP"):
     # a skeleton for the translator: every question with its Hebrew, and the English already written (kept); then stop
     old = {en_key(e.get("he", ""), e.get("a", "")): e for e in (EN or {}).get("questions", [])}
-    out = {"set": {"name": "", "title": "", "tags": [""] * len(SET.get("tags", []))} | ((EN or {}).get("set") or {}),
-           "set_he": {"name": SET["name"], "title": SET.get("title", ""), "tags": SET.get("tags", [])},
+    out = {"set": {"name": "", "sname": "", "title": "", "tags": [""] * len(SET.get("tags", []))} | ((EN or {}).get("set") or {}),
+           "set_he": {"name": SET["name"], "sname": SET.get("sname", ""), "title": SET.get("title", ""), "tags": SET.get("tags", [])},
            "labels": {t: ((EN or {}).get("labels") or {}).get(t, "") for t in list(dict.fromkeys(SET["topics"] + [c["title"] for c in chapters]))},
            "texts": {str(i): ((EN or {}).get("texts") or {}).get(str(i), "") for i, c in enumerate(chapters) if c.get("text")},
            "texts_he": {str(i): c["text"] for i, c in enumerate(chapters) if c.get("text")},
@@ -308,6 +315,11 @@ if EN is not None:
     lim_q = ns.get("MAX_Q_WORDS_EN", -(-3 * ns.get("MAX_Q_WORDS", 6) // 2))
     es = EN.get("set") or {}
     if not str(es.get("name", "")).strip(): en_err("set: no English name")
+    _sne = str(es.get("sname", "")).strip()
+    if not _sne: en_err("set: no English sname (\"Full year · Grade 4\" or the set's topics)")
+    elif len(_sne) > SNAME_EN_MAX: en_err(f"set: sname «{_sne}» has {len(_sne)} characters (≤ {SNAME_EN_MAX})")
+    elif has_he(_sne): en_err(f"set: sname «{_sne}» has Hebrew")
+    elif re.search(r"\bgrade\b", _sne, re.I) and _sne != f"Full year · Grade {SET['grade'] + 1}": en_err(f"set: sname «{_sne}» – a grade only as \"Full year · Grade {SET['grade'] + 1}\"")
     if not HEB_SUBJECT:
         if not str(es.get("title", "")).strip(): en_err("set: no English title")
         if len(es.get("tags") or []) != len(SET.get("tags", [])): en_err("set: tags – one English tag for each tag")
@@ -385,7 +397,7 @@ if EN is not None:
             if he in r and r[he] != en: warns.append(f"EN ch{ci+1}: «{he}» is «{r[he]}» in one question and «{en}» in another – the same answer should be the same English text")
             r.setdefault(he, en)
     if str(es.get("name", "")).strip(): labels.setdefault(SET["name"], str(es["name"]).strip())   # the set's name (a catalog preview, the add screen)
-    EN_OUT = {"labels": labels, **({"texts": texts} if texts else {}), "name": str(es.get("name", "")).strip(), "title": str(es.get("title", "")).strip(),
+    EN_OUT = {"labels": labels, **({"texts": texts} if texts else {}), "name": str(es.get("name", "")).strip(), "sname": _sne, "title": str(es.get("title", "")).strip(),
               "tags": [str(t).strip() for t in (es.get("tags") or [])]}
     print(f"EN: {n_en}/{len(qs)} questions in English", file=sys.stderr)
 
@@ -421,10 +433,10 @@ samples, seen_ch = [], set()
 for q in qs:                                   # one sample from different chapters, pictures first
     if q.get("lvl") == 2 or q["ch"] in seen_ch or len(samples) >= 3 or ("text" in chapters[q["ch"]]): continue
     seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q.get("scene", [])[:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
-entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "title": SET.get("title", SET["name"]),
+entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "sname": SET["sname"], "title": SET.get("title", SET["name"]),
          "desc": SET.get("desc", ""), "desc_en": SET.get("desc_en", ""), "tags": SET.get("tags", SET["topics"]), "questions": sum(1 for q in qs if q.get("lvl") != 2), **({"questions2": sum(1 for q in qs if q.get("lvl") == 2)} if any(q.get("lvl") == 2 for q in qs) else {}), "chapters": len(chapters),
          "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"shapes": sum(1 for q in qs if any("shape" in it for it in q.get("scene", [])))} if any("shape" in it for q in qs for it in q.get("scene", [])) else {}), **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
-         **({"name_en": EN_OUT["name"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
+         **({"name_en": EN_OUT["name"], "sname_en": EN_OUT["sname"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
 catalog["sets"] = [e for e in catalog["sets"] if e.get("id") != code_name] + [entry]
 cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"OK  words {len(word_list)}/{len(word_list)} practised")

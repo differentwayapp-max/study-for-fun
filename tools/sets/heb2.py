@@ -10,7 +10,7 @@ WRD, RS, RI, SND, FIN = ("קריאת מילים ומשפטים", "הבנת הנ�
 PUN, NUM, GEN, OPP, SYN, CAT = ("סימני פיסוק", "יחיד ורבים", "זכר ונקבה", "הפכים", "מילים נרדפות ופירוש מילים", "קבוצות ומיון")
 POEM, TNS, FAM, ABC, CON = ("שיר", "עבר, הווה ועתיד", "משפחות מילים", "סדר אלפביתי", "מילות קישור: ו, אבל, כי")
 
-SET = dict(name="עברית ב'", grade=1, subject="עברית / לשון",
+SET = dict(sname="כל השנה · כיתה ב׳", name="עברית ב'", grade=1, subject="עברית / לשון",
            title="קריאה · הבנת הנקרא · שיר · כתיב · פיסוק · זמנים · משפחות מילים · אוצר מילים",
            desc="קריאת מילים ומשפטים, ארבעה קטעי קריאה מנוקדים (סיפור, מידע, הוראות) ושיר, אותיות שנשמעות דומה, אותיות סופיות, סימני פיסוק, יחיד ורבים, זכר ונקבה, עבר הווה ועתיד, משפחות מילים, סדר אלפביתי, מילות קישור, הפכים, מילים נרדפות וקבוצות",
            desc_en="Reading words and sentences, four short vocalised passages (stories, information, instructions) and a poem, spelling of sound-alike letters, final letters, punctuation, singular and plural, masculine and feminine, past/present/future, word families, alphabetical order, joining words, opposites, synonyms and categories",

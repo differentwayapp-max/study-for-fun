@@ -16,7 +16,7 @@ PRP = "תכונות של חפצים: קשה ורך, שקוף ואטום"
 TEC = "טכנולוגיה: מענה לצרכים"
 ALL = [WEA, ENE, SEN, HLT, SEA, DAY, PLA, ANI, LIV, PRP, TEC]
 
-SET = dict(name="מדעים א'", grade=0, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה א׳", name="מדעים א'", grade=0, subject="מדעים",
            title="מזג אוויר · חושים · צמחים ובעלי חיים · חי ודומם",
            desc="מזג אוויר, אנרגיה, החושים, בריאות, עונות, יום ולילה, צמחים, בעלי חיים, חי ודומם, תכונות של חפצים (קשה ורך, שקוף ואטום) וטכנולוגיה",
            desc_en="Weather, energy, the senses, health, seasons, day and night, plants, animals, living and non-living things, properties of objects (hard and soft, transparent and opaque) and technology",

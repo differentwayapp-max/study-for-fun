@@ -1214,7 +1214,8 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .kfoc{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;padding:10px 14px;border:2px solid #F2C14E;border-radius:14px;background:#FFF6DC;color:var(--ink);font:inherit;font-weight:800;text-align:start;cursor:pointer}
 .kfoc.wait{background:#F3EEFF;border-color:#B9A7FF}.kfoc.done{background:#E6F8EF;border-color:#24C78E}
 .fsheet .fsone{margin:4px 0 10px}.fsheet .fsbody{max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch}
-.fsheet .fsqs{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}.fsheet .fsqs li{line-height:1.35}
+.fsheet .fsqs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.fsheet .fsqs li{display:flex;gap:6px;line-height:1.35}.fsheet .fsn{flex:none;min-width:1.5em;color:#6B7280;font-weight:700}.fsheet .fsq{min-width:0;overflow-wrap:anywhere}
+.kfoc.kfnew{animation:kfnew .8s ease-in-out 2}@keyframes kfnew{50%{box-shadow:0 0 0 5px rgba(185,167,255,.55);transform:scale(1.02)}}
 .fsheet .fsnums{margin:12px 0 6px;font-weight:800}.fsheet .fsfacts{margin:0 0 14px;padding-inline-start:20px;color:#4A5578;display:flex;flex-direction:column;gap:4px}
 .fsheet #fsGo{width:100%;justify-content:center}.fsheet #fsNo{display:block;margin:10px auto 0}
 .sknow .sksub{display:block;margin-top:2px}.sknow .sktop{font:inherit;font-weight:700;padding:0;text-decoration:underline}
@@ -5833,7 +5834,7 @@ function openFocusSheet(setId){ const set=getSet(setId); if(!set) return; const 
   closeFocusSheet(true); const k=kidOfSet(set), nm=k?kidName(k):'', en=isEnSet(set), qn=F.qs.length, min=Math.max(1,Math.round(qn*.18));
   const say=en||focusSays(F), LMAX=12;
   const list=say?`<div class="wlist fslist" dir="${en?'ltr':'auto'}">${F.items.slice(0,LMAX*2).map(x=>`<span class="wchip o" translate="no">${esc(x.disp||x.label)}</span>`).join('')}${F.items.length>LMAX*2?`<span class="hint">+${F.items.length-LMAX*2}</span>`:''}</div>`
-    :`<ol class="fsqs">${F.qs.slice(0,LMAX).map(q=>`<li dir="auto" translate="no">${esc(qv(q).question)}</li>`).join('')}</ol>${qn>LMAX?`<p class="hint">${fT(`ועוד ${qn-LMAX} שאלות`)}</p>`:''}`;
+    :`<ol class="fsqs">${F.qs.slice(0,LMAX).map((q,i)=>`<li><span class="fsn" aria-hidden="true">${i+1}.</span><span class="fsq" dir="auto" translate="no">${esc(qv(q).question)}</span></li>`).join('')}</ol>${qn>LMAX?`<p class="hint">${fT(`ועוד ${qn-LMAX} שאלות`)}</p>`:''}`;
   const nums=en?`${n} מילים · ${qn} ${qn===1?'שאלה':'שאלות'} · כ-${min} דקות`:`${n} שאלות · כ-${min} דקות`;
   const d=document.createElement('div'); d.id='focusSheet'; d.className='fnew'; d.dataset.set=set.id; d.onclick=e=>{ if(e.target===d) closeFocusSheet(); };
   d.innerHTML=`<div class="hsheet fsheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><span class="hgrip" aria-hidden="true"></span>
@@ -5847,8 +5848,12 @@ function openFocusSheet(setId){ const set=getSet(setId); if(!set) return; const 
 function closeFocusSheet(fromBack){ const d=$('focusSheet'); if(!d) return; slideAway(d); d.remove(); if(!fromBack) ovDrop('fsheet'); }
 // "ליצור": made, the sheet closes, and the parent sees the kid's card on "ילדים" – its line now "🎯 מחכה ל<name>"
 function focusSheetGo(setId){ closeFocusSheet(); const set=getSet(setId), k=set&&kidOfSet(set); const r=makeFocus(setId,true); if(!r) return;
-  const nm=k?kidName(k):''; toast(`🎯 ${fT(`מחכה ל${nm}`, nm)} ✓`);
-  if(k&&visibleKids().includes(k)&&!window.SFF_KID_DEVICE){ go('kids'); const i=visibleKids().indexOf(k); setTimeout(()=>carGo('kidCar',i),60); } }
+  const nm=k?kidName(k):'';
+  // the kids screen: the kid's row "🎯 מחכה ל<name>" IS the confirmation – it flashes once; no toast over it (the owner, 8.12)
+  if(k&&visibleKids().includes(k)&&!window.SFF_KID_DEVICE){ go('kids'); const i=visibleKids().indexOf(k);
+    setTimeout(()=>{ carGo('kidCar',i); const r=[...document.querySelectorAll('#kidCar .kfoc.wait')].find(x=>(x.getAttribute('onclick')||'').includes(`'r${setId}'`));
+      if(r&&!REDUCED()){ r.classList.add('kfnew'); setTimeout(()=>r.classList.remove('kfnew'),1600); } },60); return; }
+  toast(`🎯 ${fT(`מחכה ל${nm}`, nm)} ✓`); }
 function focusTopics(setId){ const set=getSet(setId); if(!set) return; const F=focusOf(set), kid=kidOfSet(set);
   buildReinforce(set.subject, F.topics.map(w=>w.t), set.grade, (kid||{}).name||set.name, set.id); }
 // the monthly builds left, on the lines of the topic buttons

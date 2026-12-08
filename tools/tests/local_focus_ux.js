@@ -1,7 +1,7 @@
 // תרגול ממוקד – clear to parents (7.12), the parts the e2e tests don't reach, he + en:
 // a. math: the sheet lists the QUESTIONS (never bare answers), its number = the kids row's = focusN; the row says "N שאלות לחזק";
 // b. one wrong question only → no row, no button, the sheet never opens (FOCUS_MIN);
-// c. "ליצור": the toast says "מחכה ל<name>", 4 s for a ✓ toast, above a pinned bottom button; the row turns "מחכה ל<name>";
+// c. "ליצור" → the kids screen: no toast over the new row (it flashes – e2e_focus); a ✓ toast elsewhere: above a pinned bottom button, 4 s; the row turns "מחכה ל<name>";
 // d. the focused set first, right before its source, which stays open (focusOrder, setDone) – also the kid's screen (renderKidSets: a kid phone, kid-rest.js too, and an adult opening it);
 // e. statsSet for math: topic chips "<topic> · N שאלות", a tap lists the questions.
 // Usage: the app served on 8765 → node tools/tests/local_focus_ux.js
@@ -34,7 +34,9 @@ const fs = require('fs'), path = require('path');
       out.row = row();
       openFocusSheet('uM'); const sh = document.getElementById('focusSheet');
       out.sheet = sh ? { nums: sh.querySelector('#fsNums').textContent, qs: sh.querySelectorAll('ol.fsqs li').length, chips: sh.querySelectorAll('.fslist .wchip').length,
-        asQ: (N => [...sh.querySelectorAll('ol.fsqs li')].every((li, i) => N(li.textContent) === N(qv(F.qs[i]).question) && N(li.textContent) !== N(qv(F.qs[i]).options[F.qs[i].answer])))(x => String(x).replace(/[\u2066-\u2069\s]/g, '')), title: sh.querySelector('#fsTitle').textContent.trim() } : null;
+        asQ: (N => [...sh.querySelectorAll('ol.fsqs li')].every((li, i) => li.querySelector('.fsn').textContent === (i + 1) + '.' && N(li.querySelector('.fsq').textContent) === N(qv(F.qs[i]).question) && N(li.querySelector('.fsq').textContent) !== N(qv(F.qs[i]).options[F.qs[i].answer])))(x => String(x).replace(/[\u2066-\u2069\s]/g, '')), title: sh.querySelector('#fsTitle').textContent.trim() } : null;
+      out.numSide = (() => { const L = [...sh.querySelectorAll('ol.fsqs li')]; return L.every(li => { const n = li.querySelector('.fsn').getBoundingClientRect(), q = li.querySelector('.fsq').getBoundingClientRect(), rtl = getComputedStyle(li).direction === 'rtl';
+        return n.width > 0 && (rtl ? n.left >= q.right - 1 : n.right <= q.left + 1); }) && L.some(li => /^[\s\u2066-\u2069]*\d/.test(li.querySelector('.fsq').textContent)); })();
       closeFocusSheet();
       // e. statsSet topics
       const bad = F.qs.map(q => ({ q })); const d = document.createElement('div'); document.body.appendChild(d); d.innerHTML = statsTopicsHtml(M, bad, null);
@@ -51,6 +53,7 @@ const fs = require('fs'), path = require('path');
     ok(R.sheet && R.sheet.qs === Math.min(12, R.n) && R.sheet.chips === 0 && R.sheet.asQ, 'math: the sheet lists the questions, not their answers ' + JSON.stringify(R.sheet));
     ok(R.sheet && +R.sheet.nums.match(/\d+/)[0] === R.n && R.sheet.title.includes(R.nm), `the sheet's number = the row's: "${R.sheet && R.sheet.nums}", for ${R.nm}`);
     ok(R.topics.length > 0 && R.topics.every(t => (lang === 'he' ? /· \d+ שאלות?|· 1 שאלה/ : /· \d+ questions?/).test(t)), 'statsSet math: topic · N questions ' + JSON.stringify(R.topics));
+    ok(R.numSide, 'every question keeps its number on the start side, a question that starts with a number too');
     ok(R.one.n < 2 && !R.one.row && !/openFocusSheet/.test(R.one.btn) && !R.one.sheet, 'one wrong question: no row, no button, no sheet');
     // c. ליצור – the toast, its time and place; the row
     await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div class="pickgo" id="tPin" style="position:fixed;left:0;right:0;bottom:0;height:60px;background:#ccc"><button class="btn">x</button></div>'); });
@@ -67,8 +70,12 @@ const fs = require('fs'), path = require('path');
       const d = document.createElement('div'); d.innerHTML = focusRowFor(kidById('k1')); const row = d.querySelector('.kfoc');
       return { t: t ? t.textContent.trim() : '', above: !!r && r.bottom <= q.top + 1, row: row ? row.dataset.st + ' ' + row.textContent.trim() : '',
         order: focusOrder(sets.filter(x => !setDone(x))).map(x => x.id), srcOpen: !setDone(sets.find(x => x.id === 'uM2')), kidFirst: cards.length >= 2 && /🎯|תרגול ממוקד|Focused/.test(cards[0]), nm: kidName(kidById('k1')) }; });
-    ok(T.t.includes((lang === 'he' ? 'מחכה ל' : 'Waiting for ') + T.nm) && T.above, `"ליצור": the toast "${T.t}", above the pinned button`);
+    ok(!T.t, `"ליצור" → the kids screen: no toast over the new row ("${T.t}")`);
     ok(/^wait/.test(T.row) && T.order[0] === 'ruM2' && T.order[1] === 'uM2' && T.srcOpen && T.kidFirst, 'the row → waiting; the focused set first, its source right after and still open ' + JSON.stringify(T));
+    // a toast elsewhere (a confirmation with ✓): above a pinned bottom button, gone after 4 s
+    const TT = await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); toast('🎯 ✓ test'); const t = document.querySelector('.toast'), q = document.getElementById('tPin').getBoundingClientRect();
+      return { above: !!t && t.getBoundingClientRect().bottom <= q.top + 1 }; });
+    ok(TT.above, 'a toast stays above a pinned bottom button');
     await p.waitForTimeout(4300); ok(await p.evaluate(() => !document.querySelector('.toast')), 'a ✓ toast leaves after 4 s');
     await p.close();
   }

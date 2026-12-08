@@ -4083,7 +4083,7 @@ function renderKids(){
   if(!$('kfName')) return;                       // helpers / tutors have no "add a kid" card
   gradeOptions($('kfGrade'));
   $('kfName').value = KF.id ? kidById(KF.id).name : (prevName||'');
-  $('kfGrade').value = KF.id ? kidById(KF.id).grade : (prevGrade??3);
+  $('kfGrade').value = KF.id ? kidById(KF.id).grade : (prevGrade??0);
   $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join('');
 }
 function keepForm(){}

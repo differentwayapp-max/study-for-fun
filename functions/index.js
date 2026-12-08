@@ -945,7 +945,9 @@ function fakeAnswer(step, d) {
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     const sc = (ctx.scope || []).length ? ' · בחומר' : '';
     for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
-    return { title: d.nameIt ? 'מדפי העבודה' : '', questions: out }; }
+    // set_name (chapter 1): a topic of the set – or, with a "!badname" topic, a real place that is not in it (the code drops it)
+    const ch0 = d.chapter && d.chapter.i === 0 && !d.nameIt, bn = topics.some(t => /!badname/.test(t));
+    return { title: d.nameIt ? 'מדפי העבודה' : '', set_name: ch0 ? (bn ? 'ירושלים והגליל' : String(topics[0] || '').slice(0, 24)) : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
   if (step === 'review') return { flags: (d.questions || []).filter(x => (/!flag/.test(x.question) || (/!beyond/.test(x.question) && (ctx.scope || []).length)) && !x.locked)
@@ -1109,7 +1111,7 @@ function cleanInput(x) {
   const kidId = str(x.kidId, 40, 'kidId', true); if (!/^[A-Za-z0-9_-]+$/.test(kidId)) bad('kidId');
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
-  return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
+  return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, sname: str(x.sname, 40, 'sname').replace(/[<>]/g, ''), gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
     subject: str(x.subject, 60, 'subject', true),
     topics, perRound: int(x.perRound, 5, 20, 'perRound'), kidId, chapters, text: str(x.text, 8000, 'text'), link: str(x.link, 300, 'link'),
     pages: str(x.pages, 200, 'pages'), examDate, dailyGoal: int(x.dailyGoal, 1, 10, 'dailyGoal'),

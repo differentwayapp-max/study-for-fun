@@ -995,6 +995,10 @@ input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:bo
 .hero .top{width:100%;display:flex;align-items:center;justify-content:space-between}
 .hero .ico{width:64px;height:64px;border-radius:18px;background:#fff;border:var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.7em;color:var(--ink);transform:rotate(-5deg)}
 .hero h2{font-size:2.3em;margin:0}
+.hero .hname{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;min-width:0}
+.hero .hname h2{font-size:1.9em;line-height:1.15;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.hero .hsub{font-family:var(--display);font-weight:600;font-size:1em;opacity:.9}.hero .hwhen{font-size:.85em;opacity:.85;font-weight:600}
+.cartab .sname{display:block;max-width:14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .flagtag{background:#fff;color:var(--ink);border:var(--line);border-radius:999px;padding:3px 12px;font-family:var(--display);font-weight:700}
 .ringplay{position:relative;width:220px;height:220px}
 .ringplay svg{position:absolute;top:0;right:0;bottom:0;left:0}
@@ -1122,6 +1126,8 @@ html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .khsub{display:flex;align-items:center;gap:8px;white-space:nowrap}.khstat{font-family:var(--display);font-weight:700;font-size:.9em;white-space:nowrap}
 .rdlegend2{display:flex;gap:6px 12px;justify-content:center;flex-wrap:wrap;font-size:.72em;color:var(--ink2)}.rdlegend2>span{display:flex;align-items:center;gap:5px}.rdlegend2 i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .prow .t{font-family:var(--display);font-weight:600;display:flex;gap:8px;align-items:center}
+.fsfrom{margin:0 0 6px;font-family:var(--display);font-weight:700}
+.prow .t .sname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}
 .days{display:flex;gap:3px;margin-top:6px}
 .days i{flex:1;max-width:22px;height:12px;border-radius:99px;border:1.5px solid var(--ink);background:#fff}
 .days i.done{background:var(--mint)}.days i.today{outline:2px solid var(--blue);outline-offset:1px}.days i.exam{background:var(--berry)}.days i.past{background:#E3E1F2}
@@ -1541,6 +1547,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <button class="ditem" id="rSuggest2" onclick="closeMore();suggestToCatalog()"><span class="di">📤</span>להציע לקטלוג</button>
       <label class="ditem"><span class="di">🏅</span><span>תחרות בין הילדים</span><input type="checkbox" id="rCompete" onchange="toggleCompete(this.checked)" class="dswitch"></label>
       <details class="ditem dqa"><summary><span class="di">✅</span>בדיקת התשובות</summary><div id="rQA"></div></details>
+      <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
       <button class="ditem danger" id="rDel" onclick="closeMore();delSet()"><span class="di">🗑</span>מחיקת התרגול</button>
     </div>
   </div>
@@ -3093,13 +3100,14 @@ function viewTitle(v){
   if(v==='vPlaces') return 'הקבוצות שלי';
   if(v==='vTStud') return 'תלמידים'; if(v==='vTAsg') return 'משימות'; if(v==='vTLes') return 'שיעורים';
   return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vFams:'המשפחות שלי',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
-    vReview:curSet?`${sub(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?sub(rs):'',vMe:'מה אני יודע',vProfile:'הדמות שלי',
-    vModes:curSet?sub(curSet):'',vTopics:'נושאים'})[v]||'';
+    vReview:curSet?`${setName(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?setName(rs):'',vMe:'מה אני יודע',vProfile:'הדמות שלי',
+    vModes:curSet?setName(curSet):'',vTopics:'נושאים'})[v]||'';
 }
 function chrome(v){
   if(ROOT_VIEWS.includes(v)) NAV_STACK=[v]; else if(NAV_STACK[NAV_STACK.length-1]!==v) NAV_STACK.push(v);
   document.body.classList.toggle('ingame', v==='vGame'||v==='vEnd');
-  const t=viewTitle(v); $('topTitle').textContent=window.sffT?sffT(t):t;
+  const t=viewTitle(v), named=(v==='vRoad'&&typeof ROAD_SET!=='undefined'&&getSet(ROAD_SET))||((v==='vReview'||v==='vModes')&&curSet);   /* a practice's name: already in its language – never through the dictionary */
+  $('topTitle').textContent=window.sffT&&!named?sffT(t):t; $('topTitle').toggleAttribute('translate',false); if(named) $('topTitle').setAttribute('translate','no');
   try{ sessionStorage.setItem('sff_view',JSON.stringify({v, set:curSet&&curSet.id, road:typeof ROAD_SET!=='undefined'?ROAD_SET:null, kid:activeKid})); }catch(e){}
   const up=TAPP()&&GROUP_ROOTS.includes(v)&&isClassMode();       /* a group's tab: the group selector (→ the class picker) on top */
   const tab=up&&v!=='vKids', pl=TAPP()&&v==='vPlaces'&&isClassMode()&&!!window.SFF_ROLE;   /* a group's other tabs: "‹ היום" (the bell is on "today"); the picker: back to the group */
@@ -3317,7 +3325,7 @@ async function build(){ if(needNet()) return;
   if(!sample){ toast('🛠️ בניית תרגול חדש עם AI תיפתח בקרוב'); return; }
   const gi=+$('fGrade').value, subject=$('fSubject').value, topics=$('fTopics').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const perRound=Math.max(5,Math.min(20,+$('fRound').value||defRound(gi,subject)));
-  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
+  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
     chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
     examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
@@ -3416,8 +3424,8 @@ function renderReview(set){
   if(missingPics(set).length && sample && !PIC_BUSY && canManage() && Date.now()-(set.picTry||0)>6*3600e3){ set.picTry=Date.now(); store.save(); fixPictures(); }
   const [c,ico]=subjStyle(set.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
   $('rIco').style.background=c; $('rIco').style.color=dark?'#1B2A4A':'#fff'; $('rIco').textContent=ico;
-  $('rTitle').textContent=`${set.subject} · ${set.name}`;
-  $('rSub').textContent=`כיתה ${GRADES[set.grade]}${set.examDate?` · 🏁 ${fmtDate(set.examDate)}`:''} · 🏆 ${todayGoal(set)} ביום`;
+  $('rTitle').innerHTML=setNameHtml(set);
+  $('rSub').innerHTML=`<span>${esc(subjOf(set))} ·</span> <span>כיתה ${GRADES[set.grade]}</span>${setWhen(set)?` · <span>${setWhen(set)}</span>`:''} · <span>🏆 ${todayGoal(set)} ביום</span>`;
   const C=getChapters(set), dn=chaptersDone(set);
   $('rStats').innerHTML=`<span>📚 ${C.length} פרקים</span><span>❓ ${set.questions.length} שאלות</span><span>⭐ ${dn.size} עברו</span>`;
   { const kn=(kidOfSet(set)||{}).name; $('rPlay').textContent = kn ? `▶ לשחק עם ${kn}` : '▶ לשחק'; }
@@ -3540,7 +3548,7 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
@@ -3577,9 +3585,10 @@ function applyImport(p, ik){
   const qs=p.qs, words=Array.isArray(p.words)?p.words.filter(w=>typeof w==='string').slice(0,500):[];
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
-  if(old){ Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
+  if(old){ if(sn&&!old.snameP) old.sname=sn; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3721,7 +3730,9 @@ async function autoUpdateSets(){
   let n=0, fixed=0;
   // once: a catalog set saved with the kid's grade instead of its content's (before 1.12) gets its own grade back
   sets.forEach(s=>{ if(!s.src) return; const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!Number.isInteger(e.grade)) return;
-    const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; } });
+    const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; }
+    // a copy from before names (or one the parent edited – it is never updated): the catalog's short name, never over the parent's own
+    if(e.sname&&!s.snameP&&!s.sname){ s.sname=String(e.sname).slice(0,40); if(s.en&&typeof s.en==='object'&&e.sname_en) s.en.sname=String(e.sname_en).slice(0,40); fixed++; } });
   if(fixed){ store.save(); rerender(); }
   for(const s of mine){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
@@ -4049,10 +4060,10 @@ function renderKids(){
       return `<button class="prow ${x.reinf?'focus':''} ${why?'fin':''}" onclick="curSet=getSet('${x.id}');renderReview(curSet);show('vReview')"><span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${ico}${x.reinf?'<i class="tgt" aria-hidden="true">🎯</i>':''}</span>
         ${(()=>{ const S=!why&&!x.reinf&&x.examDate&&daysLeft(x.examDate)>=0?rdState(x):null, dl=S&&daysLeft(x.examDate);
           if(S) anyReady=true;
-          const lines=S?`<span class="hint rdl2">מבחן ב-${fmtDate(x.examDate)} · ${dl>1?`עוד ${dl} ימים`:dl===1?'מחר':'היום'}</span><b class="rdl3" style="color:${S.st.t}"><span>${S.word} ·</span> <span class="nw">${S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'}</span></b>`
-            :`${!why&&x.examDate?`<span class="hint">🏁 ${fmtDate(x.examDate)}</span>`:''}`;
+          const when=setWhen(x), sub=`<span class="hint rdl2 swhen"><span>${esc(base)}${when?' ·':''}</span> ${when?`<span>${when}</span>`:''}</span>`;
+          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}"><span>${S.word} ·</span> <span class="nw">${S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'}</span></b>`:sub;
           const v=S?S.R.pct/100:setProgress(x), clr=S?S.st.bar:why?'#B9C0D4':'#1B2A4A';
-          return `<span class="prmid"><span class="t">${esc(base)}${x.compete?' 🏅':''}${x.reinf?' <span class="pill focuspill">🎯 תרגול ממוקד</span>':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
+          return `<span class="prmid"><span class="t">${setNameHtml(x)}${x.compete?' 🏅':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
         <span class="prring">${ringSvg(v,clr,'#EAF0FF',52,6)}<span><b>${Math.round(v*100)}%</b><small>${S?'מוכנות':'התקדמות'}</small></span></span></button>`; })()}`; };
     // active first (focused practice on top), finished ones folded away below
     const act=focusOrder(ss.filter(x=>!setDone(x))), fin=ss.filter(x=>setDone(x));
@@ -4236,7 +4247,7 @@ function renderKidSets(){
   const act=focusOrder(mine.filter(s=>!setDone(s))), fin=mine.filter(s=>setDone(s));
   const list = act.length ? act : mine.length ? [] : [DEMO];
   $('kidDone').innerHTML = fin.length ? `<details class="donesec"><summary>✓ סיימתי · ${fin.length}</summary><div class="donelist">${fin.map(s=>{ const [c,ico]=subjStyle(s.subject);
-      return `<button class="prow fin" onclick="openRoad('${s.id}')"><span class="subjico" style="background:${c};color:#fff">${ico}</span><span><span class="t">${esc(String(s.subject).replace(/^🎯\s*/,''))}</span><span class="hint">${DONE_LBL[setDone(s)]}</span></span><span class="hint">▶</span></button>`; }).join('')}</div></details>` : '';
+      return `<button class="prow fin" onclick="openRoad('${s.id}')"><span class="subjico" style="background:${c};color:#fff">${ico}</span><span class="prmid"><span class="t">${setNameHtml(s)}</span><span class="hint rdl2"><span>${esc(subjOf(s))} ·</span> <span>${DONE_LBL[setDone(s)]}</span></span></span><span class="hint">▶</span></button>`; }).join('')}</div></details>` : '';
   if(!list.length){ renderCar('subCar',[`<div class="card herocard center"><div style="font-size:3em">🎉</div><h2>סיימת את כל התרגולים!</h2><p class="sub">אפשר לשחק שוב למטה ב"סיימתי"</p></div>`]); return; }
   renderCar('subCar', list.map(s=>{
     const [c,ico]=subjStyle(s.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c), fg=dark?'#1B2A4A':'#fff';
@@ -4247,12 +4258,12 @@ function renderKidSets(){
     const pips=Array.from({length:g},(_,i)=>`<span class="pip ${i<done?'on':''}">${i<done?'★':''}</span>`).join('');
     const fx=s.reinf?focusFixed(s):[];
     return `<div class="card herocard hero${s.reinf?' focusc':''}" style="background:${c};color:${fg}">
-      <div class="top"><div class="ico">${ico}</div>${s.examDate?`<span class="flagtag">🏁 ${Math.max(0,daysLeft(s.examDate))}</span>`:'<span></span>'}</div>
-      <h2>${s.reinf?'<span class="tgt">🎯</span> ':''}${esc(String(s.subject).replace(/^🎯\s*/,''))}</h2>${s.reinf?`<div class="demotag">🎯 תרגול ממוקד</div>${fx.length?`<div class="ffixed">תוקנו: <bdi translate="no">${fx.slice(0,3).map(esc).join(', ')}</bdi> ✓</div>`:''}`:''}${s.demo?`<div class="demotag">🎲 דוגמה – ${me?`עוד אין תרגול ל${esc(kidName(me))}`:'עוד אין תרגול'}</div>`:''}
+      <div class="top"><div class="ico">${ico}</div><span></span></div>
+      <div class="hname"><h2>${s.reinf?'<span class="tgt">🎯</span> ':''}${s.demo?esc(subjOf(s)):setNameHtml(s)}</h2>${s.demo?'':`<div class="hsub"><span>${esc(subjOf(s))}</span></div>${setWhen(s)?`<div class="hwhen">${s.examDate&&daysLeft(s.examDate)>=0?'🏁 ':''}<span>${setWhen(s)}</span></div>`:''}`}</div>${s.reinf?`<div class="demotag">🎯 תרגול ממוקד</div>${fx.length?`<div class="ffixed">תוקנו: <bdi translate="no">${fx.slice(0,3).map(esc).join(', ')}</bdi> ✓</div>`:''}`:''}${s.demo?`<div class="demotag">🎲 דוגמה – ${me?`עוד אין תרגול ל${esc(kidName(me))}`:'עוד אין תרגול'}</div>`:''}
       <div class="ringplay">${ringSvg(setProgress(s),dark?'#1B2A4A':'#F2A63B',dark?'#ffffff88':'#ffffff44')}<button class="play" onclick="openRoad('${s.id}')" aria-label="לשחק">${PLAY}</button></div>
       <div class="cardcount">🗺️ ${Math.min(dn.size,tot)}/${tot}</div>
       <div class="daypips">${pips}<span>${done>=g?'🏆':''}</span></div>
-    </div>`; }), list.map(s=>esc(s.subject)));
+    </div>`; }), list.map(s=>s.demo?esc(subjOf(s)):setNameHtml(s,true)));
   const k=kids.length>1?'':(me?`<style>#whoami{display:none}</style>`:'');
 }
 
@@ -4353,7 +4364,7 @@ function openReadySheet(){
   $('rdSheet')?.remove(); const el=document.createElement('div'); el.id='rdSheet'; el.className='fnew';
   el.onclick=e=>{ if(e.target===el) closeReadySheet(); };
   el.innerHTML=`<div class="rsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('מוכנות למבחן'))}"><span class="rsgrip" aria-hidden="true"></span>
-    <div class="rshead"><b><span>מוכנות למבחן</span> · <span>${esc(String(set.subject).replace(/^🎯\s*/,''))}</span></b><button class="rsx" onclick="closeReadySheet()" aria-label="סגירה">✕</button></div>
+    <div class="rshead"><b><span>מוכנות למבחן</span> · ${setNameHtml(set)}</b><button class="rsx" onclick="closeReadySheet()" aria-label="סגירה">✕</button></div>
     <div class="rmeter"><b class="rmpct" style="color:${st.c}">${R.pct}%</b><div><b class="rmword" style="color:${st.t}">${S.word}</b>${when?`<div class="rmsub">${when}</div>`:''}</div></div>
     <div class="rmbar" role="img" aria-label="${esc(sffTx(`מוכנות ${R.pct}%`))}"><i style="width:${R.pct}%;background:${st.bar}"></i>${marks}</div><div class="rmlbl">${lbl}</div>
     <div class="rsrows">${rows.join('')}</div>
@@ -4578,7 +4589,7 @@ function openMe(){
     const byTopic=(L,cls)=>{ const per={}; L.forEach(x=>{ (per[x.q.topic]=per[x.q.topic]||[]).push(x); });
       return `<div class="wlist">${Object.entries(per).sort((a,b)=>b[1].length-a[1].length).map(([t,M])=>`<button class="wchip ${cls}" onclick="meTopic(this,'${set.id}',${esc(JSON.stringify(M.map(x=>set.questions.indexOf(x.q))))})"><span dir="auto" translate="no">${esc(lbl(t,set))}</span> · ${fT(`${M.length} ${M.length===1?'שאלה':'שאלות'}`)}</button>`).join('')}</div>`; };
     const [c,ico]=subjStyle(set.subject);
-    return `<div class="card mecard"><div class="mehead"><span class="subjico" style="background:${c};color:#fff">${ico}</span><b>${esc(set.subject)}</b>
+    return `<div class="card mecard"><div class="mehead"><span class="subjico" style="background:${c};color:#fff">${ico}</span><b>${setNameHtml(set)} <span class="hint">· ${esc(subjOf(set))}</span></b>
         <button class="btn ghost small" onclick="openRoad('${set.id}')">🗺️ ${dn.size}/${C.length}</button></div>
       ${items.length?'<p class="hint" style="margin:6px 0 0">👆 לוחצים על מילה כדי לראות מאיזו שאלה היא</p>':''}
       ${again.length?`<h3>🔁 פרקים לנסות שוב</h3><div class="mebtns">${again.map(i=>`<button class="btn small sun" onclick="startStation('${set.id}',${i})">פרק ${i+1} · ${Math.round(best[i]*100)}%</button>`).join('')}</div>`:''}
@@ -5839,6 +5850,7 @@ function openFocusSheet(setId){ const set=getSet(setId); if(!set) return; const 
   const d=document.createElement('div'); d.id='focusSheet'; d.className='fnew'; d.dataset.set=set.id; d.onclick=e=>{ if(e.target===d) closeFocusSheet(); };
   d.innerHTML=`<div class="hsheet fsheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><span class="hgrip" aria-hidden="true"></span>
     <div class="hhead"><b id="fsTitle">${IC.sv('#946200',20,IC.target,2.2)} ${fT(`תרגול ממוקד ל${nm}`, nm)}</b><button class="hx" onclick="closeFocusSheet()" aria-label="סגירה">✕</button></div>
+    <p class="fsfrom">${setNameHtml(set)} <span class="hint">· ${esc(subjOf(set))}</span></p>
     <p class="fsone">${fT(`תרגול קצר רק ממה ש${nm} טעה/תה בו.`, nm)}</p>
     <div class="fsbody">${list}</div>
     <div class="fsnums" id="fsNums">${fT(nums)}</div>
@@ -6082,7 +6094,7 @@ function statsKidView(){
   const {act,fin,n}=stTabs(k), all=[...act,...fin];
   if(!all.length){ $('sBody').innerHTML=`<div class="card center"><p class="sub">${esc(sffT?sffT('עוד אין תרגולים'):'עוד אין תרגולים')}</p>${canManage()?`<button class="btn" onclick="openCatalog('${esc(k.id)}')">＋ תרגול</button>`:''}</div>`; $('sFocus').classList.add('hidden'); return; }
   let s=all.find(x=>x.id===ST.tab)||(ST.tab==='done'?null:act[0])||null; if(s) ST.tab=s.id; else if(!act.length) ST.tab='done';
-  const lbl=x=>{ const sub=String(x.subject).replace(/^🎯\s*/,''), m=n(x); return `${x.reinf?'🎯 ':''}${m?fT(`${sub} · ${m} לחזק`):esc(sub)}`; };
+  const lbl=x=>{ const m=n(x); return `${x.reinf?'🎯 ':''}${setNameHtml(x,true)}${m?` <span>${fT(`· ${m} לחזק`)}</span>`:''}`; };
   const doneOpen=fin.some(x=>x.id===ST.tab)||ST.tab==='done';
   const tabs=`<div class="stabs" role="tablist" aria-label="תרגול">${act.map(x=>`<button role="tab" aria-selected="${x===s}" class="${x===s?'on':''}" onclick="ST.tab='${esc(x.id)}';ST.sel=null;renderStats()">${lbl(x)}</button>`).join('')}
     ${fin.length?`<button role="tab" aria-selected="${doneOpen}" class="${doneOpen?'on':''}" onclick="ST.tab='done';ST.sel=null;renderStats()">✓ ${esc(sffT?sffT('הסתיימו'):'הסתיימו')} · ${fin.length}</button>`:''}</div>`;
@@ -6103,7 +6115,7 @@ function statsSet(k,s){
   const trend=diff==null||diff===0?'':`<span class="strend ${diff>0?'up':'down'}">${diff>0?'↑':'↓'} ${fT(`${Math.abs(diff)}% מהשבוע שעבר`)}</span>`;
   const exam=s.examDate&&daysLeft(s.examDate)>=0?` · ${fT(`מבחן ${examWhen(s)}`)}`:'';
   const sum=`<div class="card ssum"><div class="sring">${ringSvg(pct/100,sc,'#EAF0FF',64,8)}<b>${pct}%</b></div>
-    <div class="ssumt"><b dir="auto">${esc(String(s.subject))}</b><span class="hint">${fT(`${dn}/${C.length} פרקים`)}${exam}</span>${trend}</div></div>`;
+    <div class="ssumt"><b>${setNameHtml(s)}</b><span class="hint"><span>${esc(subjOf(s))} ·</span> ${fT(`${dn}/${C.length} פרקים`)}${exam}</span>${trend}</div></div>`;
   const rows=topicRows(HS), weak=rows.filter(x=>x.status==='weak'), mid=rows.filter(x=>x.status==='mid'), good=rows.filter(x=>x.status==='good'||x.status==='few');
   const items=wordStats(s,history), bad=items.filter(x=>x.bad).sort((a,b)=>b.bad-a.bad||b.last-a.last), okW=items.filter(x=>!x.bad);
   const sel=bad.find(x=>x.label===ST.sel)||null, en=isEnSet(s);
@@ -6158,7 +6170,7 @@ function openSetHistory(id, all){ const s=getSet(id); if(!s) return; const H=his
   const shown=all?H:H.slice(0,4);
   let d=$('histDlg'); if(!d){ d=document.createElement('div'); d.id='histDlg'; d.className='fnew hidden'; d.onclick=e=>{ if(e.target===d) closeSetHistory(); }; document.body.appendChild(d); }
   d.innerHTML=`<div class="hsheet" role="dialog" aria-modal="true"><span class="hgrip" aria-hidden="true"></span>
-    <div class="hhead"><b><span>היסטוריה</span> · ${k?`<bdi>${esc(kidName(k))}</bdi> · `:''}<span dir="auto">${esc(String(s.subject).replace(/^🎯\s*/,''))}</span></b><button class="hx" onclick="closeSetHistory()" aria-label="סגירה">✕</button></div>
+    <div class="hhead"><b><span>היסטוריה</span> · ${k?`<bdi>${esc(kidName(k))}</bdi> · `:''}${setNameHtml(s)}</b><button class="hx" onclick="closeSetHistory()" aria-label="סגירה">✕</button></div>
     ${H.length?`<div class="hchart"><span class="hint">14 ימים אחרונים · הצלחה בכל יום</span><div class="hbars" role="img" aria-label="${esc(sffTx2(`${on} ימים עם תרגול`))}">${bars}</div><div class="hax"><span>לפני שבועיים</span><span>היום</span></div></div>
       <div class="hsum">${G14} משחקים ב-14 ימים · ${on} ימים עם תרגול · ${avg}% הצלחה</div>
       <div class="hlist">${shown.map(row).join('')}</div>${!all&&H.length>4?`<button class="linkbtn hmore" onclick="openSetHistory('${esc(id)}',1)">עוד ${H.length-4} משחקים</button>`:''}`
@@ -6179,6 +6191,32 @@ function statsChrome(){ if(isClassMode()) return; const k=ST.kid&&kidById(ST.kid
 function fmtDate(d){ const [y,m,dd]=d.split('-'); return `${+dd}.${+m}`; }
 function daysLeft(d){ const t=new Date(); t.setHours(0,0,0,0); const e=new Date(d+'T00:00:00'); return Math.round((e-t)/864e5); }
 function daysLeftTxt(d){ const n=daysLeft(d); return n>1?`עוד ${n} ימים למבחן`:n===1?'המבחן מחר!':n===0?'המבחן היום – בהצלחה!':'המבחן עבר'; }
+/* ---------- a practice's name (display only – history, topics and focus keep their own keys) ---------- */
+// own name (a catalog set's short name, the AI's / the parent's) → a focused set: "חיזוק: <the source's>" → the first two topics / chapters → the subject
+const subjOf=s=>String((s&&s.subject)||'').replace(/^🎯\s*/,'');
+function setNameRaw(s, d=0){ if(!s) return ''; const own=String(s.sname||'').trim(); if(own) return own;
+  const src=s.reinf&&d<3?getSet(s.reinf):null; if(src) return ('חיזוק: '+setNameRaw(src,d+1)).slice(0,40);
+  const ch=(s.chapters||[]).map(c=>String((c&&c.title)||'').replace(/^🎯\s*/,'')).filter(Boolean);
+  return snameFrom((s.topics||[]).length?s.topics:ch)||subjOf(s); }
+function setName(s, d=0){ if(!s) return ''; const raw=setNameRaw(s,d); if(!EN()) return raw;
+  if(!s.snameP&&s.en&&typeof s.en==='object'&&s.en.sname) return String(s.en.sname);
+  const src=!s.sname&&s.reinf&&d<3?getSet(s.reinf):null; if(src) return 'Focus: '+setName(src,d+1);
+  if(!s.sname&&!(s.topics||[]).length) return raw;
+  return s.sname?raw:snameFrom((s.topics||[]).map(t=>lbl(t,s)))||raw; }
+// the short name for the tabs above a kid's card: its first two parts
+const setNameShort=s=>setName(s).split(' · ').slice(0,2).join(' · ');
+// the name as HTML: never translated by i18n.js (it is already in the right language), its own direction
+const setNameHtml=(s, short)=>`<span class="sname" translate="no" dir="auto">${esc(short?setNameShort(s):setName(s))}</span>`;
+// the date line: a test to come → "מבחן ב-13.12 · עוד 5 ימים"; otherwise the day it was added – "מ-2.12"
+function setWhen(s){ if(!s) return ''; if(s.examDate){ const n=daysLeft(s.examDate); if(n>=0) return `מבחן ב-${fmtDate(s.examDate)} · ${n>1?`עוד ${n} ימים`:n===1?'מחר':'היום'}`; }
+  const c=+s.created||0; if(!c) return ''; const d=new Date(c); return `מ-${d.getDate()}.${d.getMonth()+1}`; }
+// "שינוי שם" – the parent's own name stays, never replaced by a catalog update
+async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
+  const v=await askSure({ico:'✏️', title:'שינוי שם', text:'השם שיופיע לילד/ה ולכם', input:{value:setName(set), ph:'שם התרגול', max:40}, yes:'שמירה', no:'ביטול'});
+  if(v==null) return; const nv=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
+  if(nv===setName(set)) return;
+  if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
+  set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
 function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
 function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
 let REINF=[];
@@ -6281,7 +6319,7 @@ function menuArrange(TA, T){
 }
 function closeMenu(){ $('sideMenu').classList.add('hidden'); }
 function curKidForCatalog(){ try{ return visibleKids()[carIndex('kidCar')]?.id||null; }catch(e){ return null; } }
-function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
+function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
 function closeMore(){ $('moreDlg').classList.add('hidden'); const box=$('moreDlg').querySelector('.moresheet'); if(box.dataset.keep){ box.innerHTML=box.dataset.keep; delete box.dataset.keep; if(curSet&&$('rCompete')) $('rCompete').checked=!!curSet.compete; if(curSet) renderReview(curSet); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeMore(); } });
 function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&(IS_OWNER||window.SFF_KID_DEVICE))); }
@@ -6648,7 +6686,7 @@ function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',dange
   if(strong){ const b=document.createElement('b'); b.className='surestrong'; b.textContent=T(strong); if(text) $('sureP').appendChild(document.createTextNode('\n')); $('sureP').appendChild(b); }
   $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger);
   const inp=$('sureIn'); SURE_IN=!!input; inp.classList.toggle('hidden',!input);
-  if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto';
+  if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto'; inp.maxLength=input.max||524288;
     inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); sureAns(true); } }; }
   $('sureDlg').classList.remove('hidden'); setTimeout(()=>(input?inp:no?$('sureNo'):$('sureYes')).focus(),30);
   return new Promise(r=>{ SURE_RES=r; }); }
@@ -7714,7 +7752,7 @@ async function asgDelete(id){ const s=getSet(id); if(!s) return;
 let ASG=null;
 async function asgOpen(baseId){ ASG={step:1, base:null, to:'all', pick:new Set(), one:'', due:isoDay(7), review:false};
   const b=baseId&&getSet(baseId); if(b){ ASG.base=b; ASG.step=2; } asgRender(); }
-function asgCopy(p){ return {subject:p.subject||'', title:p.title||'', grade:+((window.SFF_CLASS||{}).grade)||+p.grade||0, perRound:p.perRound||0, topics:p.topics||[],
+function asgCopy(p){ return {subject:p.subject||'', title:p.title||'', ...(p.sname?{sname:String(p.sname).replace(/[<>]/g,'').slice(0,40)}:{}), grade:+((window.SFF_CLASS||{}).grade)||+p.grade||0, perRound:p.perRound||0, topics:p.topics||[],
   questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
   qa:p.qa?{...p.qa,log:[]}:{checked:(p.qs||p.questions||[]).length,passed:(p.qs||p.questions||[]).length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], compete:false}; }
 async function asgUsage(){ try{ const u=await window.__sffTeacherUsage?.(); return u; }catch(e){ return null; } }

@@ -73,12 +73,12 @@ Building takes about 5–15 minutes. Wait only until the material is sent (a few
 
 On the kid's card each practice set shows its name, and under it the subject and the date: "Test on 13.12 · 5 days left", or the day it was added ("from 2.12") – so two sets of the same subject are easy to tell apart. Tap a practice set on the kid's card. Some of the options are in the ⋯ menu at the top of the practice set:
 
+- **🏷️ Rename** – every practice set has a name (a catalog set: "Full year · Grade 4" or its topics; a set built with AI: a name the AI gives it from the material). You can change it (up to 40 characters) – your name stays even when the set is updated.
 - **🎮 Game types on the road** – the app picks a suitable game for each station. You can remove types that don't suit the kid.
 - **✏️ Edit practice set** – add questions from worksheets, add a chapter or remove one.
 - **💌 Invite friends to the app** – send the practice set to other parents. They get a copy for their kids and don't see yours.
 - **📤 Suggest for the catalog** – send the set for review, to be added to the catalog.
 - **✅ Answer check** – automatically checks the answers in the set.
-- **🏷️ Rename** – every practice set has a name (a catalog set: "Full year · Grade 4" or its topics; a set built with AI: a name the AI gives it from the material). You can change it (up to 40 characters) – your name stays even when the set is updated.
 - **🗑 Delete practice set**
 
 The catalog also has a **💌 Invite friends with this practice set** button.

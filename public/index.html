@@ -1544,12 +1544,12 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   <div id="moreDlg" class="hidden dlgwrap" onclick="if(event.target===this)closeMore()" role="dialog" aria-modal="true">
     <div class="card dlgsm moresheet">
       <div class="dlghead"><b id="moreTitle">אפשרויות לתרגול</b><button class="btn ghost small" onclick="closeMore()" aria-label="סגירה">✕</button></div>
+      <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
       <button class="ditem" id="rEdit" onclick="closeMore();toggleEdit(true)"><span class="di">✏️</span>עריכת התרגול</button>
       <button class="ditem" onclick="closeMore();openPracticeShare(curSet)"><span class="di">💌</span>להזמין חברים לאפליקציה</button>
       <button class="ditem" id="rSuggest2" onclick="closeMore();suggestToCatalog()"><span class="di">📤</span>להציע לקטלוג</button>
       <label class="ditem"><span class="di">🏅</span><span>תחרות בין הילדים</span><input type="checkbox" id="rCompete" onchange="toggleCompete(this.checked)" class="dswitch"></label>
       <details class="ditem dqa"><summary><span class="di">✅</span>בדיקת התשובות</summary><div id="rQA"></div></details>
-      <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
       <button class="ditem danger" id="rDel" onclick="closeMore();delSet()"><span class="di">🗑</span>מחיקת התרגול</button>
     </div>
   </div>

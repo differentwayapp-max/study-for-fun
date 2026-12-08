@@ -13,7 +13,7 @@ ROOT, BIN, PREP, CON = ("שורש ותבנית", "בניינים", "מילות �
 STY, POEM, LEG = ("יסודות הסיפור", "שיר – בית, חרוז ודימוי", "אגדות, משל ונמשל")
 PUN, AGR, POSS, SMI = ("פיסוק – פסיק, נקודתיים ומירכאות", "התאמה דקדוקית", "כינויי קניין", "סמיכות")
 
-SET = dict(name="עברית ה'", grade=4, subject="עברית / לשון",
+SET = dict(sname="כל השנה · כיתה ה׳", name="עברית ה'", grade=4, subject="עברית / לשון",
            title="הבנת הנקרא · טיעון וסיכום · שורש ובניינים · מילות יחס וקישור · פיסוק · התאמה, קניין וסמיכות · ספרות",
            desc="חמישה קטעי קריאה ארוכים (מידע עם טבלה, טיעון, סיפור, אגדה, שיר), מיזוג מידע וטבלאות, כתיבת טיעון, סיכום ודיווח, שורש ותבנית, בניינים, מילות יחס בנטייה, מילות קישור, פיסוק (פסיק, נקודתיים ומירכאות), התאמה דקדוקית, כינויי קניין, סמיכות, יסודות הסיפור, שיר ודימוי, אגדות ומשלים",
            desc_en="Five longer reading passages (information with a table, argument, story, legend, poem), merging sources and reading tables, writing an argument, summary and report, root and pattern (also roots with a missing letter), verb patterns (binyanim), prepositions with suffixes, connectors, punctuation (comma, colon, quotation marks), grammatical agreement, possessive suffixes, construct nouns (smichut), story elements, poems and images, legends and fables",

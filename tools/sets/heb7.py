@@ -13,7 +13,7 @@ ROOT, BIN, MSH = ("שורשים וגזרות", "בניינים ומשמעותם"
 NUM, PREP, REG = ("שם המספר", "מילות יחס בנטייה", "משלב לשון")
 PUN, SMI = ("פיסוק – ציטוט, מירכאות וקו מפריד", "סמיכות ונטיית השם")
 
-SET = dict(name="לשון ז'", grade=6, subject="עברית / לשון",
+SET = dict(sname="כל השנה · כיתה ז׳", name="לשון ז'", grade=6, subject="עברית / לשון",
            title="הבנת הנקרא · סיכום · טיעון · תחביר · פיסוק · שורשים ובניינים · משקלים · סמיכות · שם המספר · משלב",
            desc="ארבעה קטעי קריאה (טיעון ומידע), סיכום וסיכום ממזג, כתיבת טיעון, חלקי המשפט, סוגי משפטים, מילות קישור, שורשים וגזרות, בניינים, משקלים, שם המספר, מילות יחס בנטייה, משלב לשון, פיסוק (מירכאות, ציטוט וקו מפריד) וסמיכות ונטיית השם",
            desc_en="Four reading passages (argument and information), summary and merged summary, argument writing, parts of the sentence, sentence types, connectors, roots and verb groups, binyanim, noun patterns, number words, inflected prepositions, register, punctuation (quotation marks, quoting and the dash) and construct state with possessive endings",

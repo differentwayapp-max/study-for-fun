@@ -17,7 +17,7 @@ WR, RD = "Writing: sentences & connectors", "Reading"
 TH, IM = "this · that · these · those", "Commands: Open… / Don't…"
 DP, CL, TM = "Describing people", "Words: clothes", "Telling the time"
 
-SET = dict(name="English ו'", grade=5, subject="אנגלית",
+SET = dict(sname="כל השנה · כיתה ו׳", name="English ו'", grade=5, subject="אנגלית",
            title="Grammar · Past Simple · Time · Band I words · Reading",
            desc="אנגלית לכיתה ו' – חיזוק Band I: Present Simple מול Progressive, can, there is, have got, רבים, כינויי גוף ושייכות, מילות יחס, שאלות, Past Simple (was/were, ‎-ed, פעלים חריגים, didn't, Did?), this/that/these/those, ציווי, תיאור אנשים, בגדים, אמירת השעה, אוצר מילים, כתיבה וארבעה קטעי קריאה",
            desc_en="Grade 6 English, consolidating Band I: Present Simple vs Progressive, can, there is, have got, plurals, pronouns, prepositions, questions, the Past Simple (was/were, -ed, irregular verbs, didn't, Did?), this/that/these/those, commands, describing people, clothes, telling the time, Band I words, writing and four reading passages",

@@ -13,7 +13,7 @@ MEAS, CLK = "אורך, שטח ומשקל", "שעון – שעה, חצי ורבע
 NLINE, HUN, POLY = "ישר המספרים עד 1,000", "חיבור וחיסור מאות שלמות", "מצולעים"
 ALL = [PV, SEQ, NLINE, ADD, HUN, VER, EQ, MM, T25, TAB10, FR, DATA, POLY, SOL, MIR, MEAS, CLK]
 
-SET = dict(name="מתמטיקה ב'", grade=1, subject="מתמטיקה",
+SET = dict(sname="כל השנה · כיתה ב׳", name="מתמטיקה ב'", grade=1, subject="מתמטיקה",
            title="מספרים עד 1,000 · חיבור וחיסור · לוח הכפל · מצולעים וגופים · שעון",
            desc="מספרים עד 1,000 וישר המספרים, חיבור וחיסור עד 100 בראש ובמאונך, חיבור וחיסור מאות שלמות, מספר חסר, כפל וחילוק ולוח הכפל, חצי ורבע, טבלאות ודיאגרמות, מצולעים, גופים, שיקוף והזזה, אורך, שטח, משקל ושעון",
            desc_en="Numbers to 1,000 and the number line, adding and subtracting to 100 (mental and vertical), adding and subtracting whole hundreds, missing numbers, multiplication, division and times tables, half and quarter, tables and bar charts, polygons, solids, reflection and translation, length, area, weight and the clock",

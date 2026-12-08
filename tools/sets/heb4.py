@@ -14,7 +14,7 @@ PUN, SYN, EXP, DIC = ("סימני פיסוק", "נרדפות והפכים", "ב�
 NUM, SUBJ, POSS = ("שם המספר", "נושא ונשוא", "כינויי קניין")
 SMI, INFN, ABBR = ("סמיכות", "שם פועל ושם פעולה", "ראשי תיבות וקיצורים")
 
-SET = dict(name="עברית ד'", grade=3, subject="עברית / לשון",
+SET = dict(sname="כל השנה · כיתה ד׳", name="עברית ד'", grade=3, subject="עברית / לשון",
            title="הבנת הנקרא · סוגות · שורש · שם המספר · נושא ונשוא · סמיכות · פיסוק · מילון",
            desc="חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה טקסט, שורש, חלקי דיבר, זמנים וגופים, התאמה, שם המספר (יסודי וסודר), נושא ונשוא, כינויי קניין, סמיכות, שם פועל ושם פעולה, ראשי תיבות, פיסוק, נרדפות והפכים, ביטויים ומילון",
            desc_en="Five reading passages (story, information, argument, instructions, poem), genres, text structure, roots, parts of speech, tenses and persons, agreement, number names (cardinal and ordinal), subject and predicate, possessive suffixes, construct state, infinitive and action noun, acronyms, punctuation, synonyms and opposites, idioms, dictionary skills",

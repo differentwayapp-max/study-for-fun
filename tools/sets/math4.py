@@ -14,7 +14,7 @@ APR, TMU = "היקף ושטח", "זמן ויחידות מידה"
 M10, NETB, DATA = "כפל וחילוק ב-10, 100, 1,000", "פריסות של תיבה וקובייה", "חקר נתונים: טבלאות ודיאגרמות"
 ALL = [NUM, RND, ADD, MUL, DIV, M10, ORD, DVR, FPT, FEQ, FAD, QUA, TRI, BOX, NETB, APR, TMU, DATA]
 
-SET = dict(name="מתמטיקה ד'", grade=3, subject="מתמטיקה",
+SET = dict(sname="כל השנה · כיתה ד׳", name="מתמטיקה ד'", grade=3, subject="מתמטיקה",
            title="מספרים גדולים · כפל וחילוק · שברים · גאומטריה · מדידות · חקר נתונים",
            desc="מספרים עד מיליונים, ארבע פעולות במאונך, כפל וחילוק ב-10, 100, 1,000, סדר פעולות, סימני התחלקות, שברים, מרובעים, משולשים, תיבה ופריסות, היקף ושטח, זמן ויחידות, טבלאות ודיאגרמות",
            desc_en="Numbers to millions, the four operations (long multiplication and division), multiplying and dividing by 10, 100, 1,000, order of operations, divisibility, fractions, quadrilaterals, triangles, boxes and their nets, perimeter and area, time and units, tables and bar charts",

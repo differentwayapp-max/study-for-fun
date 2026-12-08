@@ -2,7 +2,7 @@
 # Run: python3 -I tools/build_set.py tools/sets/en7_nov26.py
 PS, WE, NP, AW, DW, EW, UN = "Present Simple", "Weather words", "Nature & places", "Action words", "Describing words", "Everyday words", "Unseen"
 
-SET = dict(name="English ז' – start of grade 7 review", grade=6, subject="אנגלית",
+SET = dict(sname="Present Simple · Weather", name="English ז' – start of grade 7 review", grade=6, subject="אנגלית",
            title="Start of grade 7 review · Present Simple · Words",
            desc="חזרה לתחילת כיתה ז': Present Simple (has, does, don't, שאלות, always / never), כ-110 מילים (מזג אוויר, טבע ומקומות, פעולות, תיאור) וקטע קריאה",
            desc_en="Start of grade 7 review: Present Simple (has, does, don't, questions, always / never), about 110 words (weather, nature and places, actions, describing words) and a reading passage",

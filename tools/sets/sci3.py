@@ -15,7 +15,7 @@ NED, PRT, GRO, ISR = "מה צריך הצמח", "חלקי הצמח ותפקידם
 POL, SAV = "זיהום הסביבה", "מחזור וחיסכון במים ובחשמל"
 ALL = [MAT, MIX, BRN, CIR, CON, ESF, ENG, NED, PRT, GRO, ISR, POL, SAV]
 
-SET = dict(name="מדעים ג'", grade=2, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה ג׳", name="מדעים ג'", grade=2, subject="מדעים",
            title="חומרים · חשמל ואנרגיה · צמחים · שומרים על הסביבה",
            desc="תכונות החומרים ובחירת חומר, תערובות והפרדה, בעירה כשינוי בחומר ובטיחות באש, מעגל חשמלי, מוליכים ומבודדים, בטיחות בחשמל, מקורות אנרגיה והפיכת חשמל לאור, חום ותנועה, צרכי הצמח וחלקיו, נביטה והאבקה, צמחים בישראל, זיהום, מחזור וחיסכון",
            desc_en="Properties of materials and choosing a material, mixtures and separating them, burning as a change in materials and fire safety, electric circuits, conductors and insulators, electrical safety, energy sources and turning electricity into light, heat and motion, what plants need and their parts, germination and pollination, plants in Israel, pollution, recycling and saving water and energy",

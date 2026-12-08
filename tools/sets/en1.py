@@ -7,7 +7,7 @@
 
 CO, NU, LE = "Colors", "Numbers 1–10", "Letters & words"
 
-SET = dict(name="English א' – העשרה", grade=0, subject="אנגלית",
+SET = dict(sname="צבעים, מספרים ואותיות", name="English א' – העשרה", grade=0, subject="אנגלית",
            title="אנגלית לקטנים – העשרה: צבעים, מספרים ואותיות",
            desc="העשרה באנגלית לכיתה א' – לא חומר מבחן. הילד שומע מילה באנגלית ולוחץ על התמונה: צבעים, מספרים עד 10, ואותיות עם מילה (A – apple).",
            desc_en="English enrichment for grade 1 – not test material. The kid hears an English word and taps the picture: colors, numbers to 10, letters with a word (A – apple).",

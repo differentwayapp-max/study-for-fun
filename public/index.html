@@ -5593,7 +5593,7 @@ function memOut(kidId){ const m=memOf(kidId); if(!m) return null; memTrim(m);
 function memIn(kidId, raw){                            // a copy from another phone → merged into this one; true when something changed
   if(!raw||typeof raw!=='object'||!raw.s||typeof raw.s!=='object') return false;
   const k=kidById(kidId); if(k && (k.resetAt||0)>(+raw.r||0)) return false;          // made before the kid was reset
-  let m=memKid(kidId); if(!m||m.h) m=MEM[kidId]={r:(k&&k.resetAt)||0,s:{}};        // one made here from the history only gives way to the kid's real one
+  let m=memKid(kidId); if(!m||m.h) m=MEM[kidId]={r:k?(k.resetAt||0):(+raw.r||0),s:{}};   // one made here from the history only gives way to the kid's real one (kid not known yet: the copy's own reset mark)
   let changed=false;
   Object.entries(raw.s).slice(0,MEM_SETS*2).forEach(([id,S])=>{ if(typeof id!=='string'||id.length>60||!S||typeof S!=='object') return;
     Object.entries(S).slice(0,MEM_Q).forEach(([key,v])=>{ const x=/^([1-5])\.(\d{1,6})$/.exec(String(v)); if(!x||!/^[0-9a-z]{1,8}$/.test(key)) return;
@@ -6463,7 +6463,7 @@ function progDocs(docs){
     let changed=false; window.__progGot=true;
     docs.forEach(d=>{ const p=d.data(); const k=kidById(d.id);
       (Array.isArray(p.history)?p.history:[]).map(cleanHist).filter(Boolean).forEach(h=>{ if(!history.some(x=>x.at===h.at&&x.setId===h.setId)){ history.push(h); changed=true; } });
-      if(k && p.mem) memIn(d.id, p.mem);                                                   // the per-question memory of the kid's other phones
+      if(p.mem) memIn(d.id, p.mem);              // the per-question memory of the kid's other phones – also before the kid is known (kid-rest.js sends a doc only when it changes)
       if(p.profile && p.profile.world!==undefined) PROG_WORLD[d.id]=cleanWorld(p.profile.world);   // kept for a kids list that comes later (kid-rest.js: no order)
       if(k && p.profile && p.profile.world!==undefined && (k.world||null)!==cleanWorld(p.profile.world)){ k.world=cleanWorld(p.profile.world); changed=true; }   // the kid's world – every adult and the kid's own phones
       if(k && IS_OWNER && p.profile){ const nick=cleanNick(p.profile.nick), ava=cleanAvatar(p.profile.avatar);

@@ -13,7 +13,7 @@ SN, CO = ("מספרים מכוונים", "מערכת צירים")
 PW, RP, AR, TR, PG, PL = ("חזקות ושורשים", "יחס", "שטח משולש, מקבילית וטרפז",
                           "זוויות במשולש וזווית חיצונית", "סכום זוויות במצולע", "זוויות צמודות, קודקודיות ומקבילים")
 
-SET = dict(sname="כל השנה · כיתה ז׳", name="מתמטיקה ז' – שנה מלאה", grade=6, subject="מתמטיקה",
+SET = dict(sname="מתמטיקה · כל השנה", name="מתמטיקה ז' – שנה מלאה", grade=6, subject="מתמטיקה",
            title="מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
            desc="כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
            desc_en="Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",

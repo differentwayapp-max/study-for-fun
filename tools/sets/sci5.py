@@ -16,7 +16,7 @@ SUN, MOON, TIME = "מערכת השמש", "הירח ומופעיו", "יום ול
 DES = "תכנון ובניית מוצר"
 ALL = [MET, USE, FOOD, DIET, DIG, RES, HRT, SOIL, ROCK, SUN, MOON, TIME, DES]
 
-SET = dict(sname="כל השנה · כיתה ה׳", name="מדעים ה'", grade=4, subject="מדעים",
+SET = dict(sname="מדעים · כל השנה", name="מדעים ה'", grade=4, subject="מדעים",
            title="מתכות · תזונה · עיכול, נשימה ומחזור הדם · קרקע · מערכת השמש · תכנון מוצר",
            desc="תכונות המתכות, בחירת חומרים ומיחזור, רכיבי המזון ותזונה נבונה, מערכת העיכול ומערכת הנשימה, הלב ומחזור הדם, קרקע וסלעים וסוגי הקרקע בישראל, סחיפה ושימור קרקע, מערכת השמש, הירח ומופעיו, ליקוי חמה וליקוי ירח, יום ולילה, שנה ועונות, ותהליך תכנון ובניית מוצר",
            desc_en="Metals and their properties, choosing materials and recycling, nutrients and a balanced diet, the digestive and respiratory systems, the heart and blood circulation, soil and rocks and the soil types of Israel, erosion and soil conservation, the solar system, the Moon and its phases, solar and lunar eclipses, day and night, the year and seasons, and the design process",

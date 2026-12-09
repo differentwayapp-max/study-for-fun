@@ -12,7 +12,7 @@ WRT, ROOT, POS, TNS = ("כתיבה: תיאור, מכתב ודיווח", "שור�
 PUN, SYN, EXP, DIC = ("סימני פיסוק", "נרדפות והפכים", "ביטויים", "סדר אלפביתי ומילון")
 CONJ, AGRA, INFN, PREP = ("מילות קישור", "התאמה: שם עצם ושם תואר", "שם הפועל", "מילות יחס")
 
-SET = dict(sname="כל השנה · כיתה ג׳", name="עברית ג'", grade=2, subject="עברית / לשון",
+SET = dict(sname="עברית · כל השנה", name="עברית ג'", grade=2, subject="עברית / לשון",
            title="הבנת הנקרא · סוגות · כתיבה · שורש · חלקי דיבר · זמנים · פיסוק · מילון",
            desc="חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה סיפור, תיאור, מכתב ודיווח, שורש ומשפחת מילים, חלקי דיבר, זמנים וגופים, מילות קישור, התאמת שם תואר, שם הפועל, מילות יחס, פיסוק, נרדפות והפכים, ביטויים ומילון",
            desc_en="Five reading passages (story, information, argument, instructions, poem), genres, story structure, description, letter and report, roots and word families, parts of speech, tenses and persons, joining words, noun–adjective agreement, the infinitive, prepositions of place, punctuation, synonyms and opposites, expressions, dictionary skills",

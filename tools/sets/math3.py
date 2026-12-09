@@ -14,7 +14,7 @@ LEN, WC, TIME = "יחידות אורך", "משקל וליטרים", "זמן ול
 MTH, D21, TIMES = "כפל וחילוק בעשרות ובמאות", "חילוק דו-ספרתי בחד-ספרתי", "פי כמה?"
 ALL = [NUM, CMP, RND, VER, AWP, MT, MTH, M21, D21, TIMES, REM, ORD, FR, ANG, SHP, LEN, WC, TIME]
 
-SET = dict(sname="כל השנה · כיתה ג׳", name="מתמטיקה ג'", grade=2, subject="מתמטיקה",
+SET = dict(sname="מתמטיקה · כל השנה", name="מתמטיקה ג'", grade=2, subject="מתמטיקה",
            title="מספרים עד 10,000 · ארבע פעולות · שברים · גאומטריה · מדידות",
            desc="מספרים עד 10,000, עיגול ואומדן, חיבור וחיסור במאונך, לוח הכפל, כפל וחילוק בעשרות ובמאות, כפל דו-ספרתי, חילוק דו-ספרתי, פי כמה, חילוק עם שארית, סדר פעולות, חצי שליש ורבע, זוויות, ישרים מקבילים ומאונכים, משולשים ומרובעים, אורך, משקל, ליטר וזמן",
            desc_en="Numbers to 10,000, rounding and estimating, column addition and subtraction, times tables, multiplying and dividing whole tens and hundreds, 2-digit by 1-digit multiplication and division, times-as-many problems, division with remainder, order of operations, halves, thirds and quarters, angles, parallel and perpendicular lines, triangles and quadrilaterals, length, weight, litres and time",

@@ -9,7 +9,7 @@ MUL, CMP, HALF, GEO = "כפל וחילוק – היכרות", "גדול, קטן 
 MIR, LEN, CLK = "הזזה ושיקוף", "מדידת אורך", "שעון"
 ORDN, TEN, DATA = "מספרים סודרים", "פירוקי 10", "דיאגרמת תמונות"
 
-SET = dict(sname="כל השנה · כיתה א׳", name="מתמטיקה א'", grade=0, subject="מתמטיקה",
+SET = dict(sname="מתמטיקה · כל השנה", name="מתמטיקה א'", grade=0, subject="מתמטיקה",
            title="מספרים · חיבור וחיסור · צורות · נתונים · שעון", desc="מספרים עד 100, מספרים סודרים, פירוקי 10, חיבור וחיסור עד 20, כפל ראשון, חצי, דיאגרמת תמונות, צורות, שיקוף, אורך ושעון",
            desc_en="Numbers to 100, ordinal numbers, number bonds to 10, adding and subtracting to 20, first multiplication, half, picture graphs, shapes, mirror, length and clock",
            tags=["מספרים עד 100", "מספרים סודרים", "זוגי ואי-זוגי", "פירוקי 10", "חיבור וחיסור עד 20", "כפל וחילוק ראשון", "חצי", "דיאגרמת תמונות", "צורות", "שעון"],

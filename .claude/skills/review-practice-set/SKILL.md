@@ -19,7 +19,7 @@ The rules are the ones in `.claude/skills/build-practice-set/SKILL.md` (read it 
 - `node tools/match_list.js <id>` – per chapter, the questions that enter the match / memory games and the chapter's answer cards.
 - With the app served: `IDS=<id> node tools/tests/local_scenes.js` (every picture renders inside the frame, nothing overlaps) and `node tools/tests/local_optsq.js`.
 
-- **The set's name (`sname`, ≤ 24; `sname` in tools/sets_en, ≤ 28):** a whole-year set is exactly "כל השנה · כיתה X׳" / "Full year · Grade N" for its own grade; a topic set names its topics; two sets of the same subject and grade never share a name; no kid's / person's name, no place. The build checks the form – check that it says what the set is.
+- **The set's name (`sname`, ≤ 24; `sname` in tools/sets_en, ≤ 28):** a whole-year set is exactly "<subject> · כל השנה" / "<Subject> · Full year" ("מתמטיקה · כל השנה", "Math · Full year"; עברית / לשון → "עברית" / "Hebrew"; no grade – it is beside the kid's name); a topic set names its topics; two sets of the same subject and grade never share a name; no kid's / person's name, no place. The build checks the form – check that it says what the set is.
 
 ## 2. Per question – check all of these
 1. **Correct:** the marked answer is right (recompute math; check facts, Hebrew grammar and spelling, English grammar).

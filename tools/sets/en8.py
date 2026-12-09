@@ -17,7 +17,7 @@ VE, VH, VM = "Words: environment & technology", "Words: health & travel", "Words
 UN = "Unseen"
 PS, UT, WF = "Passive: is made · was built", "used to", "Word building: un- · -ful · -tion"
 
-SET = dict(sname="כל השנה · כיתה ח׳", name="English ח'", grade=7, subject="אנגלית",
+SET = dict(sname="אנגלית · כל השנה", name="English ח'", grade=7, subject="אנגלית",
            title="Present Perfect · Conditionals · Passive · used to · Band II · Unseen",
            desc="אנגלית לכיתה ח': Present Perfect, עבר מול Present Perfect, Past Progressive, עתיד, משפטי תנאי, השוואות, פעלים מודאליים, כמתים, who/which/that, סביל (is made / was built), used to, כתיבת פסקה ומילות קישור, אוצר מילים Band II, גזירת מילים (un-, dis-, ‎-ful, ‎-less, ‎-tion) וארבעה קטעי Unseen ארוכים",
            desc_en="Grade 8 English: Present Perfect, Past Simple vs Present Perfect, Past Progressive, future forms, the first conditional, comparatives, modals, quantifiers, relative pronouns, the passive (is made / was built), used to, paragraphs and connectors, Band II words, word building (un-, dis-, -ful, -less, -tion) and four longer Unseen passages",

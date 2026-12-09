@@ -9,7 +9,7 @@ AK, LT, FIN, NIK, PHO, RHY, WRD, SEN, SPL, VOC = (
     "חרוזים", "קריאת מילים", "קריאת משפטים והבנה", "כתיבה נכונה (איות)", "אוצר מילים והפכים")
 TWOS, PUN, READ = ("דגש ושׁ/שׂ: אותיות עם שני צלילים", "נקודה וסימן שאלה", "קטעי קריאה קצרים")
 
-SET = dict(sname="כל השנה · כיתה א׳", name="עברית א'", grade=0, subject="עברית / לשון",
+SET = dict(sname="עברית · כל השנה", name="עברית א'", grade=0, subject="עברית / לשון",
            title="אותיות · ניקוד · קריאה · כתיבה", desc="אותיות, אותיות סופיות, ניקוד ושווא, דגש בבּ כּ פּ, שׁ ימנית ושׂ שמאלית, הברות, חרוזים, קריאת מילים ומשפטים, נקודה וסימן שאלה, שני קטעי קריאה, איות והפכים",
            desc_en="Letters, final letters, vowel marks and shva, dagesh in bet/kaf/pe, shin and sin, syllables, rhymes, reading words and sentences, full stop and question mark, two short reading passages, spelling, opposites",
            tags=["אותיות", "אותיות סופיות", "ניקוד", "שווא", "דגש", "שׁ ושׂ", "הברות", "חרוזים", "קריאה", "הבנת הנקרא", "פיסוק", "איות", "הפכים"],

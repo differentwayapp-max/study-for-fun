@@ -12,7 +12,7 @@ CV, SW, FB, CN = "Reading short words", "Sight words", "Family & body", "Colors 
 AN, FD, SC, SI = "Animals", "Food", "School things", "Sentences & instructions"
 VS, GR, RS = "Vowel sounds", "Greetings & introductions", "Reading sentences"
 
-SET = dict(sname="כל השנה · כיתה ג׳", name="English ג'", grade=2, subject="אנגלית",
+SET = dict(sname="אנגלית · כל השנה", name="English ג'", grade=2, subject="אנגלית",
            title="ABC · First words · Short sentences",
            desc="אנגלית לכיתה ג' – שנה ראשונה: חרוזים וצלילים, שמות האותיות וצליליהן, צלילי התנועות, אותיות גדולות וקטנות, סדר ה-ABC, קריאת מילים קצרות, מילים ראשונות, ברכות והיכרות וקריאת משפטים קצרים",
            desc_en="Grade 3 English, the first year: rhymes and sounds, letter names and sounds, vowel sounds, capital and small letters, ABC order, reading short words, first words, greetings and introductions and reading short sentences",

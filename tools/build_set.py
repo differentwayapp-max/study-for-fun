@@ -101,10 +101,14 @@ _nq = lambda t: re.sub(r"[\s\u0591-\u05C7\u2066-\u2069]", "", str(t))
 # the set's short display name (shown big in the app, the subject and date small under it): tells two sets of a subject apart
 SNAME_MAX, SNAME_EN_MAX = 24, 28
 _sn = str(SET.get("sname", "")).strip()
-if not _sn: errors.append("SET: no sname (a short display name: \"כל השנה · כיתה ד׳\" or the set's topics)")
+# a whole-year set: "<subject> · כל השנה" (two whole-year sets of a kid never share a big name; the grade is beside the kid's name)
+SUBJ_HE = {"מתמטיקה": "מתמטיקה", "אנגלית": "אנגלית", "מדעים": "מדעים", "עברית / לשון": "עברית"}
+SUBJ_EN = {"מתמטיקה": "Math", "אנגלית": "English", "מדעים": "Science", "עברית / לשון": "Hebrew"}
+_year_he = f"{SUBJ_HE.get(SET.get('subject'), SET.get('subject'))} · כל השנה"
+if not _sn: errors.append(f"SET: no sname (a short display name: \"{_year_he}\" or the set's topics)")
 elif len(_sn) > SNAME_MAX: errors.append(f"SET: sname «{_sn}» has {len(_sn)} characters (≤ {SNAME_MAX})")
-elif "כיתה" in _sn and not re.fullmatch(r"כל השנה · כיתה [א-ח]׳", _sn): errors.append(f"SET: sname «{_sn}» – a grade only as \"כל השנה · כיתה X׳\"")
-elif "כיתה" in _sn and _sn[-2] != "אבגדהוזח"[SET["grade"]]: errors.append(f"SET: sname «{_sn}» – not the set's grade")
+elif "כיתה" in _sn: errors.append(f"SET: sname «{_sn}» – no grade in a name (a whole-year set is \"{_year_he}\")")
+elif "כל השנה" in _sn and _sn != _year_he: errors.append(f"SET: sname «{_sn}» – a whole-year set is exactly \"{_year_he}\"")
 try: CORE_Q = {_nq(t) for t in json.loads((pathlib.Path(__file__).resolve().parent / "core_facts.json").read_text(encoding="utf-8")).get(src.stem.replace("_", "-"), [])}
 except FileNotFoundError: CORE_Q = set()
 rng = random.Random(src.stem)   # same file → same option order
@@ -315,11 +319,13 @@ if EN is not None:
     lim_q = ns.get("MAX_Q_WORDS_EN", -(-3 * ns.get("MAX_Q_WORDS", 6) // 2))
     es = EN.get("set") or {}
     if not str(es.get("name", "")).strip(): en_err("set: no English name")
+    _year_en = f"{SUBJ_EN.get(SET.get('subject'), 'Subject')} · Full year"
     _sne = str(es.get("sname", "")).strip()
-    if not _sne: en_err("set: no English sname (\"Full year · Grade 4\" or the set's topics)")
+    if not _sne: en_err(f"set: no English sname (\"{_year_en}\" or the set's topics)")
     elif len(_sne) > SNAME_EN_MAX: en_err(f"set: sname «{_sne}» has {len(_sne)} characters (≤ {SNAME_EN_MAX})")
     elif has_he(_sne): en_err(f"set: sname «{_sne}» has Hebrew")
-    elif re.search(r"\bgrade\b", _sne, re.I) and _sne != f"Full year · Grade {SET['grade'] + 1}": en_err(f"set: sname «{_sne}» – a grade only as \"Full year · Grade {SET['grade'] + 1}\"")
+    elif re.search(r"\bgrade\b", _sne, re.I): en_err(f"set: sname «{_sne}» – no grade in a name (a whole-year set is \"{_year_en}\")")
+    elif re.search(r"full year", _sne, re.I) and _sne != _year_en: en_err(f"set: sname «{_sne}» – a whole-year set is exactly \"{_year_en}\"")
     if not HEB_SUBJECT:
         if not str(es.get("title", "")).strip(): en_err("set: no English title")
         if len(es.get("tags") or []) != len(SET.get("tags", [])): en_err("set: tags – one English tag for each tag")

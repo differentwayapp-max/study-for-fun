@@ -15,7 +15,7 @@ GZR, BIN, MSH = ("גזרות", "בניינים בכל הזמנים", "משקלי
 NUM, PREP, REG = ("שם המספר", "מילות יחס בנטייה", "משלבי לשון")
 PUN, GPA = ("פיסוק – ציטוט, סוגריים וקו מפריד", "גזרות פ״א ול״א")
 
-SET = dict(sname="כל השנה · כיתה ח׳", name="לשון ח'", grade=7, subject="עברית / לשון",
+SET = dict(sname="עברית · כל השנה", name="לשון ח'", grade=7, subject="עברית / לשון",
            title="הבנת הנקרא · סיכום ממזג · טיעון · תחביר ופסוקיות · פיסוק וציטוט · גזרות (גם פ״א ול״א) ובניינים · משקלים · שם המספר · משלב",
            desc="חמישה קטעי קריאה (מאמר דעה, סיכום מחקר עם נתונים, טקסט מידעי ושני טקסטים להשוואה), סיכום ממזג, כתיבת טיעון ומילות קישור, חלקי המשפט ותיאורים, פסוקיות, גזרות, בניינים בכל הזמנים, משקלים, שם המספר, מילות יחס בנטייה, משלב, פיסוק (פסיק במשפט מאוחה ומורכב, ציטוט, סוגריים וקו מפריד) וגזרות פ״א ול״א",
            desc_en="Five reading passages (op-eds, a research summary with data, an informational text and two texts to compare), merged summary, argument writing and connectors, sentence parts and adverbials, subordinate clauses, verb groups, binyanim in all tenses, noun patterns, number words, inflected prepositions, register, punctuation (commas in compound and complex sentences, quoting, brackets and the dash) and the פ״א / ל״א verb groups",

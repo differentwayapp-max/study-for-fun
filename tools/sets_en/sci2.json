@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "Science – Grade 2",
+  "sname": "Full year · Grade 2",
   "title": "Materials · Living things · Teeth · Plants · Nature · Technology",
   "tags": [
    "Properties of materials",
@@ -471,11 +472,11 @@
   },
   {
    "he": "מה לא שייך לקבוצת המתכות?",
-   "a": "כוס זכוכית",
-   "h": "d91f831e",
+   "a": "כדור גומי",
+   "h": "5e61f84d",
    "q": "Which one does not belong with the metals?",
    "o": [
-    "Glass cup",
+    "Rubber ball",
     "Nail",
     "Key",
     "Can"

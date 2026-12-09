@@ -2,7 +2,7 @@
 # Run: python3 -I tools/build_set.py tools/sets/en4_nov26.py
 AB, CO, AN, PR, VE, ML, RV = "Alphabet", "Colors", "Animals", "Prepositions", "Verbs", "Missing letter", "Review"
 
-SET = dict(name="English – ABC, Colors, Animals", grade=3, subject="אנגלית",
+SET = dict(sname="ABC · Colors · Animals", name="English – ABC, Colors, Animals", grade=3, subject="אנגלית",
            title="ABC · Colors · Animals", desc="אותיות, צבעים, חיות, מילות יחס (כולל between, over) ופעלים",
            desc_en="Letters, colors, animals, prepositions and verbs",
            tags=["ABC", "Colors", "Animals", "Prepositions", "Verbs", "Missing letter"],

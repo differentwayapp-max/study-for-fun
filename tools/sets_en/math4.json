@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "Math – Grade 4",
+  "sname": "Full year · Grade 4",
   "title": "Large numbers · Multiplication and division · Fractions · Geometry · Measurement · Data handling",
   "tags": [
    "Large numbers",
@@ -4268,7 +4269,7 @@
   {
    "he": "לאיזה מלבן ההיקף הגדול ביותר?",
    "a": "9 על 1",
-   "h": "4cb6baf1",
+   "h": "b2014728",
    "q": "Which rectangle has the greatest perimeter?",
    "o": [
     "9 by 1",
@@ -4634,7 +4635,7 @@
   {
    "he": "כמה מ״ל יש בליטר וחצי?",
    "a": "⁦1,500⁩",
-   "h": "aabbbcba",
+   "h": "28dda8de",
    "q": "How many mL are in a liter and a half?",
    "o": [
     "⁦1,500⁩",
@@ -4642,7 +4643,10 @@
     "⁦1,050⁩",
     "⁦15⁩"
    ],
-   "x": "1 liter = 1,000 mL; half = 500"
+   "x": "1 liter = 1,000 mL; half = 500",
+   "sc": {
+    "0": "1 1/2 liters"
+   }
   },
   {
    "he": "⁦4⁩ מטר ו-⁦25⁩ ס״מ – כמה ס״מ זה?",

@@ -26,8 +26,21 @@ async function genChapter(askFn, ctx, o){
   const r=await askFn('gen', {ctx, chapter:{i:o.ci||0, n:o.n||1, title:o.title||'', topics:o.topics||[]}, quota:o.quota, avoid:(o.avoid||[]).slice(-120),
     styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
   const tp=o.nameIt?Object.keys(o.quota):(o.topics||[]);
-  return {title:String(r?.title||'').slice(0,40), qs:clean(r?.questions, tp).map(q=>({...q,ch:o.ci||0}))};
+  return {title:String(r?.title||'').slice(0,40), setName:String(r?.set_name||'').slice(0,80), qs:clean(r?.questions, tp).map(q=>({...q,ch:o.ci||0}))};
 }
+/* a practice set's short name (8.12): shown big, the subject and the date small under it – display only, never a key.
+   The AI's name (gen, chapter 1) is kept only when it is short and made of the practice's own words (its topics, chapter titles, the
+   material's topics, the subject) – so no child's name, no real person / place, no grade; else the first two topics. */
+const SN_MAX=24, SN_GLUE=/^(ו|של|עם|ועוד|and|of|the|&|\+)$/i;
+function snameFrom(topics){ const t=(topics||[]).map(x=>String(x||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+  let s=t.slice(0,2).join(' · '); if(s.length>SN_MAX) s=t[0]||''; if(s.length>SN_MAX) s=s.slice(0,SN_MAX-1).trim()+'…'; return s; }
+function cleanSname(raw, src, kidName){ const s=String(raw||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim(); if(!s||s.length>SN_MAX) return '';
+  const kn=String(kidName||'').trim(); if(kn&&s.toLowerCase().includes(kn.toLowerCase())) return '';
+  if(/כיתה|מבחן|\bgrade\b|\btest\b|\bexam\b/i.test(s)) return '';
+  const hay=(src||[]).map(x=>String(x||'')).join(' | ').toLowerCase();
+  for(const w0 of s.toLowerCase().split(/[\s·,:;–\-+&/()]+/).filter(Boolean)){ if(SN_GLUE.test(w0)) continue;
+    const w=w0.replace(/^[וה](?=\S{2})/,''); if(!hay.includes(w0)&&!hay.includes(w)) return ''; }
+  return s; }
 
 // a focused build: a question whose answer is a word that is not in the material stays out (the AI was told so – this makes
 // sure). Numbers and answers of several words are kept (a sum, a short phrase); when that would leave under half, all stay.
@@ -112,14 +125,20 @@ function mathIso(t){ t=String(t??''); if(!/[\d√∛π]/.test(t)) return t;
     if(c>o&&/\)$/.test(r)){ const rr=r.slice(0,-1); return wrapRun(rr)+m.slice(rr.length); }
     return wrapRun(r)+m.slice(r.length); })).join('');
   function wrapRun(r){ return r&&M_SIGN.test(r)&&/[\dπa-zA-Z]/.test(r)?'\u2066'+r+'\u2069':r; } }
+/* A coordinate pair is written with a space after the comma: "(2,180)" reads as 2,180 (two thousand…) – "(2, 180)". Idempotent.
+   "(1,500)" alone could be a thousands number: a second part of exactly 3 digits after 1–3 digits is a pair only when the question
+   speaks of points / axes / a graph (ctx). History keys (tkey / mNorm / ansVal) strip spaces, so they never move. */
+const PAIR_RE=/\((-?[\d.]+),(-?[\d.]+)\)/g, PAIR_CTX=/נקוד|ציר|גרף|שיעור|רביע|ראשית|point|axis|axes|graph|coordinat|quadrant|origin|\b[xy]\b/i;
+function pairSp(t, ctx){ return String(t??'').replace(PAIR_RE,(m,a,b)=>/^\d{1,3}$/.test(a)&&/^\d{3}$/.test(b)&&!PAIR_CTX.test(String(ctx||'')+' '+t)?m:'('+a+', '+b+')'); }
+const pairSpQ=q=>{ const ctx=[q.question,...q.options].join(' '); return {...q, question:pairSp(q.question,ctx), options:q.options.map(o=>pairSp(o,ctx)), explanation:pairSp(q.explanation,ctx)}; };
 const mathIsoQ=q=>({...q, question:mathIso(q.question), options:q.options.map(mathIso), explanation:mathIso(q.explanation),
   ...(Array.isArray(q.scene)?{scene:q.scene.map(it=>it&&/[\u0590-\u05FF]/.test(it.e)&&[...mathIso(it.e)].length<=18?{...it,e:mathIso(it.e)}:it)}:{})});
 function clean(arr, topics){
   if(!Array.isArray(arr)) return [];
   return arr.filter(q=>q && typeof q.question==='string' && Array.isArray(q.options) && q.options.length===4
       && Number.isInteger(+q.answer) && +q.answer>=0 && +q.answer<4 && new Set(q.options.map(o=>String(o).trim())).size===4)
-    .map(q=>mathIsoQ({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
-      question:String(q.question).trim(), options:q.options.map(o=>String(o).trim()), answer:+q.answer, explanation:String(q.explanation||'').trim(), emoji:(typeof q.emoji==='string'&&[...q.emoji].length<=4)?q.emoji.trim():'', ...(cleanScene(q.scene)?{scene:cleanScene(q.scene)}:{}), ...(Number.isInteger(q.ch)?{ch:q.ch}:{}), ...(q.core===true?{core:true}:{})}));
+    .map(q=>mathIsoQ(pairSpQ({topic: topics.includes(q.topic)?q.topic:(topics.find(t=>t.toLowerCase()===String(q.topic||'').toLowerCase())||topics[0]),
+      question:String(q.question).trim(), options:q.options.map(o=>String(o).trim()), answer:+q.answer, explanation:String(q.explanation||'').trim(), emoji:(typeof q.emoji==='string'&&[...q.emoji].length<=4)?q.emoji.trim():'', ...(cleanScene(q.scene)?{scene:cleanScene(q.scene)}:{}), ...(Number.isInteger(q.ch)?{ch:q.ch}:{}), ...(q.core===true?{core:true}:{})})));
 }
 
 /* picture pass: every question gets a scene and a short stem that does not give the answer away */
@@ -136,9 +155,9 @@ async function picturePass(qs, ctx, askFn=ask, onProgress, want=needsPic){
     const r=await askFn('pics', {ctx, items:part.map(i=>({i, question:qs[i].question, options:qs[i].options, answer:qs[i].answer}))});
     (Array.isArray(r?.items)?r.items:[]).forEach(it=>{ const q=qs[it.i]; if(!q||!part.includes(it.i)) return;
       const sc=cleanScene(it.scene); if(sc) q.scene=sc;
-      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>mathIso(o.trim()));
-      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).replace(/[⁦-⁩]/g,'').toLowerCase())) q.question=mathIso(it.question.trim());
-      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=mathIso(it.explanation.trim()); });
+      if(Array.isArray(it.options)&&it.options.length===4&&it.options.every(o=>typeof o==='string'&&o.trim())&&new Set(it.options.map(o=>o.trim())).size===4) q.options=it.options.map(o=>mathIso(pairSp(o.trim(),q.question)));
+      if(typeof it.question==='string' && it.question.trim() && !it.question.toLowerCase().includes(String(q.options[q.answer]).replace(/[⁦-⁩]/g,'').toLowerCase())) q.question=mathIso(pairSp(it.question.trim(),q.options.join(' ')));
+      if(typeof it.explanation==='string' && it.explanation.trim() && words(it.explanation)<=16) q.explanation=mathIso(pairSp(it.explanation.trim(),q.question)); });
   }
   }
   return qs;
@@ -258,13 +277,13 @@ async function buildSet(I, askB, env={}){
   // a focused build (reinf + mat): only the source's own words / facts – no ready questions from the catalog (other words)
   const mat=Array.isArray(I.mat)&&I.mat.length?I.mat:null;
   let pool={}; if(!mat) try{ pool=await poolPick(askB, ctx, I, profile, env.pool||(async()=>[]), env.rand||Math.random); }catch(e){ if(e&&e.ctl) throw e; pool={}; }
-  const gen=[];
+  const gen=[]; let aiName='';
   for(let ci=0;ci<chapters.length;ci++){
     const ch=chapters[ci], taken=pool[ci]||[]; P('gen','run',`פרק ${ci+1} מתוך ${chapters.length}…`);
     const need=Math.max(1,ch.count-taken.length), before=gen.flat().concat(taken);
     const g=await genChapter(askB, ctx, {ci, n:chapters.length, title:ch.title, topics:ch.topics, quota:distribute(need, ch.topics),
       avoid:before.map(q=>q.question).slice(-120), styles:profile.styles, difficulty:profile.difficulty, mat});
-    gen[ci]=taken.map(q=>({...q,ch:ci})).concat(g.qs);
+    gen[ci]=taken.map(q=>({...q,ch:ci})).concat(g.qs); if(ci===0) aiName=g.setName||'';
   }
   let qs=gen.flat();
   P('gen','done',`${chapters.length} פרקים · ${qs.length} שאלות`);
@@ -290,9 +309,11 @@ async function buildSet(I, askB, env={}){
   P('qa','done',`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped}`);
 
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
-  return {...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
+  // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
+  const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[])], I.name)||snameFrom(topics);
+  return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};

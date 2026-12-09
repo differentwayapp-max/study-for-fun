@@ -18,7 +18,7 @@ RP, RA = ("רבייה מינית ואל-מינית · רבייה בצמחים", 
 EW, CC = ("מארג מזון וזרימת אנרגיה", "אפקט החממה ושינוי האקלים")
 ES, EO, TC = ("בטיחות בחשמל", "גורמים בסביבה ויחסי גומלין", "תיכון הנדסי ומערכות טכנולוגיות")
 
-SET = dict(name="מדעים ח'", grade=7, subject="מדעים",
+SET = dict(sname="כל השנה · כיתה ח׳", name="מדעים ח'", grade=7, subject="מדעים",
            title="מבנה החומר · חשמל ובטיחות · כוחות ותנועה · רבייה · אקולוגיה ואקלים · טכנולוגיה",
            desc="יסודות ותרכובות, האטום, נוסחאות, הטבלה המחזורית, תגובות כימיות, זרם ומתח, מעגלים, הספק, בטיחות בחשמל, כוחות, חוקי ניוטון, מהירות וגרפים, רבייה והתפתחות, מארג מזון, גורמים בסביבה ויחסי גומלין, שינוי האקלים, תיכון הנדסי ומערכות טכנולוגיות",
            desc_en="Elements and compounds, the atom, formulas, the periodic table, chemical reactions, current and voltage, circuits, power, electrical safety, forces, Newton's laws, speed and graphs, reproduction and development, food webs, environmental factors and interactions between organisms, climate change, engineering design and technological systems",

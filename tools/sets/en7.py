@@ -15,7 +15,7 @@ VF, VT, VE = "Words: feelings & jobs", "Words: travel & technology", "Words: the
 UN = "Unseen"
 AA, AV, TE = "as … as · not as … as", "Adverbs: quickly · well", "too · enough"
 
-SET = dict(name="English ז' – full year", grade=6, subject="אנגלית",
+SET = dict(sname="כל השנה · כיתה ז׳", name="English ז' – full year", grade=6, subject="אנגלית",
            title="Past · Future · Comparing · Adverbs · Modals · Band II words · Unseen",
            desc="אנגלית לכיתה ז' – כל השנה: Past Simple ו-Past Progressive, will ו-going to, השוואות, as … as, תארי פועל, too ו-enough, פעלים מודאליים, כמתים, מילות קישור, אוצר מילים Band II וארבעה קטעי Unseen",
            desc_en="Grade 7 English, the whole year: Past Simple and Past Progressive, will and going to, comparatives and superlatives, as … as, adverbs, too and enough, modals, quantifiers, connectors, Band II words and four Unseen passages",

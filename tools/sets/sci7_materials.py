@@ -14,7 +14,7 @@ MU, ST, RV, EX, GR = ("מכשירי מדידה, יחידות והמרות", "מ�
                       "תכנון ניסוי", "קריאת גרפים וטבלאות")
 DN = "צפיפות, ציפה ושקיעה"
 
-SET = dict(name="מדעים ז' – חומרים, נפח ומסה", grade=6, subject="מדעים",
+SET = dict(sname="חומר, נפח, מסה וצפיפות", name="מדעים ז' – חומרים, נפח ומסה", grade=6, subject="מדעים",
            title="חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
            desc="חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
            desc_en="Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",

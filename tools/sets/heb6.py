@@ -16,7 +16,7 @@ PREP, CON, NUM = ("מילות יחס בנטייה", "מילות קישור ופ�
 FIG, LIT = ("לשון ציורית וניבים", "מספר, נושא, משל ונמשל")
 PUN, SYN = ("פיסוק – משפטים, שאלה וקריאה", "תחביר – נושא ונשוא, פשוט ומחובר")
 
-SET = dict(name="עברית ו'", grade=5, subject="עברית / לשון",
+SET = dict(sname="כל השנה · כיתה ו׳", name="עברית ו'", grade=5, subject="עברית / לשון",
            title="הבנת הנקרא · טיעון וסיכום ממזג · שבעת הבניינים · פעיל וסביל · פיסוק ותחביר · שם המספר · לשון ציורית",
            desc="חמישה קטעי קריאה ארוכים (מידע עם נתונים, מאמר דעה, סיפור, מדרש, שיר) והשוואת טקסטים, טבלאות ותרשימים, כתיבת טיעון, סיכום וסיכום ממזג, שורש ומשקל, שבעת הבניינים, פעיל וסביל, מילות יחס בנטייה, מילות קישור ופיסוק, פסיק בין חלקי המשפט, סימני שאלה וקריאה, נושא ונשוא, משפט פשוט ומחובר, שם המספר, דימוי, האנשה ומטפורה, ניבים מן המקורות, מספר ונושא, משל ונמשל",
            desc_en="Five longer reading passages (information with data, op-ed, story, midrash, poem) and comparing texts, tables and charts, argument writing, summary and merged summary, root and noun patterns, the seven binyanim, active and passive, inflected prepositions, connectors and punctuation (commas between clauses, question and exclamation marks), subject and predicate, simple and compound sentences, number words, simile, personification and metaphor, idioms from the sources, narrator and theme, fables",

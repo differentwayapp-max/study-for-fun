@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "Science – Grade 7 – Energy, the Cell and the Particle Model",
+  "sname": "Full year · Grade 7",
   "title": "Particle model · Chemical change · Energy · Heat · The cell · Transport and respiration · Technology",
   "tags": [
    "Particle model",
@@ -3468,17 +3469,17 @@
    "x": "The brain, the spinal cord and the nerves"
   },
   {
-   "he": "תאי עצב שייכים לרקמת…",
+   "he": "התאים שמעבירים אותות בגוף שייכים לרקמת…",
    "a": "עצבים",
-   "h": "ea2f5030",
-   "q": "Nerve cells belong to which kind of tissue?",
+   "h": "8b8029ec",
+   "q": "The cells that carry signals in the body belong to which tissue?",
    "o": [
     "Nervous",
     "Bone",
     "Muscle",
     "Fat"
    ],
-   "x": "Nervous tissue carries signals through the body"
+   "x": "Nervous tissue is made of nerve cells"
   },
   {
    "he": "הקיבה היא איבר במערכת…",

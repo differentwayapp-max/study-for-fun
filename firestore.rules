@@ -66,8 +66,10 @@ service cloud.firestore {
     function setTo(d) { return d.get('set', {}).get('to', null); }
     // a phone asks exactly this (to == 'all', or toMap.<its kid> == true) – a list query is allowed only when the rule can be proved from it
     function setForKid(d, kid) { return kid is string && (setTo(d) == 'all' || d.get('set', {}).get('toMap', {}).get(kid, false) == true); }
-    function sharedOk(d) { return !('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
-      && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to)))); }
+    // a practice's display name (sname): a short string, never markup
+    function snameOk(d) { return !('sname' in d.get('set', {})) || (d.set.sname is string && d.set.sname.size() <= 40 && !d.set.sname.matches('.*[<>].*')); }
+    function sharedOk(d) { return snameOk(d) && (!('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
+      && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to))))); }
     // a kid's phone an adult connected (the server wrote its doc, v: 2) – a doc of the old kid link opens nothing
     function isDevice(f) {
       return signedIn() && exists(/databases/$(database)/documents/families/$(f)/devices/$(request.auth.uid))

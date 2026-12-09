@@ -6,7 +6,7 @@
 
 CS, NU, AB, PH = "Colors & shapes", "Numbers 1–20", "Big & small letters", "Short phrases"
 
-SET = dict(name="English ב' – העשרה", grade=1, subject="אנגלית",
+SET = dict(sname="צבעים, מספרים עד 20", name="English ב' – העשרה", grade=1, subject="אנגלית",
            title="אנגלית לקטנים – העשרה: צבעים, מספרים עד 20 ואותיות",
            desc="העשרה באנגלית לכיתה ב' – לא חומר מבחן. הילד שומע באנגלית ולוחץ על התמונה: צבע וצורה, מספרים עד 20, אות גדולה וקטנה, צירופים קצרים (three red apples).",
            desc_en="English enrichment for grade 2 – not test material. The kid hears English and taps the picture: colors and shapes, numbers to 20, big and small letters, short phrases (three red apples).",

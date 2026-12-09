@@ -17,7 +17,7 @@ VD, VH, VT = "Words: daily routine & time", "Words: home, food & clothes", "Word
 RD = "Reading"
 PI, TM = "Past: went · ate · saw · had", "Telling the time"
 
-SET = dict(name="English ה'", grade=4, subject="אנגלית",
+SET = dict(sname="כל השנה · כיתה ה׳", name="English ה'", grade=4, subject="אנגלית",
            title="Grammar · Band I words · Reading",
            desc="אנגלית לכיתה ה' – כל השנה: am/is/are ו-have/has, Present Simple ו-Present Progressive, can ו-there is, רבים, כינויי גוף ושייכות, מילות יחס, מילות שאלה, היכרות ראשונה עם עבר (‎-ed ופעלים לא רגילים: went, ate, saw, had), אמירת השעה (half past, quarter past), אוצר מילים Band I ושלושה קטעי קריאה",
            desc_en="Grade 5 English, the whole year: am/is/are and have/has, Present Simple and Present Progressive, can and there is, plurals, pronouns and possessives, prepositions, question words, a first look at the past (-ed and irregular verbs: went, ate, saw, had), telling the time (half past, quarter past), Band I words and three reading passages",
@@ -560,7 +560,7 @@ C.append(("חזרה כללית", [BE, PS, PG, CT, PL, PN, PP, QW, PA, VD, VH, VT
  Q(PA, "Past of jump?", ["jumped", "jumpt", "jumpped", "jumps"], 0, "jump ← jumped", TXT("jump → ?")),
  Q(VD, "I have breakfast in the ___.", ["morning", "night", "evening", "afternoon"], 0, "ארוחת בוקר ← morning", "🥣"),
  Q(VH, "שמלה חדשה = ?", ["a new dress", "a dress new", "a new desk", "new a dress"], 0, "תואר לפני שם עצם: a new dress", "👗"),
- Q(VT, "It's cold and ___. Look at the snow!", ["snowy", "sunny", "hot", "dry"], 0, "שלג ← snowy", "⛄"),
+ Q(VT, "It's cold and ___. Everything is white!", ["snowy", "sunny", "hot", "dry"], 0, "שלג ← snowy", "⛄"),
  Q(VT, "You send letters at the ___.", ["post office", "bakery", "zoo", "pool"], 0, "דואר = post office", "✉️"),
 ]))
 

@@ -87,7 +87,8 @@ EMOJI_RE = re.compile("[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\U0001F000-\U0001
 def is_text(e): return not EMOJI_RE.search(e)          # a picture item that is a number card / short text, e.g. "12 → ?"
 # a picture that has nothing to do with the question: only allowed next to other, real items
 GENERIC = set("🤔 ❓ ❔ 🔢 ➕ ➖ ✖️ ➗ 🧮 💯 ✏️ 📝 ✍️ 🔍 📚 💭 ✨ 🎯 🏆".split())
-def words(t): return len(str(t).split())
+PAIR_RE = re.compile(r"\((-?[\d.]+),(-?[\d.]+)\)")   # an ordered pair without the space
+def words(t): return len(re.sub(r"\((-?[\d.]+), (-?[\d.]+)\)", r"(\1,\2)", str(t)).split())   # a coordinate pair "(2, 180)" is one word
 def scene(s):
     if isinstance(s, str): return [{"e": s, "x": 50, "y": 52, "s": 56}]
     return [{"e": it[0], "x": it[1], "y": it[2], "s": it[3], **({"shape": it.shape} if isinstance(it, ShapeItem) else {})} for it in s]
@@ -97,6 +98,13 @@ LISTEN = bool(SET.get("listen"))   # the enrichment sets for grades 1–2: the q
 SRC_OPTS = []   # each question's options in the source order (the English file lists them so)
 # core facts (tools/core_facts.json: set id → question texts): they come back in later stations as review questions, in another game
 _nq = lambda t: re.sub(r"[\s\u0591-\u05C7\u2066-\u2069]", "", str(t))
+# the set's short display name (shown big in the app, the subject and date small under it): tells two sets of a subject apart
+SNAME_MAX, SNAME_EN_MAX = 24, 28
+_sn = str(SET.get("sname", "")).strip()
+if not _sn: errors.append("SET: no sname (a short display name: \"כל השנה · כיתה ד׳\" or the set's topics)")
+elif len(_sn) > SNAME_MAX: errors.append(f"SET: sname «{_sn}» has {len(_sn)} characters (≤ {SNAME_MAX})")
+elif "כיתה" in _sn and not re.fullmatch(r"כל השנה · כיתה [א-ח]׳", _sn): errors.append(f"SET: sname «{_sn}» – a grade only as \"כל השנה · כיתה X׳\"")
+elif "כיתה" in _sn and _sn[-2] != "אבגדהוזח"[SET["grade"]]: errors.append(f"SET: sname «{_sn}» – not the set's grade")
 try: CORE_Q = {_nq(t) for t in json.loads((pathlib.Path(__file__).resolve().parent / "core_facts.json").read_text(encoding="utf-8")).get(src.stem.replace("_", "-"), [])}
 except FileNotFoundError: CORE_Q = set()
 rng = random.Random(src.stem)   # same file → same option order
@@ -190,6 +198,9 @@ for ci, chap in enumerate(C):
         if all(oem):
             shown = [i for i, e in enumerate(oem) if any(x in [it["e"] for it in scn] for x in e)]
             if len(shown) == 2 and opts.index(right) in shown: warns.append(f"{tag}: the picture shows only two options, one of them the answer")
+        # a coordinate pair is written with a space: "(2,180)" reads as two thousand one hundred eighty
+        for t in [q, *opts, expl, *[it["e"] for it in scn if is_text(it["e"])]]:
+            for m in PAIR_RE.finditer(str(t)): errors.append(f"{tag}: a coordinate pair needs a space after the comma – \"{m.group(0)}\" → \"({m.group(1)}, {m.group(2)})\"")
         if not (LISTEN and not scn) and (not 1 <= len(scn) <= 12 or any(len(it["e"]) > 4 and not is_text(it["e"]) for it in scn)): errors.append(f"{tag}: bad scene")
         if LISTEN and not all(EMOJI_RE.search(o) or re.fullmatch(r"[A-Za-z0-9]{1,2}", o.strip()) for o in opts): errors.append(f"{tag}: a listening set's options are pictures (emoji), a letter or a number – never words to read")
         if len(scn) == 1 and scn[0]["e"] in GENERIC: errors.append(f"{tag}: the picture is decoration ({scn[0]['e']}) – show what the question is about, or the numbers as a card (TXT)")
@@ -281,8 +292,8 @@ EN_OUT = None
 if __import__("os").environ.get("SFF_EN_DUMP"):
     # a skeleton for the translator: every question with its Hebrew, and the English already written (kept); then stop
     old = {en_key(e.get("he", ""), e.get("a", "")): e for e in (EN or {}).get("questions", [])}
-    out = {"set": {"name": "", "title": "", "tags": [""] * len(SET.get("tags", []))} | ((EN or {}).get("set") or {}),
-           "set_he": {"name": SET["name"], "title": SET.get("title", ""), "tags": SET.get("tags", [])},
+    out = {"set": {"name": "", "sname": "", "title": "", "tags": [""] * len(SET.get("tags", []))} | ((EN or {}).get("set") or {}),
+           "set_he": {"name": SET["name"], "sname": SET.get("sname", ""), "title": SET.get("title", ""), "tags": SET.get("tags", [])},
            "labels": {t: ((EN or {}).get("labels") or {}).get(t, "") for t in list(dict.fromkeys(SET["topics"] + [c["title"] for c in chapters]))},
            "texts": {str(i): ((EN or {}).get("texts") or {}).get(str(i), "") for i, c in enumerate(chapters) if c.get("text")},
            "texts_he": {str(i): c["text"] for i, c in enumerate(chapters) if c.get("text")},
@@ -304,6 +315,11 @@ if EN is not None:
     lim_q = ns.get("MAX_Q_WORDS_EN", -(-3 * ns.get("MAX_Q_WORDS", 6) // 2))
     es = EN.get("set") or {}
     if not str(es.get("name", "")).strip(): en_err("set: no English name")
+    _sne = str(es.get("sname", "")).strip()
+    if not _sne: en_err("set: no English sname (\"Full year · Grade 4\" or the set's topics)")
+    elif len(_sne) > SNAME_EN_MAX: en_err(f"set: sname «{_sne}» has {len(_sne)} characters (≤ {SNAME_EN_MAX})")
+    elif has_he(_sne): en_err(f"set: sname «{_sne}» has Hebrew")
+    elif re.search(r"\bgrade\b", _sne, re.I) and _sne != f"Full year · Grade {SET['grade'] + 1}": en_err(f"set: sname «{_sne}» – a grade only as \"Full year · Grade {SET['grade'] + 1}\"")
     if not HEB_SUBJECT:
         if not str(es.get("title", "")).strip(): en_err("set: no English title")
         if len(es.get("tags") or []) != len(SET.get("tags", [])): en_err("set: tags – one English tag for each tag")
@@ -334,6 +350,8 @@ if EN is not None:
         ea = eo[SRC_OPTS[i].index(q["options"][q["answer"]])]
         if not EN_SUBJECT and any(has_he(t) for t in [eq, ex, *eo]): en_err(f"{tag}: Hebrew left in the English")
         if words(eq) > lim_q: en_err(f"{tag}: English question > {lim_q} words")
+        for t in [eq, ex, *eo, *[noiso(v) for v in (e.get("sc") or {}).values()]]:
+            for m in PAIR_RE.finditer(str(t)): en_err(f"{tag}: a coordinate pair needs a space after the comma in English – \"{m.group(0)}\"")
         if any(words(o) > 4 for o in eo): en_err(f"{tag}: English option > 4 words")
         if words(ex) > 14: en_err(f"{tag}: English explanation > 14 words")
         if not ns.get("ANSWER_IN_Q_OK") and re.search(r"(?<!\w)" + re.escape(ea.lower()) + r"(?!\w)", eq.lower()): en_err(f"{tag}: the English question gives the answer away ({ea})")
@@ -344,7 +362,9 @@ if EN is not None:
             if "." in a:      # a drawn shape's label
                 if a not in hsc: en_err(f"{tag}: sc {a} is not a label of the drawn shape"); continue
                 for prob in pic_rules.label_en_check(hsc[a], b): en_err(f"{tag}: the shape's label \"{b}\" – {prob}")
-                if re.sub(r"\s", "", b).lower() == re.sub(r"\s", "", ea).lower(): en_err(f"{tag}: the shape's English label \"{b}\" is the answer")
+                flat = lambda t: re.sub(r"\s", "", noiso(t)).lower()
+                own = flat(hsc[a]) == flat(q["options"][q["answer"]])   # the Hebrew label already passed as the question's own datum ("AB = 7 ס״מ. DC?")
+                if not own and flat(b) == flat(ea): en_err(f"{tag}: the shape's English label \"{b}\" is the answer")
                 continue
             if not a.isdigit() or int(a) >= len(q.get("scene", [])) or not is_text(q.get("scene", [])[int(a)]["e"]): en_err(f"{tag}: sc {a} is not a text card of the picture"); continue
             if len(b) > 16: en_err(f"{tag}: English card too long \"{b}\"")
@@ -377,7 +397,7 @@ if EN is not None:
             if he in r and r[he] != en: warns.append(f"EN ch{ci+1}: «{he}» is «{r[he]}» in one question and «{en}» in another – the same answer should be the same English text")
             r.setdefault(he, en)
     if str(es.get("name", "")).strip(): labels.setdefault(SET["name"], str(es["name"]).strip())   # the set's name (a catalog preview, the add screen)
-    EN_OUT = {"labels": labels, **({"texts": texts} if texts else {}), "name": str(es.get("name", "")).strip(), "title": str(es.get("title", "")).strip(),
+    EN_OUT = {"labels": labels, **({"texts": texts} if texts else {}), "name": str(es.get("name", "")).strip(), "sname": _sne, "title": str(es.get("title", "")).strip(),
               "tags": [str(t).strip() for t in (es.get("tags") or [])]}
     print(f"EN: {n_en}/{len(qs)} questions in English", file=sys.stderr)
 
@@ -413,10 +433,10 @@ samples, seen_ch = [], set()
 for q in qs:                                   # one sample from different chapters, pictures first
     if q.get("lvl") == 2 or q["ch"] in seen_ch or len(samples) >= 3 or ("text" in chapters[q["ch"]]): continue
     seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q.get("scene", [])[:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
-entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "title": SET.get("title", SET["name"]),
+entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "sname": SET["sname"], "title": SET.get("title", SET["name"]),
          "desc": SET.get("desc", ""), "desc_en": SET.get("desc_en", ""), "tags": SET.get("tags", SET["topics"]), "questions": sum(1 for q in qs if q.get("lvl") != 2), **({"questions2": sum(1 for q in qs if q.get("lvl") == 2)} if any(q.get("lvl") == 2 for q in qs) else {}), "chapters": len(chapters),
          "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"shapes": sum(1 for q in qs if any("shape" in it for it in q.get("scene", [])))} if any("shape" in it for q in qs for it in q.get("scene", [])) else {}), **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
-         **({"name_en": EN_OUT["name"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
+         **({"name_en": EN_OUT["name"], "sname_en": EN_OUT["sname"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
 catalog["sets"] = [e for e in catalog["sets"] if e.get("id") != code_name] + [entry]
 cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"OK  words {len(word_list)}/{len(word_list)} practised")

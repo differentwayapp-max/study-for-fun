@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "English – Grade 4",
+  "sname": "Full year · Grade 4",
   "title": "Sounds · Words · Sentences · Questions · Reading",
   "tags": [
    "Rhymes",
@@ -630,9 +631,9 @@
    "x": "l-a-ke: e at the end → a long a"
   },
   {
-   "he": "Which number has a long i, like bike?",
+   "he": "Which of these has a long i, like bike?",
    "a": "five",
-   "h": "caf52129",
+   "h": "cb82f5a5",
    "q": "Which of these has a long i, like bike?",
    "o": [
     "five",
@@ -3966,9 +3967,9 @@
    "x": "pens with s = more than one pen"
   },
   {
-   "he": "Which is only ONE thing?",
+   "he": "Which of these is only ONE thing?",
    "a": "ball",
-   "h": "af97086a",
+   "h": "1b9549f2",
    "q": "Which of these is only ONE thing?",
    "o": [
     "ball",

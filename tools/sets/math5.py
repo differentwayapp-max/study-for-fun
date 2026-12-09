@@ -16,7 +16,7 @@ FWH, D10, DVS, TRA = ("כפל שבר במספר שלם וחלק מכמות", "כ
                       "סוגי משולשים וסכום הזוויות")
 ALL = [FSE, FCM, FMX, FAD, FWH, DPV, DCR, DAD, D10, DFR, PCT, PRM, DVS, QUA, TRA, HAR, TAR, DAT, AVG]
 
-SET = dict(name="מתמטיקה ה'", grade=4, subject="מתמטיקה",
+SET = dict(sname="כל השנה · כיתה ה׳", name="מתמטיקה ה'", grade=4, subject="מתמטיקה",
            title="שברים · עשרוניים · אחוזים · ראשוניים והתחלקות · משולשים ומרובעים · שטחים · ממוצע",
            desc="צמצום והרחבה, השוואת שברים, מספר מעורב, חיבור וחיסור שברים, שבר כפול מספר שלם וחלק מכמות, שברים עשרוניים וכפל וחילוק ב-10, 100, 1000, אחוזים, מחלקים וראשוניים, סימני התחלקות, מרובעים, סוגי משולשים וסכום הזוויות, גובה ושטחים, גרפים וממוצע",
            desc_en="Simplifying and comparing fractions, mixed numbers, adding fractions, a fraction times a whole number and a fraction of a quantity, decimals and multiplying or dividing them by 10, 100, 1000, first percents, divisors and primes, divisibility rules, quadrilaterals, kinds of triangles and their angle sum, heights and areas, graphs and the mean",

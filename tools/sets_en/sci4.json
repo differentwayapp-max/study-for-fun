@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "Science – Grade 4",
+  "sname": "Full year · Grade 4",
   "title": "Materials · Water and air · Earth's spheres · The human body · Animals · Technology",
   "tags": [
    "Volume and mass",
@@ -1817,9 +1818,9 @@
    "x": "A helmet protects the head in a fall"
   },
   {
-   "he": "רוכבים על סקייטבורד. מה מגן על הברכיים?",
+   "he": "רוכבים על סקייטבורד. מה שומר על הרגליים בנפילה?",
    "a": "מגני ברכיים",
-   "h": "bd2a9cbc",
+   "h": "9b7eda32",
    "q": "You ride a skateboard. What protects your legs if you fall?",
    "o": [
     "Knee pads",

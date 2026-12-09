@@ -1,6 +1,7 @@
 {
  "set": {
   "name": "English – Grade 6",
+  "sname": "Full year · Grade 6",
   "title": "Grammar · Past Simple · Time · Band I words · Reading",
   "tags": [
    "Present Simple / Progressive",
@@ -5245,10 +5246,10 @@
    "x": "Start with Hi, end with Bye"
   },
   {
-   "he": "Which is a full sentence about dogs?",
+   "he": "Which of these is a full sentence?",
    "a": "Dogs can swim.",
-   "h": "80ce1785",
-   "q": "Which of these is a full sentence about dogs?",
+   "h": "55d62f6f",
+   "q": "Which of these is a full sentence?",
    "o": [
     "Dogs can swim.",
     "Can swim dogs.",

@@ -76,8 +76,9 @@ Building takes about 5–15 minutes. Wait only until the material is sent (a few
 
 ## ⚙️ Practice set settings
 
-Tap a practice set on the kid's card. Some of the options are in the ⋯ menu at the top of the practice set:
+On the kid's card each practice set shows its name, and under it the subject and the date: "Test on 13.12 · 5 days left", or the day it was added ("from 2.12") – so two sets of the same subject are easy to tell apart. Tap a practice set on the kid's card. Some of the options are in the ⋯ menu at the top of the practice set:
 
+- **🏷️ Rename** – every practice set has a name (a catalog set: "Full year · Grade 4" or its topics; a set built with AI: a name the AI gives it from the material). You can change it (up to 40 characters) – your name stays even when the set is updated.
 - **🎮 Game types on the road** – the app picks a suitable game for each station. You can remove types that don't suit the kid.
 - **✏️ Edit practice set** – add questions from worksheets, add a chapter or remove one.
 - **💌 Invite friends to the app** – send the practice set to other parents. They get a copy for their kids and don't see yours.
@@ -131,14 +132,14 @@ On the feedback screen:
 
 ### 🎯 Focused practice
 
-The app builds a practice set from your kid's mistakes only – free, in one tap.
+The app builds a short practice set from your kid's mistakes only – free, and the full set stays.
 
-- **Where:** on the practice set's card in the progress screen, and at the top of the kid's home (on a parent's phone) – when a set is done, or when an open set has collected mistakes.
-- **One button:**
-  - There are words or questions the kid got wrong – **🎯 Focused practice** is ready at once, with no AI, and doesn't use a monthly build.
-  - There are only topics to strengthen – **✨ Focused practice for the topics** builds a new set with AI on those topics, counted in the month's builds.
-- The focused set is marked 🎯 and comes first for the kid. The parent sees what's already fixed ("Fixed: … ✓").
-- The original set moves to "✓ Finished practice sets" marked "🎯 moved to focused practice". When the focused set is done too, a new one can be built from what's left.
+- **Where:** on the kid's card in "Kids" (a 🎯 row above "＋ Practice for…"), on the practice set's card in the progress screen, and at the top of the kid's home (on a parent's phone) – when a set is done, or when an open set has collected enough mistakes.
+- **See first, then create:** a tap opens a sheet that shows who it is for, what goes in (the words, or the questions – in math by topic, e.g. "Large numbers · 9 questions"), how many questions and about how many minutes. "Create" builds it; "Cancel" or the phone's back closes it with nothing changed. There is never a focused practice of a single question.
+- **Two kinds:**
+  - **From the mistakes · instant, free** – there are words or questions the kid got wrong: ready at once, with no AI, and doesn't use a monthly build.
+  - **New questions on the topic · one build from the quota** – there are only topics to strengthen: a new set is built with AI on those topics, counted in the month's builds (you see how many are left).
+- The focused set is marked 🎯 and waits for the kid first, next to the full set – which stays open as usual. The kid's card shows "🎯 Waiting for <name>", and once the kid has played – "🎯 Fixed 5 of 7 ✓" (a tap opens the progress screen). The same number shows on the button, in the sheet and on the card.
 - "Later" hides the card for every adult in the family. New mistakes bring it back.
 
 ### Finished practice sets

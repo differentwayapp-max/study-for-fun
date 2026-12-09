@@ -349,6 +349,12 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     ok(await title(O, 'x'.repeat(41)) === 403, 'a name over 40 characters is refused');
     ok(await title(O, 7) === 403, 'a name that is not text is refused');
     ok(await title(O, 'בית סבא') === 200, 'the owner renames it');
+    // a practice's display name (sname, 8.12): text ≤ 40, never markup – a family's set and a shared (assignment) set alike
+    const sset = (id, extra) => write(O, `families/${F}/sets/${id}`, { set: { id, kidId: 'k1', questions: [], ...extra } });
+    ok(await sset('sN1', { sname: 'שברים ועשרוניים' }) === 200 && await sset('sN2', { sname: 'כל השנה · כיתה ד׳', snameP: true }) === 200, 'a set with a short name is saved');
+    ok(await sset('sN3', { sname: 'x'.repeat(41) }) === 403, 'a name over 40 characters is refused');
+    ok(await sset('sN4', { sname: '<b>x</b>' }) === 403 && await sset('sN5', { sname: 7 }) === 403, 'a name with < > or not text is refused');
+    ok(await write(O, `families/${F}/sets/sN6`, { set: { id: 'sN6', to: 'all', sname: 'x'.repeat(41) } }) === 403 && await write(O, `families/${F}/sets/sN7`, { set: { id: 'sN7', to: 'all', sname: 'ABC · Colors' } }) === 200, 'a shared set: the same check');
     ok(await call(X, { famId: F }) === 'not_owner', 'deleteFamily: an invited admin is refused');
     ok(await call(Tt, { famId: F }) === 'not_owner', '…a tutor too');
     ok(await call(K, { famId: F }) !== 'ok', '…and a kid phone');

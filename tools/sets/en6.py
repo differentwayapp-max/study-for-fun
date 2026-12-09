@@ -17,7 +17,7 @@ WR, RD = "Writing: sentences & connectors", "Reading"
 TH, IM = "this · that · these · those", "Commands: Open… / Don't…"
 DP, CL, TM = "Describing people", "Words: clothes", "Telling the time"
 
-SET = dict(name="English ו'", grade=5, subject="אנגלית",
+SET = dict(sname="כל השנה · כיתה ו׳", name="English ו'", grade=5, subject="אנגלית",
            title="Grammar · Past Simple · Time · Band I words · Reading",
            desc="אנגלית לכיתה ו' – חיזוק Band I: Present Simple מול Progressive, can, there is, have got, רבים, כינויי גוף ושייכות, מילות יחס, שאלות, Past Simple (was/were, ‎-ed, פעלים חריגים, didn't, Did?), this/that/these/those, ציווי, תיאור אנשים, בגדים, אמירת השעה, אוצר מילים, כתיבה וארבעה קטעי קריאה",
            desc_en="Grade 6 English, consolidating Band I: Present Simple vs Progressive, can, there is, have got, plurals, pronouns, prepositions, questions, the Past Simple (was/were, -ed, irregular verbs, didn't, Did?), this/that/these/those, commands, describing people, clothes, telling the time, Band I words, writing and four reading passages",
@@ -580,7 +580,7 @@ C.append(("Sentences and their order", [WR], [
  Q(WR, "Choose the best ending: It was cold, so I…", ["wore a coat", "ate ice cream", "went swimming", "opened the window"], 0, "קר ← לובשים מעיל", "❄️"),
  Q(WR, "\"I love animals.\" Which of these sentences comes next?", ["I have cats.", "I hate dogs.", "I like math.", "It is Monday."], 0, "ממשיכים לדבר על בעלי חיים", ROW("🐈", "🐕")),
  Q(WR, "Put the email in the right order.", ["B, C, A", "A, B, C", "C, A, B", "A, C, B"], 0, "פותחים בשלום, מסיימים ב-Bye", CARD("A. Bye, Maya.", "B. Hi, Dan!", "C. How are you?")),
- Q(WR, "Which is a full sentence about dogs?", ["Dogs can swim.", "Can swim dogs.", "Swim dogs.", "Dogs swimming."], 0, "נושא + פועל, לפי הסדר", "🐕"),
+ Q(WR, "Which of these is a full sentence?", ["Dogs can swim.", "Can swim dogs.", "Swim dogs.", "Dogs swimming."], 0, "נושא + פועל, לפי הסדר", "🐕"),
 ]))
 
 # ───────────── Reading (four passages) ─────────────

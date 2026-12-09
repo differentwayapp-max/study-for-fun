@@ -466,6 +466,7 @@ html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open
 .bnrow .t{font-family:var(--display);font-weight:600;overflow-wrap:anywhere}.bnrow .bnwhen{overflow-wrap:anywhere}
 .bnrow .bnacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-inline-start:auto}
 .bnrow .bnkill{color:#B42318}.bsheet .bnfoot{margin:0;text-align:center}
+.toast.tone{display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 10px 8px 14px}.toast.tone>span{overflow:hidden;text-overflow:ellipsis}.toast.tone .tundo{margin:0;flex:none}
 .toast .tundo{margin-inline-start:8px;background:#fff;border:var(--line);border-radius:12px;padding:6px 12px;min-height:36px;font:inherit;font-weight:800;cursor:pointer}
 .donelist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .prow.fin{opacity:.72;background:#F6F7FB}
@@ -3434,10 +3435,10 @@ function stepClock(){ if(stepT) return; stepT=setInterval(()=>{ const run=[...do
 // a message while an intro screen is open waits for it to close (it would cover the intro's text or buttons)
 var TOAST_Q=[];
 function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push([html,onclick]); return; }
-  const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t);
+  const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t); setTimeout(()=>t.isConnected&&toastLift(t),350);   // again once a new screen has settled
   setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); return t; }   // a confirmation: 4 s; anything else: 9 s
-// never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋)
-function toastLift(t){ let top=innerHeight; document.querySelectorAll('#sFocus:not(.hidden) .btn, #wNext, .pickgo, body.thapp.thgroup .thfab').forEach(e=>{ if(!e.offsetParent) return; const r=e.getBoundingClientRect();
+// never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋, a kid card's "+ תרגול")
+function toastLift(t){ let top=innerHeight; document.querySelectorAll('#sFocus:not(.hidden) .btn, #wNext, .pickgo, body.thapp.thgroup .thfab, #vKids:not(.hidden) .kidhero>.khadd').forEach(e=>{ if(!e.offsetParent) return; const r=e.getBoundingClientRect();
     if(r.height&&r.bottom>innerHeight*0.6&&r.top<innerHeight) top=Math.min(top,r.top); });
   if(top<innerHeight) t.style.bottom=Math.round(innerHeight-top+10)+'px'; }
 function toastHold(){ document.querySelectorAll('.toast').forEach(t=>{ TOAST_Q.push([t.innerHTML,t._cb]); t.remove(); }); }
@@ -3990,7 +3991,7 @@ async function delSet(){ if(!curSet||curSet.demo) return; const id=curSet.id, bi
   curSet=null;
   if(!bin){ removeSet(id); go('kids'); toast('🗑 ✓'); return; }
   binSet(id); go('kids');
-  const t=toast(`<span>🗑 התרגול עבר לסל המחזור</span> <button class="tundo" id="binUndo" translate="no">${EN()?'Undo':'ביטול'}</button>`);   // "ביטול" for a few seconds
+  const t=toast(`<span>🗑 עבר לסל המחזור</span> <button class="tundo" id="binUndo" translate="no">${EN()?'Undo':'ביטול'}</button>`); t&&t.classList.add('tone');   // "ביטול" for a few seconds – one line, above the card's "+ תרגול" (9.12)
   if(t){ t.onclick=e=>{ if(!(e.target&&e.target.closest&&e.target.closest('.tundo'))) return; t.remove(); if(unbinSet(id)){ rerender(); toast('✓ התרגול חזר'); } }; setTimeout(()=>t.remove(),7000); } }
 // a move made on this phone wins over the cloud for a few seconds (its write is on its way)
 const BIN_HELD={};

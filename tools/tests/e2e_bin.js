@@ -77,6 +77,19 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   await O.p.evaluate(() => document.getElementById('binUndo').click()); await O.p.waitForTimeout(800);
   ok(await O.p.evaluate(id => sets.some(s => s.id === id) && !BIN.some(s => s.id === id) && !getSet(id).binAt, ids.sci), '"ביטול" brings it back');
   ok(await until(async () => { const d = await get(`families/${fam}/sets/${ids.sci}`); return d && d.set && d.set.binAt === undefined; }), 'the cloud: binAt gone');
+  // the toast sits above the card's "+ תרגול", on one line (9.12) – 390 and 320
+  for (const w of [390, 320]) {
+    await O.p.setViewportSize({ width: w, height: 740 });
+    await O.p.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); }, ids.sci);
+    await O.p.click('.rhead [aria-label="אפשרויות"]'); await O.p.waitForTimeout(400); await O.p.click('#rDel'); await O.p.waitForTimeout(400); await O.p.click('#sureYes'); await O.p.waitForTimeout(900);
+    const L = await O.p.evaluate(() => { const t = document.querySelector('.toast.tone'), add = [...document.querySelectorAll('#vKids .kidhero>.khadd')].find(e => { const r = e.getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= innerWidth; });
+      if (!t || !add) return { t: !!t, add: !!add }; const T = t.getBoundingClientRect(), A = add.getBoundingClientRect(), u = t.querySelector('.tundo').getBoundingClientRect(), sp = t.querySelector('span').getBoundingClientRect();
+      return { t: true, add: true, over: T.bottom > A.top && T.top < A.bottom, oneLine: Math.abs(u.top + u.height / 2 - (sp.top + sp.height / 2)) < 6 && sp.height < 30, inside: T.left >= 0 && T.right <= innerWidth, text: t.innerText.replace(/\s+/g, ' ') }; });
+    ok(L.t && L.add && !L.over && L.oneLine && L.inside, `${w}px: the toast is above "+ תרגול", one line (${JSON.stringify(L)})`);
+    await O.p.evaluate(() => document.getElementById('binUndo')?.click()); await O.p.waitForTimeout(800);
+    ok(await O.p.evaluate(id => sets.some(s => s.id === id), ids.sci), `${w}px: "ביטול" brings it back`);
+  }
+  await O.p.setViewportSize({ width: 360, height: 720 });
 
   console.log('2. the bin\'s sheet: restore');
   await O.p.evaluate(id => { curSet = getSet(id); binSet(id); go('kids'); }, ids.sci); await O.p.waitForTimeout(800);

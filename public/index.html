@@ -458,6 +458,15 @@ h2 .tgt{font-size:1.25em}
 .donesec summary{cursor:pointer;font-weight:700;color:var(--ink2);list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}
 .donesec summary::before{content:'◂';transition:transform .15s}.donesec[open] summary::before{transform:rotate(-90deg)}
 html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open] summary::before{transform:rotate(90deg)}
+/* the recycle bin: a quiet row under the finished sets, and its sheet */
+.binrow{display:block;width:100%;margin-top:10px;padding:10px 4px;min-height:40px;background:none;border:0;border-top:2px dashed #D8DDEA;color:var(--ink2);font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.bsheet .bnlist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bnrow{display:flex;gap:10px;align-items:center;padding:10px;border:var(--line);border-radius:16px;flex-wrap:wrap}
+.bnrow .subjico{flex:none}.bnrow .bnmid{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 150px}
+.bnrow .t{font-family:var(--display);font-weight:600;overflow-wrap:anywhere}.bnrow .bnwhen{overflow-wrap:anywhere}
+.bnrow .bnacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-inline-start:auto}
+.bnrow .bnkill{color:#B42318}.bsheet .bnfoot{margin:0;text-align:center}
+.toast .tundo{margin-inline-start:8px;background:#fff;border:var(--line);border-radius:12px;padding:6px 12px;min-height:36px;font:inherit;font-weight:800;cursor:pointer}
 .donelist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .prow.fin{opacity:.72;background:#F6F7FB}
 #kidDone .donesec{background:var(--paper,#fff);border:var(--line);border-radius:18px;padding:4px 14px;margin-top:16px}#kidDone .donesec[open]{padding-bottom:12px}
@@ -1931,7 +1940,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-07'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-08'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -2746,12 +2755,21 @@ let curSet = null;
 // grades 1–8 only: a set saved higher (an AI build or a link from before 1.12) shows ח' – true when it changed
 function setGrade(s){ if(!s||s.grade===gradeIx(s.grade)) return false; s.grade=gradeIx(s.grade); return true; }
 
+/* the recycle bin (a family's sets only – never a group's): a deleted set keeps every field and gets binAt (the time); it lives in
+   BIN, never in `sets`, so no screen, no game, no focused practice and no shortcut sees it; restored = back to `sets` as it was.
+   Saved and synced like any set (the same cloud document, set.binAt); gone for good after BIN_DAYS (the server's dailyClean,
+   and this phone's own copy when it sees the time has passed). */
+let BIN = [];
+const BIN_DAYS = 30;
+const binGone = s => !!(s && s.binAt) && Date.now() - (+s.binAt || 0) > BIN_DAYS * 864e5;
+function splitBin(all){ BIN = all.filter(s => s && s.binAt && !binGone(s)); return all.filter(s => s && !s.binAt); }
 const store = {
-  load(){ try{ sets = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ sets=[]; } sets.forEach(splitLvl); if(sets.map(setGrade).some(Boolean)) storeSaveLocal(); },
+  load(){ let all; try{ all = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ all=[]; } if(!Array.isArray(all)) all=[];
+    sets = splitBin(all); sets.forEach(splitLvl); BIN.forEach(splitLvl); if(sets.map(setGrade).some(Boolean) || all.length!==sets.length+BIN.length) storeSaveLocal(); },
   save(){ storeSaveLocal(); if(typeof pushSets==='function') pushSets(); }
 };
 store.load();
-function storeSaveLocal(){ if(window.__sffDeleting) return; try{ localStorage.setItem('sff_sets', JSON.stringify(sets)); }catch(e){} }
+function storeSaveLocal(){ if(window.__sffDeleting) return; try{ localStorage.setItem('sff_sets', JSON.stringify(sets.concat(BIN))); }catch(e){} }
 
 /* demo set so kid mode works without AI */
 const DEMO = {id:'demo', name:'דוגמה', grade:5, perRound:3, subject:'אנגלית', created:Date.now(), demo:true,
@@ -3417,7 +3435,7 @@ function stepClock(){ if(stepT) return; stepT=setInterval(()=>{ const run=[...do
 var TOAST_Q=[];
 function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push([html,onclick]); return; }
   const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t);
-  setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); }   // a confirmation: 4 s; anything else: 9 s
+  setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); return t; }   // a confirmation: 4 s; anything else: 9 s
 // never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋)
 function toastLift(t){ let top=innerHeight; document.querySelectorAll('#sFocus:not(.hidden) .btn, #wNext, .pickgo, body.thapp.thgroup .thfab').forEach(e=>{ if(!e.offsetParent) return; const r=e.getBoundingClientRect();
     if(r.height&&r.bottom>innerHeight*0.6&&r.top<innerHeight) top=Math.min(top,r.top); });
@@ -3965,10 +3983,54 @@ function setRow(s, kid){
 function allSets(){ return sets.concat([DEMO]); }
 function getSet(id){ return allSets().find(s=>s.id===id); }
 function removeSet(id){ sets=sets.filter(s=>s.id!==id); store.save(); renderSets(); }
-let delT=null;
-async function delSet(){ if(!curSet||curSet.demo) return; const id=curSet.id;
-  if(!(await askSure({ico:'🗑',title:'למחוק את התרגול?',text:'התרגול וההתקדמות בו יימחקו מהאפליקציה.',yes:'מחיקה',danger:true}))) return;
-  removeSet(id); curSet=null; go('kids'); toast('🗑 ✓'); }
+// a family's set goes to the bin; a group's set / an assignment (to, ass, grp) and the demo are deleted at once, as before
+const binnable=s=>!!s&&!s.demo&&!isClassMode()&&!s.to&&!s.ass&&!s.grp;
+async function delSet(){ if(!curSet||curSet.demo) return; const id=curSet.id, bin=binnable(curSet);
+  if(!(await askSure({ico:'🗑',title:'למחוק את התרגול?',text:bin?'התרגול יעבור לסל המחזור ויימחק סופית בעוד 30 יום.':'התרגול וההתקדמות בו יימחקו מהאפליקציה.',yes:'מחיקה',danger:true}))) return;
+  curSet=null;
+  if(!bin){ removeSet(id); go('kids'); toast('🗑 ✓'); return; }
+  binSet(id); go('kids');
+  const t=toast(`<span>🗑 התרגול עבר לסל המחזור</span> <button class="tundo" id="binUndo" translate="no">${EN()?'Undo':'ביטול'}</button>`);   // "ביטול" for a few seconds
+  if(t){ t.onclick=e=>{ if(!(e.target&&e.target.closest&&e.target.closest('.tundo'))) return; t.remove(); if(unbinSet(id)){ rerender(); toast('✓ התרגול חזר'); } }; setTimeout(()=>t.remove(),7000); } }
+// a move made on this phone wins over the cloud for a few seconds (its write is on its way)
+const BIN_HELD={};
+function binMove(s, at){ sets=sets.filter(x=>x!==s); BIN=BIN.filter(x=>x!==s);
+  if(at){ s.binAt=at; BIN.push(s); return; }
+  delete s.binAt; const i=sets.findIndex(x=>(x.created||0)>(s.created||0)); if(i<0) sets.push(s); else sets.splice(i,0,s); }   // back to its place
+function binSet(id){ const s=sets.find(x=>x.id===id); if(!s||!binnable(s)) return false; BIN_HELD[id]=Date.now(); binMove(s,Date.now()); store.save(); pushSets(true); return true; }
+function unbinSet(id){ const s=BIN.find(x=>x.id===id); if(!s) return false; BIN_HELD[id]=Date.now(); binMove(s,0); store.save(); pushSets(true); return true; }
+// a set from the cloud: into `sets` or the bin by its binAt; past BIN_DAYS gone here too (the server deletes it anyway)
+function binTake(r){
+  if(binGone(r)){ sets=sets.filter(x=>x.id!==r.id); BIN=BIN.filter(x=>x.id!==r.id);
+    if(DB&&IS_OWNER&&canManage()){ delete sent['s:'+r.id]; qwrite('s:'+r.id,()=>DB.collection('sets').doc(r.id).delete()); } return; }
+  const l=sets.find(x=>x.id===r.id)||BIN.find(x=>x.id===r.id);
+  if(!l){ (r.binAt?BIN:sets).push({...r,cloud:true}); return; }
+  l.cloud=true;
+  if((+l.binAt||0)!==(+r.binAt||0) && !(Date.now()-(BIN_HELD[r.id]||0)<8000)) binMove(l,+r.binAt||0);
+}
+const binOf=k=>canManage()?BIN.filter(s=>!binGone(s)&&kidOfSet(s)===k):[];
+/* the bin's sheet: a row per set – its name and subject, when it was deleted, when it goes for good; "שחזור" / "מחיקה לצמיתות" */
+function binDaysLeft(s){ return Math.max(1, Math.ceil(((+s.binAt||0)+BIN_DAYS*864e5-Date.now())/864e5)); }
+function binRow(s){ const [c,ico]=subjStyle(s.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c), d=new Date(+s.binAt), n=binDaysLeft(s);
+  return `<div class="bnrow" data-id="${esc(s.id)}"><span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${ico}</span>
+    <span class="bnmid"><span class="t">${setNameHtml(s)}</span><span class="hint">${esc(subjOf(s))}</span>
+    <span class="hint bnwhen"><span>נמחק ב-${d.getDate()}.${d.getMonth()+1}</span> · <span>${n===1?'יימחק סופית מחר':`יימחק סופית בעוד ${n} ימים`}</span></span></span>
+    <span class="bnacts"><button class="btn small bnback" onclick="binRestore('${esc(s.id)}')">שחזור</button><button class="linkbtn bnkill" onclick="binKill('${esc(s.id)}')">מחיקה לצמיתות</button></span></div>`; }
+const binList=k=>binOf(k).slice().sort((a,b)=>b.binAt-a.binAt).map(binRow).join('');
+function openBin(kidId){ const k=kidById(kidId); if(!k||!canManage()||!binOf(k).length) return; closeBin(true);
+  const d=document.createElement('div'); d.id='binSheet'; d.className='fnew'; d.dataset.kid=kidId; d.onclick=e=>{ if(e.target===d) closeBin(); };
+  d.innerHTML=`<div class="hsheet bsheet" role="dialog" aria-modal="true" aria-labelledby="bnTitle"><span class="hgrip" aria-hidden="true"></span>
+    <div class="hhead"><b id="bnTitle">🗑 סל מחזור</b><button class="hx" onclick="closeBin()" aria-label="סגירה">✕</button></div>
+    <div class="bnlist">${binList(k)}</div>
+    <p class="hint bnfoot">תרגולים נמחקים סופית אחרי 30 יום.</p></div>`;
+  document.body.appendChild(d); ovOpen('bsheet',()=>closeBin(true)); }
+function closeBin(fromBack){ const d=$('binSheet'); if(!d) return; slideAway(d); d.remove(); if(!fromBack) ovDrop('bsheet'); }
+function binAfter(){ const d=$('binSheet'), k=d&&kidById(d.dataset.kid); renderKids(); if(!d) return;
+  if(k&&binOf(k).length) d.querySelector('.bnlist').innerHTML=binList(k); else closeBin(); }
+function binRestore(id){ if(!canManage()||!unbinSet(id)) return; binAfter(); toast('✓ התרגול שוחזר'); }
+async function binKill(id){ if(!canManage()||!BIN.some(s=>s.id===id)) return;
+  if(!(await askSure({ico:'🗑',title:'למחוק לצמיתות?',text:'התרגול וההתקדמות בו יימחקו. אי אפשר לבטל.',yes:'מחיקה לצמיתות',danger:true}))) return;
+  BIN=BIN.filter(s=>s.id!==id); store.save(); binAfter(); toast('🗑 ✓'); }
 
 /* ---------- art (inline SVG – no external images) ---------- */
 function starPts(cx,cy,R,r){let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));}return p.join(' ');}
@@ -4212,7 +4274,8 @@ function renderKids(){
     // active first (focused practice on top), finished ones folded away below
     const act=focusOrder(ss.filter(x=>!setDone(x))), fin=ss.filter(x=>setDone(x));
     const rows=act.map(x=>row(x)).join('')+(act.length?'':`<p class="hint center" style="margin:4px 0">${ss.length?'🎉 כל התרגולים הסתיימו – ':''}מוסיפים תרגול מהקטלוג 📚</p>`)
-      +(fin.length?`<details class="donesec"><summary>✓ תרגולים שהסתיימו · ${fin.length}</summary><div class="donelist">${fin.map(x=>row(x,setDone(x))).join('')}</div></details>`:'');
+      +(fin.length?`<details class="donesec"><summary>✓ תרגולים שהסתיימו · ${fin.length}</summary><div class="donelist">${fin.map(x=>row(x,setDone(x))).join('')}</div></details>`:'')
+      +(binOf(k).length?`<button class="binrow" onclick="openBin('${k.id}')"><span>🗑 סל מחזור</span> · ${binOf(k).length}</button>`:'');
     const pend=BUILDS.filter(b=>b.kidId===k.id&&!b.hidden&&(b.status==='running'||b.status==='failed')).map(b=>{ const err=b.status==='failed';
       return `<div class="prow pending"><span class="subjico" style="background:#fff">${err?'⚠️':'⏳'}</span><span onclick="openBuild('${b.id}')" style="cursor:pointer"><span class="t">${esc(b.subject)}</span><span class="hint">${err?'':'~15 דק׳'}</span></span>${err?'':'<span class="dots3" style="transform:scale(.6)"><i></i><i></i><i></i></span>'}${err&&b.resumable?`<button class="btn small" onclick="resumeBuild('${b.id}')">▶ להמשיך</button>`:''}<button class="btn ghost small" onclick="dropBuild('${b.id}')" aria-label="מחיקה">✕</button></div>`; }).join('');
     return `<div class="card herocard kidhero"><div class="khbody">
@@ -4306,7 +4369,7 @@ function saveKid(){
 function delKid(id){
   if(delArm!==id){ delArm=id; renderKids(); carGo('kidCar',kids.length); return; }
   kids=kids.filter(k=>k.id!==id); delArm=null; KF={id:null,color:KID_COLORS[kids.length%5]}; saveKids();
-  sets=sets.filter(s=>s.kidId!==id); store.save();
+  sets=sets.filter(s=>s.kidId!==id); BIN=BIN.filter(s=>s.kidId!==id); store.save();   // the kid's bin goes with the kid
   history=history.filter(h=>h.kidId!==id); saveHistoryLocal();
   try{ if(DB&&IS_OWNER) DB.collection('progress').doc(id).delete(); }catch(e){}
   const gone=(document.getElementById('kfName')||{}).value||''; if($('kfName')) $('kfName').value='';   // the form must not keep the deleted name
@@ -5717,7 +5780,7 @@ function memKid(kidId){ const k=kidById(kidId); let m=MEM[kidId];
 function memAdd(m, setId, key, ok, day){ const S=m.s[setId]||(m.s[setId]={}); S[key]=memStep(S[key],ok,day); }
 function memFromHistory(kidId){                        // the first time: the kid's whole history, oldest first
   const k=kidById(kidId), m={r:(k&&k.resetAt)||0, s:{}, h:1};          // h: made from the history only – made again when more history comes
-  history.filter(h=>h.kidId===kidId&&h.setId).slice().sort((a,b)=>a.at-b.at).forEach(h=>{ const day=memDay(h.at), set=sets.find(s=>s.id===h.setId);
+  history.filter(h=>h.kidId===kidId&&h.setId).slice().sort((a,b)=>a.at-b.at).forEach(h=>{ const day=memDay(h.at), set=sets.find(s=>s.id===h.setId)||BIN.find(s=>s.id===h.setId);
     if(Array.isArray(h.qk)&&h.qk.length===h.qr.length) h.qk.forEach((x,n)=>memAdd(m,h.setId,String(x).split(':')[0],String(h.qr[n]).split('.')[1]==='1',day));
     else if(set) qrEntries(set,h).forEach(e=>memAdd(m,h.setId,tkey(set.questions[e.i].question),e.ok,day));
     (Array.isArray(h.q2)?h.q2:[]).forEach(x=>{ const [key,ok]=String(x).split('.'); if(key) memAdd(m,h.setId,key,ok==='1',day); }); });
@@ -5735,7 +5798,7 @@ function memOut(kidId){ const m=memOf(kidId); if(!m) return null; memTrim(m);
 function memIn(kidId, raw){                            // a copy from another phone → merged into this one; true when something changed
   if(!raw||typeof raw!=='object'||!raw.s||typeof raw.s!=='object') return false;
   const k=kidById(kidId); if(k && (k.resetAt||0)>(+raw.r||0)) return false;          // made before the kid was reset
-  let m=memKid(kidId); if(!m||m.h) m=MEM[kidId]={r:(k&&k.resetAt)||0,s:{}};        // one made here from the history only gives way to the kid's real one
+  let m=memKid(kidId); if(!m||m.h) m=MEM[kidId]={r:k?(k.resetAt||0):(+raw.r||0),s:{}};   // one made here from the history only gives way to the kid's real one (kid not known yet: the copy's own reset mark)
   let changed=false;
   Object.entries(raw.s).slice(0,MEM_SETS*2).forEach(([id,S])=>{ if(typeof id!=='string'||id.length>60||!S||typeof S!=='object') return;
     Object.entries(S).slice(0,MEM_Q).forEach(([key,v])=>{ const x=/^([1-5])\.(\d{1,6})$/.exec(String(v)); if(!x||!/^[0-9a-z]{1,8}$/.test(key)) return;
@@ -6160,7 +6223,7 @@ function makeWordDrill(setId){ return makeFocus(setId); }
        mistakes and the history as rows; the focused-practice button pinned above the bottom bar. */
 const ST={kid:null, tab:null, range:7, sel:null, selT:null, info:false};
 const activeSets=k=>kidSets(k).filter(s=>!s.demo&&!setDone(s));
-const kidGames=(k,since=0)=>history.filter(h=>(h.kidId?h.kidId===k.id:h.kid===k.name)&&h.at>=since);
+const kidGames=(k,since=0)=>history.filter(h=>(h.kidId?h.kidId===k.id:h.kid===k.name)&&h.at>=since&&!(h.setId&&BIN.some(b=>b.id===h.setId)));   // a set in the bin is not in מעקב
 const dayStart=t=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
 const WD_SHORT=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 function examSoon(k){ const e=activeSets(k).filter(s=>s.examDate&&daysLeft(s.examDate)>=0).sort((a,b)=>daysLeft(a.examDate)-daysLeft(b.examDate))[0]; return e&&daysLeft(e.examDate)<=7?e:null; }
@@ -6500,11 +6563,11 @@ function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   /
   const j=JSON.stringify(list); if(sent.kids===j) return; sent.kids=j;
   qwrite('kids',()=>DB.doc('fam/kids').set({list})); syncTutorViewsSoon(); }
 let pushT=null;
-function pushSets(){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTimeout(()=>{
-  sets.forEach(s=>{ const {order,pos,cloud,...body}=s; const j=JSON.stringify(body); if(sent['s:'+s.id]===j) return; sent['s:'+s.id]=j;
+function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTimeout(()=>{
+  sets.concat(canManage()?BIN:[]).forEach(s=>{ const {order,pos,cloud,...body}=s; const j=JSON.stringify(body); if(sent['s:'+s.id]===j) return; sent['s:'+s.id]=j;
     qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:body}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
-  Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });
-},600); }
+  Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)&&!BIN.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });
+},now?0:600); }
 // the world alone: an adult's phone writes only profile.world (a merge – never the kid's history, name or picture from this phone's copy);
 // the kid's own phone sends its whole progress as before (kid-rest.js has no merge)
 function pushWorld(k){ if(!DB||!k) return; if(window.SFF_KID_DEVICE) return pushProgress(k.id);
@@ -6594,10 +6657,10 @@ async function cloudInit(){
       const ids=new Set(remote.map(r=>r.id)), fresh=!(q.metadata&&q.metadata.fromCache);
       // a set that was in the cloud and is gone was deleted on another phone – drop it here too, don't upload it again
       // (sets from before this flag: gone from the cloud and older than an hour count as deleted)
-      if(fresh) sets=sets.filter(s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3));
-      remote.forEach(r=>{ splitLvl(r); setGrade(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
+      if(fresh){ const keep=s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3); sets=sets.filter(keep); BIN=BIN.filter(keep); }
+      remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });
       pushSets(); }
-    else { const old=sets; sets=remote.map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); }
+    else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[]; }   // a kid's phone: a set in the bin is not there
     storeSaveLocal(); rerender(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
@@ -6608,7 +6671,7 @@ function progDocs(docs){
     let changed=false; window.__progGot=true;
     docs.forEach(d=>{ const p=d.data(); const k=kidById(d.id);
       (Array.isArray(p.history)?p.history:[]).map(cleanHist).filter(Boolean).forEach(h=>{ if(!history.some(x=>x.at===h.at&&x.setId===h.setId)){ history.push(h); changed=true; } });
-      if(k && p.mem) memIn(d.id, p.mem);                                                   // the per-question memory of the kid's other phones
+      if(p.mem) memIn(d.id, p.mem);              // the per-question memory of the kid's other phones – also before the kid is known (kid-rest.js sends a doc only when it changes)
       if(p.profile && p.profile.world!==undefined) PROG_WORLD[d.id]=cleanWorld(p.profile.world);   // kept for a kids list that comes later (kid-rest.js: no order)
       if(k && p.profile && p.profile.world!==undefined && (k.world||null)!==cleanWorld(p.profile.world)){ k.world=cleanWorld(p.profile.world); changed=true; }   // the kid's world – every adult and the kid's own phones
       if(k && IS_OWNER && p.profile){ const nick=cleanNick(p.profile.nick), ava=cleanAvatar(p.profile.avatar);
@@ -6636,8 +6699,8 @@ function tutorCloud(){
     DB.collection('sets').where('set.kidId','==',id).onSnapshot(q=>{
       per[id]=q.docs.map(d=>d.data().set).filter(Boolean); fresh[id]=!(q.metadata&&q.metadata.fromCache); if(fresh[id]) window.__setsFresh=true;
       const remote=Object.values(per).flat(), ids=new Set(remote.map(r=>r.id));
-      if(mine.every(k=>fresh[k])) sets=sets.filter(s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3));
-      remote.forEach(r=>{ splitLvl(r); setGrade(r); const l=sets.find(s=>s.id===r.id); if(l) l.cloud=true; else sets.push({...r,cloud:true}); });
+      if(mine.every(k=>fresh[k])){ const keep=s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3); sets=sets.filter(keep); BIN=BIN.filter(keep); }
+      remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });   // a tutor never sees the bin (BIN is shown only to canManage)
       pushSets(); storeSaveLocal(); rerender(); },()=>{});
     DB.doc('progress/'+id).onSnapshot(snap=>{ if(snap.exists) progDocs([{id, data:()=>snap.data()}]); },()=>{});
   });

@@ -68,6 +68,9 @@ service cloud.firestore {
     function setForKid(d, kid) { return kid is string && (setTo(d) == 'all' || d.get('set', {}).get('toMap', {}).get(kid, false) == true); }
     // a practice's display name (sname): a short string, never markup
     function snameOk(d) { return !('sname' in d.get('set', {})) || (d.set.sname is string && d.set.sname.size() <= 40 && !d.set.sname.matches('.*[<>].*')); }
+    // the recycle bin (a family's sets only): set.binAt – the time it was deleted – is put or taken off only by an adult who may delete a set
+    function binAt(d) { return d.get('set', {}).get('binAt', null); }
+    function binOk(f, d, old) { return binAt(d) == old || (isAdmin(f) && !isClass(f) && (binAt(d) == null || binAt(d) is number)); }
     function sharedOk(d) { return snameOk(d) && (!('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
       && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to))))); }
     // a kid's phone an adult connected (the server wrote its doc, v: 2) – a doc of the old kid link opens nothing
@@ -196,8 +199,9 @@ service cloud.firestore {
         // a group's student phone: its own student's sets, and the assignments given to all or to that student
         allow read: if isFull(familyId) || tutorHas(familyId, setKid(resource.data))
           || (isDevice(familyId) && (!isClass(familyId) || setKid(resource.data) == deviceKid(familyId) || setForKid(resource.data, deviceKid(familyId))));
-        allow create: if (isFull(familyId) && sharedOk(request.resource.data)) || tutorHas(familyId, setKid(request.resource.data));
-        allow update: if (isFull(familyId) && sharedOk(request.resource.data)) || (tutorHas(familyId, setKid(resource.data)) && tutorHas(familyId, setKid(request.resource.data)));
+        allow create: if binOk(familyId, request.resource.data, null) && ((isFull(familyId) && sharedOk(request.resource.data)) || tutorHas(familyId, setKid(request.resource.data)));
+        allow update: if binOk(familyId, request.resource.data, binAt(resource.data))
+          && ((isFull(familyId) && sharedOk(request.resource.data)) || (tutorHas(familyId, setKid(resource.data)) && tutorHas(familyId, setKid(request.resource.data))));
         allow delete: if isAdmin(familyId);
       }
 

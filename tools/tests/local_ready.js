@@ -38,7 +38,7 @@ const OUT = process.env.OUT || '';
       const chips = sh.querySelectorAll('.rsgo2').length; closeReadySheet(); const closed = !document.getElementById('rdSheet');
       const words = [chRange([2]), chRange([2, 3]), chRange([2, 3, 4, 5])];
       go('kids'); await new Promise(r => setTimeout(r, 300));
-      const row = [...document.querySelectorAll('.prow')].map(x => x.textContent.replace(/\s+/g, ' ')).find(t => /מוכנות|Readiness/.test(t)) || null;
+      const row = [...document.querySelectorAll('.prow')].map(x => { const c = x.cloneNode(true); c.querySelectorAll('.dli').forEach(d => [...d.children].slice(1).forEach(sp => sp.before(' · '))); return c.textContent.replace(/\s+/g, ' '); }).find(t => /מוכנות|Readiness/.test(t)) || null;   // dotsHtml draws "·" in CSS (9.12): put it back between the parts
       const legend = document.querySelectorAll('.rdlegend2').length, overall = document.querySelectorAll('.kidhero .overall').length;
       const l2 = document.querySelector('.prow .rdl2'), l2one = l2 ? l2.scrollWidth <= l2.clientWidth + 1 : false;
       openRoad('rd1'); await new Promise(r => setTimeout(r, 200));

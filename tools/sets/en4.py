@@ -14,7 +14,7 @@ SC, DY, IA, TH, RD = "School & instructions", "Days of the week", "I am · have 
 ME, GR, DL, HS = "Magic e", "Greetings & talk", "Do you like…?", "has · his · her"
 PR, QW = "Where? in · on · under · next to", "Question words"
 
-SET = dict(sname="כל השנה · כיתה ד׳", name="English ד' – full year", grade=3, subject="אנגלית",
+SET = dict(sname="אנגלית · כל השנה", name="English ד' – full year", grade=3, subject="אנגלית",
            title="Sounds · Words · Sentences · Questions · Reading",
            desc="אנגלית לכיתה ד' – כל השנה: חרוזים וצלילים, תנועות קצרות ו-magic e, sh ch th, ברכות ושיחה, מילים בסיסיות, משפטים קצרים (has, his/her, Do you like), מילות יחס, מילות שאלה וקטעי קריאה קצרים",
            desc_en="Grade 4 English, the whole year: rhymes and sounds, short vowels and magic e, sh ch th, greetings and basic talk, core words, short sentences (has, his/her, Do you like), in/on/under/next to, question words and short reading passages",

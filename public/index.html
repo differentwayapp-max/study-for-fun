@@ -1134,6 +1134,22 @@ header.hasw{grid-template-columns:minmax(40px,auto) 1fr auto auto}header.hasw #w
 .fsfrom{margin:0 0 6px;font-family:var(--display);font-weight:700}
 .prmid .rdl2.swhen{white-space:normal;display:flex;flex-wrap:wrap;column-gap:.3em}.prmid .swhen>span{max-width:100%;overflow-wrap:anywhere}.prmid .swhen>span:first-child{white-space:nowrap}
 .prow .t .sname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+/* parts with "·" between them (9.12): the dot belongs to the part after it and is clipped when that part starts a line – never a
+   dot at the end or the start of a line. .dl clips, .dli reaches .8em past its start, each part's dot sits in that .8em */
+.dl{display:block;overflow:hidden;min-width:0}.dli{display:flex;flex-wrap:wrap;margin-inline-start:-.8em;min-width:0}
+.dli>span{white-space:nowrap;padding-inline-start:.8em;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+.dli>span::before{content:'·';display:inline-block;width:.8em;margin-inline-start:-.8em;text-align:center}
+.dli>span.w{white-space:normal}
+/* one line (.one): plain inline text that ends in "…" – the first part (the date) first; a dot is never left alone at its end */
+.dl.one .dli{display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl.one .dli>span{display:inline;padding:0;overflow:visible}
+.dl.one .dli>span::before{display:inline;width:auto;margin:0;content:'\00a0·\00a0'}
+.dl.one .dli>span:first-child::before{content:none}
+.stabs .sname{display:inline-block;vertical-align:bottom;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prmid .rdl2.swhen{display:block;white-space:normal}
+/* a narrow phone (320): two whole sets in the card – a smaller ring and icon, a tighter head (9.12) */
+@media(max-width:359px){.kidhero:not(.addcard){padding:12px 12px}.kidhero .khbody{gap:10px}.kidhero .who>.ava{width:48px!important;height:48px!important}.kidhero .who>.ava.emo{font-size:30px!important}.kidhero .who svg{width:44px;height:44px}.kidhero .who h2{font-size:1.3em}.kidhero>.khadd{padding:9px 12px;font-size:.95em}
+  .kidhero .prow{gap:8px;padding:7px 8px}.kidhero .prow .subjico{width:34px;height:34px}.prring{width:42px;height:42px}.prow{min-height:60px}.prmid{gap:1px}}
 .days{display:flex;gap:3px;margin-top:6px}
 .days i{flex:1;max-width:22px;height:12px;border-radius:99px;border:1.5px solid var(--ink);background:#fff}
 .days i.done{background:var(--mint)}.days i.today{outline:2px solid var(--blue);outline-offset:1px}.days i.exam{background:var(--berry)}.days i.past{background:#E3E1F2}
@@ -3431,7 +3447,7 @@ function renderReview(set){
   const [c,ico]=subjStyle(set.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
   $('rIco').style.background=c; $('rIco').style.color=dark?'#1B2A4A':'#fff'; $('rIco').textContent=ico;
   $('rTitle').innerHTML=setNameHtml(set);
-  $('rSub').innerHTML=`<span>${esc(subjOf(set))} ·</span> <span>כיתה ${GRADES[set.grade]}</span>${setWhen(set)?` · <span>${setWhen(set)}</span>`:''} · <span>🏆 ${todayGoal(set)} ביום</span>`;
+  $('rSub').innerHTML=dotsHtml([nameHasSubj(set)?'':esc(subjOf(set)), `כיתה ${GRADES[set.grade]}`, ...setWhenParts(set), `🏆 ${todayGoal(set)} ביום`]);
   const C=getChapters(set), dn=chaptersDone(set);
   $('rStats').innerHTML=`<span>📚 ${C.length} פרקים</span><span>❓ ${set.questions.length} שאלות</span><span>⭐ ${dn.size} עברו</span>`;
   { const kn=(kidOfSet(set)||{}).name; $('rPlay').textContent = kn ? `▶ לשחק עם ${kn}` : '▶ לשחק'; }
@@ -3737,8 +3753,8 @@ async function autoUpdateSets(){
   // once: a catalog set saved with the kid's grade instead of its content's (before 1.12) gets its own grade back
   sets.forEach(s=>{ if(!s.src) return; const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!Number.isInteger(e.grade)) return;
     const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; }
-    // a copy from before names (or one the parent edited – it is never updated): the catalog's short name, never over the parent's own
-    if(e.sname&&!s.snameP&&!s.sname){ s.sname=String(e.sname).slice(0,40); if(s.en&&typeof s.en==='object'&&e.sname_en) s.en.sname=String(e.sname_en).slice(0,40); fixed++; } });
+    // the catalog's short name – a copy from before names, an edited one, one whose catalog name changed (whole-year sets, 9.12) – never over the parent's own
+    if(e.sname&&!s.snameP&&s.sname!==String(e.sname).slice(0,40)){ s.sname=String(e.sname).slice(0,40); if(s.en&&typeof s.en==='object'&&e.sname_en) s.en.sname=String(e.sname_en).slice(0,40); fixed++; } });
   if(fixed){ store.save(); rerender(); }
   for(const s of mine){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
@@ -4066,8 +4082,8 @@ function renderKids(){
       return `<button class="prow ${x.reinf?'focus':''} ${why?'fin':''}" onclick="curSet=getSet('${x.id}');renderReview(curSet);show('vReview')"><span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${ico}${x.reinf?'<i class="tgt" aria-hidden="true">🎯</i>':''}</span>
         ${(()=>{ const S=!why&&!x.reinf&&x.examDate&&daysLeft(x.examDate)>=0?rdState(x):null, dl=S&&daysLeft(x.examDate);
           if(S) anyReady=true;
-          const when=setWhen(x), sub=`<span class="hint rdl2 swhen"><span>${esc(base)}${when?' ·':''}</span>${when?`<span>${when}</span>`:''}</span>`;
-          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}"><span>${S.word} ·</span> <span class="nw">${S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'}</span></b>`:sub;
+          const sub=`<span class="hint rdl2 swhen">${dotsHtml([...setWhenParts(x), nameHasSubj(x)?'':esc(base)], true)}</span>`;
+          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}">${dotsHtml([S.word, S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'])}</b>`:sub;
           const v=S?S.R.pct/100:setProgress(x), clr=S?S.st.bar:why?'#B9C0D4':'#1B2A4A';
           return `<span class="prmid"><span class="t">${setNameHtml(x)}${x.compete?' 🏅':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
         <span class="prring">${ringSvg(v,clr,'#EAF0FF',52,6)}<span><b>${Math.round(v*100)}%</b><small>${S?'מוכנות':'התקדמות'}</small></span></span></button>`; })()}`; };
@@ -4253,7 +4269,7 @@ function renderKidSets(){
   const act=focusOrder(mine.filter(s=>!setDone(s))), fin=mine.filter(s=>setDone(s));
   const list = act.length ? act : mine.length ? [] : [DEMO];
   $('kidDone').innerHTML = fin.length ? `<details class="donesec"><summary>✓ סיימתי · ${fin.length}</summary><div class="donelist">${fin.map(s=>{ const [c,ico]=subjStyle(s.subject);
-      return `<button class="prow fin" onclick="openRoad('${s.id}')"><span class="subjico" style="background:${c};color:#fff">${ico}</span><span class="prmid"><span class="t">${setNameHtml(s)}</span><span class="hint rdl2"><span>${esc(subjOf(s))} ·</span> <span>${DONE_LBL[setDone(s)]}</span></span></span><span class="hint">▶</span></button>`; }).join('')}</div></details>` : '';
+      return `<button class="prow fin" onclick="openRoad('${s.id}')"><span class="subjico" style="background:${c};color:#fff">${ico}</span><span class="prmid"><span class="t">${setNameHtml(s)}</span><span class="hint rdl2">${dotsHtml([nameHasSubj(s)?'':esc(subjOf(s)), DONE_LBL[setDone(s)]], true)}</span></span><span class="hint">▶</span></button>`; }).join('')}</div></details>` : '';
   if(!list.length){ renderCar('subCar',[`<div class="card herocard center"><div style="font-size:3em">🎉</div><h2>סיימת את כל התרגולים!</h2><p class="sub">אפשר לשחק שוב למטה ב"סיימתי"</p></div>`]); return; }
   renderCar('subCar', list.map(s=>{
     const [c,ico]=subjStyle(s.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c), fg=dark?'#1B2A4A':'#fff';
@@ -4265,7 +4281,7 @@ function renderKidSets(){
     const fx=s.reinf?focusFixed(s):[];
     return `<div class="card herocard hero${s.reinf?' focusc':''}" style="background:${c};color:${fg}">
       <div class="top"><div class="ico">${ico}</div><span></span></div>
-      <div class="hname"><h2>${s.reinf?'<span class="tgt">🎯</span> ':''}${s.demo?esc(subjOf(s)):setNameHtml(s)}</h2>${s.demo?'':`<div class="hsub"><span>${esc(subjOf(s))}</span></div>${setWhen(s)?`<div class="hwhen">${s.examDate&&daysLeft(s.examDate)>=0?'🏁 ':''}<span>${setWhen(s)}</span></div>`:''}`}</div>${s.reinf?`<div class="demotag">🎯 תרגול ממוקד</div>${fx.length?`<div class="ffixed">תוקנו: <bdi translate="no">${fx.slice(0,3).map(esc).join(', ')}</bdi> ✓</div>`:''}`:''}${s.demo?`<div class="demotag">🎲 דוגמה – ${me?`עוד אין תרגול ל${esc(kidName(me))}`:'עוד אין תרגול'}</div>`:''}
+      <div class="hname"><h2>${s.reinf?'<span class="tgt">🎯</span> ':''}${s.demo?esc(subjOf(s)):setNameHtml(s)}</h2>${s.demo?'':`${nameHasSubj(s)?'':`<div class="hsub"><span>${esc(subjOf(s))}</span></div>`}${setWhen(s)?`<div class="hwhen">${dotsHtml(setWhenParts(s).map((x,i)=>!i&&s.examDate&&daysLeft(s.examDate)>=0?'🏁 '+x:x))}</div>`:''}`}</div>${s.reinf?`<div class="demotag">🎯 תרגול ממוקד</div>${fx.length?`<div class="ffixed">תוקנו: <bdi translate="no">${fx.slice(0,3).map(esc).join(', ')}</bdi> ✓</div>`:''}`:''}${s.demo?`<div class="demotag">🎲 דוגמה – ${me?`עוד אין תרגול ל${esc(kidName(me))}`:'עוד אין תרגול'}</div>`:''}
       <div class="ringplay">${ringSvg(setProgress(s),dark?'#1B2A4A':'#F2A63B',dark?'#ffffff88':'#ffffff44')}<button class="play" onclick="openRoad('${s.id}')" aria-label="לשחק">${PLAY}</button></div>
       <div class="cardcount">🗺️ ${Math.min(dn.size,tot)}/${tot}</div>
       <div class="daypips">${pips}<span>${done>=g?'🏆':''}</span></div>
@@ -4595,7 +4611,7 @@ function openMe(){
     const byTopic=(L,cls)=>{ const per={}; L.forEach(x=>{ (per[x.q.topic]=per[x.q.topic]||[]).push(x); });
       return `<div class="wlist">${Object.entries(per).sort((a,b)=>b[1].length-a[1].length).map(([t,M])=>`<button class="wchip ${cls}" onclick="meTopic(this,'${set.id}',${esc(JSON.stringify(M.map(x=>set.questions.indexOf(x.q))))})"><span dir="auto" translate="no">${esc(lbl(t,set))}</span> · ${fT(`${M.length} ${M.length===1?'שאלה':'שאלות'}`)}</button>`).join('')}</div>`; };
     const [c,ico]=subjStyle(set.subject);
-    return `<div class="card mecard"><div class="mehead"><span class="subjico" style="background:${c};color:#fff">${ico}</span><b>${setNameHtml(set)} <span class="hint">· ${esc(subjOf(set))}</span></b>
+    return `<div class="card mecard"><div class="mehead"><span class="subjico" style="background:${c};color:#fff">${ico}</span><b>${dotsHtml([`<span class="w">${setNameHtml(set)}</span>`, nameHasSubj(set)?'':`<span class="hint">${esc(subjOf(set))}</span>`])}</b>
         <button class="btn ghost small" onclick="openRoad('${set.id}')">🗺️ ${dn.size}/${C.length}</button></div>
       ${items.length?'<p class="hint" style="margin:6px 0 0">👆 לוחצים על מילה כדי לראות מאיזו שאלה היא</p>':''}
       ${again.length?`<h3>🔁 פרקים לנסות שוב</h3><div class="mebtns">${again.map(i=>`<button class="btn small sun" onclick="startStation('${set.id}',${i})">פרק ${i+1} · ${Math.round(best[i]*100)}%</button>`).join('')}</div>`:''}
@@ -5856,7 +5872,7 @@ function openFocusSheet(setId){ const set=getSet(setId); if(!set) return; const 
   const d=document.createElement('div'); d.id='focusSheet'; d.className='fnew'; d.dataset.set=set.id; d.onclick=e=>{ if(e.target===d) closeFocusSheet(); };
   d.innerHTML=`<div class="hsheet fsheet" role="dialog" aria-modal="true" aria-labelledby="fsTitle"><span class="hgrip" aria-hidden="true"></span>
     <div class="hhead"><b id="fsTitle">${IC.sv('#946200',20,IC.target,2.2)} ${fT(`תרגול ממוקד ל${nm}`, nm)}</b><button class="hx" onclick="closeFocusSheet()" aria-label="סגירה">✕</button></div>
-    <p class="fsfrom">${setNameHtml(set)} <span class="hint">· ${esc(subjOf(set))}</span></p>
+    <p class="fsfrom">${dotsHtml([`<span class="w">${setNameHtml(set)}</span>`, nameHasSubj(set)?'':`<span class="hint">${esc(subjOf(set))}</span>`])}</p>
     <p class="fsone">${fT(`תרגול קצר רק ממה ש${nm} טעה/תה בו.`, nm)}</p>
     <div class="fsbody">${list}</div>
     <div class="fsnums" id="fsNums">${fT(nums)}</div>
@@ -6119,9 +6135,9 @@ function statsSet(k,s){
   const now=Date.now(), w1=HS.filter(h=>h.at>=now-7*864e5), w0=HS.filter(h=>h.at<now-7*864e5&&h.at>=now-14*864e5);
   const P=L=>{ const n=L.reduce((a,h)=>a+h.n,0); return n?L.reduce((a,h)=>a+h.right,0)/n:0; }, diff=w1.length>=2&&w0.length>=2?Math.round((P(w1)-P(w0))*100):null;
   const trend=diff==null||diff===0?'':`<span class="strend ${diff>0?'up':'down'}">${diff>0?'↑':'↓'} ${fT(`${Math.abs(diff)}% מהשבוע שעבר`)}</span>`;
-  const exam=s.examDate&&daysLeft(s.examDate)>=0?` · ${fT(`מבחן ${examWhen(s)}`)}`:'';
+  const exam=s.examDate&&daysLeft(s.examDate)>=0?fT(`מבחן ${examWhen(s)}`):'';
   const sum=`<div class="card ssum"><div class="sring">${ringSvg(pct/100,sc,'#EAF0FF',64,8)}<b>${pct}%</b></div>
-    <div class="ssumt"><b>${setNameHtml(s)}</b><span class="hint"><span>${esc(subjOf(s))} ·</span> ${fT(`${dn}/${C.length} פרקים`)}${exam}</span>${trend}</div></div>`;
+    <div class="ssumt"><b>${setNameHtml(s)}</b><span class="hint">${dotsHtml([nameHasSubj(s)?'':esc(subjOf(s)), fT(`${dn}/${C.length} פרקים`), exam])}</span>${trend}</div></div>`;
   const rows=topicRows(HS), weak=rows.filter(x=>x.status==='weak'), mid=rows.filter(x=>x.status==='mid'), good=rows.filter(x=>x.status==='good'||x.status==='few');
   const items=wordStats(s,history), bad=items.filter(x=>x.bad).sort((a,b)=>b.bad-a.bad||b.last-a.last), okW=items.filter(x=>!x.bad);
   const sel=bad.find(x=>x.label===ST.sel)||null, en=isEnSet(s);
@@ -6212,13 +6228,23 @@ function setName(s, d=0){ if(!s) return ''; const raw=setNameRaw(s,d); if(!EN())
 // the short name for the tabs above a kid's card: its first two parts
 const setNameShort=s=>setName(s).split(' · ').slice(0,2).join(' · ');
 // tabs side by side: two with the same name (two whole-year sets of different subjects) get their subject in front
-function setTabNames(list){ const sh=list.map(x=>x.demo?subjOf(x):setNameShort(x)), n={}; sh.forEach(t=>n[t]=(n[t]||0)+1);
-  return list.map((x,i)=>x.demo?esc(sh[i]):`${n[sh[i]]>1?`<span class="tsub">${esc(subjOf(x))} ·</span> `:''}<span class="sname" translate="no" dir="auto">${esc(sh[i])}</span>`); }
+// the tab shows the whole name, shortened with "…" at its end (CSS) – the subject only when two would be the same (setNameK)
+function setTabNames(list){ return list.map(x=>x.demo?esc(subjOf(x)):`<span class="sname" translate="no" dir="auto">${esc(setNameK(x))}</span>`); }
+// the subject, short ("עברית / לשון" → "עברית"); a name that holds it ("מתמטיקה · כל השנה") needs no subject beside it
+const subjShort=s=>subjOf(s).split(' / ')[0].trim(), subjTr=s=>{ const t=subjShort(s); return window.sffT?sffT(t):t; };
+const subjInName=s=>{ const b=subjShort(s); return !!b && setNameRaw(s).includes(b); };
+// the name a kid's list shows: two sets of one kid with the same name get their subject in front (9.12)
+function setNameK(s){ const n=setName(s); if(!s||s.demo||subjInName(s)) return n;
+  return sets.some(x=>x!==s&&!x.demo&&x.kidId===s.kidId&&setName(x)===n)?`${subjTr(s)} · ${n}`:n; }
+const nameHasSubj=s=>!!s&&(subjInName(s)||setNameK(s)!==setName(s));
 // the name as HTML: never translated by i18n.js (it is already in the right language), its own direction
-const setNameHtml=(s, short)=>`<span class="sname" translate="no" dir="auto">${esc(short?setNameShort(s):setName(s))}</span>`;
+const setNameHtml=(s, short)=>`<span class="sname" translate="no" dir="auto">${esc(short?setNameShort(s):setNameK(s))}</span>`;
+// parts with "·" between them that never dangles (.dl): each part an HTML string; one=true keeps one line (the last part shortens)
+const dotsHtml=(parts, one, cls='')=>{ const P=parts.filter(Boolean); return P.length?`<span class="dl${one?' one':''}${cls?' '+cls:''}"><span class="dli">${P.map(x=>x.startsWith('<span')?x:`<span>${x}</span>`).join('')}</span></span>`:''; };
 // the date line: a test to come → "מבחן ב-13.12 · עוד 5 ימים"; otherwise the day it was added – "מ-2.12"
-function setWhen(s){ if(!s) return ''; if(s.examDate){ const n=daysLeft(s.examDate); if(n>=0) return `מבחן ב-${fmtDate(s.examDate)} · ${n>1?`עוד ${n} ימים`:n===1?'מחר':'היום'}`; }
-  const c=+s.created||0; if(!c) return ''; const d=new Date(c); return `מ-${d.getDate()}.${d.getMonth()+1}`; }
+function setWhenParts(s){ if(!s) return []; if(s.examDate){ const n=daysLeft(s.examDate); if(n>=0) return [`מבחן ב-${fmtDate(s.examDate)}`, n>1?`עוד ${n} ימים`:n===1?'מחר':'היום']; }
+  const c=+s.created||0; if(!c) return []; const d=new Date(c); return [`מ-${d.getDate()}.${d.getMonth()+1}`]; }
+const setWhen=s=>setWhenParts(s).join(' · ');
 // "שינוי שם" – the parent's own name stays, never replaced by a catalog update
 async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   const v=await askSure({ico:'✏️', title:'שינוי שם', text:'השם שיופיע לילד/ה ולכם', input:{value:setName(set), ph:'שם התרגול', max:40}, yes:'שמירה', no:'ביטול'});

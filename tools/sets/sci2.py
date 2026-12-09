@@ -17,7 +17,7 @@ PRT = "שמירה על הטבע ומחזור"
 TEC = "טכנולוגיה: מוצרים, כלים וחומרים"
 ALL = [PRO, SRT, STA, LIV, NED, TTH, DEN, DIV, PLD, PRT, TEC]
 
-SET = dict(sname="כל השנה · כיתה ב׳", name="מדעים ב'", grade=1, subject="מדעים",
+SET = dict(sname="מדעים · כל השנה", name="מדעים ב'", grade=1, subject="מדעים",
            title="חומרים · יצורים חיים · שיניים · צמחים · טבע · טכנולוגיה",
            desc="תכונות ומיון של חומרים, מוצק נוזל וגז, יצורים חיים וצורכיהם, השיניים ובריאותן, בעלי חיים ובתי גידול, מגוון צמחים, שמירה על הטבע וטכנולוגיה",
            desc_en="Properties and sorting of materials, solid, liquid and gas, living things and their needs, teeth and dental health, animal groups and habitats, plant diversity, protecting nature and technology",

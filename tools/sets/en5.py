@@ -17,7 +17,7 @@ VD, VH, VT = "Words: daily routine & time", "Words: home, food & clothes", "Word
 RD = "Reading"
 PI, TM = "Past: went · ate · saw · had", "Telling the time"
 
-SET = dict(sname="כל השנה · כיתה ה׳", name="English ה'", grade=4, subject="אנגלית",
+SET = dict(sname="אנגלית · כל השנה", name="English ה'", grade=4, subject="אנגלית",
            title="Grammar · Band I words · Reading",
            desc="אנגלית לכיתה ה' – כל השנה: am/is/are ו-have/has, Present Simple ו-Present Progressive, can ו-there is, רבים, כינויי גוף ושייכות, מילות יחס, מילות שאלה, היכרות ראשונה עם עבר (‎-ed ופעלים לא רגילים: went, ate, saw, had), אמירת השעה (half past, quarter past), אוצר מילים Band I ושלושה קטעי קריאה",
            desc_en="Grade 5 English, the whole year: am/is/are and have/has, Present Simple and Present Progressive, can and there is, plurals, pronouns and possessives, prepositions, question words, a first look at the past (-ed and irregular verbs: went, ate, saw, had), telling the time (half past, quarter past), Band I words and three reading passages",

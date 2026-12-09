@@ -11,7 +11,7 @@ const OUT = process.env.OUT;
   const p = await (await b.newContext({ viewport: { width: w, height: 780 }, deviceScaleFactor: 1 })).newPage();
   p.on('pageerror', e => { console.log('ERR', e.message); bad++; });
   await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang);
-  await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(1500);
+  await p.goto(`http://localhost:${process.env.PORT || 8765}/`, { waitUntil: 'load' }); await p.waitForTimeout(1500);
   await p.evaluate(() => { ['fbLogin','sffLoad','intro','splash'].forEach(i => document.getElementById(i)?.remove()); document.documentElement.classList.remove('booting'); });
   await p.evaluate(async km => {
     kids.push({ id: 'k1', name: 'נועה', grade: 3, color: '#FF5C8A', world: 'princess' });

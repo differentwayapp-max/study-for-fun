@@ -1,11 +1,15 @@
 // A name for every practice set (8.12), he + en:
-// a. a catalog set gets the catalog's short name (sname; English: en.sname), a whole-year set "כל השנה · כיתה X׳";
+// a. a catalog set gets the catalog's short name (sname; English: en.sname), a whole-year set "<subject> · כל השנה" (9.12; an old copy's
+//    "כל השנה · כיתה X׳" is replaced by autoUpdateSets);
 // b. a set with no name (an old copy, a build before names): the first two topics; a focused set: "חיזוק: <the source's name>" / "Focus: …";
 // c. "שינוי שם" (the set's ⋯ menu → askSure with a 16px field, ≤ 40): kept as the parent's (snameP) – a catalog update never replaces it;
 //    autoUpdateSets gives an old copy with no name the catalog's;
 // d. the date line: a test to come "מבחן ב-… · עוד N ימים", else "מ-d.m" (the day it was added); two sets of one subject told apart;
 // e. every screen shows the name: the kids row, the kid's card + its tab, the map's title, the set screen, the stats tab + card, the focus sheet;
-// f. a long name (40) at 320 / 360 / 390: the kids row ≤ 2 lines, the tab one line, nothing wider than the page.
+// f. a long name (40) at 320 / 360 / 390: the kids row ≤ 2 lines, the tab one line, nothing wider than the page;
+// g. (9.12) two whole-year sets of one kid – different big names, the small line only the date; two sets with the same name get their
+//    subject in front; the tabs show the names (no subject in front when they differ); no line starts or ends with "·" (320 / 360 / 390,
+//    a long AI name over two lines too); at 320×600 two whole sets show in the kid's card.
 // Usage: the app served on 8765 → node tools/tests/local_set_names.js
 const { chromium } = require('playwright');
 (async () => {
@@ -16,7 +20,7 @@ const { chromium } = require('playwright');
     const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })).newPage();
     p.on('pageerror', e => errs.push(lang + ': ' + e.message));
     await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang);
-    await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(1800); await p.evaluate(() => document.getElementById('fbLogin')?.remove());
+    await p.goto(`http://localhost:${process.env.PORT || 8765}/`, { waitUntil: 'load' }); await p.waitForTimeout(1800); await p.evaluate(() => document.getElementById('fbLogin')?.remove());
     const R = await p.evaluate(async () => {
       const day = 864e5, now = Date.now(), out = {}, T = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : null;
       const cat = (await (await fetch('/share/catalog.json?t=' + now)).json()).sets;
@@ -45,8 +49,9 @@ const { chromium } = require('playwright');
       const again = applyImport(await loadShare('math4'), kidById('k1')).set; out.renamed.afterUpdate = again === A && A.sname === out.renamed.sname;
       // autoUpdateSets: an edited old copy with no name gets the catalog's
       const D = JSON.parse(JSON.stringify(B)); Object.assign(D, { id: 'sD', edited: true }); delete D.sname; sets.push(D);
-      await autoUpdateSets(); out.healed = D.sname === e7.sname;
-      sets.splice(sets.indexOf(D), 1);
+      const O = JSON.parse(JSON.stringify(A)); Object.assign(O, { id: 'sO', sname: 'כל השנה · כיתה ד׳' }); delete O.snameP; if (O.en) O.en.sname = 'Full year · Grade 4'; sets.push(O);
+      await autoUpdateSets(); out.healed = D.sname === e7.sname && O.sname === e4.sname && (!O.en || O.en.sname === e4.sname_en);
+      sets.splice(sets.indexOf(D), 1); sets.splice(sets.indexOf(O), 1);
       // d. the date line + two sets of one subject apart
       B.examDate = isoDay(5); A.created = new Date(new Date().getFullYear(), 1, 3).getTime();
       out.when = { exam: setWhen(B), plain: setWhen(A), cld: setWhen(C) };
@@ -64,7 +69,7 @@ const { chromium } = require('playwright');
     });
     console.log(JSON.stringify(R));
     ok(R.allNamed.length === 0, 'every catalog set has a short name ≤ 24 ' + JSON.stringify(R.allNamed));
-    ok(R.cat.a === R.cat.aE && R.cat.aShown === (he ? R.cat.aE : R.cat.aEn) && /^(כל השנה · כיתה ד׳|Full year · Grade 4)$/.test(R.cat.aShown), `a catalog set: "${R.cat.aShown}"`);
+    ok(R.cat.a === R.cat.aE && R.cat.aShown === (he ? R.cat.aE : R.cat.aEn) && /^(מתמטיקה · כל השנה|Math · Full year)$/.test(R.cat.aShown), `a catalog set: "${R.cat.aShown}"`);
     ok(R.cat.b === (he ? R.cat.bE : R.cat.bEn), `a topic set: "${R.cat.b}"`);
     ok(R.auto === (he ? 'שברים · עשרוניים' : R.auto) && R.auto.split(' · ').length === 2, `no name → the first two topics: "${R.auto}"`);
     ok(R.focus.raw.startsWith('חיזוק: ') && R.focus.name === (he ? 'חיזוק: ' : 'Focus: ') + R.focus.src, `a focused set: "${R.focus.name}"`);
@@ -72,7 +77,7 @@ const { chromium } = require('playwright');
     ok(R.renamed.p && R.renamed.sname.length <= 40 && !/[<>]/.test(R.renamed.sname) && R.renamed.shown === R.renamed.sname, `renamed: "${R.renamed.sname}"`);
     ok(R.renamed.focus.endsWith(R.renamed.sname.slice(0, 20)) || R.renamed.focus.length === 40 || R.renamed.focus.startsWith(he ? 'חיזוק: ' : 'Focus: '), 'the focused set follows its source\'s new name');
     ok(R.renamed.afterUpdate, 'a catalog update keeps the parent\'s name');
-    ok(R.healed, 'autoUpdateSets: an old copy with no name gets the catalog\'s');
+    ok(R.healed, 'autoUpdateSets: an old copy with no name, or with the old whole-year name, gets the catalog\'s');
     ok((he ? /^מבחן ב-\d+\.\d+ · עוד 5 ימים$/ : /^Test on \d+\.\d+ · 5 days left$/).test(R.when.exam.replace(/^Test on/, 'Test on')) || /^מבחן ב-\d+\.\d+ · עוד 5 ימים$/.test(R.when.exam), `a test to come: "${R.when.exam}"`);
     ok(R.when.plain === 'מ-3.2' && /^מ-\d+\.\d+$/.test(R.when.cld), `no test: "${R.when.plain}" / "${R.when.cld}"`);
     const rows = R.rows.filter(r => r.name);
@@ -80,7 +85,7 @@ const { chromium } = require('playwright');
     ok(rows.some(r => r.name === R.renamed.sname) && rows.every(r => (he ? /מבחן ב-|מ-\d/ : /Test on|from \d/).test(r.sub || '')), 'the rows: the name, then the subject and the date');
     ok(R.road.t === R.cat.b && R.road.tr === 'no', `the map's title: "${R.road.t}" (never translated)`);
     ok(R.review.t === R.renamed.sname && (he ? /מ-3\.2/ : /from 3\.2/).test(R.review.sub), `the set screen: "${R.review.t}" · "${R.review.sub}"`);
-    ok(R.kid.h.includes(R.renamed.sname) && R.kid.tabs.length >= 3 && R.kid.when.some(w => (he ? /עוד 5 ימים/ : /5 days left/).test(w)), 'the kid\'s card and tabs ' + JSON.stringify(R.kid));
+    ok(R.kid.h.includes(R.renamed.sname) && R.kid.tabs.length >= 3 && R.kid.when.some(w => (he ? /עוד 5 ימים/ : /5 days (left|to go)/).test(w)), 'the kid\'s card and tabs ' + JSON.stringify(R.kid));
     ok(R.stats.tabs.length >= 1 && R.stats.card === R.renamed.sname, 'the stats: tabs + card ' + JSON.stringify(R.stats));
     ok(R.sheet === R.renamed.sname, `the focus sheet names the practice: "${R.sheet}"`);
     // f. a long name at three widths
@@ -99,6 +104,47 @@ const { chromium } = require('playwright');
           inCard: !!(card && hb.left >= card.left - 1 && hb.right <= card.right + 1), kidWide: document.documentElement.scrollWidth > innerWidth };
       });
       ok(L.lines <= 2 && !L.wide && L.tabOne && L.inCard && !L.kidWide, `${w}px: a long name – row ${L.lines} line(s), tab one line, the card's title inside it ` + JSON.stringify(L));
+    }
+    // g. two whole-year sets, twins, the dots, 320×600
+    for (const w of [320, 360, 390]) {
+      await p.setViewportSize({ width: w, height: w === 320 ? 600 : 740 });
+      const G = await p.evaluate(async () => {
+        const T = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '', wait = ms => new Promise(r => setTimeout(r, ms));
+        kids.length = 0; kids.push({ id: 'k1', name: 'נועה', grade: 3, color: '#FF5C8A' }); activeKid = 'k1'; sets.length = 0; history.length = 0;
+        const M = applyImport(await loadShare('math4'), kidById('k1')).set, E = applyImport(await loadShare('en4'), kidById('k1')).set;
+        const X = applyImport(await loadShare('math7-nov26'), kidById('k1')).set; X.examDate = isoDay(5); X.sname = 'שברים, עשרוניים ואחוזים לקראת המבחן הגדול'; X.snameP = true;
+        const out = { names: [setNameK(M), setNameK(E)], subj: [nameHasSubj(M), nameHasSubj(E)] };
+        // the dots: every visible "·" sits between two parts of one line
+        const dots = () => { const bad = []; document.querySelectorAll('.dl:not(.one) .dli>span').forEach(sp => { const dl = sp.closest('.dl'); if (!dl.offsetParent) return;
+            const D = dl.getBoundingClientRect(), S = sp.getBoundingClientRect(), rtl = getComputedStyle(sp).direction === 'rtl', em = parseFloat(getComputedStyle(sp).fontSize);
+            const x = rtl ? S.right - .4 * em : S.left + .4 * em; if (x < D.left || x > D.right || !S.width) return;   // clipped – the part starts its line
+            const prev = sp.previousElementSibling, P = prev && prev.getBoundingClientRect(); if (!P || !P.width || Math.abs(P.top - S.top) > 3) bad.push(T(dl)); });
+          document.querySelectorAll('.dl.one .dli').forEach(d => { if (d.offsetParent && /·\s*$/.test(T(d))) bad.push(T(d)); });
+          document.querySelectorAll('.prow, .hero, .ssum, #rSub').forEach(el => { if (!el.offsetParent) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+            while ((n = tw.nextNode())) { const t = n.textContent.trim(); if (/(^·|·$)/.test(t)) bad.push(t); } });
+          return bad; };
+        show('vKids'); renderKids(); fitCar(); await wait(250);
+        const rows = [...document.querySelectorAll('#kidCar .slide:first-child .prow')];
+        out.rows = rows.map(r => ({ name: T(r.querySelector('.sname')), sub: T(r.querySelector('.swhen')) }));
+        const body = document.querySelector('#kidCar .slide:first-child .khbody').getBoundingClientRect();
+        out.whole = rows.filter(r => { const b = r.getBoundingClientRect(); return b.top >= body.top - 1 && b.bottom <= body.bottom + 1; }).length;
+        out.dotsKids = dots();
+        activeKid = 'k1'; show('vKid'); renderKidSets(); await wait(250);
+        out.tabs = [...document.querySelectorAll('#subCarDots .cartab')].map(T).filter(Boolean); out.tabSubj = document.querySelectorAll('#subCarDots .tsub').length;
+        out.dotsKid = dots();
+        ST.kid = 'k1'; ST.tab = X.id; show('vStats'); renderStats(); await wait(200); out.dotsStats = dots();
+        curSet = X; renderReview(X); show('vReview'); await wait(200); out.dotsReview = dots();
+        // twins: the parent named two sets of different subjects the same
+        M.sname = E.sname = 'חזרה למבחן'; M.snameP = E.snameP = true; out.twins = [setNameK(M), setNameK(E)];
+        activeKid = 'k1'; show('vKid'); renderKidSets(); await wait(200); out.twinTabs = [...document.querySelectorAll('#subCarDots .cartab')].map(T).filter(Boolean);
+        return out; });
+      const two = G.rows.filter(r => /כל השנה|Full year/.test(r.name));
+      ok(new Set(G.names).size === 2 && G.subj.every(Boolean) && two.length === 2 && two.every(r => /^(מ-|from )\d+\.\d+$/.test(r.sub)), `${w}: two whole-year sets – "${G.names.join('" / "')}", the small line only the date ` + JSON.stringify(two));
+      ok(G.tabSubj === 0 && G.tabs.some(t => t === G.names[0]) && G.tabs.some(t => t === G.names[1]), `${w}: the tabs are the names, nothing in front ` + JSON.stringify(G.tabs));
+      ok(G.twins[0] !== G.twins[1] && /^(מתמטיקה|Math) · /.test(G.twins[0]) && /^(אנגלית|English) · /.test(G.twins[1]) && new Set(G.twinTabs).size === G.twinTabs.length, `${w}: two sets with one name get their subject: ` + JSON.stringify(G.twins));
+      const D = [...G.dotsKids, ...G.dotsKid, ...G.dotsStats, ...G.dotsReview];
+      ok(!D.length, `${w}: no "·" at the start or the end of a line ` + JSON.stringify(D.slice(0, 4)));
+      if (w === 320) ok(G.whole >= 2, `320×600: ${G.whole} whole sets in the kid's card (2+)`);
     }
   }
   console.log(errs.length ? 'FAILED ' + JSON.stringify(errs) : 'all ok');

@@ -902,7 +902,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .catgh{margin:10px 4px 4px;font-size:1.35em}.catgh .hint{font-size:.6em;font-weight:500;margin-inline-start:6px}
 .catsub{margin:14px 0 6px}.catsubh{display:flex;align-items:center;gap:10px;margin:0 4px 8px}.catsubh b{font-family:var(--display);font-size:1.15em}.catsubh .hint{margin-inline-start:auto}
 .catsubh .subjico{width:40px;height:40px;flex:none;border-radius:12px;border:var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700}
-.catttl b{font-family:var(--display);font-size:1.1em}
+.catttl b{font-family:var(--display);font-size:1.1em}.cattop{margin:2px 0 6px;color:var(--ink2);font-size:.9em;line-height:1.3}
 .subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
 .subjtile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 14px;border:var(--line);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;font:inherit;color:var(--ink);min-height:150px;justify-content:center}
 .subjtile .subjico{width:58px;height:58px;border-radius:16px;font-size:1.5em}.subjtile b{font-family:var(--display);font-size:1.15em}
@@ -2730,7 +2730,7 @@ async function readyCard(){
   if(t!==READY_T) return;                                  // the parent changed the kid or the subject meanwhile
   const en=EN(), T=x=>window.sffT?sffT(x):x, sub=en?T(W.subject):W.subject, gr=en?String(k.grade+1):GRADES[k.grade];
   el.innerHTML=`<b class="readyhd">${en?`💡 We have a ready-made ${esc(sub)} practice for grade ${gr}`:`💡 יש לנו תרגול מוכן ל${esc(sub)} לכיתה ${gr}`}</b>`
-    +L.map(x=>`<div class="readyrow"><div><b dir="auto" translate="no">${esc(catTitle(x))}</b><div class="hint">${en?`${x.questions} questions · carefully built and checked by our team`:`${x.questions} שאלות · נבנה ונבדק בקפידה על ידי הצוות שלנו`}</div></div>
+    +L.map(x=>`<div class="readyrow"><div><b dir="auto" translate="no">${esc(catName(x)||catTitle(x))}</b><div class="hint">${en?`${x.questions} questions · carefully built and checked by our team`:`${x.questions} שאלות · נבנה ונבדק בקפידה על ידי הצוות שלנו`}</div></div>
       <button class="btn small" onclick="openAddDialog('${esc(x.id)}','${k.id}')">${en?'✓ Add the ready practice':'✓ להוסיף את התרגול המוכן'}</button></div>`).join('')
     +`<div class="hint">${en?`Adding it doesn't use any of your ${left} monthly builds.`:`הוספת התרגול לא מנצלת אף אחת מ-${left} הבניות החודשיות שלכם.`}</div>
     <button class="linkbtn" onclick='W.noReady=(W.noReady||[]).concat(${esc(JSON.stringify(key))});readyCard()'>${en?'Build a new one':'להמשיך לבנות תרגול חדש'}</button>`;
@@ -3608,10 +3608,10 @@ function applyImport(p, ik){
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
-  if(old){ if(sn&&!old.snameP) old.sname=sn; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
   const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
-    qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words};
+    qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
 async function importSet(){
@@ -3686,7 +3686,8 @@ function pickTopics(p, pick){
   (p.chapters||[]).forEach((c,i)=>{ const n=p.qs.filter(q=>q.ch===i&&keep.has(q.topic)).length;
     if(n && !(n<4 && (c.topics||[]).length>1)){ map[i]=ch.length; ch.push({...c,topics:(c.topics||[]).filter(t=>keep.has(t)),count:n}); } });
   const qs=p.qs.filter(q=>keep.has(q.topic)&&(!p.chapters||map[q.ch]!=null)).map(q=>p.chapters?{...q,ch:map[q.ch]}:q);
-  return {...p, qs, topics:p.topics.filter(t=>keep.has(t)), chapters:p.chapters?ch:null, pick:[...pick]};
+  const part=p.topics.some(t=>!keep.has(t)), en=part&&p.en&&typeof p.en==='object'?{...p.en}:p.en; if(part&&en&&typeof en==='object') delete en.sname;
+  return {...p, qs, topics:p.topics.filter(t=>keep.has(t)), chapters:p.chapters?ch:null, pick:[...pick], ...(part?{sname:'',part:true,en}:{})};   // part: only some topics → named by them, never "<subject> · כל השנה" (9.12)
 }
 const catSet=id=>(CAT.p=CAT.p||{})[id];
 async function catLoad(id){ if(catSet(id)) return; try{ CAT.p[id]=await loadShare(id); }catch(e){ CAT.p[id]={qs:[],topics:[],bad:1}; } if(!$('vCat').classList.contains('hidden')) renderCatalog(); }
@@ -3723,7 +3724,8 @@ function renderCatalog(){
     const P=catPick(x.id), cnt=t=>p.qs.filter(q=>q.topic===t).length, n=P.size?pickTopics(p,[...P]).qs.length:0;
     const has=k&&sets.find(s=>s.kidId===k.id&&s.src&&s.src.replace(/_/g,'-')===x.id);
     return `<div class="card catcard">
-      <div class="catttl"><b dir="auto" translate="no">${esc(catTitle(x))}</b>${x.enrich?`<span class="enrtag">🌱 ${esc(sffTx('העשרה'))}</span>`:''}</div>
+      <div class="catttl"><b dir="auto" translate="no">${esc(catName(x)||catTitle(x))}</b>${x.enrich?`<span class="enrtag">🌱 ${esc(sffTx('העשרה'))}</span>`:''}</div>
+      ${catName(x)&&catName(x)!==catTitle(x)?`<p class="cattop" dir="auto" translate="no">${esc(catTitle(x))}</p>`:''}
       ${x.enrich?`<p class="hint" style="margin:2px 0 8px">${esc(sffTx('לא חומר מבחן – משחקי שמיעה: הילד שומע מילה באנגלית ולוחץ על התמונה'))}</p>`:''}
       <div class="pickhd"><span>${x.enrich?'✔️ סמנו נושאים לתרגול':'✔️ סמנו את הנושאים שבמבחן'}</span><button class="linkbtn" onclick="catAll('${x.id}')">${P.size===p.topics.length?'ניקוי':'בחירת הכול'}</button></div>
       <div class="pickwrap"><div class="picklist" role="group" aria-label="נושאים">${p.topics.map(t=>`<label class="pick ${P.has(t)?'on':''}"><input type="checkbox" ${P.has(t)?'checked':''} onchange='catToggle("${x.id}",${esc(JSON.stringify(t))},this.checked)'><span class="box" aria-hidden="true">✓</span><span class="t" dir="auto" translate="no">${esc(lbl(t,p))}</span><span class="c">${cnt(t)} שאלות</span></label>`).join('')}</div>
@@ -3754,6 +3756,9 @@ async function autoUpdateSets(){
   sets.forEach(s=>{ if(!s.src) return; const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!Number.isInteger(e.grade)) return;
     const g=gradeIx(e.grade); if(s.grade!==g){ s.grade=g; fixed++; }
     // the catalog's short name – a copy from before names, an edited one, one whose catalog name changed (whole-year sets, 9.12) – never over the parent's own
+    const part=s.part||(s.part===undefined&&Array.isArray(s.pick)&&s.ver===e.ver&&(s.questions||[]).length<(+e.questions||0));   // a copy from before 'part': fewer questions than the catalog's same version
+    if(part&&!s.snameP&&s.sname){ s.part=true; delete s.sname; if(s.en&&typeof s.en==='object') delete s.en.sname; fixed++; return; }
+    if(part) return;
     if(e.sname&&!s.snameP&&s.sname!==String(e.sname).slice(0,40)){ s.sname=String(e.sname).slice(0,40); if(s.en&&typeof s.en==='object'&&e.sname_en) s.en.sname=String(e.sname_en).slice(0,40); fixed++; } });
   if(fixed){ store.save(); rerender(); }
   for(const s of mine){
@@ -7558,7 +7563,8 @@ function asgState(s){ const tot=roundsTotal(s), st={done:[],mid:[],none:[]};
 const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const isoDay=(n=0)=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dueTxt=d=>{ if(!d) return ''; const n=daysLeft(d); return n<0?'התאריך עבר':n===0?'עד היום':n===1?'עד מחר':n<7?`עד יום ${WD[new Date(d+'T00:00:00').getDay()]}`:`עד ${fmtDate(d)}`; };
-const catTitle=x=>String(EN()&&x.title_en||x.title||x.subject||'');   // a catalog entry's title in the shown language
+const catTitle=x=>String(EN()&&x.title_en||x.title||x.subject||'');
+const catName=x=>String(EN()&&x.sname_en||x.sname||'');   // a catalog entry's short name – the card's first line when it says more than the title ("Math · Full year")   // a catalog entry's title in the shown language
 const asgTitle=s=>String(s.title||s.subject||'').replace(/^🎯\s*/,'');
 // the teacher's home: the open assignments – how many finished, a bar; a set just built waits to be given out
 function teacherAssignments(){

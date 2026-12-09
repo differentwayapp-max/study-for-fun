@@ -146,6 +146,24 @@ const { chromium } = require('playwright');
       ok(!D.length, `${w}: no "·" at the start or the end of a line ` + JSON.stringify(D.slice(0, 4)));
       if (w === 320) ok(G.whole >= 2, `320×600: ${G.whole} whole sets in the kid's card (2+)`);
     }
+    // h. (9.12) only some topics of a whole-year set → named by them, never "כל השנה"; all → "<subject> · כל השנה"; an old partial copy
+    //    loses the name; the catalog card shows the name first and its topics under it (a set whose name is its title: one line)
+    await p.setViewportSize({ width: 390, height: 844 });
+    const H = await p.evaluate(async () => { const T = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : null, wait = t => new Promise(r => setTimeout(r, t));
+      kids.length = 0; kids.push({ id: 'k1', name: 'נועה', grade: 3, color: '#FF5C8A' }); activeKid = 'k1'; sets.length = 0; history.length = 0;
+      const full = await loadShare('math4'), two = full.topics.slice(0, 2), out = {};
+      const P = applyImport(pickTopics(full, two), kidById('k1')).set; out.part = setName(P); out.partFlag = P.part;
+      const F = applyImport(pickTopics(await loadShare('math4'), full.topics), kidById('k1')).set; out.fullSame = F === P; out.full = setName(F); out.fullFlag = F.part;
+      sets.length = 0; const O = applyImport(pickTopics(await loadShare('math4'), two), kidById('k1')).set; delete O.part; O.sname = 'כל השנה · כיתה ד׳'; if (O.en) O.en.sname = 'Full year · Grade 4';
+      await autoUpdateSets(); out.old = setName(O); out.oldFlag = O.part;
+      await openCatalog('k1'); CAT.grade = 3; CAT.subj = 'אנגלית'; renderCatalog(); await wait(1500); renderCatalog(); await wait(300);
+      out.cards = [...document.querySelectorAll('#catList .catcard')].map(c => [T(c.querySelector('.catttl b')), T(c.querySelector('.cattop'))]);
+      return out; });
+    ok(!/כל השנה|Full year/.test(H.part) && H.partFlag === true, `only 2 topics: "${H.part}" (not a whole-year name)`);
+    ok(/^(מתמטיקה · כל השנה|Math · Full year)$/.test(H.full) && H.fullSame && !H.fullFlag, `all the topics again: "${H.full}"`);
+    ok(!/כל השנה|Full year/.test(H.old) && H.oldFlag === true, `an old partial copy loses the whole-year name: "${H.old}"`);
+    const cw = H.cards.find(c => /כל השנה|Full year/.test(c[0] || '')), cn = H.cards.find(c => /ABC/.test(c[0] || ''));
+    ok(cw && cw[1] && /Sounds/.test(cw[1]) && cn && !cn[1], `the catalog card: the name first, the topics under it ` + JSON.stringify(H.cards));
   }
   console.log(errs.length ? 'FAILED ' + JSON.stringify(errs) : 'all ok');
   await b.close(); process.exit(errs.length ? 1 : 0);

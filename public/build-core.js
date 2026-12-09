@@ -128,8 +128,8 @@ function mathIso(t){ t=String(t??''); if(!/[\d√∛π]/.test(t)) return t;
 /* A coordinate pair is written with a space after the comma: "(2,180)" reads as 2,180 (two thousand…) – "(2, 180)". Idempotent.
    "(1,500)" alone could be a thousands number: a second part of exactly 3 digits after 1–3 digits is a pair only when the question
    speaks of points / axes / a graph (ctx). History keys (tkey / mNorm / ansVal) strip spaces, so they never move. */
-const PAIR_RE=/\((-?[\d.]+),(-?[\d.]+)\)/g, PAIR_CTX=/נקוד|ציר|גרף|שיעור|רביע|ראשית|point|axis|axes|graph|coordinat|quadrant|origin|\b[xy]\b/i;
-function pairSp(t, ctx){ return String(t??'').replace(PAIR_RE,(m,a,b)=>/^\d{1,3}$/.test(a)&&/^\d{3}$/.test(b)&&!PAIR_CTX.test(String(ctx||'')+' '+t)?m:'('+a+', '+b+')'); }
+const PAIR_RE=/\((-?[\d.]+),(-?[\d.]+)\)/g, PAIR_HINT=/נקוד|ציר|גרף|שיעור|רביע|ראשית|point|axis|axes|graph|coordinat|quadrant|origin|\b[xy]\b/i;
+function pairSp(t, ctx){ return String(t??'').replace(PAIR_RE,(m,a,b)=>/^\d{1,3}$/.test(a)&&/^\d{3}$/.test(b)&&!PAIR_HINT.test(String(ctx||'')+' '+t)?m:'('+a+', '+b+')'); }
 const pairSpQ=q=>{ const ctx=[q.question,...q.options].join(' '); return {...q, question:pairSp(q.question,ctx), options:q.options.map(o=>pairSp(o,ctx)), explanation:pairSp(q.explanation,ctx)}; };
 const mathIsoQ=q=>({...q, question:mathIso(q.question), options:q.options.map(mathIso), explanation:mathIso(q.explanation),
   ...(Array.isArray(q.scene)?{scene:q.scene.map(it=>it&&/[\u0590-\u05FF]/.test(it.e)&&[...mathIso(it.e)].length<=18?{...it,e:mathIso(it.e)}:it)}:{})});

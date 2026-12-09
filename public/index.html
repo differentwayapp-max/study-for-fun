@@ -813,7 +813,7 @@ button.wchip{font:inherit;cursor:pointer}
 .readycard .readyrow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 12px;border:1.5px solid #F4D9A4}
 .readycard .readyrow .btn{flex:none} .readycard .linkbtn{align-self:flex-start}
 @media(max-width:420px){.readycard .readyrow{flex-direction:column;align-items:stretch}}
-.adminonly{display:none!important}body.aiadmin .adminonly{display:flex!important}
+.adminonly{display:none!important}body.aiadmin .adminonly{display:flex!important}body:not(.aiadmin) #moreDlg .dqa{display:none!important}   /* the answer check of a set: the app's admins only (9.12) */
 .sugcard{margin:10px 0 0;padding:12px}
 .workbox{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border:2px solid #9B8CFF;border-radius:16px;background:#F1EDFF}
 .workbox.done{border-color:#9B8CFF;background:#FFF8E1}.workbox.err{border-color:#E9A23B;background:#FFF2DD}.workbox>div{flex:1}

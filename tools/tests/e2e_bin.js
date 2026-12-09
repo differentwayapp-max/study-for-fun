@@ -6,7 +6,7 @@
 // 5. a focused set in the bin; its source then has no focused practice
 // 6. "מחיקה לצמיתות"; 7. after 30 days the nightly cleaning deletes it with its progress (testClean); 8. English
 // Usage: firebase emulators:exec --only functions,firestore,auth … "node tools/tests/e2e_bin.js"
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); const { openKid } = require('./_pair.js');
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`, APP = 'http://localhost:8765/';
 const FN = `http://127.0.0.1:5001/${PROJ}/europe-west1`;
 const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x }
@@ -97,11 +97,12 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
 
   console.log('3. the kid\'s phone');
   await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
-  const link = await O.p.evaluate(() => window.__sffFamily.kidLink('k1'));
   for (const mode of ['sdk', 'lockdown']) {
-    const K = await open(null);
-    if (mode === 'lockdown') await K.p.route(APP + '?**', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
-    await K.p.goto(link, { waitUntil: 'load' }); await K.p.waitForTimeout(8000);
+    const c = await b.newContext({ viewport: { width: 360, height: 720 }, ...(mode === 'lockdown' ? { serviceWorkers: 'block' } : {}) }), kp = await c.newPage(); kp.on('pageerror', e => errs.push('kid: ' + e.message));
+    await kp.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
+    if (mode === 'lockdown') await kp.route(APP + '**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+    const K = { c, p: kp };
+    await openKid(kp, APP, fam, 'k1', 40000); await kp.waitForTimeout(6000);
     const k = await K.p.evaluate(([id, nm]) => ({ sets: sets.filter(s => !s.demo).map(s => s.id), bin: BIN.length, txt: document.body.innerText.includes(nm), via: window.__sffVia || '' }), [ids.sci, ids.name]);
     ok(k.sets.length >= 1 && !k.sets.includes(ids.sci) && !k.bin && !k.txt, `${mode}: the kid's phone does not have it (${k.sets.length} sets, ${k.via})`);
     await K.c.close();

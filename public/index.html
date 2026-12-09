@@ -6564,7 +6564,6 @@ function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   /
   qwrite('kids',()=>DB.doc('fam/kids').set({list})); syncTutorViewsSoon(); }
 let pushT=null;
 function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTimeout(()=>{
-  if(!window.__setsFresh) return;   // not before the cloud's own answer: a stale copy here must never undo a delete / a move to the bin made on another phone (the snapshot pushes)
   sets.concat(canManage()?BIN:[]).forEach(s=>{ const {order,pos,cloud,...body}=s; const j=JSON.stringify(body); if(sent['s:'+s.id]===j) return; sent['s:'+s.id]=j;
     qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:body}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
   Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)&&!BIN.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });

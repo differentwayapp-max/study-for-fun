@@ -1,4 +1,4 @@
-// Deleting a practice set from a kid: gone at once, and still gone after a reload (local emulators).
+// Deleting a practice set from a kid: gone at once into the recycle bin, and still there after a reload (local emulators). The bin itself: e2e_bin.js.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
@@ -20,8 +20,12 @@ const { chromium } = require('playwright');
   if (delVisible) { await p.click('#rDel'); await p.waitForTimeout(500); await p.click('#sureYes').catch(e => errs.push('no confirm button: ' + e.message)); }
   await p.waitForTimeout(3000);
   const after = await p.evaluate(() => sets.filter(s => s.kidId === 'k1').map(s => s.subject));
+  const binned = await p.evaluate(() => BIN.filter(s => s.kidId === 'k1').map(s => s.subject));
   await boot();
   const reload = await p.evaluate(() => sets.filter(s => s.kidId === 'k1').map(s => s.subject));
-  console.log(JSON.stringify({ role: await p.evaluate(() => window.SFF_ROLE), delVisible, before, after, reload, errs }));
+  const binReload = await p.evaluate(() => BIN.filter(s => s.kidId === 'k1').map(s => s.subject));
+  const good = delVisible && before.includes('מדעים') && !after.includes('מדעים') && binned.join() === 'מדעים' && !reload.includes('מדעים') && binReload.join() === 'מדעים' && !errs.length;
+  if (!good) process.exitCode = 1;
+  console.log((good ? '  ✓ ' : '  ✗ ') + JSON.stringify({ role: await p.evaluate(() => window.SFF_ROLE), delVisible, before, after, binned, reload, binReload, errs }));
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

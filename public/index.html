@@ -2724,7 +2724,7 @@ async function readyCard(){
   if(W.step!==1||!k||!W.subject||(W.noReady||[]).includes(key)){ el.classList.add('hidden'); return; }
   if(!READY_CAT){ try{ const r=await fetch('/share/catalog.json'); READY_CAT=r.ok?((await r.json()).sets||[]):[]; }catch(e){ READY_CAT=[]; } }
   const have=new Set(sets.filter(s=>s.kidId===k.id&&s.src).map(s=>String(s.src).replace(/_/g,'-')));
-  const L=READY_CAT.filter(x=>x.status==='ready'&&x.grade===k.grade&&x.subject===W.subject&&!have.has(x.id)).slice(0,3);
+  const L=catYearFirst(READY_CAT.filter(x=>x.status==='ready'&&x.grade===k.grade&&x.subject===W.subject&&!have.has(x.id))).slice(0,3);
   if(!L.length){ el.classList.add('hidden'); return; }
   const q=sample?await getQuota():null, left=q?Math.max(0,QUOTA.free-q.used)+(q.credits||0):QUOTA.free;
   if(t!==READY_T) return;                                  // the parent changed the kid or the subject meanwhile
@@ -3718,7 +3718,7 @@ function renderCatalog(){
     return;
   }
   // 2) one subject: tick the topics of the test, then add
-  const mine=here.filter(x=>x.subject===sub), noProg=sub==='אנגלית'&&g<2;
+  const mine=catYearFirst(here.filter(x=>x.subject===sub)), noProg=sub==='אנגלית'&&g<2;
   mine.forEach(x=>{ if(!catSet(x.id)) catLoad(x.id); });
   const block=x=>{ const p=catSet(x.id); if(!p) return skelCat(1); if(p.bad) return '';
     const P=catPick(x.id), cnt=t=>p.qs.filter(q=>q.topic===t).length, n=P.size?pickTopics(p,[...P]).qs.length:0;
@@ -7564,7 +7564,8 @@ const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי
 const isoDay=(n=0)=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const dueTxt=d=>{ if(!d) return ''; const n=daysLeft(d); return n<0?'התאריך עבר':n===0?'עד היום':n===1?'עד מחר':n<7?`עד יום ${WD[new Date(d+'T00:00:00').getDay()]}`:`עד ${fmtDate(d)}`; };
 const catTitle=x=>String(EN()&&x.title_en||x.title||x.subject||'');
-const catName=x=>String(EN()&&x.sname_en||x.sname||'');   // a catalog entry's short name – the card's first line when it says more than the title ("Math · Full year")   // a catalog entry's title in the shown language
+const catName=x=>String(EN()&&x.sname_en||x.sname||'');
+const catYearFirst=L=>L.slice().sort((a,b)=>(/ · כל השנה$/.test(b.sname||'')?1:0)-(/ · כל השנה$/.test(a.sname||'')?1:0));   // the whole-year set (the Ministry's curriculum) before a set made for one test (9.12)   // a catalog entry's short name – the card's first line when it says more than the title ("Math · Full year")   // a catalog entry's title in the shown language
 const asgTitle=s=>String(s.title||s.subject||'').replace(/^🎯\s*/,'');
 // the teacher's home: the open assignments – how many finished, a bar; a set just built waits to be given out
 function teacherAssignments(){

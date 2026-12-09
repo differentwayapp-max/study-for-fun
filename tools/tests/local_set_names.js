@@ -163,6 +163,7 @@ const { chromium } = require('playwright');
     ok(/^(מתמטיקה · כל השנה|Math · Full year)$/.test(H.full) && H.fullSame && !H.fullFlag, `all the topics again: "${H.full}"`);
     ok(!/כל השנה|Full year/.test(H.old) && H.oldFlag === true, `an old partial copy loses the whole-year name: "${H.old}"`);
     const cw = H.cards.find(c => /כל השנה|Full year/.test(c[0] || '')), cn = H.cards.find(c => /ABC/.test(c[0] || ''));
+    ok(H.cards[0] === cw, `the whole-year set is the catalog's first card`);
     ok(cw && cw[1] && /Sounds/.test(cw[1]) && cn && !cn[1], `the catalog card: the name first, the topics under it ` + JSON.stringify(H.cards));
   }
   console.log(errs.length ? 'FAILED ' + JSON.stringify(errs) : 'all ok');

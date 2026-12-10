@@ -3,6 +3,7 @@
 # Bumps the version everywhere (service worker, page, version.json), commits, deploys to production in order:
 # Firestore rules + indexes → Cloud Functions → the app's hosting; tags the release (sff-vN) and pushes to GitHub.
 # Usage (on main, after merging the tested branch):  tools/deploy.sh --tested "what changed"
+#   SFF_RULES_LAST=1 tools/deploy.sh --tested "…" – functions → hosting → rules (when the new rules cut off the old app)
 #   --tested = the owner checked this staging version (tools/staging.sh) – the tests and the checklist passed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -45,9 +46,17 @@ git tag -a "$new" -m "Release $new (tested on staging as $S_V)"
 clean() { sed 's/\x1b\[[0-9;?]*[A-Za-z]//g'; }
 step() { echo "→ $1"; if ! firebase deploy --project prod --only "$2" --non-interactive 2>&1 | clean | tail -3; then
            echo "✗ $1 failed – production is partly on $new; fix it, then: firebase deploy --project prod --only $2 (and the steps after it), git push origin HEAD:main $new"; exit 3; fi; }
-step "rules + indexes" firestore
-step "functions" functions
-step "hosting" hosting:app
+# SFF_RULES_LAST=1 – a release whose new rules would cut off the app that is live now (the kid-pairing switch, docs/staging.md):
+# the server and the page first, the rules last
+if [ "${SFF_RULES_LAST:-}" = 1 ]; then
+  step "functions" functions
+  step "hosting" hosting:app
+  step "rules + indexes" firestore
+else
+  step "rules + indexes" firestore
+  step "functions" functions
+  step "hosting" hosting:app
+fi
 echo "deployed $new"
 # 5. back up to GitHub (retry on network errors) – a failed push stops with an error, it is never silent
 pushed=0

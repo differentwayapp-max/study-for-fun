@@ -23,6 +23,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/share" "$OUT/vendor/firebase"
 cp public/index.html public/i18n.js public/build-core.js public/kid-rest.js public/qrcode.js public/jsqr.js public/firebase-config.js "$OUT/"
 cp public/guide.html public/privacy.html public/terms.html public/consent.html public/consent.json "$OUT/"
 cp -R public/fonts public/icons "$OUT/"
+cp app/webview-old.html "$OUT/webview-old.html"    # the screen for a phone whose Android System WebView is too old (capacitor.config.json)
 cp public/share/catalog.json "$OUT/share/catalog.json"
 echo "$VER" > "$OUT/app-version.txt"                    # the Android versionCode (app/android/app/build.gradle)
 
@@ -40,6 +41,7 @@ import json, re, sys
 path, env, public, ver, store, pid = sys.argv[1:7]
 cfg = json.load(open('firebase.json')); h = cfg['hosting']
 h = next((x for x in h if x.get('target') == 'app'), h[0]) if isinstance(h, list) else h
+minwv = json.load(open('app/capacitor.config.json'))['android']['minWebViewVersion']
 csp = next(x['value'] for r in h['headers'] if r['source'] == '**' for x in r['headers'] if x['key'].startswith('Content-Security-Policy'))
 out = []
 for d in [x.strip() for x in csp.split(';') if x.strip()]:
@@ -54,8 +56,10 @@ csp = '; '.join(out)
 assert '"' not in csp
 head = ('<meta http-equiv="Content-Security-Policy" content="%s">\n'
         '<script>/* written by tools/build_app.sh – the packed app */'
-        'window.SFF_PACKED=true;window.SFF_ENV_FORCE=%s;window.SFF_PUBLIC=%s;window.SFF_APPVER=%d;window.SFF_STORE=%s;</script>\n'
-        % (csp, json.dumps(env), json.dumps(public), int(ver), json.dumps(store)))
+        'window.SFF_PACKED=true;window.SFF_ENV_FORCE=%s;window.SFF_PUBLIC=%s;window.SFF_APPVER=%d;window.SFF_STORE=%s;'
+        # a web view older than the app supports (Capacitor checks it too – android.minWebViewVersion): one screen, never a white one
+        '(function(){var m=/Chrome\\/(\\d+)/.exec(navigator.userAgent||"");if(m&&+m[1]<%d)location.replace("webview-old.html");})();</script>\n'
+        % (csp, json.dumps(env), json.dumps(public), int(ver), json.dumps(store), minwv))
 s = open(path, encoding='utf-8').read()
 assert s.count('<head>\n') == 1
 open(path, 'w', encoding='utf-8').write(s.replace('<head>\n', '<head>\n' + head))

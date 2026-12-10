@@ -5,12 +5,15 @@
 # Usage: tools/test_all.sh            everything
 #        tools/test_all.sh local      only tools/tests/local_*.js (no emulators – quick)
 #        tools/test_all.sh e2e_build  only the tests whose name contains this
+#        SFF_BASE=packed tools/test_all.sh <name>   the same tests on the PACKED copy (app/www, built first – tools/serve.py's
+#                                     SFF_PACKED_TEST; what is expected to differ there: docs/full-app-plan.md)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 PORT=8765; F="${1:-}"; LOG=$(mktemp -d); PROJ=study-for-fun-7b03c   # the emulators always run as production's id (the app's local config)
 command -v firebase >/dev/null || { echo "✗ firebase CLI missing (npm i -g firebase-tools)"; exit 1; }
 [ -d functions/node_modules ] || (cd functions && npm ci --silent)
 cp public/build-core.js functions/build-core.js
+if [ "${SFF_BASE:-}" = packed ]; then tools/build_app.sh >/dev/null || { echo "✗ tools/build_app.sh failed"; exit 1; }; export SFF_PACKED_TEST=1; echo "on the packed copy (app/www)"; fi
 python3 tools/serve.py $PORT >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 FN=" $(grep -lE '5001|functions' tools/tests/e2e_*.js | xargs -n1 basename | tr '\n' ' ') e2e_layout_ios.js e2e_boot_frames.js e2e_email.js e2e_class_report.js "   # tests that need the Functions emulator
 pass=(); fail=()

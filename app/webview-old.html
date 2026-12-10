@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Study for fun</title>
+<!-- The packed app on a phone whose Android System WebView is too old for it (app/capacitor.config.json:
+     android.minWebViewVersion → server.errorPath; and the first script tools/build_app.sh writes into index.html).
+     One screen instead of a white one. Plain old JavaScript and CSS on purpose – this page is read by the OLD web view. -->
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#fff;color:#1c2333;font-family:sans-serif;display:table;width:100%}
+  .w{display:table-cell;vertical-align:middle;text-align:center;padding:24px}
+  .b{max-width:340px;margin:0 auto}
+  .i{font-size:54px;line-height:1;margin-bottom:12px}
+  h1{font-size:22px;margin:0 0 10px}
+  p{font-size:16px;line-height:1.5;margin:0 0 18px;color:#5b6478}
+  a.btn{display:block;margin:0 auto 12px;padding:14px 18px;border-radius:14px;background:#1c2333;color:#fff;font-size:17px;font-weight:bold;text-decoration:none}
+  a.btn.sec{background:#fff;color:#1c2333;border:2px solid #d9deea}
+  small{display:block;margin-top:6px;font-size:13px;color:#8a92a6}
+</style>
+</head>
+<body>
+<div class="w"><div class="b">
+  <div class="i">🔧</div>
+  <h1 id="t">צריך לעדכן רכיב של אנדרואיד</h1>
+  <p id="x">כדי שהאפליקציה תעבוד בטלפון הזה צריך לעדכן את הרכיב Android System WebView (חינם, מחנות Google Play). אחרי העדכון פותחים שוב את האפליקציה.</p>
+  <a class="btn" id="a" href="https://play.google.com/store/apps/details?id=com.google.android.webview">לעדכון הרכיב</a>
+  <a class="btn sec" id="c" href="https://play.google.com/store/apps/details?id=com.android.chrome">לעדכון Chrome</a>
+  <small id="s">בטלפונים ישנים הרכיב הוא חלק מ-Chrome – אם העדכון הראשון לא עזר, מעדכנים גם את Chrome.</small>
+</div></div>
+<script>
+(function(){
+  var en=false;
+  try{ var l=window.localStorage&&localStorage.getItem('sff_lang'); en=l?l==='en':!/^(he|iw)/i.test(navigator.language||''); }catch(e){ en=!/^(he|iw)/i.test(navigator.language||''); }
+  if(!en) return;
+  document.documentElement.lang='en'; document.documentElement.dir='ltr';
+  var set=function(id,t){ var el=document.getElementById(id); if(el) el.textContent=t; };
+  set('t','An Android component needs an update');
+  set('x','For the app to work on this phone, update the Android System WebView component (free, from Google Play). Then open the app again.');
+  set('a','Update the component'); set('c','Update Chrome');
+  set('s','On older phones the component is part of Chrome – if the first update did not help, update Chrome too.');
+})();
+</script>
+</body>
+</html>

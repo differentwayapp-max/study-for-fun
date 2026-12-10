@@ -54,7 +54,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
   const SITE_FILES = {}; let online = false, minApp = null;
   const open = async (lang, opts = {}) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true, serviceWorkers: 'allow',
-      userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36' });   // Android's web view
+      userAgent: `Mozilla/5.0 (Linux; Android 14; SM-A546B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/${opts.chrome || 131}.0.0.0 Mobile Safari/537.36` });   // Android's web view
     const p = await ctx.newPage(), log = { asked: [], csp: [], errors: [], native: [] };
     p.on('pageerror', e => log.errors.push(e.message));
     p.on('console', m => { if (/Content Security Policy/i.test(m.text())) log.csp.push(m.text().slice(0, 200)); });
@@ -99,7 +99,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       P.App.getLaunchUrl = async () => { window.__native('App', 'getLaunchUrl', ''); return window.__launch ? { url: window.__launch } : undefined; };
       window.open = (...a) => { window.__native('window', 'open', String(a[0])); return null; };
     }, [lang, !!opts.noCap, opts.launch || '']);
-    await p.goto(APP + '/', { waitUntil: 'load' });
+    await p.goto(APP + (opts.path || '/'), { waitUntil: 'load' });
     return { p, ctx, log };
   };
 
@@ -353,6 +353,33 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
       'the test app is added to assetlinks.json only in a staging upload – the repository\'s file does not list it');
     const fp = execFileSync('keytool', ['-list', '-v', '-keystore', path.join(A, 'android', 'sff-debug.keystore'), '-storepass', 'android'], { encoding: 'utf8' }).match(/SHA256:\s*([0-9A-F:]+)/);
     ok(fp && fp[1] === e.target.sha256_cert_fingerprints[0], 'its fingerprint is the test key\'s');
+  }
+
+  // ---- 10. a web view older than the app supports: one screen, never a white one
+  console.log('10. an old Android System WebView');
+  {
+    const cap = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'capacitor.config.json'), 'utf8')), page = fs.readFileSync(path.join(WWW, 'webview-old.html'), 'utf8');
+    ok(cap.android.minWebViewVersion === 80 && cap.server && cap.server.errorPath === 'webview-old.html' && !cap.server.url, 'Capacitor: under Chrome 80 the app opens webview-old.html (and still no server.url)');
+    const js = (page.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+    ok(js && !/=>|\bconst\b|\blet\b|`|\?\.|\?\?|async|await/.test(js) && !/var\(--|\bgap:|inset|:has\(|dvh|aspect-ratio|display:\s*(grid|flex)/.test(page) && !/<script[^>]+src=|<link/.test(page),
+      'the page is one file of plain old JavaScript and CSS (an old web view reads it)');
+    for (const lang of ['he', 'en']) {
+      const { p, ctx, log } = await open(lang, { chrome: 74 });
+      await p.waitForURL(/webview-old\.html$/, { timeout: 8000 }).catch(() => {});
+      const s = await p.evaluate(() => ({ at: location.pathname, dir: document.documentElement.dir, h: document.getElementById('t').textContent, x: document.getElementById('x').textContent,
+        links: [...document.querySelectorAll('a')].map(a => a.href), btn: [...document.querySelectorAll('a')].map(a => a.textContent),
+        fits: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('a')].every(a => { const r = a.getBoundingClientRect(); return r.height >= 44 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }),
+        app: !!document.getElementById('fbLogin') }));
+      ok(s.at === '/webview-old.html' && !s.app, `${lang}: Chrome 74 → the update screen in place of the app`);
+      ok(lang === 'he' ? s.dir === 'rtl' && /צריך לעדכן/.test(s.h) && /Android System WebView/.test(s.x) && !/[A-Za-z]{3,}/.test(s.h) : s.dir === 'ltr' && /needs an update/.test(s.h) && !/[\u0590-\u05ff]/.test(s.h + s.x + s.btn.join('')),
+        `${lang}: in the phone's language – "${s.h}"`);
+      ok(s.links.length === 2 && s.links[0] === 'https://play.google.com/store/apps/details?id=com.google.android.webview' && s.links[1] === 'https://play.google.com/store/apps/details?id=com.android.chrome' && s.fits,
+        `${lang}: two buttons to the store (the component, Chrome), whole on the screen`);
+      ok(log.errors.length === 0 && log.csp.length === 0 && !log.asked.length, `${lang}: no script error, nothing asked of the network` + (log.errors.length ? ': ' + log.errors.join(' | ').slice(0, 200) : ''));
+      await ctx.close();
+    }
+    for (const v of [80, 131]) { const { p, ctx } = await open('he', { chrome: v }); await p.waitForSelector('#fbLogin', { timeout: 20000 }).catch(() => {});
+      ok(await p.evaluate(() => location.pathname === '/' && !!document.getElementById('fbLogin')), `Chrome ${v}: the app itself`); await ctx.close(); }
   }
 
   // ---- 6. the site is unchanged

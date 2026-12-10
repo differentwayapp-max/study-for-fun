@@ -4,7 +4,8 @@
   "webDir": "www",
   "android": {
     "backgroundColor": "#FFFFFF",
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "minWebViewVersion": 80
   },
   "plugins": {
     "FirebaseAuthentication": {
@@ -24,5 +25,8 @@
         "sound"
       ]
     }
+  },
+  "server": {
+    "errorPath": "webview-old.html"
   }
 }

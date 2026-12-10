@@ -21,7 +21,7 @@
      netGet(path) – fetch(netUrl(path)); in the app the last answer is kept, so with no network the saved copy is shown
                     (then the catalog.json packed with the app), and SFF_NET_OLD says so. */
 (function(){
-  var PK=window.SFF_PACKED===true&&typeof window.SFF_PUBLIC==='string'&&/^https:\/\//.test(window.SFF_PUBLIC); window.SFF_PACKED=PK;
+  var PK=window.SFF_PACKED===true&&typeof window.SFF_PUBLIC==='string'&&/^https:\/\/|^http:\/\/localhost:\d+$/.test(window.SFF_PUBLIC);   /* localhost: the tests on the packed copy (tools/serve.py) */ window.SFF_PACKED=PK;
   var PUB=PK?window.SFF_PUBLIC.replace(/\/+$/,''):'';
   window.pubUrl=function(p){ return (PK?PUB:location.origin)+(p||''); };
   window.netUrl=function(p){ return PK?PUB+p:p; };

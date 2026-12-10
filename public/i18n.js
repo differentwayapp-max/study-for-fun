@@ -105,6 +105,12 @@
     'אפשר להעתיק לכאן שאלות מדף עבודה או מאתר': 'Paste questions from a worksheet or a website',
     'למשל: גם תשובה 2 נכונה / יש שגיאת כתיב / ההסבר לא נכון': 'e.g. answer 2 is also right / a spelling mistake / the explanation is wrong',
     'סגירה': 'Close', 'למסך הבית – הבנייה ממשיכה': 'Home – building continues', 'מחיקת התרגול': 'Delete practice set',
+    // notifications (stage 1 – the build screen's card, the phone's channel, the toasts)
+    'כדי לקבל התראות': 'To get notifications', 'באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.': 'On an iPhone: Share → Add to Home Screen, then open the app from there.',
+    'להודיע לך כשהתרגול מוכן?': 'Let you know when the practice is ready?', 'הודעה אחת לטלפון הזה – גם כשהאפליקציה סגורה.': 'One message to this phone – even when the app is closed.',
+    'כן, להודיע לי': 'Yes, let me know', 'לא': 'No', 'נודיע לך כשהתרגול מוכן': "We'll let you know when the practice is ready",
+    'ההתראות כבויות בטלפון הזה – אפשר להדליק אותן בהגדרות הטלפון': "Notifications are off on this phone – you can turn them on in the phone's settings",
+    'תרגולים מוכנים': 'Practice ready', 'כשתרגול שנבנה מוכן, או כשהבנייה נעצרה': 'When a practice you built is ready, or its build stopped',
     'השם שלי': 'My name', 'חזרה': 'Back', 'צליל': 'Sound', 'ביטול': 'Cancel', 'למי': 'Who', 'נושאים': 'Topics',
     'חומר': 'Material', 'סיכום': 'Summary', 'למי ובאיזה מקצוע': 'Who and which subject', 'ילד/ה חדש/ה': 'New kid',
     'מקצוע': 'Subject', 'אנגלית': 'English', 'מתמטיקה': 'Math', 'עברית / לשון': 'Hebrew', 'עברית': 'Hebrew', 'מדעים': 'Science',
@@ -409,6 +415,11 @@
     'תקלה': 'Bug', 'רעיון': 'Idea', 'חדש: תרגול ממוקד': 'New: focused practice',
     'לאיזה תלמיד/ה?': 'Which student?', 'כללי': 'General', 'חזרה על העובדות המרכזיות': 'Key facts review', 'מאז השיעור הקודם': 'Since the last lesson'
   });
+  // the kid's daily reminder (notifications stage 2)
+  Object.assign(T, { 'הגיע הזמן לתרגל! 🌟': 'Time to practise! 🌟', 'המבחן היום – חזרה קצרה במפה 🌟': 'The test is today – a quick review on your map 🌟',
+    'המבחן מחר – תחנה חדשה מחכה במפה': 'The test is tomorrow – a new station is waiting on your map', 'ההורה ביקש להזכיר לך לתרגל. לאשר?': 'Your parent asked to remind you to practise. OK?',
+    '⏰ תזכורת יומית לתרגל': '⏰ Daily reminder to practise', 'בשעה': 'At',
+    "בימים א'–ה', לא בשבת ובחגים. מגיעה לטלפון של הילד/ה – רק באפליקציה, לא בדפדפן.": "Sunday to Thursday, never on Shabbat or holidays. It reaches your child's phone – only in the app, not in a browser." });
   Object.keys(GR).forEach(g => { T[g] = 'Grade ' + GR[g]; });
 
   // "העולם שלי" – the kid's world on the road map
@@ -718,7 +729,13 @@
     [/^סוקרים את הפרקים… (\d+) מתוך (\d+)$/, (m, a, b) => `Reviewing the chapters… ${a} of ${b}`],
     [new RegExp(`^(מורה לכיתה|מורה פרטי/ת) · כיתה ${GRX}(?: · (.+))?$`), (m, t, g, subj) => `${t === 'מורה לכיתה' ? 'Class teacher' : 'Private tutor'} · Grade ${GR[g]}${subj ? ' · ' + tr(subj) : ''}`],
     [/^הקישור הישן יפסיק לעבוד, והטלפון של (.+) יצטרך את הקישור החדש\. ההתקדמות נשמרת\.$/, (m, n) => `The old link will stop working, and ${n}'s phone will need the new one. Progress is kept.`],
-    [/^למחוק את (.+)\?$/, (m, n) => `Delete ${n}?`]
+    [/^למחוק את (.+)\?$/, (m, n) => `Delete ${n}?`],
+    [/^המבחן בעוד (\d+) ימים – תחנה חדשה מחכה במפה$/, (m, n) => `The test is in ${n} days – a new station is waiting on your map`],
+    [/^תזכורת קטנה בימים א'–ה' בשעה (\d\d:\d\d)\.$/, (m, t) => `A small reminder Sunday to Thursday at ${t}.`],
+    [/^✓ פועלת בטלפון של (.+)$/, (m, n) => `✓ On, on ${n}'s phone`],
+    [/^⚠️ הטלפון של (.+?) חוסם התראות – מאשרים בהגדרות הטלפון$/, (m, n) => `⚠️ ${n}'s phone blocks notifications – allow them in the phone's settings`],
+    [/^(.+?) עוד לא אישר\/ה את התזכורת בטלפון$/, (m, n) => `${n} hasn't approved the reminder on their phone yet`],
+    [/^⚠️ הטלפון של (.+?) פתוח בדפדפן – התזכורת עובדת רק באפליקציה$/, (m, n) => `⚠️ ${n}'s phone uses a browser – the reminder works only in the app`]
   ];
   // the day of a test: היום / מחר / ביום ה׳
   function stExam(e) { const D = { 'א׳': 'Sunday', 'ב׳': 'Monday', 'ג׳': 'Tuesday', 'ד׳': 'Wednesday', 'ה׳': 'Thursday', 'ו׳': 'Friday', 'ש׳': 'Saturday' };

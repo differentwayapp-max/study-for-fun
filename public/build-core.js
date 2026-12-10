@@ -315,5 +315,47 @@ async function buildSet(I, askB, env={}){
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
+/* Notifications – when a message may reach a phone (docs/notifications-plan.md §2, the owner's decisions 4.12): Israel time,
+   07:30–20:30 only, never on Shabbat or a holiday (from the Hebrew calendar – Intl's 'hebrew', no fixed table); a kid's reminder
+   also only Sunday–Thursday. The same code on the server (the parent's push) and on the kid's phone (its local reminders). */
+const IL_TZ='Asia/Jerusalem', PUSH_WIN=[7*60+30, 20*60+30];
+const IL_FMT={};
+function ilFmt(k,o){ return IL_FMT[k]||(IL_FMT[k]=new Intl.DateTimeFormat(k==='he'?'en-u-ca-hebrew':'en-US',{timeZone:IL_TZ,...o})); }
+// an instant in Israel: {y, m, d, wd (0 = Sunday), min (minutes since midnight), day: "YYYY-MM-DD"}
+function ilAt(t){
+  const P={}; for(const x of ilFmt('g',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t))) P[x.type]=x.value;
+  return {y:+P.year, m:+P.month, d:+P.day, wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(P.weekday), min:(+P.hour%24)*60+(+P.minute), day:`${P.year}-${P.month}-${P.day}`};
+}
+// a holiday in Israel (the day itself; its eve is a weekday like any other): Rosh Hashana (two days), Yom Kippur,
+// Sukkot and Shemini Atzeret, Pesach's first and seventh day, Shavuot
+const IL_HOLY={Tishri:[1,2,10,15,22], Nisan:[15,21], Sivan:[6]};
+function heHoliday(t){
+  const P={}; for(const x of ilFmt('he',{month:'long',day:'numeric'}).formatToParts(new Date(t))) P[x.type]=x.value;
+  return (IL_HOLY[P.month]||[]).includes(+P.day);
+}
+// why a message may not go now ('' = it may): 'night' | 'shabbat' | 'holiday' | 'weekday' (a kid: Friday – only Sun–Thu)
+function pushQuiet(t, who){
+  const a=ilAt(t);
+  if(a.min<PUSH_WIN[0]||a.min>=PUSH_WIN[1]) return 'night';
+  if(a.wd===6) return 'shabbat';
+  if(who==='kid'&&a.wd===5) return 'weekday';
+  if(heHoliday(t)) return 'holiday';
+  return '';
+}
+// the first moment from t when a message may go (t itself when it may) – the morning's 07:30 of the next open day
+function pushNextOpen(t, who){
+  if(!pushQuiet(t, who)) return t;
+  let x=t;
+  for(let i=0;i<14*48;i++){          // half-hour steps, two weeks at most (Rosh Hashana + Shabbat is three days)
+    const a=ilAt(x), at=a.min<PUSH_WIN[0]?PUSH_WIN[0]:null;
+    // jump to this day's 07:30 if before it, else to the next day's 07:30
+    x = at!==null ? x+(at-a.min)*60e3 : x+(24*60-a.min+PUSH_WIN[0])*60e3;
+    x=Math.round(x/60e3)*60e3;
+    const b=ilAt(x); if(b.min!==PUSH_WIN[0]) x+= (PUSH_WIN[0]-b.min)*60e3;   // a summer / winter clock change on the way
+    if(!pushQuiet(x, who)) return x;
+  }
+  return x;
+}
+
 if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
-  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet};
+  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

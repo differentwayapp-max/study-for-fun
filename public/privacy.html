@@ -37,7 +37,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
 
   <div class="card" data-l="he">
     <h1>מדיניות פרטיות</h1>
-    <div class="muted">Study for fun · by D-WAY · עודכן לאחרונה: 8 בדצמבר 2026</div>
+    <div class="muted">Study for fun · by D-WAY · עודכן לאחרונה: 10 בדצמבר 2026</div>
     <p>Study for fun היא אפליקציה לתרגול למבחנים דרך משחקים, לילדים בכיתות א'–ח'. ההורה בונה תרגול לקראת מבחן, והילד משחק בו בטלפון. הדף הזה מסביר איזה מידע נשמר, למה, ומי יכול לראות אותו.</p>
 
     <h2>📋 איזה מידע נשמר</h2>
@@ -49,6 +49,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>חומר לימוד:</b> צילומי דפים, טקסט או קישור שההורה מעלה כדי לבנות תרגול. הם משמשים לבניית השאלות בלבד, וצילומי הדפים לא נשמרים אחרי הבנייה.</li>
       <li><b>פעילות:</b> המשחקים ששוחקו, אילו שאלות נענו נכון ואילו לא (כולל התשובה שנבחרה), כוכבים, גביעים ותאריכים – כדי להציג להורה פידבק ולבנות תרגול ממוקד.</li>
       <li><b>מכשירים:</b> מזהה טכני אנונימי למכשיר של ילד שההורה חיבר (בסריקת ברקוד), מועד החיבור, סוג המכשיר והדפדפן (למשל "Android · Chrome") ומי חיבר אותו – כדי שההורה יראה אילו טלפונים מחוברים ויוכל לנתק אותם. בזמן החיבור נשמר לכמה דקות קוד חד-פעמי, ולשעה ספירה של ניסיונות החיבור (עם כתובת הרשת של המכשיר בצורה מוצפנת שאי אפשר לשחזר) – כדי למנוע ניחוש קודים. המצלמה של ההורה משמשת רק לקריאת הברקוד: התמונה לא נשמרת ולא נשלחת.</li>
+      <li><b>התראות:</b> כשמבוגר במשפחה מאשר לקבל התראות ("התרגול מוכן" / "הבנייה נעצרה"), נשמר "מזהה התראות" של הטלפון שלו – מחרוזת טכנית שמאפשרת לשלוח אליו הודעה, <b>לא</b> מספר טלפון – יחד עם סוג המכשיר, השפה ומתי נראה לאחרונה. תוכן ההתראות לא נשמר. תזכורת התרגול היומית של ילד נוצרת בטלפון של הילד עצמו, ובשרת נשמרת רק ההגדרה של ההורה (פועלת או לא, ובאיזו שעה) ואם הטלפון של הילד מקבל אותה (כדי שההורה יידע).</li>
       <li><b>אישור התנאים:</b> לכל מבוגר – איזו גרסה של תנאי השימוש ושל מדיניות הפרטיות אישר/ה ומתי (נרשם בשרת, פעם אחת לכל גרסה).</li>
       <li><b>מורה פרטי/ת:</b> הערות פרטיות על תלמיד/ה ומועדי השיעורים הקבועים – רק המורה רואה אותם.</li>
       <li><b>שם המורה:</b> השם מחשבון Google של המורה מוצג להורים בדף ההצטרפות לקבוצה.</li>
@@ -60,6 +61,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>Google Firebase</b> (אירופה – בלגיה): כל המידע נשמר שם, והכניסה מתבצעת דרך Google.</li>
       <li><b>Apple</b> (רק באפליקציה לאייפון): כניסה עם Apple, ותזכורת יומית שהטלפון של הילד מציג בעצמו – בלי לשלוח מידע לשום מקום.</li>
       <li><b>Anthropic</b> (מודל Claude, עיבוד בארצות הברית): כדי לבנות תרגול, חומר הלימוד נשלח לעיבוד <b>כמו שהוא</b> – כולל כל מה שמופיע על הדף המצולם – יחד עם המקצוע, הכיתה והנושאים. שם הילד לא נשלח. לכן <b>כסו שמות, תמונות פנים וציונים לפני הצילום</b> (האפליקציה מזכירה זאת במסך ההעלאה). לפי תנאי ה-API של Anthropic, המידע אינו משמש לאימון המודלים ונשמר אצלה לזמן מוגבל בלבד.</li>
+      <li><b>Firebase Cloud Messaging</b> של Google: דרכו נשלחות ההתראות לטלפונים שאישרו אותן.</li>
       <li><b>Gmail</b> (רק כשמשלוח מיילים לצוות פעיל): דיווחי תקלות נשלחים במייל לצוות האפליקציה.</li>
       <li>במכשיר עצמו נשמר עותק של התרגולים וההתקדמות, כדי שהאפליקציה תעבוד גם בלי רשת. בהתנתקות, במחיקת חשבון, או כשההורה מנתק את המכשיר של הילד – העותק נמחק מהמכשיר.</li>
       <li>כדי שלא יאבד מידע בגלל תקלה, נשמרים גיבויים מוצפנים של המידע, גם הם בשירותי Google Cloud באירופה. רק מנהלי השירות יכולים לגשת אליהם.</li>
@@ -106,6 +108,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>בניית תרגול:</b> הטופס ויומן הבנייה נמחקים כשהבנייה מסתיימת; רשומת הבנייה עצמה (בלי תיאור החומר) נמחקת אחרי 90 יום.</li>
       <li><b>קבוצה של מורה:</b> כמפורט למעלה – עד 1 בספטמבר של שנת הלימודים שלה, או עד שהמורה מוחק/ת אותה.</li>
       <li><b>בקשות הצטרפות לקבוצה:</b> 30 יום (לא טופלה) או 90 יום (הסתיימה).</li>
+      <li><b>מזהה התראות:</b> נמחק בהתנתקות, במחיקת החשבון, ואחרי 60 יום שהטלפון לא נפתח. התראה שמחכה לבוקר (שעות שקטות, שבת, חג) נמחקת ברגע שנשלחה.</li>
       <li><b>דיווחי תקלות:</b> 180 יום. <b>יומן השרת</b> (קודים ומספרים, בלי שמות): 90 יום.</li>
     </ul>
 
@@ -133,7 +136,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
 
   <div class="card" data-l="en" dir="ltr" style="text-align:left">
     <h1>Privacy policy</h1>
-    <div class="muted">Study for fun · by D-WAY · Last updated: December 8, 2026</div>
+    <div class="muted">Study for fun · by D-WAY · Last updated: December 10, 2026</div>
     <p>Study for fun is an app for practising for school tests through games, for kids in grades 1–8. A parent builds practice for an upcoming test, and the kid plays it on a phone. This page explains what information is stored, why, and who can see it.</p>
 
     <h2>📋 What we store</h2>
@@ -145,6 +148,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>Study material:</b> page photos, text or a link that the parent uploads to build a practice set. They are used only to build the questions; page photos are not kept after the build.</li>
       <li><b>Activity:</b> games played, which questions were answered right or wrong (including the option chosen), stars, trophies and dates – to show the parent feedback and build focused practice.</li>
       <li><b>Devices:</b> an anonymous technical ID for a kid's device that the parent connected (by scanning a barcode), when it was connected, the kind of device and browser (for example "Android · Chrome") and who connected it – so the parent can see which phones are connected and disconnect them. While connecting, a one-time code is kept for a few minutes, and a count of connection attempts for an hour (with the device's network address in a scrambled form that cannot be reversed) – to prevent guessing codes. The parent's camera is used only to read the barcode: the picture is not kept or sent.</li>
+      <li><b>Notifications:</b> when an adult of the family agrees to get notifications ("the practice is ready" / "the build stopped"), their phone's "notification ID" is stored – a technical string that lets a message reach it, <b>not</b> a phone number – with the kind of device, the language and when it was last seen. The notifications' content is not stored. A kid's daily practice reminder is made on the kid's own phone; the server keeps only the parent's setting (on or off, and at what time) and whether the kid's phone can show it (so the parent knows).</li>
       <li><b>Approval of the terms:</b> for every adult – which version of the terms of use and of the privacy policy they approved, and when (recorded on the server, once per version).</li>
       <li><b>Private tutors:</b> private notes on a student and the times of fixed lessons – seen only by the tutor.</li>
       <li><b>The teacher's name:</b> the name from the teacher's Google account is shown to parents on the page for joining a group.</li>
@@ -156,6 +160,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>Google Firebase</b> (Europe – Belgium): all the data is stored there, and sign-in is handled by Google.</li>
       <li><b>Apple</b> (the iPhone app only): Sign in with Apple, and a daily reminder that the kid's phone shows by itself – nothing is sent anywhere.</li>
       <li><b>Anthropic</b> (Claude model, processed in the United States): to build a practice set, the study material is sent for processing <b>as it is</b> – including everything that appears on a photographed page – together with the subject, grade and topics. The kid's name is not sent. So <b>cover names, faces and grades before taking the photo</b> (the app reminds you on the upload screen). Under Anthropic's API terms, the data is not used to train its models and is kept by Anthropic for a limited time only.</li>
+      <li><b>Google's Firebase Cloud Messaging</b>: notifications are sent through it to the phones that agreed to get them.</li>
       <li><b>Gmail</b> (only when emailing the team is switched on): bug reports are emailed to the app's team.</li>
       <li>The device keeps a copy of practice sets and progress so the app works offline. When you sign out, delete the account, or the parent disconnects the kid's device, that copy is deleted from the device.</li>
       <li>So that no data is lost in a fault, encrypted backups of the data are kept, also with Google Cloud in Europe. Only the service administrators can access them.</li>
@@ -202,6 +207,7 @@ html[lang=he] [data-l=he], html[lang=en] [data-l=en]{display:block}
       <li><b>Building a practice set:</b> the form and the build's log are deleted when the build ends; the build's own record (without the description of the material) is deleted after 90 days.</li>
       <li><b>A teacher's group:</b> as above – until 1 September of its school year, or until the teacher deletes it.</li>
       <li><b>Requests to join a group:</b> 30 days (not handled) or 90 days (over).</li>
+      <li><b>Notification ID:</b> deleted at sign-out, when the account is deleted, and after 60 days in which the phone was not opened. A notification waiting for the morning (quiet hours, Shabbat, a holiday) is deleted as soon as it is sent.</li>
       <li><b>Bug reports:</b> 180 days. <b>The server log</b> (codes and numbers, no names): 90 days.</li>
     </ul>
 

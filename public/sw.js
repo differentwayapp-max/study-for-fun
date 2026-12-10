@@ -58,3 +58,25 @@ self.addEventListener('fetch', e => {
     return r;
   })));
 });
+
+// Notifications (Web Push through Firebase Cloud Messaging – functions/push.js): the server sends a title, a body and the
+// screen to open; this worker shows it (the page's Firebase code only asks for the token – no second service worker).
+self.addEventListener('push', e => {
+  let p = {}; try { p = e.data ? e.data.json() : {}; } catch (_) { return; }
+  const n = p.notification || {}, d = p.data || {};
+  if (!n.title) return;
+  const link = (p.fcmOptions && p.fcmOptions.link) || d.link || '/';
+  e.waitUntil(self.registration.showNotification(n.title, { body: n.body || '', icon: n.icon || '/icons/icon-192.png', badge: '/icons/icon-192.png',
+    lang: n.lang || undefined, dir: n.dir || 'auto', tag: d.kind || 'sff', data: { link } }));
+});
+// a tap: the open app goes to that screen; none open → the app opens on it
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const link = (e.notification.data && e.notification.data.link) || '/';
+  e.waitUntil((async () => {
+    const url = new URL(link, self.location.origin), all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const mine = all.find(c => new URL(c.url).origin === self.location.origin);
+    if (mine) { await mine.focus(); mine.postMessage({ sffGo: url.pathname + url.search }); return; }
+    if (url.origin === self.location.origin) await self.clients.openWindow(url.href);
+  })());
+});

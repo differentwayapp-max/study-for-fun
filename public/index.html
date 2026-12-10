@@ -458,8 +458,9 @@ h2 .tgt{font-size:1.25em}
 .donesec summary{cursor:pointer;font-weight:700;color:var(--ink2);list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}
 .donesec summary::before{content:'◂';transition:transform .15s}.donesec[open] summary::before{transform:rotate(-90deg)}
 html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open] summary::before{transform:rotate(90deg)}
-/* the recycle bin: a quiet row under the finished sets, and its sheet */
-.binrow{display:block;width:100%;margin-top:10px;padding:10px 4px;min-height:40px;background:none;border:0;border-top:2px dashed #D8DDEA;color:var(--ink2);font:inherit;font-weight:700;text-align:start;cursor:pointer}
+/* the recycle bin: its row in ☰ (#dBin) and its sheet – one bin for the family (10.12) */
+.bsheet .bnkid{margin:6px 2px -2px;font-size:15px;color:var(--ink2);overflow-wrap:anywhere}.bsheet .bnkid:first-child{margin-top:0}
+.bsheet .bnempty{margin:8px 0 4px;text-align:center}
 .bsheet .bnlist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .bnrow{display:flex;gap:10px;align-items:center;padding:10px;border:var(--line);border-radius:16px;flex-wrap:wrap}
 .bnrow .subjico{flex:none}.bnrow .bnmid{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 150px}
@@ -1615,6 +1616,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <div class="dwho pside"><span class="dava" id="dAva" aria-hidden="true"></span><b id="dName"></b><span class="hint" id="dSub"></span></div>
       <div class="dgrp pside" id="dGrpFam"><h4>משפחה ותרגולים</h4><div class="dcard">
         <button class="ditem " onclick="closeMenu();go('family')" ><span class="di">👨‍👩‍👧</span><span class="dl">המשפחה והמבוגרים</span><span class="dchev" aria-hidden="true">‹</span></button>
+        <button class="ditem hidden" id="dBin" onclick="closeMenu();openBin()" ><span class="di">🗑</span><span class="dl"><span>סל מחזור</span><span id="dBinN" translate="no"></span></span><span class="dchev" aria-hidden="true">‹</span></button>
         <button class="ditem " onclick="closeMenu();openCatalog(curKidForCatalog())" ><span class="di">📚</span><span class="dl">קטלוג תרגולים</span><span class="dchev" aria-hidden="true">‹</span></button>
       </div></div>
       <div class="dgrp pside" id="dGrpHelp"><h4>עזרה ושירות</h4><div class="dcard">
@@ -4039,7 +4041,7 @@ function removeSet(id){ sets=sets.filter(s=>s.id!==id); store.save(); renderSets
 // a family's set goes to the bin; a group's set / an assignment (to, ass, grp) and the demo are deleted at once, as before
 const binnable=s=>!!s&&!s.demo&&!isClassMode()&&!s.to&&!s.ass&&!s.grp;
 async function delSet(){ if(!curSet||curSet.demo) return; const id=curSet.id, bin=binnable(curSet);
-  if(!(await askSure({ico:'🗑',title:'למחוק את התרגול?',text:bin?'התרגול יעבור לסל המחזור ויימחק סופית בעוד 30 יום.':'התרגול וההתקדמות בו יימחקו מהאפליקציה.',yes:'מחיקה',danger:true}))) return;
+  if(!(await askSure({ico:'🗑',title:'למחוק את התרגול?',text:bin?'התרגול יעבור לסל המחזור (בתפריט ☰) ויימחק סופית בעוד 30 יום.':'התרגול וההתקדמות בו יימחקו מהאפליקציה.',yes:'מחיקה',danger:true}))) return;
   curSet=null;
   if(!bin){ removeSet(id); go('kids'); toast('🗑 ✓'); return; }
   binSet(id); go('kids');
@@ -4069,18 +4071,30 @@ function binRow(s){ const [c,ico]=subjStyle(s.subject), dark=['#F2A63B','#24C78E
     <span class="bnmid"><span class="t">${setNameHtml(s)}</span><span class="hint">${esc(subjOf(s))}</span>
     <span class="hint bnwhen"><span>נמחק ב-${d.getDate()}.${d.getMonth()+1}</span> · <span>${n===1?'יימחק סופית מחר':`יימחק סופית בעוד ${n} ימים`}</span></span></span>
     <span class="bnacts"><button class="btn small bnback" onclick="binRestore('${esc(s.id)}')">שחזור</button><button class="linkbtn bnkill" onclick="binKill('${esc(s.id)}')">מחיקה לצמיתות</button></span></div>`; }
-const binList=k=>binOf(k).slice().sort((a,b)=>b.binAt-a.binAt).map(binRow).join('');
-function openBin(kidId){ const k=kidById(kidId); if(!k||!canManage()||!binOf(k).length) return; closeBin(true);
-  const d=document.createElement('div'); d.id='binSheet'; d.className='fnew'; d.dataset.kid=kidId; d.onclick=e=>{ if(e.target===d) closeBin(); };
+// the whole family's bin: by kid in the kids screen's order (a set whose kid is gone – last), within a kid the latest deleted first
+const binAll=()=>canManage()?BIN.filter(s=>!binGone(s)):[];
+const binShown=()=>canManage()&&!isClassMode()&&!window.SFF_KID_DEVICE&&window.SFF_APP!=='teach';
+function binMenuSync(){ const b=$('dBin'); if(!b) return; const on=binShown(), n=on?binAll().length:0; b.classList.toggle('hidden',!on); $('dBinN').textContent=n?' · '+n:''; }
+function binList(){ const all=binAll(), ks=visibleKids(), groups=ks.map(k=>[k,binOf(k)]).filter(g=>g[1].length);
+  const rest=all.filter(s=>!groups.some(g=>g[1].includes(s))); if(rest.length) groups.push([null,rest]);
+  if(!groups.length) return `<p class="hint bnempty">הסל ריק. תרגול שנמחק נשמר כאן 30 יום.</p>`;
+  return groups.map(([k,L])=>(groups.length>1&&k?`<h4 class="bnkid"><bdi translate="no" dir="auto">${esc(k.name)}</bdi></h4>`:'')+L.slice().sort((a,b)=>b.binAt-a.binAt).map(binRow).join('')).join(''); }
+function openBin(){ if(!binShown()) return; closeBin(true);
+  const d=document.createElement('div'); d.id='binSheet'; d.className='fnew'; d.onclick=e=>{ if(e.target===d) closeBin(); };
   d.innerHTML=`<div class="hsheet bsheet" role="dialog" aria-modal="true" aria-labelledby="bnTitle"><span class="hgrip" aria-hidden="true"></span>
     <div class="hhead"><b id="bnTitle">🗑 סל מחזור</b><button class="hx" onclick="closeBin()" aria-label="סגירה">✕</button></div>
-    <div class="bnlist">${binList(k)}</div>
+    <div class="bnlist">${binList()}</div>
     <p class="hint bnfoot">תרגולים נמחקים סופית אחרי 30 יום.</p></div>`;
-  document.body.appendChild(d); ovOpen('bsheet',()=>closeBin(true)); }
+  binFoot(d); document.body.appendChild(d); ovOpen('bsheet',()=>closeBin(true)); }
+const binFoot=d=>d.querySelector('.bnfoot').classList.toggle('hidden',!binAll().length);
 function closeBin(fromBack){ const d=$('binSheet'); if(!d) return; slideAway(d); d.remove(); if(!fromBack) ovDrop('bsheet'); }
-function binAfter(){ const d=$('binSheet'), k=d&&kidById(d.dataset.kid); renderKids(); if(!d) return;
-  if(k&&binOf(k).length) d.querySelector('.bnlist').innerHTML=binList(k); else closeBin(); }
-function binRestore(id){ if(!canManage()||!unbinSet(id)) return; binAfter(); toast('✓ התרגול שוחזר'); }
+// after a restore / a delete for good / a change from the cloud: the list again – the sheet stays open (empty: its note)
+function binAfter(){ const d=$('binSheet'); binMenuSync(); renderKids(); if(!d) return;
+  d.querySelector('.bnlist').innerHTML=binList(); binFoot(d); }
+// a change from the cloud (another phone deleted / restored): the count in ☰ and an open sheet follow
+function binLive(){ binMenuSync(); const d=$('binSheet'); if(d){ d.querySelector('.bnlist').innerHTML=binList(); binFoot(d); } }
+function binRestore(id){ if(!canManage()) return; const s=BIN.find(x=>x.id===id), k=s&&kidOfSet(s); if(!unbinSet(id)) return; binAfter();
+  toast(k?`✓ ${fT(`התרגול שוחזר ל${k.name}`, k.name)}`:'✓ התרגול שוחזר'); }
 async function binKill(id){ if(!canManage()||!BIN.some(s=>s.id===id)) return;
   if(!(await askSure({ico:'🗑',title:'למחוק לצמיתות?',text:'התרגול וההתקדמות בו יימחקו. אי אפשר לבטל.',yes:'מחיקה לצמיתות',danger:true}))) return;
   BIN=BIN.filter(s=>s.id!==id); store.save(); binAfter(); toast('🗑 ✓'); }
@@ -4327,8 +4341,7 @@ function renderKids(){
     // active first (focused practice on top), finished ones folded away below
     const act=focusOrder(ss.filter(x=>!setDone(x))), fin=ss.filter(x=>setDone(x));
     const rows=act.map(x=>row(x)).join('')+(act.length?'':`<p class="hint center" style="margin:4px 0">${ss.length?'🎉 כל התרגולים הסתיימו – ':''}מוסיפים תרגול מהקטלוג 📚</p>`)
-      +(fin.length?`<details class="donesec"><summary>✓ תרגולים שהסתיימו · ${fin.length}</summary><div class="donelist">${fin.map(x=>row(x,setDone(x))).join('')}</div></details>`:'')
-      +(binOf(k).length?`<button class="binrow" onclick="openBin('${k.id}')"><span>🗑 סל מחזור</span> · ${binOf(k).length}</button>`:'');
+      +(fin.length?`<details class="donesec"><summary>✓ תרגולים שהסתיימו · ${fin.length}</summary><div class="donelist">${fin.map(x=>row(x,setDone(x))).join('')}</div></details>`:'');
     const pend=BUILDS.filter(b=>b.kidId===k.id&&!b.hidden&&(b.status==='running'||b.status==='failed')).map(b=>{ const err=b.status==='failed';
       return `<div class="prow pending"><span class="subjico" style="background:#fff">${err?'⚠️':'⏳'}</span><span onclick="openBuild('${b.id}')" style="cursor:pointer"><span class="t">${esc(b.subject)}</span><span class="hint">${err?'':'~15 דק׳'}</span></span>${err?'':'<span class="dots3" style="transform:scale(.6)"><i></i><i></i><i></i></span>'}${err&&b.resumable?`<button class="btn small" onclick="resumeBuild('${b.id}')">▶ להמשיך</button>`:''}<button class="btn ghost small" onclick="dropBuild('${b.id}')" aria-label="מחיקה">✕</button></div>`; }).join('');
     return `<div class="card herocard kidhero"><div class="khbody">
@@ -6552,6 +6565,7 @@ function openMenu(){ const m=$('sideMenu'); $('dLogo').src=$('logoFull')?.src||'
     else if(show&&fams.length>1) box.innerHTML=`<h4>המשפחות</h4><div class="dcard">${fams.map(f=>`<button class="ditem ${f.id===F.famId?'on':''}" onclick="closeMenu();${f.id===F.famId?'':`window.__sffFamily.switchTo('${f.id}')`}"><span class="dl">${famLabel(f)}</span>${f.id===F.famId?'<span class="dval">✓</span>':'<span class="dchev" aria-hidden="true">‹</span>'}</button>`).join('')}${addBtn}
       </div>`; else if(!TA) box.classList.add('hidden'); }   // a member sees whose family it is – not someone else's name as if it were theirs
   if(window.SFF_APP!=='teach') $('dSub').innerHTML=[esc(window.SFF_EMAIL||''), esc(famTxt)].filter(Boolean).join('<br>');
+  binMenuSync();
   $('dVer').textContent=(EN()?'Version ':'גרסה ')+(document.querySelector('meta[name="sff-ver"]')?.content||'').replace(/^sff-v/,''); m.classList.remove('hidden'); }
 // the teachers' app's main screen: the classes and groups, by world – tap one to work in it
 function openPlaces(){ NAV_STACK=[]; show('vPlaces'); renderPlaces(); }
@@ -6808,7 +6822,7 @@ async function cloudInit(){
       remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });
       pushSets(); }
     else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[]; }   // a kid's phone: a set in the bin is not there
-    storeSaveLocal(); rerender(); kidResend();
+    storeSaveLocal(); rerender(); binLive(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
   if(!window.SFF_KID_DEVICE) watchBuilds();

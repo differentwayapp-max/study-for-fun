@@ -2,8 +2,9 @@
 // 1. the parent deletes → in the bin (set.binAt in the cloud), gone from every screen, "ביטול" in the toast brings it back
 // 2. restore from the bin's sheet: the progress, the mistakes and the focused practice are all there again
 // 3. the kid's phone never shows a set in the bin (the SDK and kid-rest.js)
-// 4. a helper and a tutor: no bin row, and the rules refuse them putting a set in / taking it out
+// 4. a helper and a tutor: no bin in ☰, and the rules refuse them putting a set in / taking it out
 // 5. a focused set in the bin; its source then has no focused practice
+// (10.12: the bin is in ☰ – one bin for the family, by kid; the kid's card has no row; it opens also empty)
 // 6. "מחיקה לצמיתות"; 7. after 30 days the nightly cleaning deletes it with its progress (testClean); 8. English
 // Usage: firebase emulators:exec --only functions,firestore,auth … "node tools/tests/e2e_bin.js"
 const { chromium } = require('playwright'); const { openKid } = require('./_pair.js');
@@ -20,6 +21,14 @@ const get = async path => { const r = await fetch(`${DOCS}/${path}`, { headers: 
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(500); } };
+// ☰'s bin row: shown? its text (the menu opened and closed again)
+const menuBin = p => p.evaluate(() => { if (typeof openMenu !== 'function') return { shown: false, text: '' }; openMenu(); const b = document.getElementById('dBin');
+  const r = { shown: !!b && !b.classList.contains('hidden') && b.getBoundingClientRect().height > 0, text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '' }; closeMenu(); return r; });
+const openBinMenu = async p => { await p.evaluate(() => openMenu()); await p.waitForTimeout(250); await p.click('#dBin'); await p.waitForTimeout(500); };
+// nothing of the sheet runs out of the screen
+const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#binSheet .bsheet'); if (!d) return 'no sheet'; const W = innerWidth;
+  const out = [...d.querySelectorAll('.bnrow, .bnkid, .bnrow button, .bnrow .t, .hhead')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); }).length;
+  return out || d.scrollWidth > d.clientWidth + 1 ? 'out: ' + out : ''; });
 
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights'] });
@@ -55,13 +64,14 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   await O.p.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); }, ids.sci);
   await O.p.click('.rhead [aria-label="אפשרויות"]'); await O.p.waitForTimeout(400); await O.p.click('#rDel'); await O.p.waitForTimeout(500);
   const sure = await O.p.evaluate(() => document.getElementById('sureText')?.innerText || document.querySelector('.sure p, #sureDlg p')?.innerText || '');
-  ok(/התרגול יעבור לסל המחזור ויימחק סופית בעוד 30 יום/.test(await O.p.evaluate(() => document.body.innerText)), `the question says "סל המחזור" (${sure.slice(0, 60)})`);
+  ok(/התרגול יעבור לסל המחזור \(בתפריט ☰\) ויימחק סופית בעוד 30 יום/.test(await O.p.evaluate(() => document.body.innerText)), `the question says "סל המחזור" (${sure.slice(0, 60)})`);
   await O.p.click('#sureYes'); await O.p.waitForTimeout(600);
   const t1 = await O.p.evaluate(id => ({ inSets: sets.some(s => s.id === id), inBin: BIN.some(s => s.id === id), get: !!getSet(id), undo: !!document.getElementById('binUndo'),
-    toast: document.querySelector('.toast')?.innerText || '', row: [...document.querySelectorAll('.binrow')].map(e => e.innerText).join('|') }), ids.sci);
+    toast: document.querySelector('.toast')?.innerText || '', row: document.querySelectorAll('.binrow').length }), ids.sci);
   ok(!t1.inSets && t1.inBin && !t1.get, 'out of the sets, in the bin');
   ok(t1.undo && /סל המחזור/.test(t1.toast), `the toast says it, with "ביטול" (${t1.toast})`);
-  ok(/סל מחזור · 2/.test(t1.row) || /סל מחזור · 1/.test(t1.row), `the kid's card: "${t1.row}"`);
+  ok(!t1.row, "the kid's card has no bin row");
+  const m1 = await menuBin(O.p); ok(m1.shown && /^🗑 ?סל מחזור · 1$/.test(m1.text), `☰: "${m1.text}"`);
   ok(await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number'), 'the cloud keeps the set with set.binAt');
   const screens = await O.p.evaluate(async ([id, nm, fid]) => { const out = {}, has = () => document.body.innerText.includes(nm);
     go('kids'); await new Promise(r => setTimeout(r, 300)); out.kids = [...document.querySelectorAll('#kidCar .prow .t')].map(e => e.innerText).join('|');
@@ -77,6 +87,7 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   await O.p.evaluate(() => document.getElementById('binUndo').click()); await O.p.waitForTimeout(800);
   ok(await O.p.evaluate(id => sets.some(s => s.id === id) && !BIN.some(s => s.id === id) && !getSet(id).binAt, ids.sci), '"ביטול" brings it back');
   ok(await until(async () => { const d = await get(`families/${fam}/sets/${ids.sci}`); return d && d.set && d.set.binAt === undefined; }), 'the cloud: binAt gone');
+  const m0 = await menuBin(O.p); ok(m0.shown && /^🗑 ?סל מחזור$/.test(m0.text), `☰ with an empty bin: the row stays, no number ("${m0.text}")`);
   // the toast sits above the card's "+ תרגול", on one line (9.12) – 390 and 320
   for (const w of [390, 320]) {
     await O.p.setViewportSize({ width: w, height: 740 });
@@ -96,17 +107,50 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
   await boot(O.p);   // from the cloud: still in the bin
   ok(await O.p.evaluate(id => BIN.some(s => s.id === id) && !sets.some(s => s.id === id), ids.sci), 'after a new start: still in the bin');
-  await O.p.click('.binrow'); await O.p.waitForTimeout(500);
+  await openBinMenu(O.p);
   const sheet = await O.p.evaluate(() => document.getElementById('binSheet')?.innerText || '');
   ok(/סל מחזור/.test(sheet) && /נמחק ב-\d+\.\d+/.test(sheet) && /יימחק סופית בעוד (29|30) ימים/.test(sheet) && /תרגולים נמחקים סופית אחרי 30 יום/.test(sheet) && sheet.includes(ids.name), 'the sheet: name, deleted on, days left, the 30-day line');
   await O.p.screenshot({ path: (process.env.OUT || '/tmp') + '/bin_sheet_he.png' });
   await O.p.evaluate(() => window.history.back()); await O.p.waitForTimeout(500);
-  ok(await O.p.evaluate(() => !document.getElementById('binSheet') && !document.getElementById('vKids')?.classList.contains('hidden')), 'the phone\'s back closes the sheet');
-  await O.p.click('.binrow'); await O.p.waitForTimeout(400); await O.p.click('#binSheet .bnback'); await O.p.waitForTimeout(800);
+  ok(await O.p.evaluate(() => !document.getElementById('binSheet') && !document.getElementById('vKids')?.classList.contains('hidden') && document.getElementById('sideMenu').classList.contains('hidden')), 'the phone\'s back closes the sheet – back on the kids screen, not ☰');
+  await openBinMenu(O.p); await O.p.click('#binSheet .bnback'); await O.p.waitForTimeout(800);
   const after = await O.p.evaluate(id => ({ s: !!getSet(id), fN: focusN(getSet(id), focusOf(getSet(id))), h: history.filter(h => h.setId === id).length, mem: Object.keys((memOf('k1') || { s: {} }).s[id] || {}).length,
-    toast: document.querySelector('.toast')?.innerText || '', sheet: !!document.getElementById('binSheet') }), ids.sci);
+    toast: document.querySelector('.toast')?.innerText || '', sheet: document.getElementById('binSheet')?.innerText || '' }), ids.sci);
   ok(after.s && after.h === before.h && after.fN === before.fN && after.mem === before.mem, `restored with its progress, mistakes and memory ${JSON.stringify(after)}`);
-  ok(/שוחזר/.test(after.toast) && !after.sheet, 'a short message; the empty sheet closes');
+  ok(/התרגול שוחזר לנועה/.test(after.toast.replace(/\s+/g, ' ')), `the message names the kid (${after.toast})`);
+  ok(/הסל ריק\. תרגול שנמחק נשמר כאן 30 יום\./.test(after.sheet) && !/נמחקים סופית אחרי/.test(after.sheet), 'the last one restored: the sheet stays open, "הסל ריק…"');
+  ok(/^🗑 ?סל מחזור$/.test((await menuBin(O.p)).text), '☰: the number went at once');
+  await O.p.evaluate(() => closeBin()); await O.p.waitForTimeout(300);
+  await openBinMenu(O.p);
+  ok(/הסל ריק/.test(await O.p.evaluate(() => document.getElementById('binSheet')?.innerText || '')), 'an empty bin opens too, with its note');
+  await O.p.evaluate(() => closeBin()); await O.p.waitForTimeout(300);
+
+  console.log('2b. two kids: one bin, a heading per kid, a restore goes back to its own kid');
+  const two = await O.p.evaluate(async ([sci, math]) => { kids.push({ id: 'k2', name: 'יואב', grade: 3, color: '#2F6BFF' }); saveKids();
+    applyImport(await loadShare('math4-nov26').catch(() => loadShare('math4')), kidById('k2')); const Y = sets.find(s => s.kidId === 'k2' && !s.demo);
+    binSet(sci); binSet(Y.id); go('kids'); return { y: Y.id }; }, [ids.sci, ids.math]);
+  await O.p.waitForTimeout(600);
+  ok(/^🗑 ?סל מחזור · 2$/.test((await menuBin(O.p)).text), '☰ counts every kid\'s sets: 2');
+  await openBinMenu(O.p);
+  const heads = await O.p.evaluate(() => [...document.querySelectorAll('#binSheet .bnkid')].map(e => e.innerText.trim()));
+  ok(heads.join('|') === 'נועה|יואב', `a heading per kid, in the kids' order (${heads.join('|')})`);
+  for (const w of [390, 320]) { await O.p.setViewportSize({ width: w, height: 740 }); await O.p.waitForTimeout(300); const f = await sheetFits(O.p); ok(!f, `${w}px: the sheet fits ${f}`);
+    await O.p.screenshot({ path: (process.env.OUT || '/tmp') + `/bin_two_he_${w}.png` }); }
+  await O.p.setViewportSize({ width: 360, height: 720 });
+  await O.p.click(`#binSheet .bnrow[data-id="${two.y}"] .bnback`); await O.p.waitForTimeout(800);
+  const back2 = await O.p.evaluate(y => ({ kid: getSet(y)?.kidId, toast: document.querySelector('.toast')?.innerText.replace(/\s+/g, ' ') || '', heads: document.querySelectorAll('#binSheet .bnkid').length, open: !!document.getElementById('binSheet') }), two.y);
+  ok(back2.kid === 'k2' && /התרגול שוחזר ליואב/.test(back2.toast), `restored to its own kid: "${back2.toast}"`);
+  ok(back2.open && back2.heads === 0, 'one kid left in the bin: the sheet stays, no heading');
+  ok(/^🗑 ?סל מחזור · 1$/.test((await menuBin(O.p)).text), '☰: 1');
+  // a change from the cloud (another phone restores it): the count and the open sheet follow
+  await openBinMenu(O.p); await sleep(8500);   // past BIN_HELD
+  const cur = await get(`families/${fam}/sets/${ids.sci}`); delete cur.set.binAt;
+  await fetch(`${DOCS}/families/${fam}/sets/${ids.sci}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: encF(cur) }) });
+  ok(await until(() => O.p.evaluate(() => /הסל ריק/.test(document.getElementById('binSheet')?.innerText || ''))), 'from the cloud: the open sheet empties');
+  ok(/^🗑 ?סל מחזור$/.test((await menuBin(O.p)).text), 'from the cloud: ☰ has no number');
+  await O.p.evaluate(() => closeBin()); await O.p.waitForTimeout(300);
+  // a group: no bin in ☰
+  ok(await O.p.evaluate(() => { const f = window.isClassMode; window.isClassMode = () => true; openMenu(); const h = document.getElementById('dBin').classList.contains('hidden'); closeMenu(); window.isClassMode = f; return h; }), 'a group (class mode): no bin in ☰');
 
   console.log('3. the kid\'s phone');
   await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
@@ -118,6 +162,7 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
     await openKid(kp, APP, fam, 'k1', 40000); await kp.waitForTimeout(6000);
     const k = await K.p.evaluate(([id, nm]) => ({ sets: sets.filter(s => !s.demo).map(s => s.id), bin: BIN.length, txt: document.body.innerText.includes(nm), via: window.__sffVia || '' }), [ids.sci, ids.name]);
     ok(k.sets.length >= 1 && !k.sets.includes(ids.sci) && !k.bin && !k.txt, `${mode}: the kid's phone does not have it (${k.sets.length} sets, ${k.via})`);
+    ok(!(await menuBin(kp)).shown, `${mode}: no bin in the kid's ☰`);
     await K.c.close();
   }
 
@@ -129,7 +174,8 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
     await X.p.evaluate(f => { localStorage.setItem('sff_active_fam', f); localStorage.setItem('sff_active_teach', f); }, fam);
     await boot(X.p, role === 'tutor' ? APP + 'teach' : APP);
     const r = await X.p.evaluate(async id => { go('kids'); await new Promise(r => setTimeout(r, 400));
-      const out = { role: window.SFF_ROLE, row: !!document.querySelector('.binrow'), binOf: binOf(kids[0] || {}).length, inSets: sets.some(s => s.id === id) };
+      openMenu(); const mb = !document.getElementById('dBin')?.classList.contains('hidden'); closeMenu();
+      const out = { role: window.SFF_ROLE, row: !!document.querySelector('.binrow') || mb, binOf: binOf(kids[0] || {}).length, inSets: sets.some(s => s.id === id) };
       const s = sets.find(x => !x.demo && x.kidId === 'k1');
       try { const { order, pos, cloud, ...body } = JSON.parse(JSON.stringify(s)); await DB.collection('sets').doc(s.id).set({ set: { ...body, binAt: Date.now() } }); out.put = 'allowed'; } catch (e) { out.put = e.code || e.message; }
       return out; }, ids.sci);
@@ -149,11 +195,13 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   ok(fz.bin && !fz.has && !fz.focusFor && !fz.row && fz.binN === 1, `the focused set is in the bin; its source has no focused practice ${JSON.stringify(fz)}`);
 
   console.log('6. delete forever');
-  await O.p.evaluate(() => go('kids')); await O.p.waitForTimeout(300); await O.p.click('.binrow'); await O.p.waitForTimeout(400);
+  await O.p.evaluate(() => go('kids')); await O.p.waitForTimeout(300); await openBinMenu(O.p);
   await O.p.click('#binSheet .bnkill'); await O.p.waitForTimeout(400);
   ok(/אי אפשר לבטל/.test(await O.p.evaluate(() => document.body.innerText)), 'one more question: "אי אפשר לבטל"');
   await O.p.click('#sureYes'); await O.p.waitForTimeout(800);
-  ok(await O.p.evaluate(fid => !BIN.some(s => s.id === fid) && !sets.some(s => s.id === fid) && !document.querySelector('.binrow'), focus), 'gone from the bin and the row');
+  ok(await O.p.evaluate(fid => !BIN.some(s => s.id === fid) && !sets.some(s => s.id === fid) && /הסל ריק/.test(document.getElementById('binSheet')?.innerText || ''), focus), 'gone from the bin; the sheet stays with its note');
+  ok(/^🗑 ?סל מחזור$/.test((await menuBin(O.p)).text), '☰: no number');
+  await O.p.evaluate(() => closeBin());
   ok(await until(async () => !(await get(`families/${fam}/sets/${focus}`))), 'gone from the cloud');
 
   console.log('7. after 30 days: the nightly cleaning');
@@ -178,13 +226,21 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const 
   console.log('9. English');
   const E = await open('binpar', 'en'); await boot(E.p);
   await E.p.evaluate(async () => { const s = sets.find(x => !x.demo); binSet(s.id); go('kids'); }); await E.p.waitForTimeout(700);
-  const row = await E.p.evaluate(() => document.querySelector('.binrow')?.innerText || '');
-  await E.p.click('.binrow'); await E.p.waitForTimeout(600);
+  const row = (await menuBin(E.p)).text;
+  await openBinMenu(E.p);
   const en = await E.p.evaluate(() => document.getElementById('binSheet')?.innerText || '');
-  ok(/Recycle bin/.test(row) && /Recycle bin/.test(en) && /Restore/.test(en) && /Delete forever/.test(en) && /Deleted on \d+\.\d+/.test(en) && /Deleted for good in (29|30) days/.test(en) && /after 30 days/.test(en), 'the bin in English');
+  ok(/^🗑 ?Recycle bin · 1$/.test(row) && /Recycle bin/.test(en) && /Restore/.test(en) && /Delete forever/.test(en) && /Deleted on \d+\.\d+/.test(en) && /Deleted for good in (29|30) days/.test(en) && /after 30 days/.test(en), 'the bin in English');
   const heLeft = en.replace(/[֐-׿][^\n]*/g, m => m).match(/(נמחק|שחזור|סל מחזור|לצמיתות|סופית)/);
   ok(!heLeft, 'no Hebrew of the bin left (' + (heLeft || [''])[0] + ')');
+  for (const w of [390, 320]) { await E.p.setViewportSize({ width: w, height: 740 }); await E.p.waitForTimeout(300); const f = await sheetFits(E.p); ok(!f, `en ${w}px: the sheet fits ${f}`); }
   await E.p.screenshot({ path: (process.env.OUT || '/tmp') + '/bin_sheet_en.png' });
+  await E.p.click('#binSheet .bnback'); await E.p.waitForTimeout(800);
+  const en2 = await E.p.evaluate(() => ({ t: document.querySelector('.toast')?.innerText.replace(/\s+/g, ' ') || '', s: document.getElementById('binSheet')?.innerText || '' }));
+  ok(/Restored to נועה/.test(en2.t) && /The bin is empty\. A deleted practice set stays here for 30 days\./.test(en2.s), `English: "${en2.t}", the empty note`);
+  await E.p.evaluate(async () => { const s = sets.find(x => !x.demo); curSet = s; renderReview(s); show('vReview'); }); await E.p.waitForTimeout(300);
+  await E.p.click('.rhead [aria-label]'); await E.p.waitForTimeout(400); await E.p.click('#rDel'); await E.p.waitForTimeout(500);
+  ok(/moves to the recycle bin \(in the ☰ menu\)/.test(await E.p.evaluate(() => document.body.innerText)), 'English: the question says where the bin is');
+  await E.p.click('#sureNo').catch(() => E.p.keyboard.press('Escape'));
   await E.c.close();
 
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs.slice(0, 3)));

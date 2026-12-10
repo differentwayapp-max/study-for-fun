@@ -84,7 +84,7 @@ On the kid's card each practice set shows its name, and under it the subject and
 - **💌 Invite friends to the app** – send the practice set to other parents. They get a copy for their kids and don't see yours.
 - **📤 Suggest for the catalog** – send the set for review, to be added to the catalog.
 - **✅ Answer check** – automatically checks the answers in the set.
-- **🗑 Delete practice set** – the set moves to the recycle bin (tap "Undo" in the message that shows). It is kept in the bin for 30 days with all its progress, then deleted for good. The bin is at the bottom of the kid's card on the "Kids" screen – "🗑 Recycle bin": restore a set from there (it comes back to its place with all its progress) or delete it forever. Only the parent and an admin adult see the bin. A set in the bin is not shown to the kid or in Tracking, and deleting it does not give a build back to the monthly quota.
+- **🗑 Delete practice set** – the set moves to the recycle bin (tap "Undo" in the message that shows). It is kept in the bin for 30 days with all its progress, then deleted for good. The bin is in the ☰ menu – "🗑 Recycle bin" (one bin for the whole family, each kid's sets under their name): restore a set from there (it comes back to its place with all its progress) or delete it forever. Only the parent and an admin adult see the bin. A set in the bin is not shown to the kid or in Tracking, and deleting it does not give a build back to the monthly quota.
 
 The catalog also has a **💌 Invite friends with this practice set** button.
 

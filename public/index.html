@@ -4505,7 +4505,7 @@ function renderKidSets(){
   // a kid's phone never shows the example: it says what is happening (and how far the connection got)
   if(!mine.length && locked()) kidKick();
   if(!mine.length && locked()){
-    const T0=window.__sffWaitT0||(window.__sffWaitT0=Date.now()), early=Date.now()-T0<12000;
+    const T0=window.__sffWaitT0||(window.__sffWaitT0=Date.now()), early=Date.now()-T0<(navigator.onLine===false?12000:90000);   // a slow first answer (a phone just connected: up to a minute was seen, 10.12) – still "looking", never "no practice"
     const ver=document.querySelector('meta[name=sff-ver]')?.content||'', waiting=!window.__sffCloudErr && (!window.__sffDone || (!window.__setsFresh && early));   // a new phone: not "no practice" before the server answered
     if(waiting) $('meBar').classList.add('hidden');   /* the name comes with the practice – not a moment before it, pushing the card down */
     if(waiting && !window.__sffWaitTick){ window.__sffWaitTick=setTimeout(()=>{ window.__sffWaitTick=0; rerender(); },12500); }

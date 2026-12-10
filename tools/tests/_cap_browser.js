@@ -2,6 +2,7 @@
    the app believes it is the Android app (isNativePlatform, platform 'android'), and each plugin does in the browser the
    least that lets a test go on. Every call is written to window.__cap. local_app_bundle.js has its own, stricter one. */
 (function(){
+  if(window.Capacitor) return;                      /* a test with its own Capacitor (local_haptics) keeps it */
   var log=window.__cap=[], L={}, note=function(p,m,a){ log.push([p,m,a]); };
   var ok=function(v){ return Promise.resolve(v); };
   var plug=function(name,methods){ var o={ addListener:function(ev,fn){ (L[name+':'+ev]=L[name+':'+ev]||[]).push(fn); return ok({remove:function(){}}); }, removeAllListeners:function(){ return ok(); } };

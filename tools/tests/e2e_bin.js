@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(500); } };
 // ☰'s bin row: shown? its text (the menu opened and closed again)
 const menuBin = p => p.evaluate(() => { if (typeof openMenu !== 'function') return { shown: false, text: '' }; openMenu(); const b = document.getElementById('dBin');
-  const r = { shown: !!b && !b.classList.contains('hidden') && b.getBoundingClientRect().height > 0, text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '' }; closeMenu(); return r; });
+  const r = { shown: !!b && !b.classList.contains('hidden') && b.getBoundingClientRect().height > 0, text: b ? (b.querySelector('.di').innerText + ' ' + b.querySelector('.dl').innerText).replace(/\s+/g, ' ').trim() : '' }; closeMenu(); return r; });
 const openBinMenu = async p => { await p.evaluate(() => openMenu()); await p.waitForTimeout(250); await p.click('#dBin'); await p.waitForTimeout(500); };
 // nothing of the sheet runs out of the screen
 const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#binSheet .bsheet'); if (!d) return 'no sheet'; const W = innerWidth;
@@ -143,6 +143,7 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
   ok(back2.open && back2.heads === 0, 'one kid left in the bin: the sheet stays, no heading');
   ok(/^🗑 ?סל מחזור · 1$/.test((await menuBin(O.p)).text), '☰: 1');
   // a change from the cloud (another phone restores it): the count and the open sheet follow
+  await O.p.evaluate(() => closeBin()); await O.p.waitForTimeout(300);
   await openBinMenu(O.p); await sleep(8500);   // past BIN_HELD
   const cur = await get(`families/${fam}/sets/${ids.sci}`); delete cur.set.binAt;
   await fetch(`${DOCS}/families/${fam}/sets/${ids.sci}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: encF(cur) }) });
@@ -150,7 +151,7 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
   ok(/^🗑 ?סל מחזור$/.test((await menuBin(O.p)).text), 'from the cloud: ☰ has no number');
   await O.p.evaluate(() => closeBin()); await O.p.waitForTimeout(300);
   // a group: no bin in ☰
-  ok(await O.p.evaluate(() => { const f = window.isClassMode; window.isClassMode = () => true; openMenu(); const h = document.getElementById('dBin').classList.contains('hidden'); closeMenu(); window.isClassMode = f; return h; }), 'a group (class mode): no bin in ☰');
+  ok(await O.p.evaluate(() => { const f = window.SFF_KIND; window.SFF_KIND = 'class'; openMenu(); const h = document.getElementById('dBin').classList.contains('hidden'); closeMenu(); window.SFF_KIND = f; return h; }), 'a group (class mode): no bin in ☰');
 
   console.log('3. the kid\'s phone');
   await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
@@ -237,8 +238,9 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
   await E.p.click('#binSheet .bnback'); await E.p.waitForTimeout(800);
   const en2 = await E.p.evaluate(() => ({ t: document.querySelector('.toast')?.innerText.replace(/\s+/g, ' ') || '', s: document.getElementById('binSheet')?.innerText || '' }));
   ok(/Restored to נועה/.test(en2.t) && /The bin is empty\. A deleted practice set stays here for 30 days\./.test(en2.s), `English: "${en2.t}", the empty note`);
+  await E.p.evaluate(() => closeBin()); await E.p.waitForTimeout(300);
   await E.p.evaluate(async () => { const s = sets.find(x => !x.demo); curSet = s; renderReview(s); show('vReview'); }); await E.p.waitForTimeout(300);
-  await E.p.click('.rhead [aria-label]'); await E.p.waitForTimeout(400); await E.p.click('#rDel'); await E.p.waitForTimeout(500);
+  await E.p.evaluate(() => openMore()); await E.p.waitForTimeout(400); await E.p.click('#rDel'); await E.p.waitForTimeout(500);
   ok(/moves to the recycle bin \(in the ☰ menu\)/.test(await E.p.evaluate(() => document.body.innerText)), 'English: the question says where the bin is');
   await E.p.click('#sureNo').catch(() => E.p.keyboard.press('Escape'));
   await E.c.close();

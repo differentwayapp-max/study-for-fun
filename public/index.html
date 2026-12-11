@@ -1481,7 +1481,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 
       <!-- hidden model fields used by the builder -->
       <input type="hidden" id="fName"><select id="fGrade" class="hidden"></select>
-      <select id="fSubject" class="hidden"><option>אנגלית</option><option>מתמטיקה</option><option>עברית / לשון</option><option>מדעים</option><option>היסטוריה</option><option>אחר</option></select>
+      <select id="fSubject" class="hidden"><option>אנגלית</option><option>מתמטיקה</option><option>עברית / לשון</option><option>מדעים</option><option>אחר</option></select>
 
       <div class="wstep" data-step="1">
         <h2>למי ובאיזה מקצוע?</h2>
@@ -2868,7 +2868,7 @@ function todayGoal(s){ const g=s.dailyGoal||2; return s.examDate&&daysLeft(s.exa
 
 /* ---------- wizard ---------- */
 let W={step:1,kidId:null,subject:null,edited:{}};
-const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','היסטוריה','אחר'];
+const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','אחר'];   // history and any other subject: "אחר" + its name (11.12, the owner)
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){ if(needNet()) return;
   W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,other:'',edited:{},chapters:null,chKey:'',chEdited:{},scan:null}; $('fOther').value='';
@@ -2888,7 +2888,8 @@ function wizRender(){
   $('wKidsLbl').textContent=window.sffT?sffT(isClassMode()?'קבוצה':'ילד/ה'):(isClassMode()?'קבוצה':'ילד/ה');
   if(isClassMode()) $('wKids').innerHTML=`<button class="on" type="button">🏫 ${esc((window.SFF_CLASS||{}).name||'הקבוצה')}</button>`; else $('wKids').innerHTML=kids.map(k=>`<button class="${W.kidId===k.id?'on':''}" onclick="W.kidId='${k.id}';wizRender()"><span class="dotc" style="background:${k.color}"></span>${esc(k.name)} · ${GRADES[k.grade]}</button>`).join('')+`<button class="add" onclick="$('wKidQuick').classList.toggle('hidden');$('qkName').focus()">＋ ילד/ה חדש/ה</button>`;
   /* a group: only the group's own subject (chosen already); the chips: a picture, and the subject's short name */
-  const gS=isClassMode()&&(window.SFF_CLASS||{}).subject, subjList=gS&&SUBJECTS.includes(gS)&&gS!=='אחר'?[gS]:SUBJECTS; if(subjList.length===1) W.subject=subjList[0];
+  const gS=isClassMode()&&(window.SFF_CLASS||{}).subject, gO=gS&&!SUBJECTS.includes(gS)?otherName(gS):'', subjList=gO?['אחר']:gS&&SUBJECTS.includes(gS)&&gS!=='אחר'?[gS]:SUBJECTS; if(subjList.length===1) W.subject=subjList[0];
+  if(gO&&!W.other) W.other=gO;   // a group of another subject (history…): "אחר" named after it
   $('wOther').classList.toggle('hidden',W.subject!=='אחר'); if($('fOther').value!==(W.other||'')) $('fOther').value=W.other||'';   // "אחר": the parent names the subject (11.12)
   $('wSubj').innerHTML=subjList.map(x=>`<button class="${W.subject===x?'on':''}" onclick='W.subject=${JSON.stringify(x)};wizRender()'><span aria-hidden="true">${SUBJ_CHIP[x]||'⭐'}</span> ${esc(SUBJ_LBL[x]||x)}</button>`).join('');
   document.querySelectorAll('.srccard')[2].classList.toggle('on',!$('srcLink').classList.contains('hidden'));

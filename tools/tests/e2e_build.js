@@ -213,7 +213,8 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     ok(/אחר/.test(tile.txt) && /בנייה עצמית/.test(tile.txt) && tile.full, 'the catalog: a fifth tile "אחר · בנייה עצמית", across the row ' + JSON.stringify(tile));
     await p2.screenshot({ path: `${OUT}/build_other_tile.png` });
     await p2.click('#catOther'); await p2.waitForSelector('#vWizard:not(.hidden)');
-    const w1 = await p2.evaluate(() => ({ subj: W.subject, field: !document.getElementById('wOther').classList.contains('hidden') }));
+    const w1 = await p2.evaluate(() => ({ subj: W.subject, field: !document.getElementById('wOther').classList.contains('hidden'), chips: document.getElementById('wSubj').innerText.replace(/\s+/g, ' ') }));
+    ok(!/היסטוריה/.test(w1.chips) && /אחר/.test(w1.chips), 'no "היסטוריה" chip – history is built through "אחר": ' + w1.chips);
     ok(w1.subj === 'אחר' && w1.field, 'the tile opens the builder on "אחר", with "איזה מקצוע?" ' + JSON.stringify(w1));
     await p2.evaluate(() => { W.kidId = 'k1'; wizRender(); wizGo(1); });
     ok(await p2.evaluate(() => W.step === 1 && /כתבו איזה מקצוע/.test(document.getElementById('formErr').textContent)), 'no name → it asks for one, stays on step 1');

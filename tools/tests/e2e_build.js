@@ -232,6 +232,22 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     ok(so && so.subject === 'אחר' && so.other === 'ספרדית b', 'the set is under "אחר", its subject\'s name kept clean (no < >, ≤ 30): ' + JSON.stringify(so && { s: so.subject, o: so.other }));
     ok(so && so.ai && so.ctx === 'ספרדית b' && so.pay === so.other, 'every AI call was told the named subject; "more questions" / sharing keep it ' + JSON.stringify(so && { ctx: so.ctx, name: so.name, ai: so.ai, pay: so.pay }));
   }
+  console.log('11. one topic → 5 chapters (11.12): every part gets its own name and focus – never two chapters with one name; the set name is not a bare word of the app');
+  {
+    await fetch(`${DOCS}/families/${fam}/billing/main`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { credits: { integerValue: '5' } } }) });
+    await p2.evaluate(() => go('kids'));
+    const before = await p2.evaluate(() => sets.filter(s => s.kidId === 'k1' && !s.src).length);
+    await p2.evaluate(() => { window.SFF_BUILD_TEST = null; openWizard('k1'); W.subject = 'אנגלית'; $('fTopics').value = 'מקצועות'; W.step = 4; wizRender(); build(); });
+    await p2.waitForFunction(n => sets.filter(s => s.kidId === 'k1' && !s.src).length >= n, before + 1, { timeout: 180000 }); await p2.waitForTimeout(1500);
+    const sp = await p2.evaluate(() => { const s = sets.find(s => s.kidId === 'k1' && !s.src && (s.topics || []).join() === 'מקצועות');
+      return s && { titles: s.chapters.map(c => c.title), sname: s.sname, shown: getChapters(s).map(c => c.title),
+        part: [0, 1, 2, 3].map(i => s.questions.filter(q => q.ch === i).some(q => q.question.includes(`חלק ${i + 1} מתוך 4`))), review: s.questions.some(q => q.ch === 4 && /חלק \d מתוך 4/.test(q.question)) }; });
+    ok(sp && JSON.stringify(sp.titles) === JSON.stringify(['מקצועות – מה עושים', 'מקצועות · חלק 2', 'מקצועות · חלק 3', 'מקצועות – כלי עבודה', 'חזרה כללית']),
+      'the parts: the AI\'s own name where it gave one, "· חלק K" where it gave none or a name another part has: ' + JSON.stringify(sp && sp.titles));
+    ok(sp && new Set(sp.titles).size === sp.titles.length && JSON.stringify(sp.shown) === JSON.stringify(sp.titles), 'no two chapters with one name (and shown as saved)');
+    ok(sp && sp.part.every(Boolean) && !sp.review, 'every part\'s gen call was told "part K of 4"; the review chapter was not ' + JSON.stringify(sp && sp.part));
+    ok(sp && sp.sname !== 'מקצועות' && sp.sname === 'מקצועות – מה עושים', 'the set name is not "מקצועות" alone (the AI gave only that – the fallback took a part\'s name): ' + (sp && sp.sname));
+  }
   console.log("6. a build in a teacher's group");
   {
     const tc = await b.newContext({ viewport: { width: 390, height: 844 } }); const t = await tc.newPage(); t.on('pageerror', e => errs.push('teacher: ' + e.message));

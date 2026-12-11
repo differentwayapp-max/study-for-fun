@@ -1112,6 +1112,10 @@ function fakeAnswer(step, d) {
     for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc + fr; out.push(x); }
     // set_name (chapter 1): a topic of the set – or, with a "!badname" topic, a real place that is not in it (the code drops it)
     const ch0 = d.chapter && d.chapter.i === 0 && !d.nameIt, bn = topics.some(t => /!badname/.test(t));
+    // a part of one topic (11.12): part 1 and 4 get a name, part 2 none, part 3 part 1's name again (both → "· חלק K"); the parts mark the explanation
+    const pt = d.chapter && d.chapter.part, pn = pt ? ({ 1: ' – מה עושים', 3: ' – מה עושים', 4: ' – כלי עבודה' })[pt.k] : '';
+    if (pt) out.forEach(x => { x.question += ` (חלק ${pt.k} מתוך ${pt.m})`; });
+    if (pt) return { title: pn ? String((d.chapter.topics || [])[0] || '') + pn : '', set_name: ch0 ? String(topics[0] || '').slice(0, 24) : '', questions: out };
     return { title: d.nameIt ? 'מדפי העבודה' : '', set_name: ch0 ? (bn ? 'ירושלים והגליל' : String(topics[0] || '').slice(0, 24)) : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };

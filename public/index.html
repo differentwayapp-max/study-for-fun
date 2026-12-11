@@ -3694,13 +3694,15 @@ function editImgs(files){ const all=[...files], big=all.find(f=>f.type==='applic
   $('moreDlg').classList.remove('hidden'); }
 async function sheetToNewChapter(){ const set=curSet; if(!set||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } EDIT_BUSY=true;
   workShow(`✨ קוראים את ${EDIT_IMGS.length} הקבצים ובונים פרק חדש…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const C=getChapters(set), ci=C.length; if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+  try{ const C=getChapters(set), ci=C.length; if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const r=await aiQuestions(set, ci, '', [], 8, true), name=r.title||'מדפי העבודה';
-    set.chapters.push({title:name,topics:[name],count:r.qs.length}); set.topics=[...new Set([...(set.topics||[]),name])];
+    set.chapters.push({title:name,topics:[name],count:r.qs.length}); chUniq(set); set.topics=[...new Set([...(set.topics||[]),name])];
     set.questions=set.questions.concat(r.qs.map(q=>({...q,topic:name}))); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set);
     workDone(`נוסף הפרק "${name}" עם ${r.qs.length} שאלות מדפי העבודה`); }
   catch(e){ logFail('edit:sheets', e, set.subject); workDone('לא הצלחנו לקרוא את הדפים. נסו צילום חד יותר, או נסו שוב מאוחר יותר.', true); }
   EDIT_IMGS=[]; EDIT_BUSY=false; }
+// a chapter added by the parent never makes two chapters with one name (11.12)
+function chUniq(set){ if(!Array.isArray(set.chapters)) return; const u=uniqTitles(set.chapters.map(c=>c.title)); set.chapters.forEach((c,i)=>{ if(c.title) c.title=u[i]; }); }
 function busyNote(){ toast('⏳ עדיין כותבים את השאלות הקודמות – זה לוקח 2–5 דקות. אפשר להמשיך באפליקציה.'); }
 function toggleEdit(on){ if(!curSet) return; EDIT_ON[curSet.id]=on; renderReview(curSet); if(on) toast('✏️ פותחים פרק כדי לערוך'); }
 function markEdited(set){ set.edited=true; set.updated=Date.now(); store.save(); }   // catalog updates no longer overwrite it
@@ -3726,7 +3728,7 @@ async function aiQuestions(set, ci, title, topics, n, nameIt){
 let EDIT_BUSY=false; const PDF_MAX=6*1024*1024;
 async function moreQs(ci){ const set=curSet, C=getChapters(set), c=C[ci]; if(!set||!c||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
   EDIT_BUSY=true; workShow(EDIT_IMGS.length?`✨ קוראים את ${EDIT_IMGS.length} הדפים וכותבים 6 שאלות…`:'✨ כותבים 6 שאלות חדשות…','2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const add=await aiQuestions(set, ci, String(c.title).replace(PG_RE,''), c.topics&&c.topics.length?c.topics:set.topics, 6);
+  try{ const add=await aiQuestions(set, ci, String(c.raw??c.title).replace(PG_RE,''), c.topics&&c.topics.length?c.topics:set.topics, 6);
     set.questions=set.questions.concat(add); if(set.chapters&&set.chapters[ci]) set.chapters[ci].count=(set.chapters[ci].count||0)+add.length;
     REV_OPEN[set.id]=ci; markEdited(set); renderReview(set); workDone(`נוספו ${add.length} שאלות לפרק${EDIT_IMGS.length?' מדפי העבודה':''}`); }
   catch(e){ logFail('edit:more', e, set.subject); workDone('לא הצלחנו להוסיף שאלות. נסו שוב מאוחר יותר.', true); }
@@ -3735,9 +3737,9 @@ async function moreQs(ci){ const set=curSet, C=getChapters(set), c=C[ci]; if(!se
 async function addChapter(){ const set=curSet, name=($('newChName')?.value||'').trim(); if(!set||!name||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
   EDIT_BUSY=true; workShow(`✨ בונים פרק חדש: ${name}…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
   try{ const C=getChapters(set), ci=C.length;
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+    if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const add=await aiQuestions(set, ci, name, [name], 8);
-    set.chapters.push({title:name,topics:[name],count:add.length}); set.topics=[...new Set([...(set.topics||[]),name])];
+    set.chapters.push({title:name,topics:[name],count:add.length}); chUniq(set); set.topics=[...new Set([...(set.topics||[]),name])];
     set.questions=set.questions.concat(add); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set); workDone(`נוסף הפרק "${name}" עם ${add.length} שאלות`); }
   catch(e){ logFail('edit:chapter', e, set.subject); workDone('לא הצלחנו לבנות את הפרק. נסו שוב מאוחר יותר.', true); }
   EDIT_BUSY=false;
@@ -4023,9 +4025,9 @@ async function addSuggested(){
   const set=curSet, btn=$('addSug'); if(!set||!set.suggestions||!set.suggestions.length) return; btn.disabled=true; btn.textContent='בונה ובודק…';
   try{
     const C=getChapters(set), ci=C.length, sug=set.suggestions.slice(0,10), title=sug.join(' + ').slice(0,60);
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+    if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const add=await aiQuestions({...set, topics:[...new Set([...(set.topics||[]),...sug])]}, ci, title, sug, Math.min(20,sug.length*2));
-    set.chapters.push({title, topics:sug, count:add.length});
+    set.chapters.push({title, topics:sug, count:add.length}); chUniq(set);
     set.topics=[...new Set([...set.topics,...sug])]; set.suggestions=[];
     set.questions=set.questions.concat(add);
     set.qa.checked+=add.length; set.qa.passed+=add.length;
@@ -4151,7 +4153,10 @@ function defChapters(topics, round){
 function getChapters(s){
   const QS=(Array.isArray(s.questions)?s.questions:[]).filter(q=>!q||q.lvl!==2);   // a broken set (no questions) never stops the screen; never a test-level question (set.qs2)
   if(Array.isArray(s.chapters) && s.chapters.length && QS.some(q=>q.ch!=null))
-    return s.chapters.map((c,i)=>({...c, ...(EN()&&c.title?{title:lbl(c.title,s), he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:enKeep(s,QS.filter(q=>q.ch===i))})).filter(c=>c.qs.length);
+  { /* chapters with one name (an AI set of one topic in 4 chapters – 11.12) are SHOWN "<name> · חלק N" / "· Part N" – the set and
+       its history (kept by chapter number) never change */
+    const shown=uniqTitles(s.chapters.map(c=>c&&c.title?(EN()?lbl(c.title,s).replace(/ · חלק (\d+)/,' · Part $1'):c.title):''), EN()?'Part':'חלק');
+    return s.chapters.map((c,i)=>({...c, raw:c.title, ...(c.title?{title:shown[i]}:{}), ...(EN()&&c.title?{he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:enKeep(s,QS.filter(q=>q.ch===i))})).filter(c=>c.qs.length); }
   const per=s.perRound||10, qs=QS, n=Math.max(1,Math.ceil(qs.length/per)), out=[];
   for(let i=0;i<n;i++){ const part=enKeep(s,qs.slice(i*per,(i+1)*per)); out.push({title:[...new Set(part.map(q=>q.topic))].join(' + '),topics:[...new Set(part.map(q=>q.topic))],count:part.length,qs:part}); }
   return out;
@@ -4568,6 +4573,9 @@ function chType(set,c){
 }
 const PG_RE=/\s*·\s*((?:עמ'|pp\.)[^·]*)$/; function chPages(c){ const m=String(c.title||'').match(PG_RE); return m?m[1].trim():''; }   // book pages in the title: "Topic · עמ' 5–20"
 function chName(c){ let t=String(c.title||'').replace(/^📖\s*/,'').replace(PG_RE,''); if(t.includes(':')) t=t.split(':').slice(1).join(':').trim(); return t.length>22?t.slice(0,21)+'…':t; }
+// the map's short label: chapters that start alike ("מקצועות · חלק 2", "מקצועות – מה עושים" – 11.12) show what tells them apart
+function chNameOn(c, all){ const n=chName(c), m=n.match(/^(.+?)\s+[–·-]\s+(.+)$/); if(!m) return n;
+  return (all||[]).some(x=>x!==n&&x.startsWith(m[1]+' '))?m[2]:n; }
 function roadPlan(set){
   const C=getChapters(set), N=C.length, dn=chaptersDone(set), DAY=864e5, t0=new Date().setHours(0,0,0,0);
   const dayOf=t=>Math.round((new Date(t).setHours(0,0,0,0)-t0)/DAY);
@@ -4810,7 +4818,7 @@ function renderRoad(){
       ${!isRev&&done&&lv2.has(it.i)?`<g class="st2" role="button" aria-label="${esc(sffTx('שלב מבחן'))}" onclick="event.stopPropagation();startLvl2('${set.id}',${it.i})"><circle cx="${x-r+2}" cy="${y+r-6}" r="16" fill="${p2.has(it.i)?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="2.5" ${p2.has(it.i)?'':'stroke-dasharray="5 3"'}/><text x="${x-r+2}" y="${y+r}" font-size="16" text-anchor="middle" ${p2.has(it.i)?'':'opacity=".6"'}>⭐</text></g>`:''}
       ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}</g>
       <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${WD?WD.lab:'#3c4a6b'}"${WD?' opacity=".85"':''}${!isRev&&chPages(it.c)?` direction="rtl" style="direction:rtl;unicode-bidi:embed${WD?`;paint-order:stroke;stroke:${WD.bg[0]};stroke-width:4px;stroke-linejoin:round`:''}"`:lab}>${isRev?esc(T.l):(it.i+1)+' · '+(chPages(it.c)?esc(chPages(it.c).replace(/(\d[\d–-]*)/,'\u2066$1\u2069')):esc(T.l))}</text>
-      <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chName(it.c)))}</text>`;
+      <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chNameOn(it.c, getChapters(set).map(chName))))}</text>`;
     if(now) svg+=`<foreignObject x="${x-20}" y="${y-r-44}" width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml">${me?avatarHtml(me,38):'🧒'}</div></foreignObject>`;
   });
   $('rdMap').style.background=WD?WD.bg[1]:''; $('rdMap').classList.toggle('wdark',!!(WD&&WD.dark));

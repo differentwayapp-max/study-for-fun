@@ -18,7 +18,11 @@ function aiCtx(gi, subject, topics, extra={}){ gi=gradeIx(gi); return {gi, grade
 // questions, a new chapter and focused practice stay inside it too (the owner's decision 6.12: only what is in the material)
 const cleanScope=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').slice(0,10).map(x=>({topic:String(x.topic||'').trim().slice(0,120), what:String(x.what||'').trim().slice(0,300),
   not_in:String(x.not_in||'').trim().slice(0,200), examples:(Array.isArray(x.examples)?x.examples:[]).map(e=>String(e||'').trim().slice(0,80)).filter(Boolean).slice(0,4)})).filter(x=>x.topic&&x.what):[];
-const setAiCtx=set=>aiCtx(set.grade, set.subject, set.topics, cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{});
+// "אחר" (11.12, the owner's decision): a free subject the parent names (ספרדית, פיזיקה…) – the set stays under "אחר" everywhere,
+// its name (set.other, ≤ 30) is what the AI is told the subject is
+const otherName=o=>String(o||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+const aiSubj=(s,o)=>{ s=String(s||'').replace(/^🎯\s*/,''); return s==='אחר'&&otherName(o)?otherName(o):s; };
+const setAiCtx=set=>aiCtx(set.grade, aiSubj(set.subject, set.other), set.topics, cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{});
 const qSend=(q,i,extra={})=>({i, topic:q.topic||'', question:q.question, options:q.options, answer:q.answer, explanation:q.explanation||'', emoji:q.emoji||'', scene:q.scene||null, ...extra});
 const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq = its source) – never re-solved or changed
 
@@ -263,13 +267,14 @@ const tkey=t=>{ let h=2166136261; for(const c of String(t).replace(/[\s⁦-⁩]/
 const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[],scope:[]};
 async function buildSet(I, askB, env={}){
   const P=env.progress||(()=>{}), {gi, subject, topics, chapters}=I;
-  let ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link});
+  const aiS=aiSubj(subject, I.other), other=aiS!==String(subject||'').replace(/^🎯\s*/,'')?otherName(I.other):'';
+  let ctx=aiCtx(gi, aiS, topics, {pages:I.pages, link:I.link});
   /* 1. scan (the files were read when the build was sent – the answer comes from the build's log) */
   P('scan','run');
   const profile = (I.text || I.files) ? ((await askB('scan', {ctx, text:I.text})) || SCAN_NONE) : SCAN_NONE;
   // with material: every later step stays inside its scope (a focused build of a set built with material: the source's scope)
   const scope=cleanScope(profile.scope).length?cleanScope(profile.scope):cleanScope(I.scope);
-  if(scope.length) ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link, scope});
+  if(scope.length) ctx=aiCtx(gi, aiS, topics, {pages:I.pages, link:I.link, scope});
   P('scan','done', (I.text||I.files||profile.detected_topics?.length)?`נמצאו ${profile.detected_topics?.length||0} נושאים בחומר. ${profile.styles||''}`:'לא הועלה חומר – השאלות ייבנו לפי הנושאים והכיתה בלבד');
 
   /* 2. questions – one call per chapter (with checked questions from the pool where they fit, up to half a chapter) */
@@ -310,8 +315,8 @@ async function buildSet(I, askB, env={}){
 
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
   // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
-  const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[])], I.name)||snameFrom(topics);
-  return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
+  const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...(other?[other]:[]), ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[])], I.name)||snameFrom(topics);
+  return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, ...(other?{other}:{}), topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
@@ -357,5 +362,5 @@ function pushNextOpen(t, who){
   return x;
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

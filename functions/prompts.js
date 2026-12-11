@@ -59,7 +59,8 @@ function ctxOf(d) {
     text: `Student: Israeli school, grade ${grade} (grade index ${gi + 1} of 12). Subject: ${subject}. Exam topics set by the parent: ${JSON.stringify(topics)}.`
       + (pages ? ` The parent noted that the relevant sample questions are at: ${JSON.stringify(pages)}${link ? ' (in ' + JSON.stringify(link) + ')' : ''}; if the attached material shows page or exercise numbers, focus on those.` : ''),
     lang: isEn ? 'Write question stems and answer options in English (age-appropriate). Write every explanation in simple Hebrew, quoting the English words where needed.'
-      : 'Write questions, options and explanations in Hebrew.'
+      : 'Write questions, options and explanations in Hebrew.' + (/^(מתמטיקה|עברית \/ לשון|מדעים|היסטוריה|תנ"ך)$/.test(subject) ? ''
+        : ' If the subject is a foreign language (e.g. Spanish, Arabic, French), write the words, phrases and sentences being practised in that language, and the question instructions and explanations in Hebrew.')
   };
 }
 // a set built WITH material asks only what is in the material (the owner's decision, 6.12) – the one exception is what the parent

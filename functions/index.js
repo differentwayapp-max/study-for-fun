@@ -1107,7 +1107,9 @@ function fakeAnswer(step, d) {
       scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })) }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     const sc = (ctx.scope || []).length ? ' · בחומר' : '';
-    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
+    const fr = ctx.subject && !/^(אנגלית|מתמטיקה|עברית \/ לשון|מדעים|היסטוריה|אחר)$/.test(ctx.subject) ? ' · מקצוע: ' + ctx.subject : '';   // "אחר": the named subject reached the AI
+
+    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc + fr; out.push(x); }
     // set_name (chapter 1): a topic of the set – or, with a "!badname" topic, a real place that is not in it (the code drops it)
     const ch0 = d.chapter && d.chapter.i === 0 && !d.nameIt, bn = topics.some(t => /!badname/.test(t));
     return { title: d.nameIt ? 'מדפי העבודה' : '', set_name: ch0 ? (bn ? 'ירושלים והגליל' : String(topics[0] || '').slice(0, 24)) : '', questions: out }; }
@@ -1279,7 +1281,7 @@ function cleanInput(x) {
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
   return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, sname: str(x.sname, 40, 'sname').replace(/[<>]/g, ''), gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
-    subject: str(x.subject, 60, 'subject', true),
+    subject: str(x.subject, 60, 'subject', true), other: core.otherName(str(x.other, 60, 'other')),   // "אחר": the subject the parent named
     topics, perRound: int(x.perRound, 5, 20, 'perRound'), kidId, chapters, text: str(x.text, 8000, 'text'), link: str(x.link, 300, 'link'),
     pages: str(x.pages, 200, 'pages'), examDate, dailyGoal: int(x.dailyGoal, 1, 10, 'dailyGoal'),
     // a focused build (reinf): the source set's own questions of the weak topics – the only words / facts it may ask about

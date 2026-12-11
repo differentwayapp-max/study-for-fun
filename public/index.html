@@ -989,6 +989,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
 .subjtile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 14px;border:var(--line);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;font:inherit;color:var(--ink);min-height:150px;justify-content:center}
 .subjtile .subjico{width:58px;height:58px;border-radius:16px;font-size:1.5em}.subjtile b{font-family:var(--display);font-size:1.15em}
+.subjtile.other{grid-column:1/-1;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:12px;padding:14px 12px}.subjtile.other .subjico{width:44px;height:44px;font-size:1.2em}.subjtile.other .hint{flex-basis:100%;text-align:center}
 .subjtile.off{background:#FBFAFF;box-shadow:none;border-style:dashed}.subjtile:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
 .subjtile:focus-visible,.pick:focus-within{outline:3px solid #2F6BFF;outline-offset:2px}
 .catback{margin:8px 2px 2px;font-size:1em}
@@ -1495,6 +1496,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
         </div>
         <label>מקצוע</label>
         <div class="chipsel" id="wSubj"></div>
+        <div id="wOther" class="hidden"><label for="fOther">איזה מקצוע?</label><input id="fOther" maxlength="30" autocomplete="off" placeholder="למשל: ספרדית, פיזיקה, תכנות" oninput="W.other=this.value" style="max-width:320px"></div>
         <div class="readycard hidden" id="wReady" role="region" aria-live="polite"></div>
         <label for="fExam">🏁 תאריך המבחן</label>
         <input id="fExam" type="date" style="max-width:260px">
@@ -2869,7 +2871,7 @@ let W={step:1,kidId:null,subject:null,edited:{}};
 const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','היסטוריה','אחר'];
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){ if(needNet()) return;
-  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,edited:{},chapters:null,chKey:'',chEdited:{},scan:null};
+  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,other:'',edited:{},chapters:null,chKey:'',chEdited:{},scan:null}; $('fOther').value='';
   ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value='');
   images=[]; renderThumbs(); ['srcLink','srcText','wKidQuick'].forEach(id=>$(id).classList.add('hidden'));
   document.querySelectorAll('.defin').forEach(i=>i.classList.add('hidden'));
@@ -2887,6 +2889,7 @@ function wizRender(){
   if(isClassMode()) $('wKids').innerHTML=`<button class="on" type="button">🏫 ${esc((window.SFF_CLASS||{}).name||'הקבוצה')}</button>`; else $('wKids').innerHTML=kids.map(k=>`<button class="${W.kidId===k.id?'on':''}" onclick="W.kidId='${k.id}';wizRender()"><span class="dotc" style="background:${k.color}"></span>${esc(k.name)} · ${GRADES[k.grade]}</button>`).join('')+`<button class="add" onclick="$('wKidQuick').classList.toggle('hidden');$('qkName').focus()">＋ ילד/ה חדש/ה</button>`;
   /* a group: only the group's own subject (chosen already); the chips: a picture, and the subject's short name */
   const gS=isClassMode()&&(window.SFF_CLASS||{}).subject, subjList=gS&&SUBJECTS.includes(gS)&&gS!=='אחר'?[gS]:SUBJECTS; if(subjList.length===1) W.subject=subjList[0];
+  $('wOther').classList.toggle('hidden',W.subject!=='אחר'); if($('fOther').value!==(W.other||'')) $('fOther').value=W.other||'';   // "אחר": the parent names the subject (11.12)
   $('wSubj').innerHTML=subjList.map(x=>`<button class="${W.subject===x?'on':''}" onclick='W.subject=${JSON.stringify(x)};wizRender()'><span aria-hidden="true">${SUBJ_CHIP[x]||'⭐'}</span> ${esc(SUBJ_LBL[x]||x)}</button>`).join('');
   document.querySelectorAll('.srccard')[2].classList.toggle('on',!$('srcLink').classList.contains('hidden'));
   document.querySelectorAll('.srccard')[3].classList.toggle('on',!$('srcText').classList.contains('hidden'));
@@ -3174,6 +3177,7 @@ function wizGo(d){
   if(d>0){
     if(W.step===1 && !W.kidId && !isClassMode()) return wizErr('בחרו לאיזה ילד התרגול (או הוסיפו ילד חדש).');
     if(W.step===1 && !W.subject) return wizErr('בחרו מקצוע.');
+    if(W.step===1 && W.subject==='אחר' && !otherName(W.other)) return wizErr('כתבו איזה מקצוע (למשל: ספרדית).');
     if(W.step===3) return wizToSummary();
   }
   W.step=Math.max(1,Math.min(4,W.step+d)); wizRender(); window.scrollTo(0,0);
@@ -3184,7 +3188,7 @@ function wizGo(d){
    wrote topics sees what the pages have beyond them ("+ add"). */
 const wizTopics=()=>$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean);
 const wizHasMat=()=>(canImages&&images.length>0)||!!$('fText').value.trim();
-const wizScanKey=()=>[W.subject,(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
+const wizScanKey=()=>[W.subject,otherName(W.other),(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
 const wizScanOk=()=>!!(W.scan&&W.scan.key===wizScanKey());
 async function wizToSummary(){ if(needNet()) return;
   const has=wizHasMat(), auto=W.scan&&W.scan.auto&&[W.scan.detected.join('\n'),W.scan.list].includes($('fTopics').value.trim());   // still just what an earlier scan filled in
@@ -3193,7 +3197,7 @@ async function wizToSummary(){ if(needNet()) return;
     const own=auto?[]:wizTopics(), k=kidById(W.kidId)||{grade:+((window.SFF_CLASS||{}).grade)||0}, btn=$('wNext'), was=btn.textContent;
     btn.disabled=true; btn.textContent='🔎 קוראים את הדפים…'; $('wBack').disabled=true;
     try{
-      const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
+      const r=await ask('scan',{ctx:aiCtx(k.grade,aiSubj(W.subject,W.other),own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
       const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
       W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
@@ -3253,7 +3257,7 @@ function wizSummary(){
   $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why;
   $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
-  $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
+  $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}${W.subject==='אחר'&&otherName(W.other)?` · <bdi dir="auto" translate="no">${esc(otherName(W.other))}</bdi>`:''}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
 }
 
 /* ---------- AI ---------- */
@@ -3536,7 +3540,7 @@ async function build(){ if(needNet()) return;
   if(!sample){ toast('🛠️ בניית תרגול חדש עם AI תיפתח בקרוב'); return; }
   const gi=+$('fGrade').value, subject=$('fSubject').value, topics=$('fTopics').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const perRound=Math.max(5,Math.min(20,+$('fRound').value||defRound(gi,subject)));
-  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
+  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, ...(subject==='אחר'&&otherName(W.other)?{other:otherName(W.other)}:{}), topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
     chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
     examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
@@ -3760,7 +3764,7 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,...(s.other?{other:otherName(s.other)}:{}),topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
@@ -3800,7 +3804,7 @@ function applyImport(p, ik){
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
   if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',...(p.subject==='אחר'&&otherName(p.other)?{other:otherName(p.other)}:{}),topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3903,7 +3907,9 @@ function renderCatalog(){
     $('catList').innerHTML=`<h2 class="catgh">כיתה ${GRADES[g]} <span class="hint">בוחרים מקצוע</span></h2><div class="subjgrid">`
      +CAT_SUBJ.map(s=>{ const mine=here.filter(x=>x.subject===s), noProg=s==='אנגלית'&&g<2;
        const nT=mine.reduce((a,x)=>a+((x.tags||[]).length||0),0);
-       return `<button class="subjtile ${mine.length?'':'off'}" onclick="CAT.subj=${esc(JSON.stringify(s))};renderCatalog();scrollTo(0,0)">${ico(s)}<b>${esc(s)}</b><span class="hint">${mine.length?`✓ ${mine.length===1?'תרגול מוכן':mine.length+' תרגולים מוכנים'}`:noProg?'לא נלמד כמקצוע':'בקרוב'}</span></button>`; }).join('')+`</div>`
+       return `<button class="subjtile ${mine.length?'':'off'}" onclick="CAT.subj=${esc(JSON.stringify(s))};renderCatalog();scrollTo(0,0)">${ico(s)}<b>${esc(s)}</b><span class="hint">${mine.length?`✓ ${mine.length===1?'תרגול מוכן':mine.length+' תרגולים מוכנים'}`:noProg?'לא נלמד כמקצוע':'בקרוב'}</span></button>`; }).join('')
+     /* "אחר" (11.12, the owner): any other subject the parent names – built by the parent only (AI), no ready sets */
+     +(sample&&!isClassMode()?`<button class="subjtile other" id="catOther" onclick="buildInSubject('אחר')">${ico('אחר')}<b>אחר</b><span class="hint">ספרדית, פיזיקה… · בנייה עצמית</span></button>`:'')+`</div>`
      +`<div class="aibox">${sample?`<button class="btn" onclick="openWizard(${k?`'${k.id}'`:'null'})">✨ בנייה מהחומר שלכם</button>`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`;
     return;
   }
@@ -4123,7 +4129,7 @@ const ART={
  match:`<svg viewBox="0 0 120 84"><g stroke="#1B2A4A" stroke-width="3"><rect x="4" y="6" width="34" height="18" rx="6" fill="#fff"/><rect x="4" y="33" width="34" height="18" rx="6" fill="#fff"/><rect x="4" y="60" width="34" height="18" rx="6" fill="#fff"/><rect x="82" y="6" width="34" height="18" rx="6" fill="#FFF6D6"/><rect x="82" y="33" width="34" height="18" rx="6" fill="#FFF6D6"/><rect x="82" y="60" width="34" height="18" rx="6" fill="#FFF6D6"/></g><path d="M38 15 C60 15 60 69 82 69" stroke="#2F6BFF" stroke-width="4" fill="none"/><path d="M38 42 C60 42 60 15 82 15" stroke="#24C78E" stroke-width="4" fill="none"/><path d="M38 69 C60 69 60 42 82 42" stroke="#FF5C8A" stroke-width="4" fill="none"/></svg>`,
  riddle:`<svg viewBox="0 0 120 84"><g stroke="#1B2A4A" stroke-width="3" font-family="Fredoka" font-weight="700" font-size="20" text-anchor="middle"><rect x="6" y="44" width="30" height="30" rx="7" fill="#F2A63B"/><rect x="45" y="44" width="30" height="30" rx="7" fill="#BFE6FF"/><rect x="84" y="44" width="30" height="30" rx="7" fill="#FFD6E2"/></g><g font-family="Fredoka" font-weight="700" font-size="19" text-anchor="middle" fill="#1B2A4A"><text x="21" y="66">C</text><text x="60" y="66">A</text><text x="99" y="66">T</text></g><circle cx="60" cy="20" r="16" fill="#B9A7FF" stroke="#1B2A4A" stroke-width="3"/><text x="60" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1B2A4A">?</text></svg>`
 };
-const SUBJ={ 'אנגלית':['#2F6BFF','Ab'], 'מתמטיקה':['#F2A63B','+−'], 'עברית / לשון':['#FF5C8A','אב'], 'מדעים':['#24C78E','🔬'], 'היסטוריה':['#B9A7FF','🏛️'], 'תנ"ך':['#F2A63B','📜'] };
+const SUBJ={ 'אנגלית':['#2F6BFF','Ab'], 'מתמטיקה':['#F2A63B','+−'], 'עברית / לשון':['#FF5C8A','אב'], 'מדעים':['#24C78E','🔬'], 'היסטוריה':['#B9A7FF','🏛️'], 'תנ"ך':['#F2A63B','📜'], 'אחר':['#B9A7FF','⭐'] };
 const subjStyle=s=>SUBJ[s]||SUBJ[String(s||'').replace(/^🎯\s*/,'')]||['#2F6BFF','★'];
 
 /* ---------- kid home ---------- */
@@ -6519,6 +6525,7 @@ function buildReinforce(subject, topics, grade, kid, fromId){
   if(!sample){ toast('🛠️ בניית תרגול חדש עם AI תיפתח בקרוב'); return; }
   const k=kids.find(x=>x.name===kid);
   openWizard(k?k.id:null); W.reinf=fromId||null; W.subject=SUBJECTS.includes(String(subject).replace(/^🎯\s*/,''))?String(subject).replace(/^🎯\s*/,''):'אחר';
+  { const src=fromId&&getSet(fromId); W.other=W.subject==='אחר'?otherName(src&&src.other||(SUBJECTS.includes(String(subject).replace(/^🎯\s*/,''))?'':String(subject).replace(/^🎯\s*/,''))):''; }
   $('fTopics').value=topics.join('\n'); W.step=k?2:1; wizRender();
   const e=$('formErr'); e.className='notice'; e.style.background='var(--okbg)'; e.textContent='מילאנו את הנושאים לחיזוק. אפשר גם לצרף תמונה של שאלות לדוגמה ולהמשיך.';
 }

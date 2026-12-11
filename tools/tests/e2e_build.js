@@ -204,6 +204,33 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     const fI = await p2.evaluate(() => { const s = sets.find(s => (s.topics || []).includes('Numbers !beyond')); const id = makeFocus(s.id, true) || null; const f = id && sets.find(x => x.id === id); return { focus: !!(f && f.scope && f.scope.length), any: !!id }; });
     ok(!fI.any || fI.focus, 'a focused practice of it keeps the scope too');
   }
+  console.log('10. "אחר" (11.12): any subject the parent names – a catalog tile, the name asked, the AI told it, the set stays under "אחר"');
+  {
+    await fetch(`${DOCS}/families/${fam}/billing/main`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { credits: { integerValue: '5' } } }) });
+    await p2.evaluate(() => { window.SFF_BUILD_TEST = null; openCatalog('k1'); });
+    await p2.waitForSelector('#catOther', { timeout: 20000 });
+    const tile = await p2.evaluate(() => { const r = document.getElementById('catOther').getBoundingClientRect(), g = document.querySelector('.subjgrid').getBoundingClientRect(); return { txt: document.getElementById('catOther').innerText, full: r.width > g.width * 0.9 }; });
+    ok(/אחר/.test(tile.txt) && /בנייה עצמית/.test(tile.txt) && tile.full, 'the catalog: a fifth tile "אחר · בנייה עצמית", across the row ' + JSON.stringify(tile));
+    await p2.screenshot({ path: `${OUT}/build_other_tile.png` });
+    await p2.click('#catOther'); await p2.waitForSelector('#vWizard:not(.hidden)');
+    const w1 = await p2.evaluate(() => ({ subj: W.subject, field: !document.getElementById('wOther').classList.contains('hidden') }));
+    ok(w1.subj === 'אחר' && w1.field, 'the tile opens the builder on "אחר", with "איזה מקצוע?" ' + JSON.stringify(w1));
+    await p2.evaluate(() => { W.kidId = 'k1'; wizRender(); wizGo(1); });
+    ok(await p2.evaluate(() => W.step === 1 && /כתבו איזה מקצוע/.test(document.getElementById('formErr').textContent)), 'no name → it asks for one, stays on step 1');
+    await p2.fill('#fOther', '  ספרדית <b> ');
+    await p2.screenshot({ path: `${OUT}/build_other_field.png` });
+    ok(await p2.evaluate(() => { W.subject = 'אנגלית'; wizRender(); const h = document.getElementById('wOther').classList.contains('hidden'); W.subject = 'אחר'; wizRender(); return h && !document.getElementById('wOther').classList.contains('hidden') && document.getElementById('fOther').value.includes('ספרדית'); }),
+      'the field shows only with "אחר" and keeps what was typed');
+    const before = await p2.evaluate(() => sets.filter(s => s.kidId === 'k1' && !s.src).length);
+    await p2.evaluate(() => { $('fTopics').value = 'Saludos\nLos colores'; W.step = 4; wizRender(); });
+    ok(await p2.evaluate(() => /אחר · ספרדית/.test(document.getElementById('wSummary').innerText)), 'the summary: "אחר · ספרדית"');
+    await p2.evaluate(() => build());
+    await p2.waitForFunction(n => sets.filter(s => s.kidId === 'k1' && !s.src).length >= n, before + 1, { timeout: 180000 }); await p2.waitForTimeout(1500);
+    const so = await p2.evaluate(() => { const s = sets.find(s => s.kidId === 'k1' && !s.src && (s.topics || []).includes('Saludos'));
+      return s && { subject: s.subject, other: s.other, ai: s.questions.some(q => /מקצוע: ספרדית/.test(q.explanation)), ctx: setAiCtx(s).subject, pay: setPayload(s).other, name: setName(s) }; });
+    ok(so && so.subject === 'אחר' && so.other === 'ספרדית b', 'the set is under "אחר", its subject\'s name kept clean (no < >, ≤ 30): ' + JSON.stringify(so && { s: so.subject, o: so.other }));
+    ok(so && so.ai && so.ctx === 'ספרדית b' && so.pay === so.other, 'every AI call was told the named subject; "more questions" / sharing keep it ' + JSON.stringify(so && { ctx: so.ctx, name: so.name, ai: so.ai, pay: so.pay }));
+  }
   console.log("6. a build in a teacher's group");
   {
     const tc = await b.newContext({ viewport: { width: 390, height: 844 } }); const t = await tc.newPage(); t.on('pageerror', e => errs.push('teacher: ' + e.message));

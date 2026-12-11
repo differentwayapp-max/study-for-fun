@@ -23,7 +23,7 @@ const qSend=(q,i,extra={})=>({i, topic:q.topic||'', question:q.question, options
 const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq = its source) – never re-solved or changed
 
 async function genChapter(askFn, ctx, o){
-  const r=await askFn('gen', {ctx, chapter:{i:o.ci||0, n:o.n||1, title:o.title||'', topics:o.topics||[]}, quota:o.quota, avoid:(o.avoid||[]).slice(-120),
+  const r=await askFn('gen', {ctx, chapter:{i:o.ci||0, n:o.n||1, title:o.title||'', topics:o.topics||[], ...(o.part?{part:o.part}:{})}, quota:o.quota, avoid:(o.avoid||[]).slice(-120),
     styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
   const tp=o.nameIt?Object.keys(o.quota):(o.topics||[]);
   return {title:String(r?.title||'').slice(0,40), setName:String(r?.set_name||'').slice(0,80), qs:clean(r?.questions, tp).map(q=>({...q,ch:o.ci||0}))};
@@ -40,7 +40,30 @@ function cleanSname(raw, src, kidName){ const s=String(raw||'').replace(/[<>"]/g
   const hay=(src||[]).map(x=>String(x||'')).join(' | ').toLowerCase();
   for(const w0 of s.toLowerCase().split(/[\s·,:;–\-+&/()]+/).filter(Boolean)){ if(SN_GLUE.test(w0)) continue;
     const w=w0.replace(/^[וה](?=\S{2})/,''); if(!hay.includes(w0)&&!hay.includes(w)) return ''; }
+  if(SN_APP.test(s)) return '';   // a word that reads like a part of the app alone ("מקצועות" = school subjects? – 11.12, the owner)
   return s; }
+/* a name that is only a word the app itself uses (מקצועות, נושאים, תרגול, פרקים, שיעורים…) reads like part of the app, not what is
+   practised (11.12: "מקצועות" = jobs, read as school subjects) – the AI is told so; the fallback adds what makes it clear */
+const SN_APP=/^\s*ה?(מקצוע|מקצועות|נושא|נושאים|תרגול|תרגולים|פרק|פרקים|שיעור|שיעורים|משימה|משימות|מבחן|מבחנים)\s*$/;
+function snameBuild(topics, chTitles, subject){ const s=snameFrom(topics); if(!SN_APP.test(s)) return s;
+  const w=s.trim(), t=(chTitles||[]).map(x=>String(x||'').replace(/\s*·\s*(חלק|Part)\s*\d+$/,'').trim()).find(x=>x&&x.length<=SN_MAX&&!SN_APP.test(x)&&x.includes(w)&&x!==w);
+  if(t) return t; const sb=String(subject||'').replace(/^🎯\s*/,'').split(' / ')[0].trim(); return (sb&&!SN_APP.test(sb)?`${w} · ${sb}`:w).slice(0,SN_MAX); }
+
+/* chapters of the same topic (11.12, the owner: one topic → 4 chapters named "מקצועות" – nobody could tell them apart): a chapter
+   whose topics another chapter has too is part K of M (the review chapter apart); the gen step names each part by its focus, else
+   "<topic> · חלק K"; and never two chapters with one name (uniqTitles – also how an older set is SHOWN, never saved). */
+const CH_REVIEW='חזרה כללית', CH_PG=/\s*·\s*((?:עמ'|pp\.)[^·]*)$/;
+function chParts(chapters){ const key=c=>[...new Set((c&&c.topics)||[])].map(String).sort().join('\u0001'), g={};
+  (chapters||[]).forEach((c,i)=>{ if(!c||c.title===CH_REVIEW||!(c.topics||[]).length) return; (g[key(c)]=g[key(c)]||[]).push(i); });
+  const out=(chapters||[]).map(()=>null); Object.values(g).forEach(L=>{ if(L.length>1) L.forEach((i,k)=>{ out[i]={k:k+1, m:L.length}; }); }); return out; }
+const chNorm=t=>String(t||'').replace(CH_PG,'').replace(/\s+/g,' ').trim().toLowerCase();
+function uniqTitles(titles, word){ word=word||'חלק'; const cnt={}, seen={}; (titles||[]).forEach(t=>{ const n=chNorm(t); cnt[n]=(cnt[n]||0)+1; });
+  return (titles||[]).map(t=>{ const n=chNorm(t); if(cnt[n]<2||!n) return t; seen[n]=(seen[n]||0)+1;
+    const pg=(String(t).match(CH_PG)||[''])[0]; return `${String(t).replace(CH_PG,'').trim()} · ${word} ${seen[n]}${pg}`; }); }
+// a part's own name from the AI: short (2–6 words, ≤ 32), not empty, no < >, not just the topic, not another chapter's
+function partTitle(raw, base, others){ const t=String(raw||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim();
+  if(!t||t.length>32||t.length<3||t.split(' ').length>7) return ''; const n=chNorm(t);
+  if(n===chNorm(base)||(others||[]).some(o=>chNorm(o)===n)) return ''; return t; }
 
 // a focused build: a question whose answer is a word that is not in the material stays out (the AI was told so – this makes
 // sure). Numbers and answers of several words are kept (a sum, a short phrase); when that would leave under half, all stay.
@@ -262,7 +285,7 @@ const tkey=t=>{ let h=2166136261; for(const c of String(t).replace(/[\s⁦-⁩]/
    Errors marked ctl (a step that may go better later, a cancelled build, time to hand over) are not swallowed anywhere. */
 const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[],scope:[]};
 async function buildSet(I, askB, env={}){
-  const P=env.progress||(()=>{}), {gi, subject, topics, chapters}=I;
+  const P=env.progress||(()=>{}), {gi, subject, topics}=I, chapters=(I.chapters||[]).map(c=>({...c})), parts=chParts(chapters);
   let ctx=aiCtx(gi, subject, topics, {pages:I.pages, link:I.link});
   /* 1. scan (the files were read when the build was sent – the answer comes from the build's log) */
   P('scan','run');
@@ -281,10 +304,15 @@ async function buildSet(I, askB, env={}){
   for(let ci=0;ci<chapters.length;ci++){
     const ch=chapters[ci], taken=pool[ci]||[]; P('gen','run',`פרק ${ci+1} מתוך ${chapters.length}…`);
     const need=Math.max(1,ch.count-taken.length), before=gen.flat().concat(taken);
+    const pt=parts[ci], key=[...new Set(ch.topics||[])].sort().join('\u0001'),
+      sibs=pt?chapters.filter((c,j)=>j<ci&&parts[j]&&[...new Set(c.topics||[])].sort().join('\u0001')===key).map(c=>c.title):[];
     const g=await genChapter(askB, ctx, {ci, n:chapters.length, title:ch.title, topics:ch.topics, quota:distribute(need, ch.topics),
-      avoid:before.map(q=>q.question).slice(-120), styles:profile.styles, difficulty:profile.difficulty, mat});
+      avoid:before.map(q=>q.question).slice(-120), styles:profile.styles, difficulty:profile.difficulty, mat, ...(pt?{part:{k:pt.k, m:pt.m, others:sibs}}:{})});
+    if(pt){ const base=String(ch.title||'').replace(CH_PG,'').trim(), own=partTitle(g.title, base, chapters.filter((c,j)=>j!==ci).map(c=>c.title));
+      ch.title=own||`${base} · חלק ${pt.k}`; }   // the part's own name, else "<topic> · חלק K"
     gen[ci]=taken.map(q=>({...q,ch:ci})).concat(g.qs); if(ci===0) aiName=g.setName||'';
   }
+  { const u=uniqTitles(chapters.map(c=>c.title)); chapters.forEach((c,i)=>{ c.title=u[i]; }); }   // never two chapters with one name
   let qs=gen.flat();
   P('gen','done',`${chapters.length} פרקים · ${qs.length} שאלות`);
 
@@ -310,7 +338,7 @@ async function buildSet(I, askB, env={}){
 
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
   // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
-  const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[])], I.name)||snameFrom(topics);
+  const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[]), ...qs.flatMap(q=>[q.question, ...(q.options||[]), q.explanation])], I.name)||snameBuild(topics, chapters.map(c=>c.title), subject);
   return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
@@ -357,5 +385,5 @@ function pushNextOpen(t, who){
   return x;
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

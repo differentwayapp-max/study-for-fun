@@ -560,7 +560,7 @@
     [/^בנייה לפי הנושאים · נשארו (\d+) בניות החודש$/, (m, n) => `Built for the topics · ${n} builds left this month`],
     // focused practice, 7.12: the sheet, the line on the kid's card, the two kinds' lines
     [/^שאלות חדשות בנושא · בנייה אחת מהמכסה · נשארו (\d+) בניות החודש$/, (m, n) => `New questions on the topic · one build from the quota · ${n} left this month`],
-    [/^מחכה ל(.+)$/, (m, n) => `Waiting for ${n}`], [/^התרגול שוחזר ל(.+)$/, (m, n) => `Restored to ${n}`], [/^תוקנו (\d+) מתוך (\d+) ✓$/, (m, a, b) => `Fixed ${a} of ${b} ✓`],
+    [/^מחכה ל(.+)$/, (m, n) => `Waiting for ${n}`], [/^(.+) · חלק (\d+)$/, (m,t,n)=>`${t} · Part ${n}`], [/^התרגול שוחזר ל(.+)$/, (m, n) => `Restored to ${n}`], [/^תוקנו (\d+) מתוך (\d+) ✓$/, (m, a, b) => `Fixed ${a} of ${b} ✓`],
     [/^תרגול קצר רק ממה ש(.+) טעה\/תה בו\.$/, (m, n) => `A short practice of only what ${n} got wrong.`],
     [/^התרגול יחכה ל(.+) ראשון, בפתיחת האפליקציה\.$/, (m, n) => `It will be waiting for ${n} first, when the app opens.`],
     [/^(\d+) מילים · (\d+) (שאלות|שאלה) · כ-(\d+) דקות$/, (m, a, b, u, c) => `${a} words · ${b} ${b === '1' ? 'question' : 'questions'} · about ${c} min`],

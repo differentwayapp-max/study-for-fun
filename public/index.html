@@ -4190,17 +4190,22 @@ const CAR_POS={};   // the card each carousel was on, kept while its screen is h
 // gliding) threw it back to the first card, so a tap meant for the 2nd kid opened the 1st kid's practice. So: a redraw with
 // nothing new is skipped, and a redraw during a swipe waits until the carousel is still.
 const CAR_BUSY={}, CAR_PEND={};
+/* what a card's own fields need after it is drawn (the add-a-kid card: its grade list, its name; 11.12 – an iPhone showed "אין אפשרויות":
+   a drawing held back behind a touch came 750 ms later and put an empty grade list and an empty name in place) – run on EVERY drawing */
+const CAR_HOOK={};
+const carFieldIn=el=>{ const a=document.activeElement; return !!(a&&el.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
 function renderCar(id, slides, labels){
   const el0=$(id), sig=slides.join('\u0001')+'\u0002'+(labels||[]).join('\u0001');
   if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null){ clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id]; return; }   /* already on the screen: an older one waiting is dropped */
-  if(CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700) && el0.children.length){
+  if(((CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700)) || carFieldIn(el0)) && el0.children.length){   // a finger on it, or a field in use (typing / the grade list open): later
     CAR_PEND[id]=[slides,labels]; clearTimeout(CAR_PEND[id+'t']); CAR_PEND[id+'t']=setTimeout(()=>{ const a=CAR_PEND[id]; delete CAR_PEND[id]; CAR_BUSY[id]=0; if(a) renderCar(id,a[0],a[1]); },750); return; }
   /* drawn now: a render still waiting from before is older – never let it come back over this one (a kid's phone showed its
      practice, then "searching…" again for a second, then the practice – the owner's report 30.11: "strange jumps") */
   clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id];
   el0.dataset.sig=sig;
   el0.ontouchstart=()=>{ CAR_BUSY[id]=Infinity; }; el0.ontouchend=el0.ontouchcancel=()=>{ CAR_BUSY[id]=Date.now(); };
-  const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0); delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
+  const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0), hk=CAR_HOOK[id], before=hk&&hk.before?hk.before():null; delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
+  if(hk&&hk.after) try{ hk.after(before); }catch(e){}
   el.classList.toggle('single',slides.length<2);
   const dots=$(id+'Dots');   // name tabs (who / which subject) – tap to jump; the arrows and swiping move one card
   dots.innerHTML=slides.map((_,i)=>labels&&labels[i]!=null?`<button class="cartab ${i?'':'on'}" onclick="carGo('${id}',${i})">${labels[i]}</button>`:`<i class="${i?'':'on'}" onclick="carGo('${id}',${i})"></i>`).join('');
@@ -4367,16 +4372,17 @@ function renderKids(){
       ${KF.id?`<div class="center"><button class="btn ${resetArm===KF.id?'sun':'ghost'} small" onclick="resetKid('${KF.id}')">${resetArm===KF.id?'↺ לאפס את כל ההתקדמות?':'↺ איפוס התקדמות'}</button></div>`:''}
       <div class="hint center" id="kfMsg"></div>
       ${!kids.length&&!KF.id&&window.SFF_SOLO&&!isClassMode()?`<p class="hint center kfpartner" id="kfPartner">בן/בת הזוג כבר משתמשים באפליקציה? בקשו מהם הזמנה במקום לפתוח משפחה חדשה.<br><small>📍 ☰ ← 👨‍👩‍👧 המשפחה והמבוגרים ← ＋ הזמנת מבוגר</small></p>`:''}</div>`);
-  const prevName=$('kfName')?.value, prevGrade=$('kfGrade')?.value;
   requestAnimationFrame(fitCar);
+  CAR_HOOK.kidCar=KID_FORM;   // filled on every drawing of the card – also one held back behind a touch
   renderCar('kidCar',slides,[...visibleKids().map(k=>esc(kidName?kidName(k):k.name)),...(canManage()?['➕ ילד/ה']:[])]);
   $('qaAll').classList.add('hidden');   // the picture/answer pass runs per practice set (on its screen), not as a bulk button here
-  if(!$('kfName')) return;                       // helpers / tutors have no "add a kid" card
-  gradeOptions($('kfGrade'));
-  $('kfName').value = KF.id ? kidById(KF.id).name : (prevName||'');
-  $('kfGrade').value = KF.id ? kidById(KF.id).grade : (prevGrade??0);
-  $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join('');
 }
+const KID_FORM={ before:()=>({n:$('kfName')?.value, g:$('kfGrade')?.value}),
+  after(prev){ if(!$('kfName')) return;          // helpers / tutors have no "add a kid" card
+    const k=KF.id&&kidById(KF.id); gradeOptions($('kfGrade'));
+    $('kfName').value = k ? k.name : ((prev&&prev.n)||''); if(typeof nameLeft==='function') nameLeft($('kfName'));
+    $('kfGrade').value = k ? gradeIx(k.grade) : ((prev&&prev.g)||0);
+    $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join(''); } };
 function keepForm(){}
 // the kid's settings (the parent's edit form): the road map's world – the same picker as the map's "🎨 העולם שלי"
 function kfWorldRow(id){ const w=WORLDS[cleanWorld((kidById(id)||{}).world)];

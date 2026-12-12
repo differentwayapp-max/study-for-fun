@@ -212,7 +212,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
     await p.evaluate(() => { window.__googleCancel = true; }); await p.click('#' + btn[0]); await p.waitForTimeout(700);
     let st = await p.evaluate(() => ({ err: (document.getElementById('fbErr') || {}).textContent || '', login: !!document.getElementById('fbLogin') }));
     ok(log.native.some(n => n[0] === 'Auth' && n[1] === 'signInWithGoogle' && /"skipNativeAuth":true/.test(n[2])), 'the button opens the phone\'s own Google sheet (the plugin, skipNativeAuth)');
-    ok(st.login && !st.err && posts.length === 0, 'the sheet closed by the user: nothing said, nothing sent');
+    ok(st.login && /ההתחברות בוטלה|Sign-in was cancelled/.test(st.err) && !st.err.includes('⚠️') && posts.length === 0, `the sheet closed by the user: a calm line, no error, nothing sent ("${st.err}")`);   // (12.12: the calm line instead of silence)
     await p.evaluate(() => { window.__googleCancel = false; }); await p.click('#' + btn[0]); await p.waitForTimeout(2500);
     st = await p.evaluate(() => ({ err: (document.getElementById('fbErr') || {}).textContent || '' }));
     const idp = posts.find(x => /accounts:signInWithIdp/.test(x[0]));

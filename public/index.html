@@ -2426,7 +2426,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       const r = F.doc(fdb, P + path);
       return { id: r.id, path,
         get: async () => wrapDoc(await F.getDoc(r)),
-        set: d => F.setDoc(r, clean(d)),
+        set: (d, o) => o ? F.setDoc(r, clean(d), o) : F.setDoc(r, clean(d)),   // o = {merge:true} (pushWorld – an adult's phone writes only profile.world; without it the whole document was replaced, 12.12)
         update: d => F.updateDoc(r, clean(d)),
         delete: () => F.deleteDoc(r),
         onSnapshot: (next, error) => F.onSnapshot(r, s => next(wrapDoc(s)), e => errOut(e)(error)) };
@@ -2627,9 +2627,14 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
             : cred ? await signInWithCredential(getAuth(), cred)
             : await signInWithPopup(getAuth(), which === 'apple' ? appleProvider(A) : new GoogleAuthProvider());
           el.remove(); resolve(r.user);
-        } catch (e) { if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet (Apple's sheet: AuthorizationError 1001) – nothing to say
-          el.querySelector('#fbErr').textContent = '⚠️ ' + (e.code || e.message); }
+        } catch (e) { const err = el.querySelector('#fbErr');
+          if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) {   // closed Apple's / Google's sheet or the popup (Apple: AuthorizationError 1001): a calm line, the card back to normal (12.12)
+            ['#fbGo', '#fbTeach', '#fbKid'].forEach(x => el.querySelector(x).classList.remove('on')); try { LS.removeItem('sff_want'); } catch (x) {}
+            const m = TEACH ? "ההתחברות בוטלה – לוחצים שוב על 'כניסה עם Google' כדי להמשיך" : "ההתחברות בוטלה – לוחצים שוב על 'אני הורה' כדי להמשיך";
+            err.classList.add('fbcancel'); err.textContent = W.sffT ? W.sffT(m) : m; return; }
+          err.classList.remove('fbcancel'); err.textContent = '⚠️ ' + (e.code || e.message); }
       };
+      el.addEventListener('click', () => { const err = el.querySelector('#fbErr'); if (err.classList.contains('fbcancel')) { err.classList.remove('fbcancel'); err.textContent = ''; } }, true);   // the cancel line goes at the next tap
     });
   }
 })();
@@ -2641,6 +2646,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   #appUpd .aubox{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
   #appUpd .auic{font-size:54px;line-height:1} #appUpd h2{margin:0;font-family:var(--display)} #appUpd p{margin:0 0 6px;color:var(--mut,#5b6478)}
   #appUpd .btn{justify-content:center;min-width:180px;text-decoration:none}
+  #fbLogin .fbcancel{color:var(--ink2,#5b6478);font-weight:600}
   #fbLogin .fbbox{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
   #fbLogin img{width:min(70vw,300px)}
   #fbLogin .fbq{margin:0;font-family:var(--display)}

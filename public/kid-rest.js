@@ -117,7 +117,8 @@
       const id = path.split('/').pop();
       const get = async () => { const j = await call('GET', P + path); return wrapDoc(id, j ? decF(j.fields) : null); };
       return { id, path, get,
-        set: d => call('PATCH', P + path, { fields: encF(JSON.parse(JSON.stringify(d))) }),
+        set: (d, o) => { const j = JSON.parse(JSON.stringify(d)), leaves = (x, pre) => Object.entries(x).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length ? leaves(v, pre + k + '.') : [pre + k]);
+          return call('PATCH', P + path, { fields: encF(j) }, o && o.merge ? leaves(j, '').map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') : undefined); },   // {merge:true}: only the given fields (like the SDK)
         update: d => call('PATCH', P + path, { fields: encF(JSON.parse(JSON.stringify(d))) }, Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&')),
         delete: () => call('DELETE', P + path),
         onSnapshot: (next, error) => { let last = ''; poll(async () => { try { const s = await get(); const k = JSON.stringify(s.data()); if (k !== last) { last = k; next(s); } } catch (e) { error && error(e); } }); return () => {}; } };

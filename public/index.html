@@ -5932,9 +5932,11 @@ function lgClean(x){ x=x&&typeof x==='object'?x:{}; const chal={}, names={};
   const g=Math.round(+x.goal);
   return {on:x.on!==false, goal:g>0&&g<=99990?g:0, prize:typeof x.prize==='string'?x.prize.replace(/[<>]/g,'').trim().slice(0,40):'', chal, names}; }
 let LG=lgClean((()=>{ try{ return JSON.parse(localStorage.getItem('sff_league')||'null'); }catch(e){ return null; } })());
-function lgFromCloud(d){ LG=lgClean(d); lsSet('sff_league',JSON.stringify(LG)); rerender(); if(!$('vFamily').classList.contains('hidden')) lgSetSync(); }
+let LG_PEND=0;   // this phone's league writes still on their way (a snapshot older than them is not taken)
+function lgFromCloud(d){ if(LG_PEND>0) return; LG=lgClean(d); lsSet('sff_league',JSON.stringify(LG)); rerender(); if(!$('vFamily').classList.contains('hidden')) lgSetSync(); }
 function lgWrite(patch){ if(window.SFF_KID_DEVICE) return; LG=lgClean({...LG,...patch}); lsSet('sff_league',JSON.stringify(LG));
-  if(DB&&canManage()&&!isClassMode()) qwrite('lg',()=>DB.doc('fam/league').set(JSON.parse(JSON.stringify(LG)))); }
+  if(DB&&canManage()&&!isClassMode()){ const d=JSON.parse(JSON.stringify(LG)); LG_PEND++;   // the document as it is NOW – a cloud snapshot that lands before the queued write runs must not replace the change
+    qwrite('lg',()=>DB.doc('fam/league').set(d)).then(()=>{ LG_PEND=Math.max(0,LG_PEND-1); }); } }
 // Israel days: "YYYY-MM-DD" (cached by the instant – a game's `at` never changes)
 const LG_DAY=new Map();
 function lgDay(t){ let d=LG_DAY.get(t); if(d!=null) return d;

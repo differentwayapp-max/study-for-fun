@@ -134,9 +134,9 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     await P.evaluate(() => go('kids'));
     const row = await P.waitForFunction(() => { const e = document.getElementById('lgBack_k1'); return e && e.textContent; }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
     ok(/עדי מאתגרת אותך: 9\/10 בתחנה 1/.test(row), 'the parent\'s kids screen: ' + String(row).replace(/\s+/g, ' ').slice(0, 120));
-    await P.evaluate(() => { chalBackPlay('k1'); G.res = G.qs.map(q => ({ q, ok: true })); endGame(); chalDone(); });
+    const dbg = await P.evaluate(() => { const b = lgBackFor(kidById('k1')); const info = { b: b ? { c: b.c && { setId: b.c.setId, ch: b.c.ch }, r: b.r } : null, set: b && !!getSet(b.c.setId) }; chalBackPlay('k1'); info.g = !!G && !!G.chal && JSON.stringify(G.chal); info.qs = G && G.qs && G.qs.length; if (G && G.chal) { G.res = G.qs.map(q => ({ q, ok: true })); endGame(); info.lc = JSON.stringify(LG.chal.k1); chalDone(); } return info; });
     let back = null; for (let t = 0; t < 20 && !back; t++) { await sleep(600); const d = await ownerGet(`families/${fam}/fam/league`); const k1 = d.fields && d.fields.chal && d.fields.chal.mapValue.fields.k1; back = k1 && k1.mapValue.fields.back; }
-    ok(!!back, 'the parent\'s return round is saved in fam/league (chal.k1.back)');
+    ok(!!back, 'the parent\'s return round is saved in fam/league (chal.k1.back)' + (back ? '' : ' ' + JSON.stringify(dbg)));
     const k1h = await ownerGet(`families/${fam}/progress/k1`); const hn = ((k1h.fields.history || {}).arrayValue || {}).values || [];
     ok(hn.length === 1, 'the parent\'s round is in no kid\'s progress (' + hn.length + ' game)');
     const won = await K.waitForFunction(() => { const e = document.querySelector('#kLeague .lgchal'); return e && /הפעם הניצחון של אמא/.test(e.textContent); }, null, { timeout: 30000 }).then(() => true).catch(() => false);

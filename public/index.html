@@ -1136,6 +1136,43 @@ input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:bo
 .rmgo2{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:800;font-size:.92em;cursor:pointer}
 html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .rsheet{width:100%;max-width:520px;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--sab));display:flex;flex-direction:column;gap:12px;animation:fnup .25s ease-out;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;box-sizing:border-box}
+/* הסברים – a topic's short lesson (openExplain): a sheet of 2–4 cards */
+.xps{min-height:62vh;gap:0}
+.xph{display:flex;align-items:center;gap:10px;margin-top:8px}
+.xph>b{flex:1;min-width:0;font-family:var(--display);font-size:1.05em;line-height:1.25}
+.xph .xpn{flex:none;font-size:.85em;color:var(--ink2);font-weight:600}
+.xpx{flex:none;width:44px;height:44px;border:var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;padding:0}
+.xpc{border:var(--line);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;margin:14px 0 18px}
+.xpk{align-self:flex-start;border:var(--line);border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:700;font-size:.85em;background:#FFD98F}
+.xpc.xw .xpk{background:#FFD3E0}
+.xpt{margin:0;font-size:1.12em;font-weight:600;line-height:1.45;unicode-bidi:plaintext}
+.xpnote{margin:0;color:var(--ink2);line-height:1.45;unicode-bidi:plaintext}
+.xpm{text-align:center;font-family:var(--display);font-weight:700;background:var(--sky);border-radius:14px;padding:12px 8px;font-size:1.25em;line-height:1.3;overflow-wrap:anywhere}
+.xpm.big{font-size:1.55em}
+.xpm.res{background:#BDF0DC;border:var(--line)}
+.xparc{position:relative;padding-top:48px;white-space:nowrap}
+.xparc svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.xpch i{font-style:normal;display:inline-block}
+.xpsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.xpsteps li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.xpsteps li>i{flex:none;width:28px;height:28px;border-radius:50%;border:var(--line);background:#FFD98F;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.85em;box-sizing:border-box}
+.xpsteps li>span{flex:1 1 130px;min-width:0;unicode-bidi:plaintext}
+.xpsteps li>b{font-family:var(--display);white-space:nowrap;margin-inline-start:auto}
+.xpok,.xpbad{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:10px 14px;font-weight:700}
+.xpok{background:#BDF0DC;border:var(--line)}
+.xpbad{border:2px dashed #B3204F;color:#B3204F}
+.xpok b,.xpbad b{font-family:var(--display);font-size:1.2em}
+.xpbad b{text-decoration:line-through}
+.xpshape{position:relative;width:100%;max-width:280px;margin:0 auto}
+.xpshape>div{position:relative;padding-top:50%}
+.xpshape svg.shape{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.xpf{display:flex;gap:10px;align-items:center;margin-top:auto}
+.xpf .btn{justify-content:center}
+.xpf .xgo{flex:1}
+.xplist{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.xplist .btn{justify-content:flex-start;text-align:start}
+.xplink{margin-top:10px;width:100%;justify-content:center}
+#rdMap .stx{cursor:pointer}
 .rsgrip{align-self:center;width:44px;height:5px;border-radius:9px;background:#D5DEF2}.rshead{display:flex;justify-content:space-between;align-items:center;gap:8px}.rshead>b{font-family:var(--display);font-size:1.1em}
 .rsx{width:40px;height:40px;border-radius:50%;border:0;background:#F4F7FC;font:inherit;cursor:pointer;flex:none}
 .rsrows{display:flex;flex-direction:column}.rsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7}.rsrow:last-child{border-bottom:0}
@@ -3760,11 +3797,11 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),...(cleanExplain(s.explain)?{explain:cleanExplain(s.explain)}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
-  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
+  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),...(cleanExplain(s.explain)?{explain:cleanExplain(s.explain)}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
   $('shareCode').value='SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   const code=s.src?String(s.src).replace(/_/g,'-'):'';
   $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=pubUrl(`/?add=${encodeURIComponent(code)}`);
@@ -3789,6 +3826,7 @@ async function loadShare(raw){
   const enOf=new Map(); all.forEach(q=>{ if(q&&q.en&&typeof q.en==='object') enOf.set(String(q.question).trim()+'\u0001'+(+q.answer), q.en); });   // clean() keeps only the Hebrew fields
   if(enOf.size) [...p.qs,...p.qs2].forEach(q=>{ const e=enOf.get(q.question+'\u0001'+q.answer); if(e) q.en=e; });
   if(p.en&&typeof p.en!=='object') delete p.en;
+  p.explain=cleanExplain(p.explain); if(!p.explain) delete p.explain;
   return p;
 }
 // add the practice set to a child (same source again → update in place, progress kept)
@@ -3798,9 +3836,9 @@ function applyImport(p, ik){
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
-  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; if(p.explain) old.explain=p.explain; else delete old.explain; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),...(p.explain?{explain:p.explain}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3955,6 +3993,9 @@ async function autoUpdateSets(){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
     // a copy this version of the set got from an app from before drawn shapes (its cleaner dropped them): brought once more
     const hk='sff_shp_'+s.id; let heal=false; try{ heal=e.ver===s.ver&&!!e.shapes&&!localStorage.getItem(hk)&&!(s.questions||[]).some(q=>sceneShape(q.scene)); }catch(_){}
+    // … or from an app from before the explanations (it kept the new version but dropped them): once more too
+    const xk='sff_exp_'+s.id; let healX=false; try{ healX=e.ver===s.ver&&!!e.explain&&!s.explain&&!localStorage.getItem(xk); }catch(_){}
+    if(healX){ heal=true; try{ localStorage.setItem(xk,'1'); }catch(_){} }
     if(e.ver===s.ver&&!heal) continue; if(heal) try{ localStorage.setItem(hk,'1'); }catch(_){}
     try{ const p=pickTopics(await loadShare(e.id), s.pick), k=kidById(s.kidId); if(!k) continue;
       const keep={examDate:s.examDate, dailyGoal:s.dailyGoal};
@@ -4795,13 +4836,13 @@ function renderRoad(){
       <circle cx="${x+r-5}" cy="${y-r+5}" r="13" fill="#fff" stroke="#1B2A4A" stroke-width="2"/><text x="${x+r-5}" y="${y-r+10}" font-size="13" text-anchor="middle">${T.i}</text>
       ${again?`<rect x="${x-r-6}" y="${y+r-18}" width="46" height="22" rx="11" fill="#6B5BD6" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+17}" y="${y+r-2}" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">↺${Math.round(best[it.i]*100)}%</text>`:''}
       ${!isRev&&done&&lv2.has(it.i)?`<g class="st2" role="button" aria-label="${esc(sffTx('שלב מבחן'))}" onclick="event.stopPropagation();startLvl2('${set.id}',${it.i})"><circle cx="${x-r+2}" cy="${y+r-6}" r="16" fill="${p2.has(it.i)?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="2.5" ${p2.has(it.i)?'':'stroke-dasharray="5 3"'}/><text x="${x-r+2}" y="${y+r}" font-size="16" text-anchor="middle" ${p2.has(it.i)?'':'opacity=".6"'}>⭐</text></g>`:''}
-      ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}</g>
+      ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}${isRev?'':expMark(set,it.i,x,y,r)}</g>
       <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${WD?WD.lab:'#3c4a6b'}"${WD?' opacity=".85"':''}${!isRev&&chPages(it.c)?` direction="rtl" style="direction:rtl;unicode-bidi:embed${WD?`;paint-order:stroke;stroke:${WD.bg[0]};stroke-width:4px;stroke-linejoin:round`:''}"`:lab}>${isRev?esc(T.l):(it.i+1)+' · '+(chPages(it.c)?esc(chPages(it.c).replace(/(\d[\d–-]*)/,'\u2066$1\u2069')):esc(T.l))}</text>
       <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chName(it.c)))}</text>`;
     if(now) svg+=`<foreignObject x="${x-20}" y="${y-r-44}" width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml">${me?avatarHtml(me,38):'🧒'}</div></foreignObject>`;
   });
   $('rdMap').style.background=WD?WD.bg[1]:''; $('rdMap').classList.toggle('wdark',!!(WD&&WD.dark));
-  $('rdMap').innerHTML=svg+'</svg>'+(lv2.size?`<p class="hint rdlv2">⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת</p>`:'');
+  $('rdMap').innerHTML=svg+'</svg>'+(lv2.size?`<p class="hint rdlv2">⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת</p>`:'')+(expSrc(set)&&P.C.some((_,i)=>expTopics(set,i).length)?`<p class="hint rdlv2 rdexp">📘 הסבר קצר על הנושא – לוחצים על הסימן הכחול</p>`:'');
 }
 
 /* ---------- the app picks the game for each station, and keeps them varied ---------- */
@@ -4851,6 +4892,82 @@ function pickMode(set, ch){
 }
 function startStation(setId, ch){ const set=getSet(setId); if(!set) return; startGame(set, null, pickMode(set,ch), ch); }
 
+/* ---------- הסברים – a short lesson per topic (the owner's decisions, 11–12.12; docs: CLAUDE.md "הסברים") ----------
+   set.explain = {topic: [card…]} (a catalog set: EXPLAIN in its set file, checked by build_set.py; English: set.en.explain).
+   Opened ONLY by a tap – the 📘 mark on a station of the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by
+   itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
+const EXP_K=['rule','ex','warn'], EXP_C=new WeakMap();
+const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
+function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
+  Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
+    const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};
+      [['t',140],['n',140],['m',30],['r',30],['ok',30],['bad',30]].forEach(([f,n])=>{ const v=expStr(c[f],n); if(v) o[f]=v; });
+      if(Array.isArray(c.s)){ const st=c.s.slice(0,4).map(p=>Array.isArray(p)?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
+      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(p=>Array.isArray(p)?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
+      const sh=c.shape?cleanShape(c.shape):null; if(sh) o.shape=sh;
+      if(o.bad&&!o.ok) delete o.bad;
+      return o.t||o.m||o.s?o:null; }).filter(Boolean);
+    if(L.length) out[t]=L; });
+  return Object.keys(out).length?out:null; }
+const expClean=x=>{ if(!x||typeof x!=='object') return null; if(!EXP_C.has(x)) EXP_C.set(x,cleanExplain(x)); return EXP_C.get(x); };
+function expSrc(s){ if(!s||isListen(s)) return null; if(expClean(s.explain)) return s; const src=s.reinf&&getSet(s.reinf); return src&&expClean(src.explain)?src:null; }
+// a topic's cards, in the app's language (the Hebrew topic is the key in both)
+function explainFor(set, topic){ const s=expSrc(set); if(!s||topic==null) return null; const he=expClean(s.explain)[topic]; if(!he) return null;
+  const en=EN()&&s.en&&typeof s.en==='object'?expClean(s.en.explain):null; return (en&&en[topic])||he; }
+// the topics of a station that have an explanation (a review of everything has no mark)
+function expTopics(set, ch){ if(!expSrc(set)||!(ch>=0)) return []; const c=getChapters(set)[ch]; if(!c) return [];
+  return [...new Set(c.qs.map(q=>q.topic))].filter(t=>explainFor(set,t)); }
+let XP=null;
+function openExplain(ref, topic, ch){ const set=typeof ref==='string'?(getSet(ref)||(typeof G!=='undefined'&&G&&G.set&&G.set.id===ref?G.set:null)):ref; if(!set) return;
+  const topics=(topic!=null?[topic]:expTopics(set,ch)).filter(t=>explainFor(set,t)); if(!topics.length) return;
+  closeExplain(); XP={set, topics, topic:topics.length===1?topics[0]:null, i:0};
+  const el=document.createElement('div'); el.id='xpSheet'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeExplain(); };
+  el.innerHTML=`<div class="rsheet xps" role="dialog" aria-modal="true" aria-label="${esc(sffTx('הסבר'))}"><span class="rsgrip" aria-hidden="true"></span><div class="xph" id="xpHead"></div><div id="xpBody"></div><div class="xpf" id="xpFoot"></div></div>`;
+  document.body.appendChild(el); xpRender(); ovOpen('xp',()=>closeExplain(true)); }
+function closeExplain(fromBack){ const el=$('xpSheet'); if(!el) return; xpQuiet(); XP=null; slideAway(el); el.remove(); if(!fromBack) ovDrop('xp'); }
+function xpQuiet(){ if(XP&&XP.say){ XP.say=false; try{ speechSynthesis.cancel(); }catch(e){} } }
+function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה','xe'],warn:['שימו לב','xw']}[c.k];
+  const M=(v,cls)=>`<div class="xpm ${cls}" dir="ltr" translate="no">${esc(v)}</div>`;
+  return `<div class="xpc ${K[1]}"><span class="xpk">${K[0]}</span>
+    ${c.t?`<p class="xpt" dir="auto" translate="no">${esc(c.t)}</p>`:''}
+    ${c.shape?`<div class="xpshape" aria-hidden="true" translate="no"><div>${shapeSvg(c.shape)}</div></div>`:''}
+    ${c.m?(c.arc?`<div class="xpm big xparc" dir="ltr" translate="no"><svg aria-hidden="true" focusable="false"></svg><span class="xpch">${[...c.m].map(ch=>`<i>${ch===' '?'&nbsp;':esc(ch)}</i>`).join('')}</span></div>`:M(c.m,'big')):''}
+    ${c.s?`<ol class="xpsteps">${c.s.map((p,i)=>`<li><i>${i+1}</i><span dir="auto" translate="no">${esc(p[0])}</span>${p[1]?`<b dir="ltr" translate="no">${esc(p[1])}</b>`:''}</li>`).join('')}</ol>`:''}
+    ${c.r?M(c.r,'res'):''}
+    ${c.ok?`<div class="xpok"><span>נכון</span><b dir="ltr" translate="no">${esc(c.ok)}</b></div><div class="xpbad"><span>טעות נפוצה</span><b dir="ltr" translate="no">${esc(c.bad||'')}</b></div>`:''}
+    ${c.n?`<p class="xpnote" dir="auto" translate="no">${esc(c.n)}</p>`:''}</div>`; }
+function xpRender(){ if(!XP||!$('xpSheet')) return; const X='<button class="xpx" onclick="closeExplain()" aria-label="סגירה">✕</button>';
+  if(XP.topic==null){ $('xpHead').innerHTML=`<b>📘 על איזה נושא להסביר?</b>${X}`; $('xpFoot').innerHTML='';
+    $('xpBody').innerHTML=`<div class="xplist">${XP.topics.map((t,i)=>`<button class="btn ghost" onclick="xpPick(${i})"><span dir="auto" translate="no">${esc(lbl(t,XP.set))}</span></button>`).join('')}</div>`; return; }
+  const L=explainFor(XP.set,XP.topic)||[], n=L.length; XP.i=Math.max(0,Math.min(n-1,XP.i)); const c=L[XP.i]; if(!c) return closeExplain();
+  $('xpHead').innerHTML=`<b>📘 <span dir="auto" translate="no">${esc(lbl(XP.topic,XP.set))}</span></b><span class="xpn" dir="ltr">${XP.i+1} / ${n}</span>${X}`;
+  $('xpBody').innerHTML=xpCard(c);
+  const back=XP.i>0||XP.topics.length>1;
+  $('xpFoot').innerHTML=`${back?'<button class="btn ghost" id="xpPrev" onclick="xpStep(-1)">הקודם</button>':''}<button class="btn ghost" id="xpSay" onclick="xpSay()" aria-label="הקראה">🔊</button><button class="btn xgo" id="xpNext" onclick="xpStep(1)">${XP.i+1<n?'הבא':'הבנתי ✓'}</button>`;
+  xpArcDraw(c); const sh=document.querySelector('#xpSheet .rsheet'); if(sh) sh.scrollTop=0; }
+function xpPick(i){ if(!XP) return; XP.topic=XP.topics[i]; XP.i=0; xpRender(); }
+function xpStep(d){ if(!XP) return; xpQuiet(); const n=(explainFor(XP.set,XP.topic)||[]).length;
+  if(d>0&&XP.i+1>=n) return closeExplain();
+  if(d<0&&XP.i===0){ if(XP.topics.length>1){ XP.topic=null; xpRender(); } return; }
+  XP.i+=d; xpRender(); }
+// the arrows over a rule ("3(x + 4)": from the 3 to x and to 4) – measured on the drawn characters
+function xpArcDraw(c){ const box=document.querySelector('#xpBody .xparc'); if(!box||!c||!c.arc) return;
+  const svg=box.querySelector('svg'), I=box.querySelectorAll('.xpch i'), b=box.getBoundingClientRect(), COL=['#1E4FD6','#B36B00','#1F8A62']; if(!b.width) return;
+  svg.setAttribute('viewBox',`0 0 ${b.width.toFixed(1)} ${b.height.toFixed(1)}`);
+  svg.innerHTML=c.arc.map(([a,z],k)=>{ if(!I[a]||!I[z]) return ''; const ra=I[a].getBoundingClientRect(), rz=I[z].getBoundingClientRect();
+    const x1=ra.left+ra.width/2-b.left+(k?2:-2), x2=rz.left+rz.width/2-b.left, y=Math.min(ra.top,rz.top)-b.top-3, h=Math.min(y-5,18+Math.abs(x2-x1)*.25);
+    return `<path d="M${x1.toFixed(1)} ${y.toFixed(1)} C${x1.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round"/><path d="M${(x2-4.5).toFixed(1)} ${(y-7).toFixed(1)} L${x2.toFixed(1)} ${y.toFixed(1)} L${(x2+4.5).toFixed(1)} ${(y-7).toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`; }).join(''); }
+// "🔊": the card's sentences read aloud (the math lines are on the screen – a phone's voice reads them badly)
+function xpSay(){ if(!XP||XP.topic==null) return; if(XP.say) return xpQuiet(); if(mutedNote()) return;
+  const c=(explainFor(XP.set,XP.topic)||[])[XP.i]; if(!c) return;
+  const t=[c.t, ...(c.s||[]).map(p=>p[0]), c.n].filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
+  try{ rdStop(); const u=new SpeechSynthesisUtterance(t); u.lang=/[֐-׿]/.test(t)?'he-IL':'en-US'; u.rate=.9; u.voice=bestVoice(u.lang);
+    const me=XP; me.say=true; u.onend=u.onerror=()=>{ me.say=false; }; sayU(u); }catch(e){} }
+// the 📘 mark of a station on the map (inside the station's <g>, so a world's attractions keep away from it)
+function expMark(set, i, x, y, r){ if(!expTopics(set,i).length) return ''; const cx=x+r-4, cy=y+r-8;
+  return `<g class="stx" role="button" aria-label="${esc(sffTx('הסבר על הנושא'))}" onclick="event.stopPropagation();openExplain('${set.id}',null,${i})"><circle cx="${cx}" cy="${cy}" r="20" fill="#fff" fill-opacity="0"/><circle cx="${cx}" cy="${cy}" r="15" fill="#1E4FD6" stroke="#1B2A4A" stroke-width="2.5"/>
+    <g transform="translate(${cx-8},${cy-8}) scale(.667)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/></g></g>`; }
+
 /* ---------- kid feedback: what I know, what to practise again ---------- */
 function openMe(){
   go('kid'); const me=kidById(activeKid)||kids[0], mine=(me?kidSets(me):sets).filter(s=>!s.demo);
@@ -4870,6 +4987,7 @@ function openMe(){
       ${again.length?`<h3>🔁 פרקים לנסות שוב</h3><div class="mebtns">${again.map(i=>`<button class="btn small sun" onclick="startStation('${set.id}',${i})">פרק ${i+1} · ${Math.round(best[i]*100)}%</button>`).join('')}</div>`:''}
       <h3>💪 לתרגל שוב <span class="hint">${pN}</span></h3>
       ${practise.length?`${say?`<div class="wlist">${practise.map(x=>`<button class="wchip ${x.bad>=2?'r':'o'}" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})"><i>✗${x.bad}</i>${esc(x.disp)}</button>`).join('')}</div>`:byTopic(practise,'o')}
+        ${(T=>T.length?`<div class="mebtns mexp" style="margin-top:10px">${T.map(t=>`<button class="btn ghost small" onclick="openExplain('${set.id}',${esc(JSON.stringify(t))})">📘 <span dir="auto" translate="no">${esc(lbl(t,set))}</span></button>`).join('')}</div>`:'')([...new Set(practise.map(x=>x.q.topic))].filter(t=>explainFor(set,t)).slice(0,4))}
         <button class="btn big" style="width:100%;justify-content:center;margin-top:12px" onclick="practiseWeak('${set.id}')">🎯 לתרגל אותן עכשיו</button>`:`<p class="sub" style="margin:4px 0 0">${items.length?'🌟 אין מה לתרגל שוב – כל הכבוד!':'▶ עוד לא שיחקת – מתחילים!'}</p>`}
       <h3>✅ אני יודע <span class="hint">${know.length}</span></h3>
       ${know.length?(say?`<div class="wlist">${know.map(x=>`<button class="wchip g" dir="ltr" onclick="wordFrom(this,'${set.id}',${set.questions.indexOf(x.q)})">${esc(x.disp)}</button>`).join('')}</div>`:byTopic(know,'g')):'<p class="hint" style="margin:4px 0 0">…</p>'}
@@ -5065,6 +5183,7 @@ function showSheet(ok, text){
       <button class="btn" onclick="nextQ()">${G.i+1<G.qs.length?'הבא ‹':'סיום 🏁'}</button>
     </div>
     <div class="expl ${ok?'':'show'}" id="gExpl" dir="auto"><b>למה?</b> ${esc(qv(q).explanation)}</div>`;
+  if(!ok&&G.lvl!==2&&explainFor(G.set,q.topic)) $('gSheet').insertAdjacentHTML('beforeend',`<button class="btn ghost small xplink" id="gExplain" onclick="openExplain(G.set, curQ().topic)">📘 להסבר המלא</button>`);
   if(G.res.length) $('gSheet').querySelector('.row2').insertAdjacentHTML('afterbegin',`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`);
   if(ok){ burst(); autoNext(); }
 }
@@ -8251,7 +8370,7 @@ let ASG=null;
 async function asgOpen(baseId){ ASG={step:1, base:null, to:'all', pick:new Set(), one:'', due:isoDay(7), review:false};
   const b=baseId&&getSet(baseId); if(b){ ASG.base=b; ASG.step=2; } asgRender(); }
 function asgCopy(p){ return {subject:p.subject||'', title:p.title||'', ...(p.sname?{sname:String(p.sname).replace(/[<>]/g,'').slice(0,40)}:{}), grade:+((window.SFF_CLASS||{}).grade)||+p.grade||0, perRound:p.perRound||0, topics:p.topics||[],
-  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
+  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), ...(cleanExplain(p.explain)?{explain:cleanExplain(p.explain)}:{}), words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
   qa:p.qa?{...p.qa,log:[]}:{checked:(p.qs||p.questions||[]).length,passed:(p.qs||p.questions||[]).length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], compete:false}; }
 async function asgUsage(){ try{ const u=await window.__sffTeacherUsage?.(); return u; }catch(e){ return null; } }
 async function asgRender(){ const A=ASG; if(!A) return; const N=trStudents().length;

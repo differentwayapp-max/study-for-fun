@@ -1120,6 +1120,12 @@ function fakeAnswer(step, d) {
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
   if (step === 'select') return { picks: (d.groups || []).map(g => ({ topic: g.topic, i: (g.questions || []).map((x, k) => x.i ?? k) })) };
+  // explanation cards: two a chapter; a chapter titled "!badcard" gets one the checker drops, "!nocards" none that pass the sizes
+  if (step === 'explain') { const t = String((d.chapter || {}).title || ''), n = ((d.chapter || {}).i || 0) + 1;
+    if (/!nocards/.test(t)) return { cards: [{ title: 'x'.repeat(60), text: 'ארוך מדי', example: '', emoji: '' }] };
+    return { cards: [{ title: `רעיון ${n}א`, text: `הסבר קצר לפרק ${n}.`, example: '2 + 3 = 5', emoji: '💡' },
+      { title: /!badcard/.test(t) ? `שגוי ${n}` : `רעיון ${n}ב`, text: `עוד הסבר לפרק ${n}.`, example: '', emoji: '' }] }; }
+  if (step === 'explcheck') return { flags: (d.cards || []).filter(x => /^שגוי/.test(x.title)).map(x => ({ i: x.i, kind: 'wrong', note: 'טעות' })) };
   if (step === 'bank') return { drop: (d.questions || []).filter(x => /!private/.test(x.question)).map(x => ({ i: x.i, why: 'person' })) };
   return {};
 }
@@ -1291,7 +1297,9 @@ function cleanInput(x) {
       : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
         scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
     // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
-    scope: core.cleanScope(x.scope) };
+    scope: core.cleanScope(x.scope),
+    // "גם הסברים": short explanation cards for every chapter (build-core.js explainSet) – never for a focused build
+    explain: x.explain === true };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)

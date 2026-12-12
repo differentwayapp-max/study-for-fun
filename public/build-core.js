@@ -255,6 +255,42 @@ const PIC_CH=/[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\u{1F000}-\u{1FAFF}\uFE0F\
 // a short key of a text (question / option) – history keeps it next to the index, so an updated set still finds them
 const tkey=t=>{ let h=2166136261; for(const c of String(t).replace(/[\s⁦-⁩]/g,'')){ h^=c.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return h.toString(36); };
 
+/* ---------- explanation cards ("הסברים", the parent's tick in the form – I.explain) ----------
+   A chapter may carry a few short cards the kid can read before practising: chapter.cards = [{t, x, ex?, e?}] – t a short heading,
+   x the explanation (one idea), ex one worked example, e one emoji. A reminder of what was learnt in class, never a lesson: at
+   most CARD_MAX cards a chapter, each cut to size here (a card over its size is dropped, never cut mid-sentence). They live on
+   the chapter itself (not by its number), so a chapter that moves keeps its cards; nothing reads them but the cards screen –
+   no game, no readiness, no history. A set without them is the set as before. */
+const EXPL_SKIP=['budget','family_budget','teacher_budget','build_calls'];
+const CARD_MAX=4, CARD_T=40, CARD_X=260, CARD_EX=140;
+function cleanCards(v){
+  const s=x=>String(x==null?'':x).replace(/[<>]/g,'').replace(/\s+/g,' ').trim();
+  return (Array.isArray(v)?v:[]).filter(c=>c&&typeof c==='object').map(c=>{
+    const t=s(c.t!=null?c.t:c.title), x=s(c.x!=null?c.x:c.text), ex=s(c.ex!=null?c.ex:c.example), e=s(c.e!=null?c.e:c.emoji);
+    return {t:mathIso(t), x:mathIso(x), ...(ex&&ex.length<=CARD_EX?{ex:mathIso(ex)}:{}), ...(e&&[...e].length<=4&&PIC_CH.test(e)&&!tooNew(e)?{e}:{}), n:[t.length,x.length]};
+  }).filter(c=>c.t&&c.x&&c.n[0]<=CARD_T&&c.n[1]<=CARD_X).slice(0,CARD_MAX).map(({n,...c})=>c);
+}
+// the cards of every chapter (one call a chapter, from its checked questions), then one independent check of them all: a card
+// with a mistake, or one that goes beyond the questions / the material, is dropped. → a list by chapter number ([] = none)
+async function explainSet(qs, ctx, chapters, askFn, onProgress){
+  const out=chapters.map(()=>[]);
+  for(let ci=0;ci<chapters.length;ci++){
+    const cq=qs.filter(q=>q.ch===ci); if(!cq.length) continue;
+    onProgress&&onProgress(`📖 הסברים · פרק ${ci+1} מתוך ${chapters.length}…`);
+    const ch=chapters[ci], r=await askFn('explain', {ctx, chapter:{i:ci, n:chapters.length, title:ch.title||'', topics:ch.topics||[]},
+      questions:cq.slice(0,40).map(q=>({question:q.question, answer:String(q.options[q.answer]), explanation:q.explanation||''}))});
+    out[ci]=cleanCards(r&&r.cards);
+  }
+  const all=out.flatMap((cs,ci)=>cs.map((c,k)=>({ci,k,c})));
+  if(all.length){
+    onProgress&&onProgress('📖 הסברים · בדיקה…');
+    const r=await askFn('explcheck', {ctx, cards:all.slice(0,60).map((a,i)=>({i, chapter:chapters[a.ci].title||'', title:a.c.t, text:a.c.x, example:a.c.ex||''}))});
+    const bad=new Set(((r&&r.flags)||[]).map(f=>+f.i));
+    all.forEach((a,i)=>{ if(bad.has(i)||i>=60) out[a.ci][a.k]=null; });
+  }
+  return out.map(cs=>cs.filter(Boolean));
+}
+
 /* ---------- a whole new practice set (the server runs this: functions/index.js → runBuild) ----------
    I – the parent's form (subject, grade, topics, chapters…); askB(step, data) – one AI step; env:
    progress(stepId, state, detail) – what the build screen shows · pool(kidId, gi, subject) – the ready chapters poolPick may
@@ -308,10 +344,21 @@ async function buildSet(I, askB, env={}){
   const qa=await qaSet(qs, ctx, askB, {onProgress:t=>P('qa','run',t)}); qs=qa.questions;
   P('qa','done',`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped}`);
 
+  /* 5. explanation cards – only when the parent asked (never a focused build). A step that cannot be done (refused, too long) leaves
+     the set without them: the practice is never lost for its explanations */
+  let cards=null;
+  if(I.explain&&!I.reinf){
+    const qaLine=`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped}`;
+    try{ cards=await explainSet(qs, ctx, chapters, askB, t=>P('qa','run',t)); }catch(e){ if(e&&e.ctl&&!EXPL_SKIP.includes(e.code)) throw e; cards=null; }   // out of budget here: the set is ready, it goes out without them
+    const nc=cards?cards.reduce((a,c)=>a+c.length,0):0;
+    P('qa','done',qaLine+(nc?` · 📖 ${nc} הסברים`:' · 📖 בלי הסברים'));
+  }
+
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
   // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
   const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[])], I.name)||snameFrom(topics);
-  return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
+  return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId,
+    chapters:cards?chapters.map((c,i)=>cards[i]&&cards[i].length?{...c,cards:cards[i]}:c):chapters,
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
@@ -358,4 +405,4 @@ function pushNextOpen(t, who){
 }
 
 if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
-  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};
+  picturePass, codeChecks, qaSet, cleanCards, explainSet, CARD_MAX, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

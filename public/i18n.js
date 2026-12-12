@@ -14,6 +14,13 @@
 
   // exact interface strings (the Hebrew "core": first to last Hebrew letter)
   const T = {
+    // explanation cards ("הסברים")
+    '📖 גם הסברים קצרים לכל פרק': '📖 Short explanations for every chapter too',
+    'גם הסברים קצרים לכל פרק': 'Short explanations for every chapter too',
+    'כרטיסים קצרים שהילד/ה יכול/ה לקרוא לפני התרגול – תזכורת למה שנלמד בכיתה.': 'Short cards your kid can read before practising – a reminder of what was learnt in class.',
+    '📖 הסבר קצר – אפשר לקרוא לפני התרגול': '📖 A short explanation – you can read it before practising',
+    'הסבר קצר – אפשר לקרוא לפני התרגול': 'A short explanation – you can read it before practising',
+    '🚀 לתרגל': '🚀 Practise',
     'אין חיבור לרשת – מוצג העותק השמור': 'No network – showing the saved copy',   // the packed app (netGet)
     // connecting a kid's phone (the barcode the parent scans, 12.26)
     "📱 חיבור טלפון": "📱 Connect a phone",

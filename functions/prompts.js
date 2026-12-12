@@ -250,6 +250,45 @@ These questions were written for one family's practice set. They may be reused f
 Leave every other question out of the list.
 QUESTIONS: ${JSON.stringify(qs.map(q => ({ i: q.i, question: q.question, options: q.options, explanation: q.explanation })))}`;
     } },
+
+  // 11. explanation cards of one chapter (server only; the parent ticked "גם הסברים" in the form): a short reminder of the
+  //      chapter's ideas the child may read before practising – written from the chapter's own checked questions
+  explain: { model: SONNET, effort: 'medium', max_tokens: 8000, server: true,
+    schema: obj({ cards: arr(obj({ title: str, text: str, example: str, emoji: str })) }),
+    build(d) {
+      const c = ctxOf(d), ch = d.chapter || {};
+      const title = S(ch.title, 120, 'chapter title'), chTopics = topicsOf(ch.topics, 20);
+      const chI = ch.i != null ? I(ch.i, 0, 99, 'chapter') : 0, chN = ch.n != null ? I(ch.n, 1, 100, 'chapters') : 1;
+      const qs = A(d.questions, MAX_Q, 'questions', q => ({ question: S(q && q.question, 600, 'question'), answer: S(q && q.answer, 200, 'answer'), explanation: S(q && q.explanation, 400, 'explanation') }));
+      if (!qs.length) bad('questions');
+      return `${c.text}
+${scopeBlock(c)}The child practises this chapter with the questions below (chapter ${chI + 1} of ${chN}: ${JSON.stringify(title)}, topics: ${JSON.stringify(chTopics)}). Before practising, a child who feels unsure may open a few short EXPLANATION CARDS – a reminder of what was learnt in class, not a new lesson.
+Write 2-${core.CARD_MAX} cards that together cover what a child must know to answer THESE questions – the ideas, rules or words behind them, never the questions themselves:
+- one idea per card, the most basic first; nothing the questions do not need, nothing beyond the grade${c.scope.length ? ' or the MATERIAL SCOPE above' : ''};
+- "title": 2-5 words, max 40 characters (e.g. "מהו שבר?", "Past simple");
+- "text": simple Hebrew a child of grade ${c.grade} reads alone, 1-3 short sentences, max 40 words and 240 characters; say the rule plainly, then why or how;
+- "example": ONE short worked example with its result, max 120 characters (e.g. "3/4 = 3 חלקים מתוך 4", "walk → walked"); it must NOT be one of the questions below with its answer – use other numbers / words${c.isEn ? ' (for a vocabulary chapter: other common words of the same kind, or how the word is used)' : ''}; "" when no example helps;
+- "emoji": one emoji that pictures the idea, or "".
+${c.isEn ? 'The explanation is in simple Hebrew; English words and sentences are quoted in English.' : 'Everything in Hebrew.'} Every fact, rule and calculation must be exactly right – a wrong explanation teaches a mistake. No "כפי שלמדנו", no questions to the child, no mention of a test.
+THE CHAPTER'S QUESTIONS ("question" → "answer"): ${JSON.stringify(qs)}`;
+    } },
+
+  // 12. an independent check of the explanation cards (server only): a card with a mistake is dropped, never shown
+  explcheck: { model: OPUS, effort: 'medium', max_tokens: 8000, server: true,
+    schema: obj({ flags: arr(obj({ i: int, kind: { type: 'string', enum: ['wrong', 'beyond', 'unclear', 'other'] }, note: str })) }),
+    build(d) {
+      const c = ctxOf(d), cards = A(d.cards, 60, 'cards', (x, k) => ({ i: x && x.i != null ? I(x.i, 0, 999, 'i') : k, chapter: S(x && x.chapter, 120, 'chapter'),
+        title: S(x && x.title, 80, 'title'), text: S(x && x.text, 400, 'text'), example: S(x && x.example, 200, 'example') }));
+      if (!cards.length) bad('cards');
+      return `You check short explanation cards written for a child (Study for fun). ${c.text}
+A child reads a card to remember an idea before practising. Check every card yourself – each rule, definition, fact and calculation, and the example's result. Flag ONLY real problems:
+- "wrong": a factual, mathematical or language error, a rule stated wrongly or too broadly (true only sometimes), or an example whose result is wrong or does not show the rule;
+- "beyond": clearly above the grade${c.scope.length ? `, or outside the parent's material – this SCOPE: ${JSON.stringify(c.scope)}` : ''};
+- "unclear": a child of the grade would not understand it, or it could be read in two ways;
+- "other": anything else that must not be shown to a child.
+A flagged card is removed, so do not flag style or a card that is merely plain. "note": a short Hebrew note.
+CARDS: ${JSON.stringify(cards)}`;
+    } },
 };
 
 module.exports = { SYSTEM, STEPS, MAX_Q, Bad, COPY_RULE, BUILD_RULES, PIC_RULE, scopeBlock };

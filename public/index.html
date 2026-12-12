@@ -1117,6 +1117,17 @@ input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:bo
 .enrtag{display:inline-block;margin-inline-start:8px;background:#E6F7EE;color:#0B6B4A;border-radius:99px;padding:2px 10px;font-size:.78em;font-weight:700;vertical-align:middle}
 @media (max-height:600px){ .lsnbtn{width:76px;height:76px;font-size:2.2em;margin-top:2px} .lsword{font-size:1.7em} .lsnote{margin-bottom:6px} .opts.pics .opt{min-height:70px} }
 #rdMap .st2{cursor:pointer} .rdlv2{text-align:center;margin:6px 0 0;font-size:.8em}
+/* explanation cards (a chapter's "הסברים" – chapter.cards): the 📖 on a station, and the sheet with one card at a time */
+.stx{cursor:pointer}
+#cardSheet .rsheet{gap:14px}
+.cdbody{display:flex;flex-direction:column;gap:12px;min-height:210px}
+.cdemo{font-size:46px;line-height:1.1;text-align:center}
+.cdt{font-family:var(--display);font-size:1.35em;line-height:1.25;text-align:center;margin:0;overflow-wrap:anywhere}
+.cdx{font-size:1.12em;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.cdex{background:#EEF3FF;border-radius:14px;padding:10px 14px;font-weight:700;font-size:1.08em;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.cddots{display:flex;justify-content:center;gap:7px}.cddots i{width:9px;height:9px;border-radius:50%;background:#D5DEF2}.cddots i.on{background:var(--ink)}
+.cdnav{display:flex;gap:10px}.cdnav .btn{flex:1;min-height:52px}.cdnav .btn.ghost{flex:0 1 34%}
+.pick .t small{display:block;font-weight:400;font-size:.85em;color:var(--ink2);margin-top:2px}
 #rdHdr{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px}
 .rmtag.sm{display:none;margin-inline-start:auto;align-self:center;white-space:nowrap;font-size:.72em;padding:3px 8px}.rmword{white-space:nowrap}.rmtop{display:flex;justify-content:space-between;align-items:center;gap:6px 8px;flex-wrap:wrap}#rdHdr>*{min-width:0;max-width:100%}.rmtop>b{font-family:var(--display);font-size:1.1em;white-space:nowrap}
 .rmtag{background:#FFF2C9;color:#6B4700;border-radius:99px;padding:4px 10px;font-size:.8em;font-weight:700}
@@ -1539,6 +1550,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
           <div class="def"><div><b>❓ שאלות במקצה</b><div class="hint" id="dRoundWhy"></div></div><div class="val" id="dRoundVal"></div><button class="linkbtn" onclick="editDef('fRound')">עריכה</button><input id="fRound" type="number" min="5" max="20" class="hidden defin"></div>
           <div class="def"><div><b>🏆 פרקים ביום</b><div class="hint" id="dGoalWhy"></div></div><div class="val" id="dGoalVal"></div><button class="linkbtn" onclick="editDef('fGoal')">עריכה</button><input id="fGoal" type="number" min="1" max="8" class="hidden defin"></div>
         </div>
+        <label class="pick" id="wExplain" style="margin-top:14px"><input type="checkbox" id="fExplain" onchange="wizExplain(this.checked)"><span class="box" aria-hidden="true">✓</span><span class="t"><span>📖 גם הסברים קצרים לכל פרק</span><small>כרטיסים קצרים שהילד/ה יכול/ה לקרוא לפני התרגול – תזכורת למה שנלמד בכיתה.</small></span></label>
         <h3 style="margin-top:20px;display:flex;justify-content:space-between"><span>📚 פרקים</span><span class="hint" id="dCountVal"></span></h3>
         <div class="chlist" id="wChapters"></div>
         <input id="fCount" type="hidden">
@@ -3236,6 +3248,7 @@ function defGoalCh(n, exam){
   const cover=dl-1, goal=Math.max(1,Math.min(5,Math.ceil(n/cover)));
   return {goal, why:`${n} פרקים עד ${fmtDate(new Date(new Date(exam).getTime()-864e5).toISOString().slice(0,10))} + חזרה ביום שלפני`};
 }
+function wizExplain(on){ W.explain=!!on; $('wExplain').classList.toggle('on',W.explain); }
 function wizSummary(){
   const k=kidById(W.kidId)||(isClassMode()?{id:null,name:'',grade:+((window.SFF_CLASS||{}).grade)||0}:null), topics=$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean), exam=$('fExam').value;
   $('fName').value=k.name; $('fGrade').value=k.grade; $('fSubject').value=W.subject;
@@ -3252,6 +3265,8 @@ function wizSummary(){
   $('dRoundVal').textContent=round; $('dRoundWhy').textContent='';
   $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why;
   $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
+  // "גם הסברים": a family's regular build only (not a focused build, not a group's shared set)
+  const ex=$('wExplain'), exOk=!W.reinf&&!isClassMode(); ex.classList.toggle('hidden',!exOk); if(!exOk) W.explain=false; $('fExplain').checked=!!W.explain; ex.classList.toggle('on',!!W.explain);
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
   $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
 }
@@ -3539,7 +3554,8 @@ async function build(){ if(needNet()) return;
   const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
     chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
-    examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
+    examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2)),
+    ...(W.explain&&!W.reinf&&!isClassMode()?{explain:true}:{})};          // "גם הסברים": explanation cards for every chapter (build-core.js explainSet)
   const err=$('formErr'); err.className='notice err hidden'; err.style.background='';
   const no=t=>{ err.textContent=t; err.classList.remove('hidden'); };
   if(!I.topics.length) return no('צריך להזין לפחות נושא אחד.');
@@ -4647,6 +4663,30 @@ function openReadySheet(){
   document.body.appendChild(el); ovOpen('rd',()=>closeReadySheet(true));
 }
 function closeReadySheet(fromBack){ const el=$('rdSheet'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('rd'); }
+/* ---------- explanation cards ("הסברים") ----------
+   A chapter built with "גם הסברים" carries chapter.cards (build-core.js cleanCards): a few short cards the kid MAY read before
+   practising – the 📖 on its station opens them, one at a time; the last one offers the station. Reading is never counted: no
+   history, no readiness, no stars. A set without cards shows nothing of this. */
+const chCards=(set,i)=>{ const c=set&&i>=0?getChapters(set)[i]:null; return c&&Array.isArray(c.cards)?cleanCards(c.cards):[]; };
+let CD=null;
+function openCards(setId, ch, at){ const set=getSet(setId), cards=chCards(set,ch); if(!cards.length) return;
+  CD={set:setId, ch, i:Math.max(0,Math.min(cards.length-1,at||0)), n:cards.length};
+  $('cardSheet')?.remove(); const el=document.createElement('div'); el.id='cardSheet'; el.className='fnew';
+  el.onclick=e=>{ if(e.target===el) closeCards(); };
+  el.innerHTML=`<div class="rsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('הסבר'))}"><span class="rsgrip" aria-hidden="true"></span>
+    <div class="rshead"><b>📖 <bdi translate="no">${esc(chName(getChapters(set)[ch]))}</bdi></b><button class="rsx" onclick="closeCards()" aria-label="סגירה">✕</button></div>
+    <div class="cdbody" id="cdBody"></div><div class="cddots" id="cdDots" aria-hidden="true"></div><div class="cdnav" id="cdNav"></div></div>`;
+  document.body.appendChild(el); cardsDraw(); ovOpen('cards',()=>closeCards(true)); }
+function cardsDraw(){ const set=CD&&getSet(CD.set), cards=set?chCards(set,CD.ch):[], c=cards[CD&&CD.i]; if(!c||!$('cdBody')) return closeCards();
+  const last=CD.i>=cards.length-1;
+  $('cdBody').innerHTML=`${c.e?`<div class="cdemo" aria-hidden="true">${esc(c.e)}</div>`:''}<h3 class="cdt" dir="auto" translate="no">${esc(c.t)}</h3><p class="cdx" dir="auto" translate="no">${esc(c.x)}</p>${c.ex?`<div class="cdex" dir="auto" translate="no">${esc(c.ex)}</div>`:''}`;
+  $('cdDots').innerHTML=cards.length>1?cards.map((_,k)=>`<i${k===CD.i?' class="on"':''}></i>`).join(''):'';
+  $('cdNav').innerHTML=(CD.i>0?`<button class="btn ghost" onclick="cardsGo(-1)">הקודם</button>`:'')
+    +(last?`<button class="btn" id="cdPlay" onclick="cardsPlay()">🚀 לתרגל</button>`:`<button class="btn" id="cdNext" onclick="cardsGo(1)">הבא</button>`);
+  $('cdBody').scrollTop=0; }
+function cardsGo(d){ if(!CD) return; CD.i=Math.max(0,Math.min(CD.n-1,CD.i+d)); cardsDraw(); }
+function cardsPlay(){ if(!CD) return; const {set,ch}=CD; closeCards(); startStation(set,ch); }
+function closeCards(fromBack){ CD=null; const el=$('cardSheet'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('cards'); }
 // on the example map: who this phone is, and what it found – so a screenshot tells what is missing
 function demoWhy(){
   const me=kidById(LOCK||activeKid), ver=document.querySelector('meta[name=sff-ver]')?.content||'';
@@ -4749,6 +4789,7 @@ function renderRoad(){
   // the full map: every station on one board, row after row like a board game
   const best=chapterBest(set), todays=[...Array(P.N).keys()].filter(i=>P.day[i]<=0), goalAfter=todays.length?Math.max(...todays):-1;
   const lv2=new Set([...Array(P.N).keys()].filter(i=>lvl2Of(set,i).length)), p2=lvl2Passed(set);   // stations with a "⭐ שלב מבחן", and those passed
+  const xp=new Set([...Array(P.N).keys()].filter(i=>Array.isArray(P.C[i].cards)&&cleanCards(P.C[i].cards).length));   // stations with explanation cards (📖)
   const goalDone=todays.every(i=>P.dn.has(i)), tried=[...Array(P.N).keys()].filter(i=>!P.dn.has(i)&&best[i]!=null);
   const WD=roadWorld(set), wOpen=P.dn.size>=P.N||(P.dl!=null&&P.dl<0);   // the kid's world (none → the map as before); its goal opens at the end
   const items=[...Array(P.N).keys()].map(i=>({i,c:P.C[i]})); items.push({rev:true}); if(P.flagDay!=null||WD) items.push({flag:true});
@@ -4795,13 +4836,14 @@ function renderRoad(){
       <circle cx="${x+r-5}" cy="${y-r+5}" r="13" fill="#fff" stroke="#1B2A4A" stroke-width="2"/><text x="${x+r-5}" y="${y-r+10}" font-size="13" text-anchor="middle">${T.i}</text>
       ${again?`<rect x="${x-r-6}" y="${y+r-18}" width="46" height="22" rx="11" fill="#6B5BD6" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+17}" y="${y+r-2}" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">↺${Math.round(best[it.i]*100)}%</text>`:''}
       ${!isRev&&done&&lv2.has(it.i)?`<g class="st2" role="button" aria-label="${esc(sffTx('שלב מבחן'))}" onclick="event.stopPropagation();startLvl2('${set.id}',${it.i})"><circle cx="${x-r+2}" cy="${y+r-6}" r="16" fill="${p2.has(it.i)?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="2.5" ${p2.has(it.i)?'':'stroke-dasharray="5 3"'}/><text x="${x-r+2}" y="${y+r}" font-size="16" text-anchor="middle" ${p2.has(it.i)?'':'opacity=".6"'}>⭐</text></g>`:''}
+      ${!isRev&&xp.has(it.i)?`<g class="stx" role="button" aria-label="${esc(sffTx('הסבר'))}" onclick="event.stopPropagation();openCards('${set.id}',${it.i})"><circle cx="${x+r-2}" cy="${y+r-6}" r="16" fill="#fff" stroke="#1B2A4A" stroke-width="2.5"/><text x="${x+r-2}" y="${y+r-1}" font-size="15" text-anchor="middle">📖</text></g>`:''}
       ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}</g>
       <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${WD?WD.lab:'#3c4a6b'}"${WD?' opacity=".85"':''}${!isRev&&chPages(it.c)?` direction="rtl" style="direction:rtl;unicode-bidi:embed${WD?`;paint-order:stroke;stroke:${WD.bg[0]};stroke-width:4px;stroke-linejoin:round`:''}"`:lab}>${isRev?esc(T.l):(it.i+1)+' · '+(chPages(it.c)?esc(chPages(it.c).replace(/(\d[\d–-]*)/,'\u2066$1\u2069')):esc(T.l))}</text>
       <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chName(it.c)))}</text>`;
     if(now) svg+=`<foreignObject x="${x-20}" y="${y-r-44}" width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml">${me?avatarHtml(me,38):'🧒'}</div></foreignObject>`;
   });
   $('rdMap').style.background=WD?WD.bg[1]:''; $('rdMap').classList.toggle('wdark',!!(WD&&WD.dark));
-  $('rdMap').innerHTML=svg+'</svg>'+(lv2.size?`<p class="hint rdlv2">⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת</p>`:'');
+  $('rdMap').innerHTML=svg+'</svg>'+(lv2.size?`<p class="hint rdlv2">⭐ שלב מבחן – שאלות ברמת מבחן בתחנה שעברת</p>`:'')+(xp.size?`<p class="hint rdlv2 rdxp">📖 הסבר קצר – אפשר לקרוא לפני התרגול</p>`:'');
 }
 
 /* ---------- the app picks the game for each station, and keeps them varied ---------- */

@@ -188,7 +188,7 @@
     'להפוך לשאלות תמונה': 'Turn into picture questions', 'לכל התרגולים': 'for all practice sets', 'הוסר': 'Remove',
     'מנוע הבינה המלאכותית לא זמין בתצוגה הזו.': "The AI engine isn't available here.", 'האימות האוטומטי לא זמין בתצוגה הזו.': "Automatic checking isn't available here.",
     'יותר מדי בקשות. נסו שוב בעוד דקה.': 'Too many requests. Try again in a minute.', 'הבדיקה נכשלה. נסו שוב.': 'The check failed. Try again.',
-    'בחרו מקצוע.': 'Pick a subject.', 'כתבו לפחות נושא אחד למבחן.': 'Write at least one test topic.', 'בחרו ילד/ה בשלב הראשון.': 'Pick a kid in the first step.',
+    'בחרו מקצוע.': 'Pick a subject.', 'איזה מקצוע?': 'Which subject?', 'למשל: ספרדית, פיזיקה, תכנות': 'e.g. Spanish, Physics, Coding', 'כתבו איזה מקצוע (למשל: ספרדית).': 'Write which subject (e.g. Spanish).', 'ספרדית, פיזיקה… · בנייה עצמית': 'Spanish, Physics… · build your own', 'כתבו לפחות נושא אחד למבחן.': 'Write at least one test topic.', 'בחרו ילד/ה בשלב הראשון.': 'Pick a kid in the first step.',
     'בחרו לאיזה ילד התרגול (או הוסיפו ילד חדש).': 'Pick which kid the practice set is for (or add a new kid).',
     'גוששים': 'Explorers', 'חוקרים': 'Researchers', 'משימות': 'Missions', 'מאסטר': 'Master',
     'מבחן: ': 'Test: ', 'חזרה ביום שלפני': 'review the day before', 'בונה ובודק': 'Building and checking',
@@ -568,7 +568,7 @@
     [/^בנייה לפי הנושאים · נשארו (\d+) בניות החודש$/, (m, n) => `Built for the topics · ${n} builds left this month`],
     // focused practice, 7.12: the sheet, the line on the kid's card, the two kinds' lines
     [/^שאלות חדשות בנושא · בנייה אחת מהמכסה · נשארו (\d+) בניות החודש$/, (m, n) => `New questions on the topic · one build from the quota · ${n} left this month`],
-    [/^מחכה ל(.+)$/, (m, n) => `Waiting for ${n}`], [/^התרגול שוחזר ל(.+)$/, (m, n) => `Restored to ${n}`], [/^תוקנו (\d+) מתוך (\d+) ✓$/, (m, a, b) => `Fixed ${a} of ${b} ✓`],
+    [/^מחכה ל(.+)$/, (m, n) => `Waiting for ${n}`], [/^(.+) · חלק (\d+)$/, (m,t,n)=>`${t} · Part ${n}`], [/^התרגול שוחזר ל(.+)$/, (m, n) => `Restored to ${n}`], [/^תוקנו (\d+) מתוך (\d+) ✓$/, (m, a, b) => `Fixed ${a} of ${b} ✓`],
     [/^תרגול קצר רק ממה ש(.+) טעה\/תה בו\.$/, (m, n) => `A short practice of only what ${n} got wrong.`],
     [/^התרגול יחכה ל(.+) ראשון, בפתיחת האפליקציה\.$/, (m, n) => `It will be waiting for ${n} first, when the app opens.`],
     [/^(\d+) מילים · (\d+) (שאלות|שאלה) · כ-(\d+) דקות$/, (m, a, b, u, c) => `${a} words · ${b} ${b === '1' ? 'question' : 'questions'} · about ${c} min`],

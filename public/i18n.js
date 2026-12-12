@@ -14,6 +14,35 @@
 
   // exact interface strings (the Hebrew "core": first to last Hebrew letter)
   const T = {
+    // the family league (docs/family-league-plan.md, 12.26) – names (kids, "אמא" of a challenge) are never translated
+    'הליגה המשפחתית': 'Family league', 'השבוע שלי': 'My week', 'היום האחרון': 'Last day', 'השבוע שעבר': 'Last week', 'כולו': 'all of it',
+    'עונה חדשה! משחק אחד וכבר יש נקודות': 'A new season! One game and you already have points', '👑 במקום הראשון!': '👑 In first place!',
+    'שבוע חדש – משחק אחד וכבר יש נקודות': 'A new week – one game and you already have points', 'השבוע הראשון בליגה – ממשיכים!': 'Your first week in the league – keep going!',
+    '🎉 שיא חדש! עברת את כל השבוע שעבר': '🎉 A new record! You passed all of last week',
+    'היעד המשפחתי': 'Family goal', 'היעד של השבוע': "This week's goal", 'הושג': 'Reached',
+    'אני מנסה!': "I'll try!", 'עמדת ביעד היומי': 'You met your daily goal', 'תחנה חדשה – פעם ראשונה': 'A new station – first time',
+    'תיקנת שאלה בתרגול ממוקד': 'You fixed a question in focused practice', 'סיימת משחק': 'You finished a game', 'משחק על תחנה שכבר עברת': 'A game on a station you already passed',
+    'קיבלת בסבב הזה': 'You got this round', 'הגעת לתקרה היומית – נתראה מחר!': "You reached today's limit – see you tomorrow!", 'ממשיכים – המשחק הבא יזכה בנקודות': 'Keep going – the next game earns points',
+    '🎉 שברת את השיא של השבוע שעבר!': "🎉 You broke last week's record!",
+    'השבוע של המשפחה': "The family's week", 'השבוע של המשפחה 🏆': "The family's week 🏆", 'עונה חדשה מתחילה היום': 'A new season starts today', 'עונה חדשה התחילה': 'A new season has started',
+    'הכי הרבה ימים ברצף': 'Longest streak', 'תיקן/ה הכי הרבה': 'Fixed the most', 'הכי הרבה תחנות חדשות': 'Most new stations', 'הכי הרבה ימי תרגול': 'Most days of practice',
+    'הכי הרבה משחקים': 'Most games', 'הכי הרבה נקודות': 'Most points', 'מתחילים מחדש השבוע': 'Starting fresh this week', 'העונה החדשה מחכה': 'The new season is waiting', 'השבוע הבא – יוצאים לדרך': 'Next week – off we go',
+    'יוצאים לעונה חדשה': 'On to a new season', 'יוצאים לשבוע חדש': 'On to a new week', 'שבוע שיא': 'A record week', 'שבוע חדש מתחיל היום': 'A new week starts today', 'שבוע חדש התחיל': 'A new week has started',
+    'שבוע לפני': 'Week before', 'תחנה חדשה אחת': 'One new station', 'תיקון אחד': 'One fix', 'יום תרגול אחד': 'One day of practice',
+    'ליגה משפחתית': 'Family league', 'כל הילדים, עונה חדשה בכל יום ראשון. נקודות על מאמץ – לא על אחוז הצלחה': 'All the kids, a new season every Sunday. Points for effort – not for the success rate',
+    'מול השבוע הקודם ואתגרים ממך. עונה חדשה בכל יום ראשון': 'Against last week, and challenges from you. A new week every Sunday',
+    'הפרס ליעד המשפחתי': 'The prize for the family goal', 'הפרס ליעד של השבוע': "The prize for this week's goal", 'למשל: ערב פיצה': 'e.g. pizza night', 'יעד שבועי (נקודות)': 'Weekly goal (points)',
+    'אתגר לילדים': 'A challenge for the kids', 'משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.': 'Play one round of a station they practise, and your score becomes their challenge.',
+    'לשחק ולקבוע אתגר': 'Play and set a challenge', 'משחקים סבב אחד של "בחירה מתשובות", והתוצאה הופכת לאתגר לשבוע. המשחק שלך לא נכנס להתקדמות של אף ילד.': 'Play one round of "multiple choice" and the score becomes a challenge for a week. Your game is not added to any kid\'s progress.',
+    'תחנה': 'Station', 'איך הילדים קוראים לך?': 'What do the kids call you?', 'למשל: אמא': 'e.g. Mom', 'כתבו איך הילדים קוראים לך': 'Write what the kids call you',
+    'קודם מוסיפים תרגול לילד/ה': 'First add a practice set for a kid', 'האתגר לא נקבע': 'The challenge was not set', 'האתגר נקבע!': 'The challenge is set!', '✓ סיום': '✓ Done',
+    'סיכום השבוע שעבר': "Last week's summary", 'סיכום השבוע': "The week's summary",
+    'שמתחילה כל שבוע': 'that starts every week',
+    'נקודות על מאמץ – יעד יומי, תחנות חדשות ותיקון טעויות – כל אחד לפי התוכנית שלו': 'Points for effort – the daily goal, new stations and fixing mistakes – each kid by their own plan',
+    'נקודות על מאמץ – יעד יומי, תחנות חדשות ותיקון טעויות – כל אחד לפי התוכנית שלו. ההורה מפעיל ומכבה': 'Points for effort – the daily goal, new stations and fixing mistakes – each kid by their own plan. The parent turns it on and off',
+    'עונה חדשה בכל יום ראשון': 'A new season every Sunday', 'יעד משפחתי משותף – כולם צוברים יחד': 'A shared family goal – everyone scores together',
+    'אחים מתחרים בכיף בליגה שבועית – וסבתא, סבא ובן/בת הזוג רואים את ההתקדמות': 'Siblings compete in a weekly league, just for fun – and grandma, grandpa and your partner see the progress',
+    'אחים מתחרים בכיף בליגה שבועית – וסבתא, בן/בת הזוג או המורה הפרטי רואים את ההתקדמות': 'Siblings compete in a weekly league, just for fun – and grandma, your partner or the tutor see the progress',
     'אין חיבור לרשת – מוצג העותק השמור': 'No network – showing the saved copy',   // the packed app (netGet)
     // connecting a kid's phone (the barcode the parent scans, 12.26)
     "📱 חיבור טלפון": "📱 Connect a phone",
@@ -445,8 +474,41 @@
     'הסתיימה': 'Finished', 'נכשלה': 'Failed', 'בוטלה': 'Cancelled', 'רצה': 'Running', 'חינם': 'Free', 'הוחזרה': 'Refunded'
   }).forEach(([k, v]) => { if (!(k in T)) T[k] = v; });
   const tr = s => (s && HE.test(s)) ? translate(s) : s;
+  // a name inside an English line stays a unit (a Hebrew name next to "!" or a number would turn around)
+  const I = n => /[\u2068\u2069]/.test(n) ? n : '\u2068' + n + '\u2069', PN = n => n === 'ההורה' ? 'your parent' : I(n);
   // patterns for text with numbers or names in it
   const P = [
+    // the family league (12.26): (.+) = a kid's or a parent's name (kept as it is), "ההורה" = no name given
+    [/^נשארו (\d+) ימים$/, (m, n) => `${n} days left`],
+    [/^(🔥 )?(\d+) ימים ברצף$/, (m, f, n) => `${f || ''}${n} days in a row`],
+    [/^👑 שוויון במקום הראשון עם (.+) – עוד משחק ועוקפים$/, (m, n) => `👑 Tied for first with ${I(n)} – one more game to pass`],
+    [/^👑 במקום הראשון! (.+) במרחק (\d+)$/, (m, n, d) => `👑 In first place! ${I(n)} is ${d} behind`],
+    [/^עוד (נקודה אחת|(\d+) נקודות) לעקוף את (.+)$/, (m, x, n, k) => `${n ? n + ' more points' : 'One more point'} to pass ${I(k)}`],
+    [/^עוד (נקודה אחת|(\d+) נקודות) לשבור את השיא!$/, (m, x, n) => `${n ? n + ' more points' : 'One more point'} to break the record!`],
+    [/^מקדימים את השבוע שעבר ב-(\d+) · עוד (\d+) לשיא$/, (m, a, b) => `${a} ahead of last week · ${b} more for a record`],
+    [/^בדיוק כמו בשבוע שעבר · עוד (\d+) לשיא$/, (m, b) => `Just like last week · ${b} more for a record`],
+    [/^עוד (\d+) כדי להשיג את השבוע שעבר · עוד (\d+) לשיא$/, (m, a, b) => `${a} more to catch up with last week · ${b} more for a record`],
+    [/^🎯 אתגר מ(.+)$/, (m, n) => `🎯 A challenge from ${PN(n)}`],
+    [/^(🎯 )?ניצחת את (.+)! (\S+) מול (\S+)( בתחנה (\d+))?$/, (m, e, n, a, b, x, s) => `${e || ''}You beat ${PN(n)}! ${a} vs ${b}${s ? ' at station ' + s : ''}`],
+    [/^(🎯 )?השוויתם! (\S+) מול (\S+)( בתחנה (\d+))?$/, (m, e, a, b, x, s) => `${e || ''}A tie! ${a} vs ${b}${s ? ' at station ' + s : ''}`],
+    [/^(\S+) מול (\S+) בתחנה (\d+) – עוד ניסיון\?$/, (m, a, b, s) => `${a} vs ${b} at station ${s} – try again?`],
+    [/^התוצאה של (.+): (\S+) בתחנה (\d+)\. אפשר לנצח\?$/, (m, n, a, s) => `${n === 'ההורה' ? 'Your parent' : I(n) + "'s"} score: ${a} at station ${s}. Can you beat it?`],
+    [/^לאתגר את (.+) בחזרה$/, (m, n) => `Challenge ${PN(n)} back`],
+    [/^✓ התוצאה מחכה ל(.+)$/, (m, n) => `✓ The score is waiting for ${PN(n)}`],
+    [/^(\d+) תחנות חדשות – פעם ראשונה$/, (m, n) => `${n} new stations – first time`],
+    [/^תיקנת (\d+) שאלות בתרגול ממוקד$/, (m, n) => `You fixed ${n} questions in focused practice`],
+    [/^👑 עקפת את (.+) – במקום הראשון!$/, (m, n) => `👑 You passed ${I(n)} – in first place!`],
+    [/^עקפת את (.+)!$/, (m, n) => `You passed ${I(n)}!`],
+    [/^🎉 שיא חדש: (\d+) · השבוע שעבר (\d+)$/, (m, a, b) => `🎉 A new record: ${a} · last week ${b}`],
+    [/^צבר\/ה (\d+) נקודות$/, (m, n) => `Scored ${n} points`],
+    [/^השבוע של (.+)$/, (m, n) => `${I(n)}'s week`],
+    [/^(\d+) תחנות חדשות$/, (m, n) => `${n} new stations`], [/^(\d+) תיקונים$/, (m, n) => `${n} fixes`], [/^(\d+) ימי תרגול$/, (m, n) => `${n} days of practice`],
+    [/^ניצחת את האתגר של (.+)$/, (m, n) => `You beat ${n === 'ההורה' ? 'your parent' : I(n) + "'s"} challenge`],
+    [/^תחנה (\d+)$/, (m, n) => `Station ${n}`], [/^תחנה (\d+) · (.+)$/, (m, n, t) => `Station ${n} · ${t}`],
+    [/^האתגר מחכה ל(.+): (\S+) בתחנה (\d+)$/, (m, n, a, s) => `The challenge is waiting for ${I(n)}: ${a} at station ${s}`],
+    [/^(\d+) נק׳( · 🔥(\d+))?$/, (m, n, x, s) => `${n} pts${s ? ' · 🔥' + s : ''}`],
+    [/^🎯 (\S+) מול (\S+) – (ניצחון!|תיקו|עוד לא)$/, (m, a, b, w) => `🎯 ${a} vs ${b} – ${{ 'ניצחון!': 'won!', 'תיקו': 'a tie', 'עוד לא': 'not yet' }[w]}`],
+    [/^🎯 האתגר \((\S+)\) מחכה$/, (m, a) => `🎯 The challenge (${a}) is waiting`],
     // connecting a kid's phone (12.26)
     [/^📱 חיבור טלפון ל(.+)$/, (m, n) => `📱 Connect ${n}'s phone`],
     [/^לטלפון של (.+?) בלבד$/, (m, n) => `For ${n}'s phone only`],

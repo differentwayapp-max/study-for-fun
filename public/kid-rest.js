@@ -2,7 +2,8 @@
    Some phones can't run the Firebase library (e.g. iPhone "Lockdown Mode" blocks parts of the browser).
    This talks to the same Firebase services with plain fetch() – the same security rules apply:
    anonymous sign-in → the phone is connected by an adult (it shows a barcode – the same screen as the app's, sffPairUI –
-   asks the server for the code and waits) → read the family's practice sets, read/write only progress.
+   asks the server for the code and waits) → read the family's practice sets, the kids' progress and fam/* (the kids list, the
+   family league – fam/league, read only: the rules refuse a phone's write), read/write only its own kid's progress.
    Live updates are replaced by a short refresh every 45 seconds. */
 (function () {
   const W = window, LS = W.localStorage;

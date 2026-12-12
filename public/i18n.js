@@ -19,7 +19,7 @@
     'עונה חדשה! משחק אחד וכבר יש נקודות': 'A new season! One game and you already have points', '👑 במקום הראשון!': '👑 In first place!',
     'שבוע חדש – משחק אחד וכבר יש נקודות': 'A new week – one game and you already have points', 'השבוע הראשון בליגה – ממשיכים!': 'Your first week in the league – keep going!',
     '🎉 שיא חדש! עברת את כל השבוע שעבר': '🎉 A new record! You passed all of last week',
-    'היעד המשפחתי': 'Family goal', 'היעד של השבוע': "This week's goal", 'הושג': 'Reached',
+    'היעד המשפחתי': 'Family goal', 'היעד של השבוע': "This week's goal", 'היעד של השבוע שעבר': "Last week's goal", 'הושג': 'Reached',
     'אני מנסה!': "I'll try!", 'עמדת ביעד היומי': 'You met your daily goal', 'תחנה חדשה – פעם ראשונה': 'A new station – first time',
     'תיקנת שאלה בתרגול ממוקד': 'You fixed a question in focused practice', 'סיימת משחק': 'You finished a game', 'משחק על תחנה שכבר עברת': 'A game on a station you already passed',
     'קיבלת בסבב הזה': 'You got this round', 'הגעת לתקרה היומית – נתראה מחר!': "You reached today's limit – see you tomorrow!", 'ממשיכים – המשחק הבא יזכה בנקודות': 'Keep going – the next game earns points',

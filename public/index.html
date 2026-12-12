@@ -5808,7 +5808,7 @@ function lgClean(x){ x=x&&typeof x==='object'?x:{}; const chal={}, names={};
   return {on:x.on!==false, goal:g>0&&g<=99990?g:0, prize:typeof x.prize==='string'?x.prize.replace(/[<>]/g,'').trim().slice(0,40):'', chal, names}; }
 let LG=lgClean((()=>{ try{ return JSON.parse(localStorage.getItem('sff_league')||'null'); }catch(e){ return null; } })());
 function lgFromCloud(d){ LG=lgClean(d); lsSet('sff_league',JSON.stringify(LG)); rerender(); if(!$('vFamily').classList.contains('hidden')) lgSetSync(); }
-function lgWrite(patch){ LG=lgClean({...LG,...patch}); lsSet('sff_league',JSON.stringify(LG));
+function lgWrite(patch){ if(window.SFF_KID_DEVICE) return; LG=lgClean({...LG,...patch}); lsSet('sff_league',JSON.stringify(LG));
   if(DB&&canManage()&&!isClassMode()) qwrite('lg',()=>DB.doc('fam/league').set(JSON.parse(JSON.stringify(LG)))); }
 // Israel days: "YYYY-MM-DD" (cached by the instant – a game's `at` never changes)
 const LG_DAY=new Map();
@@ -5919,7 +5919,7 @@ function lgChalCard(me){ const c=lgChalFor(me.id); if(!c) return ''; const r=lgC
   return `<div class="card lgchal"><b>🎯 אתגר מ${esc(by)}</b><p>${esc(txt)}</p>${btn}</div>`; }
 function lgChalBack(kidId){ const c=lgChalFor(kidId); toast(`✓ התוצאה מחכה ל${esc((c&&c.by)||'ההורה')}`); }
 // the parent's side: the settings (the family screen) and the challenge sheet
-function lgSettingsHtml(){ if(!canManage()||isClassMode()||window.SFF_APP==='teach') return '';
+function lgSettingsHtml(){ if(!canManage()||window.SFF_KID_DEVICE||isClassMode()||window.SFF_APP==='teach') return '';
   const n=Math.max(1,leagueKids().length||kids.length), def=Math.max(10,Math.round(LG_GOAL_PER*n/10)*10);
   return `<div class="card lgset" id="lgSet"><label class="lgsw"><input type="checkbox" id="lgOn" ${LG.on?'checked':''} onchange="lgWrite({on:this.checked});renderFamily()"><span><b>🏅 ליגה משפחתית</b><small class="hint">${kids.length>1?'כל הילדים, עונה חדשה בכל יום ראשון. נקודות על מאמץ – לא על אחוז הצלחה':'מול השבוע הקודם ואתגרים ממך. עונה חדשה בכל יום ראשון'}</small></span></label>
     ${LG.on?`<label for="lgPrize">${kids.length>1?'הפרס ליעד המשפחתי':'הפרס ליעד של השבוע'}</label><input id="lgPrize" type="text" maxlength="40" value="${esc(LG.prize)}" placeholder="למשל: ערב פיצה" onchange="lgWrite({prize:this.value})">
@@ -5927,7 +5927,7 @@ function lgSettingsHtml(){ if(!canManage()||isClassMode()||window.SFF_APP==='tea
     <div class="lgchal lgchalp"><b>🎯 אתגר לילדים</b><p>משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.</p><button class="btn lgalt" id="lgChalGo" onclick="openChal()">לשחק ולקבוע אתגר</button></div>`:''}</div>`; }
 function lgSetSync(){ const a=$('lgPrize'), b=$('lgGoal'), c=$('lgOn'); if(c) c.checked=LG.on; if(a&&document.activeElement!==a) a.value=LG.prize; if(b&&document.activeElement!==b) b.value=LG.goal||''; }
 let CH=null;
-function openChal(){ const K=kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length)); if(!K.length){ toast('👆 קודם מוסיפים תרגול לילד/ה'); return; }
+function openChal(){ if(window.SFF_KID_DEVICE||!canManage()) return; const K=kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length)); if(!K.length){ toast('👆 קודם מוסיפים תרגול לילד/ה'); return; }
   CH={kid:(CH&&K.some(k=>k.id===CH.kid)?CH.kid:K[0].id), set:null, ch:0}; $('lgChalDlg')?.remove();
   const el=document.createElement('div'); el.id='lgChalDlg'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeChal(); };
   el.innerHTML=`<div class="rsheet lgsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('🎯 אתגר לילדים'))}"><span class="rsgrip" aria-hidden="true"></span><div id="lgChalBody"></div></div>`;
@@ -5994,7 +5994,7 @@ function lgAwards(rows){ const out={}, free=rows.slice();
 function lgSummaryHtml(meId){ const L=leagueKids(), pw=lgAdd(lgWeekOf(lgNow()),-7), fam=L.length>1;
   const tot=L.reduce((a,k)=>a+leagueWeek(k,pw).pts,0); if(!tot) return '';
   const g=LG.goal||Math.max(10,Math.round(LG_GOAL_PER*Math.max(1,L.length)/10)*10), sun=lgWd(lgDay(lgNow()))===0;
-  const goal=`<div class="card lggoal"><h4>${LG.prize?'🎁':'🎯'} ${fam?'היעד המשפחתי':'היעד של השבוע'}${LG.prize?`: <bdi translate="no">${esc(LG.prize)}</bdi>`:''}</h4>${lgGoalBar(tot,g)}</div>`;
+  const goal=`<div class="card lggoal"><h4>${LG.prize?'🎁':'🎯'} ${fam?'היעד המשפחתי':'היעד של השבוע שעבר'}${LG.prize?`: <bdi translate="no">${esc(LG.prize)}</bdi>`:''}</h4>${lgGoalBar(tot,g)}</div>`;
   let head, body;
   if(fam){ const rows=lgRows(pw), A=lgAwards(rows), top=rows.slice(0,3), ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top, hi=[70,100,52];
     head=`<h3>השבוע של המשפחה 🏆</h3><p>${sun?'עונה חדשה מתחילה היום':'עונה חדשה התחילה'}</p>

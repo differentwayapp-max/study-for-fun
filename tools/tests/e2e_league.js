@@ -60,13 +60,15 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
   ok(!perr.length, 'parent: no page errors ' + perr.slice(0, 2).join(' | '));
 
   console.log('2. a kid\'s phone: sees the sibling\'s points and fam/league, never writes it');
+  let curPrize = LEAGUE.prize;   // (the sdk round changes it – the lockdown round expects the prize as it is then)
   for (const mode of ['sdk', 'lockdown']) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...(mode === 'lockdown' ? { serviceWorkers: 'block' } : {}) }), K = await c.newPage(); const errs = []; K.on('pageerror', e => errs.push(e.message));
     await K.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); window.SFF_LEAGUE_SUM = false; });
     if (mode === 'lockdown') await K.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
     const kuid = await openKid(K, 'http://localhost:8765/', fam, 'k1', 40000);
-    const seen = await K.waitForFunction(p => { const t = (document.getElementById('kLeague') || {}).textContent || ''; return /יואב/.test(t) && t.includes(p) && t; }, LEAGUE.prize, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
-    ok(!!seen, `${mode}: the kid's card shows יואב in the league and the family's prize – ${String(seen).replace(/\s+/g, ' ').slice(0, 160)}`);
+    const seen = await K.waitForFunction(p => { const t = (document.getElementById('kLeague') || {}).textContent || ''; return /יואב/.test(t) && t.includes(p) && t; }, curPrize, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
+    const why = seen ? '' : await K.evaluate(() => JSON.stringify({ el: !!document.getElementById('kLeague'), txt: ((document.getElementById('kLeague') || {}).textContent || '').slice(0, 80), LG, lk: (typeof leagueKids === 'function') ? leagueKids().map(k => k.id) : null, kids: kids.map(k => k.id), sets: sets.map(s => s.kidId), view: [...document.querySelectorAll('.view:not(.hidden)')].map(v => v.id), stage: window.__sffStage }));
+    ok(!!seen, `${mode}: the kid's card shows יואב in the league and the family's prize – ${String(seen).replace(/\s+/g, ' ').slice(0, 160)}${why}`);
     const yoav = await K.evaluate(() => { const k = kids.find(x => x.id === 'k2'); return k ? leagueWeek(k, lgWeekOf(lgNow())).pts : -1; });
     ok(yoav >= 20, `${mode}: יואב's points come from his own progress (${yoav})`);
     // the parent changes the prize – the phone follows by itself
@@ -75,6 +77,7 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     const live = await K.waitForFunction(p => LG.prize === p, prize2, { timeout: mode === 'lockdown' ? 60000 : 30000 })   // kid-rest.js polls every 45 s
    .then(() => true).catch(() => false);
     ok(live, `${mode}: a new prize reaches the kid's phone by itself ("${prize2}")`);
+    curPrize = prize2;
     ok(await K.evaluate(() => !document.getElementById('lgSet') && !lgSettingsHtml()), `${mode}: no league settings on a kid's phone`);
     // the phone's own account: reads fam/league, every write refused (the rules – whatever the app does)
     const tok = await K.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^firebase:authUser:/.test(k)) { try { return JSON.parse(localStorage.getItem(k)).stsTokenManager.accessToken; } catch (e) {} } } return null; });

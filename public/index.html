@@ -2743,7 +2743,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   #fbLogin.pairscr .pairqr svg{width:100%;height:100%;display:block}
   #fbLogin.pairscr .paircode{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(26px,9vw,38px);letter-spacing:.12em;color:var(--ink);direction:ltr;-webkit-user-select:text;user-select:text}
   #fbLogin.pairscr .pairnote{max-width:min(92vw,400px);text-align:start;background:#FFF6E3;border-color:var(--sun)}
-  #fbLogin.pairscr .pairhow{max-width:min(88vw,340px)} #fbLogin.pairscr .pairios{max-width:min(88vw,340px);background:#EEF4FF;border-radius:12px;padding:8px 12px}
+  #fbLogin.pairscr .pairhow{max-width:min(88vw,340px)} #fbLogin.pairscr .pairios{max-width:min(88vw,340px);background:#EEF4FF;border-radius:12px;padding:8px 12px} #fbLogin.pairscr .pairkeep{max-width:min(88vw,340px);font-size:.9em;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center} #fbLogin.pairscr .pairkeep .btn{margin-top:4px}
   #fbLogin.pairscr .pairbtns{display:flex;flex-direction:column;gap:10px;width:min(100%,300px)} #fbLogin.pairscr .pairbtns .btn{justify-content:center;text-decoration:none}
   @media (max-height:640px){ #fbLogin.pairscr img{display:none} #fbLogin.pairscr .pairqr{width:min(50vw,180px);height:min(50vw,180px)} }
   /* the parent's "connect a phone" window and the scanner */
@@ -2751,7 +2751,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   .pstep{display:flex;gap:10px;align-items:flex-start;text-align:start;margin-top:12px} .pstep>i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:.9em}
   .pstep>div{display:flex;flex-direction:column;gap:3px;min-width:0} .pstep span{color:var(--ink2);font-size:.9em} .pstep .btn{align-self:flex-start;margin-top:6px;text-decoration:none}
   .pphones{margin-top:14px;border-top:1.5px solid #EAF0FF;padding-top:10px;text-align:start} .pphones>b{font-size:.92em}
-  .pphone{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F4FA} .pphone:last-child{border-bottom:0} .pphone>div{flex:1;min-width:0;display:flex;flex-direction:column} .pphone small{color:var(--ink2);font-size:.82em}
+  .pphone{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F4FA} .pphone:last-child{border-bottom:0} .pphone>div{flex:1;min-width:0;display:flex;flex-direction:column} .pphone small{color:var(--ink2);font-size:.82em} .pphone small.pstalew{color:#B54708}
   #scanSheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#0B1226;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + var(--sat,0px)) 16px calc(16px + var(--sab,0px));box-sizing:border-box;color:#fff;text-align:center}
   #scanSheet .scanbox{position:relative;width:min(84vw,360px);height:min(84vw,360px);border-radius:22px;overflow:hidden;background:#000}
   #scanSheet video{width:100%;height:100%;object-fit:cover;display:block} #scanSheet .scanframe{position:absolute;top:14%;right:14%;bottom:14%;left:14%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.28);pointer-events:none}
@@ -8389,6 +8389,7 @@ function sffKidStart(mode){ window.SFF_KID_DEVICE=true; if(mode==='pair'){ windo
 // an adult connected this phone to a kid. What the phone kept from before stays only when it is the same kid of the same family
 // (an old-way phone's games that were never sent – sent now, kidResend); anyone else's goes, with a clean start.
 function sffKidPaired(fam,kid){
+  const fresh=lsGet('sff_paired')!=='1'||lsGet('sff_lock')!==kid;   // just connected (not a start of a phone connected before)
   const had=!!((lsGet('sff_fam')||lsGet('sff_data_fam'))&&(lsGet('sff_history')||lsGet('sff_kids')||lsGet('sff_sets'))), same=lsGet('sff_fam')===fam&&lsGet('sff_lock')===kid, drop=had&&!same;
   if(drop) window.sffDropData();
   lsSet('sff_fam',fam); lsSet('sff_lock',kid); lsSet('sff_paired','1'); lsSet('sff_data_fam',fam); ['sff_pairing','sff_upd_at','sff_unlock'].forEach(k=>lsSet(k,null));
@@ -8397,6 +8398,7 @@ function sffKidPaired(fam,kid){
   if(drop){ location.reload(); return 'reload'; }
   window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired'; window.SFF_KID_UPD=false; LOCK=kid; activeKid=kid; document.documentElement.classList.remove('booting');
   try{ applyLock(); go('kid'); }catch(e){}
+  if(fresh) kidPersist(kid);
   return 'ok'; }
 // the server says this phone is no longer connected (an adult disconnected it): nothing of the kid stays, the barcode screen
 function sffKidUnpaired(){ document.documentElement.classList.add('booting'); kids=[]; sets=[]; history=[]; window.sffDropData(); LOCK=null; activeKid=null; lsSet('sff_pairing','cut'); window.SFF_KID_MODE='pair'; window.__sffWasCut=true;
@@ -8404,13 +8406,22 @@ function sffKidUnpaired(){ document.documentElement.classList.add('booting'); ki
 // games this phone has and the family does not (a phone connected again to the same kid): sent once the family's data is here
 function kidResend(){ if(!window.SFF_KID_DEVICE||!DB||!LOCK||lsGet('sff_resend')!=='1'||!window.__setsGot||!window.__progGot||!kidById(LOCK)) return;
   lsSet('sff_resend',null); pushProgress(LOCK); }
+// a browser inside another app on Android (12.12) – its storage may go: the barcode screen says to open it in Chrome (only explains)
+const kidInAppUA=ua=>/; wv\)|\bwv\b|WhatsApp|FBAN|FBAV|FB_IAB|Instagram/.test(String(ua||''));
+// a kid's phone in a browser (not the app) asks the browser to keep its storage (12.12: an iPhone's browser forgot the connection
+// after ~12 hours) – once, right after it was connected; the answer goes to the family's error log (no name)
+function kidPersist(kid){ const N=navigator, ua=N.userAgent||'', html=document.documentElement;
+  if(window.SFF_PACKED||html.classList.contains('nativeapp')||html.classList.contains('twa')||!N.storage||!N.storage.persist) return;
+  const ios=isIosUA(), home=!!N.standalone||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  setTimeout(()=>{ N.storage.persist().then(ok=>logFail('kidstore',{code:ok?'persisted':'not-persisted',message:`persist ${ok?'granted':'refused'} · ${ios?'ios':/Android/i.test(ua)?'android':'web'} · ${home?'home':'browser'}${kidInAppUA(ua)?' · in-app':''}`},'','kid')).catch(()=>{}); },2500); }
 function sffPairUI(o){
   const W=window, T=x=>W.sffT?sffT(x):x, ua=navigator.userAgent||''; W.__sffPairing=true;
   document.getElementById('fbLogin')?.remove();
   const el=document.createElement('div'); el.id='fbLogin'; el.className='pairscr';
   const upd=!!W.SFF_KID_UPD, cut=!!W.__sffWasCut, twa=document.documentElement.classList.contains('twa'), native=document.documentElement.classList.contains('nativeapp');
   const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), alone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const gate=upd&&(/Android/i.test(ua)||(ios&&IOS_STORE))&&!twa&&!native&&!alone;        // a browser on Android (an iPhone once its app is in the store): the store first
+  const gate=upd&&(/Android/i.test(ua)||(ios&&IOS_STORE))&&!twa&&!native&&!alone;
+  const inApp=!ios&&/Android/i.test(ua)&&!twa&&!native&&kidInAppUA(ua);   // Android: a browser inside another app (WhatsApp / Facebook / Instagram) may lose what it keeps        // a browser on Android (an iPhone once its app is in the store): the store first
   const logo=$('logoFull')?.src||'';
   let timer=null, exp=0, closed=false, asking=false;
   const ask=async()=>{ if(closed||asking) return; asking=true; try{ await o.ask(); }finally{ asking=false; } };
@@ -8423,7 +8434,9 @@ function sffPairUI(o){
       <div class="hint">או מקלידים את הקוד:</div>
       <div class="paircode" id="pairCode" translate="no" dir="ltr">· · · ·</div>
       <div class="hint" id="pairLeft"></div><div class="hint" id="pairErr"></div>
-      ${ios&&!alone&&!native&&!IOS_STORE?`<div class="hint pairios" id="pairIos">באייפון: מורידים את האפליקציה מהחנות, פותחים אותה ובוחרים "אני ילד/ה" – ושם מראים להורה את הברקוד.</div>`:''}
+      ${ios&&!alone&&!native?`<div class="notice pairkeep" id="pairIos">${IOS_STORE?`<b>כדי שהחיבור יישמר: מורידים את האפליקציה מהחנות</b><div>פותחים אותה, בוחרים "אני ילד/ה" ומראים להורה את הברקוד.</div><a class="btn small" href="${IOS_STORE}" target="_blank" rel="noopener noreferrer">לחנות</a>`
+        :`<b>כדי שהחיבור יישמר: פותחים בספארי ומוסיפים למסך הבית</b><div>שיתוף ← הוספה למסך הבית, ואז פותחים מהסמל ומתחברים משם.</div>`}</div>`
+        :inApp?`<div class="notice pairkeep" id="pairWv"><b>כדי שהחיבור יישמר: פותחים את הקישור בכרום</b><div>בדפדפן שבתוך וואטסאפ / פייסבוק החיבור עלול להימחק.</div></div>`:''}
       <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
       <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
     el.querySelector('#pairAdult').onclick=()=>o.adult(); };
@@ -8478,8 +8491,9 @@ async function pairPhones(){ const id=$('linkDlg').dataset.kid, F=window.__sffFa
   let all=[]; try{ all=await F.pair.phones(); }catch(e){ return; }
   if($('linkDlg').dataset.kid!==id) return;
   const mine=all.filter(p=>p.kid===id&&!p.old).sort((a,b)=>a.at-b.at);
-  box.innerHTML=`<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small></div>
-      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}')">ניתוק</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
+  const stale=p=>!!p.ua&&mine.some(q=>q!==p&&q.ua===p.ua&&q.at>p.at);   // the same kind of phone connected again later (12.12): most likely this one was forgotten
+  box.innerHTML=`<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone${stale(p)?' pstale':''}" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small>${stale(p)?`<small class="pstalew">כנראה אותו טלפון, שחובר שוב אחר כך – אפשר לנתק את הישן</small>`:''}</div>
+      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}')">${stale(p)?'לנתק את הישן':'ניתוק'}</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
 async function pairCut(uid){ const k=kidById($('linkDlg').dataset.kid); if(!k) return;
   if(!(await askSure({ico:'📱',title:EN()?`Disconnect this phone from ${k.name}?`:`לנתק את הטלפון הזה מ${k.name}?`,text:'הטלפון יפסיק לראות את התרגולים. ההתקדמות נשמרת, ואפשר לחבר אותו שוב.',yes:'ניתוק',no:'ביטול',danger:true}))) return;
   try{ await window.__sffFamily.pair.unpair(uid); toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }

@@ -739,8 +739,11 @@ exports.pairApprove = onCall({ region: 'europe-west1', invoker: 'public', maxIns
     tx.set(dref, { kid, at: now, ua: c.data().ua || '', by: who.by, v: 2 });
     tx.delete(cref);
     tx.set(wref, { ok: true, fam: famId, kid, at: now });
-    return { ua: c.data().ua || '', phones: mine.length + 1 };
+    // the same kind of phone connected again within 3 days (12.12: a kid's iPhone browser forgot its connection) – counted, never named
+    const ua = c.data().ua || '', twin = ua ? mine.filter(x => (x.data().ua || '') === ua && now - (x.data().at || 0) < 3 * 864e5).map(x => x.data().at || 0) : [];
+    return { ua, phones: mine.length + 1, again: twin.length ? Math.round((now - Math.max(...twin)) / 36e5) : null };
   });
+  if (out.again !== null) await serverLog({ fn: 'pairApprove', kind: 'info', code: 'again', msg: `חיבור חוזר של אותו סוג טלפון אחרי ${out.again} שעות (${out.ua})` });
   await serverLog({ fn: 'pairApprove', kind: 'info', code: 'paired', msg: `a kid phone was connected (${out.ua || '?'}) – ${out.phones} of ${MAX_PHONES}${who.cls ? ' · group' : ''}` });
   return { ok: true, ...out, max: MAX_PHONES };
 });

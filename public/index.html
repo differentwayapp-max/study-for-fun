@@ -5427,9 +5427,11 @@ function matchRound(){
   $('gPlay').innerHTML=`<div class="mrows mA" id="mrows">${slice.map((q,i)=>matchCardA(q,i)).join('')}</div>${matchTrayHtml()}`; hasmSync();
   matchTrayFit();
   const gr=parseInt(G.set&&G.set.grade,10), young=Number.isFinite(gr)&&gr<=1;   // grades 1–2 (12.12, the owner): always B – one question in the middle
-  if(young||!L&&!(R0.short&&matchFitsA())){ G.m.lay='B'; $('gTop').innerHTML=''; matchRenderB(); }
+  if(young||!L&&!(R0.short&&matchFitsA())){ G.m.lay='B'; if(!L) $('gTop').innerHTML=''; matchRenderB(); }   // (a listening set keeps its "tap the speaker…" line)
   else matchSel(0);   // A: the first question is chosen already – a tap on an answer works at once (B has its question in the middle)
-  if(L&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
+  if(L&&G.m.lay==='B'){ const M=G.m, w=()=>{ M.sayOn=true; if(G&&G.m===M) listenSay(qv(M.slice[M.cur]).question); };   // B: the word in the middle is said by itself (the kid does not read)
+    if(G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה', w); else w(); }
+  else if(L&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
 }
 // layout B: one question in the middle, pills above for the round's questions, "שאלה N מתוך M" under it; never scrolls –
 // a question that does not fit at 21px goes down to 17px
@@ -5446,7 +5448,8 @@ function matchRenderB(){ const M=G.m, n=M.slice.length, i=M.cur, q=qv(M.slice[i]
   const sc=R.querySelector('.scene.mBscene'); if(sc){ let w=sc.clientWidth;   // the picture: as big as the card allows, never under 150px high
     while(R.scrollHeight>R.clientHeight+2&&w*.625>150){ w-=10; sc.style.width=w+'px'; } }
   if(R.scrollHeight>R.clientHeight+2) R.classList.add('tight');
-  if(sc&&R.scrollHeight>R.clientHeight+2) R.classList.add('xtight'); }   // a data picture on a small phone: the least space around it (the pills above already say which question)   // still over at 17px (a tiny screen): less space around it – never a scroll
+  if(sc&&R.scrollHeight>R.clientHeight+2) R.classList.add('xtight');
+  if(isListen(G.set)&&M.sayOn) listenSay(q.question); }   // a data picture on a small phone: the least space around it (the pills above already say which question)   // still over at 17px (a tiny screen): less space around it – never a scroll
 window.addEventListener('resize',()=>{ if(G&&G.mode==='match'&&$('mrows')){ matchFit(); matchTrayFit(); } });
 function matchSel(i){ const M=G.m; if(!M||M.done[i]) return; if(M.lay==='B'){ if(M.cur!==i){ M.cur=i; matchRenderB(); } return; }   /* B: the question in the middle (the screen never asks – the code may) */
   document.querySelectorAll('#mrows .mqa').forEach(b=>b.classList.remove('sel')); $('mq'+i)?.classList.add('sel'); M.sel=i; }

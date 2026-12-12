@@ -67,6 +67,13 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
       const c = await p.evaluate(async id => { const s = applyImport(await loadShare(id), kidById('k1')).set, C = getChapters(s);
         for (let ch = 0; ch < C.length; ch++) { try { quitGame(); } catch (e) {} startGame(getSet(s.id), null, 'match', ch); await new Promise(r => setTimeout(r, 150));
           if (G.mode === 'match' && G.m && G.m.lay === 'A') return { ch, sel: G.m.sel }; } return null; }, id);
+      if (id === 'en1') {   // grades 1–2 (12.12): always B – the listening line stays, one line, and the word in the middle is said by itself
+        const r = await p.evaluate(async id => { const s = getSet(sets.find(x => x.src === id).id); try { quitGame(); } catch (e) {} window.__said = []; const o = window.listenSay; window.listenSay = w => { window.__said.push(w); };
+          startGame(s, null, 'match', 0); await new Promise(r => setTimeout(r, 300)); G.m.sayOn = true; matchRenderB(); window.listenSay = o; return { lay: G.m.lay, said: window.__said.length, speak: !!document.querySelector('#mrows .mBspeak') }; }, id);
+        H = await howto();
+        ok(!c && r.lay === 'B' && r.speak && r.said > 0 && H && H.one && H.f >= 14, `${tag} ${id}: always B (no A round), a 🔊 in the middle that is said by itself; "${H && H.t}" – one line (${H && H.f}px)`);
+        if (OUT && w === 375) await p.screenshot({ path: `${OUT}/match_listen_${lang}.png` });
+        continue; }
       if (!c) { ok(false, `${tag} ${id}: no A round`); continue; }
       H = await howto();
       ok(H && H.one && H.f >= 14 && c.sel === 0, `${tag} ${id}: "${H && H.t}" – one line (${H && H.f}px), the first chosen`);

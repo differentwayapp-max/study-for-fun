@@ -1291,6 +1291,7 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .scene span{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap}
 .ltr{unicode-bidi:isolate;direction:ltr}
 .scene span.tx.he{font-family:inherit;line-height:1.25;padding-top:0}
+.scene span.tx.he.hl{font-family:'SFF Letters',var(--display),sans-serif}
 .scene span.tx{font-family:var(--display);font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:.3em;padding:.08em .35em .12em;box-shadow:0 .08em 0 var(--ink)}
 .scene.shp{background:#fff}
 .scene svg.shape{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
@@ -1340,6 +1341,7 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .stopics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.stqs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .stq{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:8px 12px;border:2px solid #E3E1F2;border-radius:12px;background:#fff;font:inherit;cursor:pointer}.stq.sel{border-color:var(--ink)}
 .ftopline{margin:6px 0 2px;font-weight:700}
+.hl{font-family:'SFF Letters',var(--display),sans-serif}
 .toast{position:fixed;bottom:calc(var(--nh,0px) + 12px);left:50%;transform:translateX(-50%);z-index:95;background:var(--mint);border:var(--line);border-radius:18px;padding:12px 18px;font-family:var(--display);font-weight:700;box-shadow:0 4px 0 var(--ink);cursor:pointer;animation:rise .3s}
 
 /* avatars */
@@ -3486,6 +3488,7 @@ function stepClock(){ if(stepT) return; stepT=setInterval(()=>{ const run=[...do
 // a message while an intro screen is open waits for it to close (it would cover the intro's text or buttons)
 var TOAST_Q=[];
 function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push([html,onclick]); return; }
+  document.querySelectorAll('body>.toast').forEach(o=>o.remove());   // a new message takes the old one's place – never two on top of each other (TestFlight 7.12)
   const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t); setTimeout(()=>t.isConnected&&toastLift(t),350);   // again once a new screen has settled
   setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); return t; }   // a confirmation: 4 s; anything else: 9 s
 // never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋, a kid card's "+ תרגול")
@@ -5063,7 +5066,7 @@ function showSheet(ok, text){
   $('gSheet').className='sheet show '+(ok?'good':'bad');
   $('gSheet').innerHTML=`<div class="verdict"><div class="face">${mascot(ok?'happy':'sad', ok?'#24C78E':'#FF5C8A')}</div><div>${esc(text)}</div></div>
     <div class="row2">
-      <button class="btn ghost small" onclick="$('gExpl').classList.toggle('show')" aria-label="הסבר">💡 למה?</button>
+      ${ok?`<button class="btn ghost small" id="gWhy" onclick="$('gExpl').classList.toggle('show')" aria-label="הסבר">💡 למה?</button>`:''}${''/* a wrong answer: the reason is open already (TestFlight 7.12) – no button that only closes it */}
       <button class="btn ghost small" onclick="openReport(G.set, G.set.questions.indexOf(curQ()))" aria-label="דיווח על טעות">🚩</button>
       <button class="btn" onclick="nextQ()">${G.i+1<G.qs.length?'הבא ‹':'סיום 🏁'}</button>
     </div>
@@ -5087,7 +5090,7 @@ function pastView(j){
   $('gSheet').className='sheet';
   $('gCount').textContent=`↩ ${j+1} / ${G.qs.length}`;
   const opts = G.mode==='choice'
-    ? `<div class="opts">${q.options.map((o,k)=>`<button class="opt ${k===q.answer?'right':k===r.pick?'wrong':'dim'}" dir="auto" disabled><span class="key">${optKey(q,k)}</span>${esc(o)}</button>`).join('')}</div>`
+    ? `<div class="opts">${q.options.map((o,k)=>`<button class="opt ${k===q.answer?'right':k===r.pick?'wrong':'dim'}" dir="auto" disabled><span class="key">${optKey(q,k)}</span>${hlE(o)}</button>`).join('')}</div>`
     : `<div class="center" style="margin:6px 0 14px"><span class="pill ${r.ok?'ok':'bad'}" dir="ltr" style="font-size:1.3em;padding:6px 16px">${esc(q.options[q.answer])}</span></div>`;
   $('gPlay').innerHTML=`<div class="pastbar">${r.ok?'✓':'✗'} שאלה ${j+1}</div>
     ${txt?`<details class="passage"><summary>📖 קטע קריאה</summary><div class="ptext" dir="auto">${txt.split(/\n\s*\n/).map(par=>`<p>${esc(par.trim())}</p>`).join('')}</div></details>`:picOf(q)}
@@ -5160,9 +5163,15 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
       TX('v'+i,ch,x,y); }); }
   const caps=['area','per','n1','n2'].filter(has); if(caps.length>1){ T(caps[0],52,93); T(caps[1],148,93); } else if(caps.length) T(caps[0],100,93);
   return `<svg class="shape" data-k="${esc(sh.k)}" direction="ltr" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" focusable="false">${o.join('')}${t.join('')}</svg>`; }
+// a Hebrew letter alone (or two, with niqqud): drawn in a font whose final letters have long, clear tails (TestFlight 7.12 –
+// in the app's fonts ך looked like ר and ן like ו). Only such a text – an option, a match answer, a memory card, a spelling tile,
+// a picture's text card; everything else keeps its font.
+const HL_RE=/^\s*(?:[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7]*){1,2}\s*$/;
+const hlTxt=s=>HL_RE.test(String(s==null?'':s));
+const hlE=s=>hlTxt(s)?`<span class="hl">${esc(s)}</span>`:esc(s);
 function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
   return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
-  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
+  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}${he&&hlTxt(it.e)?' hl':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
 // a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
 // the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
 const txEm=it=>[...String(it.e)].length*.62+.9;
@@ -5184,7 +5193,7 @@ function choiceRender(){
   const txt=passageOf(G.set,q), L=isListen(G.set);
   const top=L?`<button class="lsnbtn" onclick="speakQ()" aria-label="${esc(sffTx('השמעה'))}">🔊</button><div class="lsword hidden" id="lsWord" dir="ltr" translate="no">${esc(q.question)}</div><div class="lsnote">👂 ${esc(sffTx('לחצו על מה ששמעתם'))}</div>`:txt?passageHtml(txt):picOf(q);
   $('gPlay').innerHTML=`${top}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}${L?'':`<div class="qbox ${q.scene&&!txt?'short':''}" dir="auto">${esc(q.question)}</div>`}
-    <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):esc(o)}</button>`).join('')}</div>
+    <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):hlE(o)}</button>`).join('')}</div>
     <div class="helpers">${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`:''}<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button></div>`;
   if(track(G.set.grade).young||L) speakQ();
 }
@@ -5214,7 +5223,7 @@ function memStart(){
     const face = c.side==='q' && isListen(G.set) ? `<div class="f qside lsn"><span class="em">🔊</span></div>`
       : c.side==='a' && isListen(G.set) ? (a=>`<div class="f aside lsa">${picHtml(a)}</div>`)(String(q.options[q.answer]))
       : c.side==='q' ? `<div class="f qside" dir="auto">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<div class="em" style="font-size:3em">${esc(q.emoji)}</div>`:'')}${(cueTxt(q))?`<span style="font-size:.85em">${esc(q.question)}</span>`:''}</div>`
-                              : (a=>`<div class="f aside" dir="auto" style="font-size:${a.length>12?'.85em':a.length>8?'1em':a.length>6?'1.12em':'1.3em'}">${esc(a)}</div>`)(String(q.options[q.answer]));
+                              : (a=>`<div class="f aside" dir="auto" style="font-size:${a.length>12?'.85em':a.length>8?'1em':a.length>6?'1.12em':'1.3em'}">${hlE(a)}</div>`)(String(q.options[q.answer]));
     return `<button class="mcard" id="mc${i}" onclick="memFlip(${i})" aria-label="קלף ${i+1}"><div class="in"><div class="b"><span>?</span></div>${face}</div></button>`}).join('')}</div>`;
 }
 function memHud(){ if(!G||!G.mem) return; $('gCount').innerHTML=`🃏 ${G.mparts[G.mround][0]+G.mem.found}/${G.qs.length}<span class="mv"> · 👆 ${Number(G.moves)||0}</span>`; }
@@ -5360,7 +5369,7 @@ function matchCardA(q0,i){ const q=qv(q0), L=isListen(G.set), pic=dataPic(q)?[]:
   if(L) return `<button class="mqa lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="mqt"><span class="em">🔊</span> ${mBlank(i)}</span></button>`;
   return `<button class="mqa" id="mq${i}" onclick="matchSel(${i})" aria-label="${esc(q.question)}">${mTags(q)}<span class="mqrow"><span class="mqt">${matchSentence(q,i)}</span>${pic.length?`<span class="mpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</span>`:''}</span></button>`; }
 function mTrayCell(t, cls=''){ const L=isListen(G.set), a=t.a, id=t.d!=null?'md'+t.d:'ma'+t.qi, arg=t.d!=null?`'d${t.d}'`:t.qi;
-  return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}${cls}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):esc(a)}</span></button>`; }
+  return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}${cls}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):hlE(a)}</span></button>`; }
 function matchTrayHtml(){ return `<div class="mtray" id="mtray"><div class="mtgrid">${G.m.tray.map(t=>mTrayCell(t)).join('')}</div></div>`; }
 // after a right answer, while questions are open the tray keeps 4 answers (the owner's decision, 6.12): a used place gets a new
 // distractor for the open questions, and a distractor that no open question shares its shape with is swapped for one that does –
@@ -5501,8 +5510,8 @@ function riddleDraw(state){
   const R=G.r;
   const gp=$('gPlay'), cs=getComputedStyle(gp), W=Math.min(gp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4, 560), n=Math.max(R.chars.length,1);
   const sz=Math.max(34,Math.min(60,Math.floor(W/n)-7)); $('gPlay').style.setProperty('--sz',sz+'px');
-  $('rSlots').innerHTML=`<div class="slots ${R.heb?'rtl':''} ${state||''}">${R.slots.map((c,i)=>R.chars[i]===' '?'<span class="slot sp"></span>':`<button class="slot ${c&&c.hint?'hint':''}" onclick="riddleBack(${i})">${c?esc(c.c):''}</button>`).join('')}</div>`;
-  $('rTiles').innerHTML=`<div class="tiles">${R.tiles.map((t,k)=>`<button class="tile ${t.used?'used':''}" onclick="riddleTap(${k})">${esc(t.c)}</button>`).join('')}</div>`;
+  $('rSlots').innerHTML=`<div class="slots ${R.heb?'rtl':''} ${state||''}">${R.slots.map((c,i)=>R.chars[i]===' '?'<span class="slot sp"></span>':`<button class="slot ${c&&c.hint?'hint':''}" onclick="riddleBack(${i})">${c?hlE(c.c):''}</button>`).join('')}</div>`;
+  $('rTiles').innerHTML=`<div class="tiles">${R.tiles.map((t,k)=>`<button class="tile ${t.used?'used':''}" onclick="riddleTap(${k})">${hlE(t.c)}</button>`).join('')}</div>`;
 }
 function riddleTap(k){ const R=G.r; if(R.done) return; const i=R.slots.findIndex(s=>s===null); if(i<0) return;
   R.tiles[k].used=true; R.slots[i]={c:R.tiles[k].c,k}; riddleDraw(); riddleCheck(); }

@@ -4915,5 +4915,602 @@
    ],
    "x": "180-35=145"
   }
- ]
+ ],
+ "explain": {
+  "מספרים מכוונים": [
+   {
+    "h": "fa72f555",
+    "he": [
+     "על ציר המספרים, מספר שנמצא ימינה יותר הוא גדול יותר.",
+     "מספר שלילי תמיד קטן מ-0, ו-⁦-4⁩ גדול מ-⁦-9⁩."
+    ],
+    "t": "On the number line, a number further to the right is greater.",
+    "n": "A negative number is always less than 0, and {-4} is greater than {-9}."
+   },
+   {
+    "h": "3b05f1c0",
+    "he": [
+     "חיסור של מספר שלילי הופך לחיבור",
+     "מחשבים"
+    ],
+    "s": [
+     "Subtracting a negative number becomes adding",
+     "Calculate"
+    ]
+   },
+   {
+    "h": "5801a08e",
+    "he": [
+     "בכפל ובחילוק: סימנים שווים נותנים תוצאה חיובית, סימנים שונים נותנים תוצאה שלילית.",
+     "ולעומת זאת: ⁦(-5) · 3 = -15⁩."
+    ],
+    "t": "Multiplying and dividing: same signs give a positive result, different signs give a negative result.",
+    "n": "But: {(-5) · 3 = -15}."
+   },
+   {
+    "h": "5095db8f",
+    "he": [
+     "ערך מוחלט הוא המרחק מ-0, ולכן הוא אף פעם לא שלילי."
+    ],
+    "t": "Absolute value is the distance from 0, so it is never negative."
+   }
+  ],
+  "ביטויים אלגבריים": [
+   {
+    "h": "4c296f22",
+    "he": [
+     "אות בביטוי מחליפה מספר. כשמציבים, כותבים את המספר במקום האות ומחשבים.",
+     "מספר שצמוד לאות פירושו כפל."
+    ],
+    "t": "A letter stands for a number. To substitute, write the number in place of the letter and calculate.",
+    "n": "A number right next to a letter means multiplying."
+   },
+   {
+    "h": "37256610",
+    "he": [
+     "כותבים 2 במקום x",
+     "קודם הכפל, אחר כך החיבור"
+    ],
+    "s": [
+     "Write 2 in place of x",
+     "Multiply first, then add"
+    ]
+   },
+   {
+    "h": "a6af2d3c",
+    "he": [
+     "\"פי 3 מ-x\" הוא כפל, לא חיבור."
+    ],
+    "t": "\"3 times x\" is multiplying, not adding."
+   }
+  ],
+  "כינוס איברים דומים": [
+   {
+    "h": "23bae7b1",
+    "he": [
+     "איברים דומים הם איברים עם אותה אות. מחברים את המספרים, והאות נשארת."
+    ],
+    "t": "Like terms are terms with the same letter. Add the numbers, and the letter stays."
+   },
+   {
+    "h": "7d13585e",
+    "he": [
+     "מכנסים את האיברים עם a",
+     "מכנסים את המספרים"
+    ],
+    "s": [
+     "Combine the terms with a",
+     "Combine the numbers"
+    ]
+   },
+   {
+    "h": "c167eef0",
+    "he": [
+     "איבר עם אות ומספר בלי אות אינם דומים, ולכן לא מחברים אותם."
+    ],
+    "t": "A term with a letter and a number without one are not like terms, so they are not added."
+   }
+  ],
+  "חוק הפילוג": [
+   {
+    "h": "407cf862",
+    "he": [
+     "כופלים את המספר שלפני הסוגריים בכל איבר שבתוך הסוגריים.",
+     "ה-2 כופל גם את x וגם את 5."
+    ],
+    "t": "Multiply the number before the brackets by every term inside the brackets.",
+    "n": "The 2 multiplies both x and 5."
+   },
+   {
+    "h": "d7a1d9a4",
+    "he": [
+     "כופלים 2 ב-x",
+     "כופלים 2 ב-5",
+     "מחברים את התוצאות"
+    ],
+    "s": [
+     "Multiply 2 by x",
+     "Multiply 2 by 5",
+     "Add the results"
+    ]
+   },
+   {
+    "h": "ab3aea3d",
+    "he": [
+     "מינוס לפני הסוגריים הופך את הסימן של כל איבר."
+    ],
+    "t": "A minus before the brackets flips the sign of every term."
+   }
+  ],
+  "משוואות בצעד אחד ובשני צעדים": [
+   {
+    "h": "347bd048",
+    "he": [
+     "משוואה היא כמו מאזניים: מה שעושים באגף אחד, עושים גם באגף השני.",
+     "המטרה: להשאיר את x לבד באגף אחד."
+    ],
+    "t": "An equation is like a balance: what you do to one side, you do to the other side too.",
+    "n": "The goal: to leave x alone on one side."
+   },
+   {
+    "h": "c3e67c1e",
+    "he": [
+     "מחסירים 6 משני האגפים",
+     "מחשבים"
+    ],
+    "s": [
+     "Subtract 6 from both sides",
+     "Calculate"
+    ]
+   },
+   {
+    "h": "6e52f44c",
+    "he": [
+     "בדיקה: מציבים 5 ומקבלים ⁦3 · 5 - 4 = 11⁩.",
+     "מוסיפים 4 לשני האגפים",
+     "מחלקים את שני האגפים ב-3"
+    ],
+    "n": "Check: substitute 5 and get {3 · 5 - 4 = 11}.",
+    "s": [
+     "Add 4 to both sides",
+     "Divide both sides by 3"
+    ]
+   },
+   {
+    "h": "512543ed",
+    "he": [
+     "כדי לבטל פעולה עושים את הפעולה ההפוכה. כפל מבטלים בחילוק, לא בחיסור."
+    ],
+    "t": "To undo an operation, do the opposite one. Multiplying is undone by dividing, not by subtracting."
+   }
+  ],
+  "משוואות עם סוגריים ונעלם בשני האגפים": [
+   {
+    "h": "b64bbde7",
+    "he": [
+     "קודם פותחים סוגריים. אחר כך אוספים את האיברים עם x לאגף אחד ואת המספרים לאגף השני."
+    ],
+    "t": "Open the brackets first. Then collect the terms with x on one side and the numbers on the other side."
+   },
+   {
+    "h": "61a7f34e",
+    "he": [
+     "פותחים סוגריים",
+     "מחסירים 6 משני האגפים",
+     "מחלקים ב-3"
+    ],
+    "s": [
+     "Open the brackets",
+     "Subtract 6 from both sides",
+     "Divide by 3"
+    ]
+   },
+   {
+    "h": "8d61cdce",
+    "he": [
+     "מחסירים ⁦3x⁩ משני האגפים",
+     "מוסיפים 7 לשני האגפים"
+    ],
+    "s": [
+     "Subtract {3x} from both sides",
+     "Add 7 to both sides"
+    ]
+   },
+   {
+    "h": "0e7bcf2d",
+    "he": [
+     "איבר שעובר לאגף השני מחליף סימן."
+    ],
+    "t": "A term that moves to the other side changes its sign."
+   }
+  ],
+  "בעיות מילוליות במשוואות": [
+   {
+    "h": "94da2c6f",
+    "he": [
+     "מסמנים ב-x את מה שלא יודעים, כותבים משוואה לפי הסיפור ופותרים אותה."
+    ],
+    "t": "Call what you don't know x, write an equation from the story and solve it."
+   },
+   {
+    "h": "7c47981c",
+    "he": [
+     "4 מחקים וסרגל עלו יחד 23 ₪. הסרגל עלה 7 ₪. כמה עלה מחק?",
+     "חוזרים לשאלה ועונים במילים: מחק עלה 4 ₪.",
+     "מחיר מחק הוא x. כותבים משוואה",
+     "מחסירים 7 משני האגפים",
+     "מחלקים ב-4"
+    ],
+    "t": "4 erasers and a ruler cost 23 ₪ together. The ruler cost 7 ₪. How much was an eraser?",
+    "n": "Go back to the question and answer in words: an eraser cost 4 ₪.",
+    "s": [
+     "An eraser costs x. Write an equation",
+     "Subtract 7 from both sides",
+     "Divide by 4"
+    ]
+   },
+   {
+    "h": "341e39a9",
+    "he": [
+     "\"מספר שגדול מ-x ב-5\" כותבים בחיבור, לא בכפל."
+    ],
+    "t": "\"A number that is 5 more than x\" is written with adding, not multiplying."
+   }
+  ],
+  "מערכת צירים": [
+   {
+    "h": "7ebb88fa",
+    "he": [
+     "בנקודה כותבים קודם את x (ימינה או שמאלה) ואחר כך את y (למעלה או למטה).",
+     "למשל ⁦(-4, 2)⁩: מהראשית הולכים 4 שמאלה ו-2 למעלה."
+    ],
+    "t": "In a point, x is written first (right or left) and then y (up or down).",
+    "n": "For example {(-4, 2)}: from the origin go 4 left and 2 up."
+   },
+   {
+    "h": "3ed4fce8",
+    "he": [
+     "הרביעים ממוספרים מהרביע הימני העליון, נגד כיוון השעון. הסימנים בכל רביע:",
+     "רביע שלישי: ⁦(-, -)⁩. רביע רביעי: ⁦(+, -)⁩."
+    ],
+    "t": "The quadrants are numbered from the top right one, counter-clockwise. The signs in each quadrant:",
+    "n": "Third quadrant: {(-, -)}. Fourth quadrant: {(+, -)}."
+   },
+   {
+    "h": "63de668e",
+    "he": [
+     "באיזה רביע הנקודה?",
+     "ימין ולמטה: זה הרביע הרביעי.",
+     "x חיובי: צד ימין",
+     "y שלילי: למטה"
+    ],
+    "t": "Which quadrant is the point in?",
+    "n": "Right and down: that is the fourth quadrant.",
+    "s": [
+     "x is positive: the right side",
+     "y is negative: down"
+    ]
+   },
+   {
+    "h": "c0e30cc4",
+    "he": [
+     "לא מחליפים בין x ל-y: ⁦(2, 5)⁩ ו-⁦(5, 2)⁩ הן שתי נקודות שונות."
+    ],
+    "t": "Never swap x and y: {(2, 5)} and {(5, 2)} are two different points."
+   }
+  ],
+  "פונקציה – כלל וטבלה": [
+   {
+    "h": "882ecede",
+    "he": [
+     "פונקציה היא כלל שמתאים לכל x ערך y אחד בדיוק.",
+     "בוחרים x, והכלל קובע את y. לכן y תלוי ב-x."
+    ],
+    "t": "A function is a rule that gives every x exactly one value of y.",
+    "n": "You choose x, and the rule sets y. So y depends on x."
+   },
+   {
+    "h": "f81e55a2",
+    "he": [
+     "מציבים ⁦-2⁩ במקום x",
+     "קודם הכפל",
+     "ואז החיסור"
+    ],
+    "s": [
+     "Substitute {-2} for x",
+     "Multiply first",
+     "Then subtract"
+    ]
+   },
+   {
+    "h": "390faa9c",
+    "he": [
+     "מטבלה לכלל: בודקים מה עושים ל-x כדי לקבל את y.",
+     "כש-x הוא 1, y הוא 3",
+     "כש-x הוא 2, y הוא 6",
+     "בכל פעם כופלים את x ב-3"
+    ],
+    "t": "From a table to a rule: check what is done to x to get y.",
+    "s": [
+     "When x is 1, y is 3",
+     "When x is 2, y is 6",
+     "Each time x is multiplied by 3"
+    ]
+   }
+  ],
+  "גרף של פונקציה": [
+   {
+    "h": "e9b1c83c",
+    "he": [
+     "קוראים גרף משמאל לימין: הוא עולה כש-y גדל, יורד כש-y קטן, וקבוע כש-y לא משתנה."
+    ],
+    "t": "Read a graph left to right: it rises when y grows, falls when y shrinks, is constant when y stays the same."
+   },
+   {
+    "h": "84ed8113",
+    "he": [
+     "איך קוראים ערך מהגרף?",
+     "הנקודה הגבוהה ביותר בגרף מראה את הערך הגדול ביותר.",
+     "מוצאים את ה-x על הציר האופקי",
+     "עולים ישר עד הקו של הגרף",
+     "קוראים את הגובה על הציר האנכי"
+    ],
+    "t": "How do you read a value from the graph?",
+    "n": "The highest point of the graph shows the greatest value.",
+    "s": [
+     "Find the x on the horizontal axis",
+     "Go straight up to the graph's line",
+     "Read the height on the vertical axis"
+    ]
+   },
+   {
+    "h": "6fb8fe61",
+    "he": [
+     "לפי הכלל: כשהמספר שכופל את x חיובי הפונקציה עולה, וכשהוא שלילי היא יורדת.",
+     "⁦y = 2x + 3⁩ עולה, ⁦y = -2x + 3⁩ יורדת, ו-⁦y = 3⁩ קבועה."
+    ],
+    "t": "From the rule: when the number multiplying x is positive the function rises, and when it is negative it falls.",
+    "n": "{y = 2x + 3} rises, {y = -2x + 3} falls, and {y = 3} is constant."
+   }
+  ],
+  "חזקות ושורשים": [
+   {
+    "h": "d8d5b68b",
+    "he": [
+     "חזקה היא כפל של מספר בעצמו. הבסיס הוא המספר שכופלים, והמעריך אומר כמה פעמים."
+    ],
+    "t": "A power multiplies a number by itself. The base is that number, and the exponent says how many times."
+   },
+   {
+    "h": "b1fc0dd3",
+    "he": [
+     "שורש ריבועי הוא הפעולה ההפוכה לחזקה שנייה.",
+     "כי ⁦8 · 8 = 64⁩."
+    ],
+    "t": "A square root is the opposite of squaring.",
+    "n": "Because {8 · 8 = 64}."
+   },
+   {
+    "h": "547155f7",
+    "he": [
+     "סדר הפעולות: חזקות ושורשים, אחר כך כפל וחילוק, ובסוף חיבור וחיסור.",
+     "קודם החזקה",
+     "אחר כך הכפל",
+     "בסוף החיבור"
+    ],
+    "t": "The order of operations: powers and roots, then multiplying and dividing, and adding and subtracting last.",
+    "s": [
+     "The power first",
+     "Then the multiplication",
+     "The addition last"
+    ]
+   },
+   {
+    "h": "939a4d1e",
+    "he": [
+     "חזקה היא לא כפל במעריך."
+    ],
+    "t": "A power is not multiplying by the exponent."
+   }
+  ],
+  "יחס": [
+   {
+    "h": "8055cb87",
+    "he": [
+     "יחס משווה בין שתי כמויות, לפי הסדר שבו הן נאמרות.",
+     "על כל 2 מהראשון יש 3 מהשני."
+    ],
+    "t": "A ratio compares two amounts, in the order they are said.",
+    "n": "For every 2 of the first there are 3 of the second."
+   },
+   {
+    "h": "6fea5243",
+    "he": [
+     "6 כדורים אדומים ו-9 כחולים. מה היחס המצומצם?",
+     "כותבים את היחס לפי הסדר",
+     "מחלקים את שני המספרים ב-3"
+    ],
+    "t": "6 red balls and 9 blue ones. What is the ratio in lowest terms?",
+    "s": [
+     "Write the ratio in order",
+     "Divide both numbers by 3"
+    ]
+   },
+   {
+    "h": "d9456ab4",
+    "he": [
+     "מחלקים 20 מדבקות ביחס ⁦2:3⁩. כמה מקבל כל אחד?",
+     "מחברים את חלקי היחס",
+     "מוצאים כמה יש בחלק אחד",
+     "כופלים כל חלק ביחס"
+    ],
+    "t": "20 stickers are shared in the ratio {2:3}. How many does each one get?",
+    "s": [
+     "Add the parts of the ratio",
+     "Find how many are in one part",
+     "Multiply each part of the ratio"
+    ]
+   },
+   {
+    "h": "49a3944f",
+    "he": [
+     "הסדר חשוב: יחס הבנים לבנות אינו יחס הבנות לבנים."
+    ],
+    "t": "The order matters: the ratio of boys to girls is not the ratio of girls to boys."
+   }
+  ],
+  "שטח משולש, מקבילית וטרפז": [
+   {
+    "h": "52f510a4",
+    "he": [
+     "שטח מקבילית: בסיס כפול הגובה שיורד אליו."
+    ],
+    "t": "Area of a parallelogram: the base times the height that drops to it."
+   },
+   {
+    "h": "d3c0f99d",
+    "he": [
+     "שטח משולש: בסיס כפול הגובה שיורד אליו, ואת התוצאה מחלקים ב-2."
+    ],
+    "t": "Area of a triangle: the base times the height that drops to it, and the result divided by 2."
+   },
+   {
+    "h": "8ff07c33",
+    "he": [
+     "שטח טרפז: מחברים את שני הבסיסים, כופלים בגובה ומחלקים ב-2.",
+     "שטח נמדד ביחידות שטח, למשל סמ״ר.",
+     "מחברים את הבסיסים, 4 ו-6",
+     "כופלים בגובה, 5",
+     "מחלקים ב-2"
+    ],
+    "t": "Area of a trapezoid: add the two bases, multiply by the height and divide by 2.",
+    "n": "Area is measured in units of area, for example cm².",
+    "s": [
+     "Add the bases, 4 and 6",
+     "Multiply by the height, 5",
+     "Divide by 2"
+    ]
+   },
+   {
+    "h": "04f8863e",
+    "he": [
+     "במשולש לא שוכחים לחלק ב-2. למשל, בסיס 8 וגובה 5:"
+    ],
+    "t": "In a triangle, don't forget to divide by 2. For example, base 8 and height 5:"
+   }
+  ],
+  "זוויות במשולש וזווית חיצונית": [
+   {
+    "h": "4d7a2811",
+    "he": [
+     "סכום שלוש הזוויות בכל משולש הוא ⁦180°⁩."
+    ],
+    "t": "The three angles of every triangle add up to {180°}."
+   },
+   {
+    "h": "c896ab6e",
+    "he": [
+     "במשולש יש זוויות של ⁦50°⁩ ו-⁦60°⁩. מה הזווית השלישית?",
+     "מחברים את שתי הזוויות הידועות",
+     "מחסירים מ-180"
+    ],
+    "t": "A triangle has angles of {50°} and {60°}. What is the third angle?",
+    "s": [
+     "Add the two known angles",
+     "Subtract from 180"
+    ]
+   },
+   {
+    "h": "5e6b0e1b",
+    "he": [
+     "זווית חיצונית שווה לסכום שתי הזוויות הפנימיות שאינן צמודות לה.",
+     "זווית חיצונית והזווית הפנימית שלידה משלימות יחד ל-⁦180°⁩."
+    ],
+    "t": "An exterior angle equals the sum of the two interior angles that are not next to it.",
+    "n": "An exterior angle and the interior angle next to it add up to {180°}."
+   }
+  ],
+  "סכום זוויות במצולע": [
+   {
+    "h": "27c55d35",
+    "he": [
+     "סכום הזוויות במצולע שיש לו n צלעות:",
+     "במרובע הסכום ⁦360°⁩, ובמחומש ⁦540°⁩."
+    ],
+    "t": "The sum of the angles of a polygon with n sides:",
+    "n": "In a quadrilateral the sum is {360°}, and in a pentagon {540°}."
+   },
+   {
+    "h": "c2b5f8bb",
+    "he": [
+     "מה סכום הזוויות במצולע עם 9 צלעות?",
+     "מחסירים 2 ממספר הצלעות",
+     "כופלים ב-180"
+    ],
+    "t": "What is the sum of the angles of a polygon with 9 sides?",
+    "s": [
+     "Subtract 2 from the number of sides",
+     "Multiply by 180"
+    ]
+   },
+   {
+    "h": "7e4e48a4",
+    "he": [
+     "במצולע משוכלל כל הזוויות שוות. מה גודל זווית כשיש לו 12 צלעות?",
+     "סכום הזוויות, כשיש 12 צלעות",
+     "מחלקים ב-12 זוויות שוות"
+    ],
+    "t": "In a regular polygon all the angles are equal. How big is an angle when it has 12 sides?",
+    "s": [
+     "The sum of the angles, with 12 sides",
+     "Divide by 12 equal angles"
+    ]
+   },
+   {
+    "h": "59fc20d2",
+    "he": [
+     "מחסירים 2 ממספר הצלעות לפני שכופלים ב-180. למשל במחומש:"
+    ],
+    "t": "Subtract 2 from the number of sides before multiplying by 180. For example in a pentagon:"
+   }
+  ],
+  "זוויות צמודות, קודקודיות ומקבילים": [
+   {
+    "h": "a516045a",
+    "he": [
+     "זוויות צמודות יוצרות יחד קו ישר, ולכן סכומן ⁦180°⁩."
+    ],
+    "t": "Adjacent angles on a line make a straight line together, so they add up to {180°}."
+   },
+   {
+    "h": "66602fee",
+    "he": [
+     "זוויות קודקודיות נמצאות זו מול זו בין שני ישרים נחתכים, והן שוות."
+    ],
+    "t": "Vertical angles face each other between two crossing lines, and they are equal."
+   },
+   {
+    "h": "c19986ea",
+    "he": [
+     "ישר שחותך שני ישרים מקבילים: זוויות מתאימות שוות, וגם זוויות מתחלפות שוות.",
+     "זוויות חד-צדדיות משלימות יחד ל-⁦180°⁩."
+    ],
+    "t": "A line that crosses two parallel lines: corresponding angles are equal, and alternate angles are equal too.",
+    "n": "Co-interior angles add up to {180°}."
+   },
+   {
+    "h": "71af2c55",
+    "he": [
+     "מה גודל הזווית הצמודה לזווית של ⁦40°⁩?",
+     "סכום זוויות צמודות",
+     "מחסירים את הזווית הידועה"
+    ],
+    "t": "How big is the angle adjacent to an angle of {40°}?",
+    "s": [
+     "The sum of adjacent angles",
+     "Subtract the known angle"
+    ]
+   }
+  ]
+ }
 }

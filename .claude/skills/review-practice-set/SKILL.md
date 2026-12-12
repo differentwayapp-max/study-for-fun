@@ -38,6 +38,7 @@ The rules are the ones in `.claude/skills/build-practice-set/SKILL.md` (read it 
 8. **Copyright:** no wording, sentence, story, passage, table or exercise copied from a textbook, worksheet or presentation; no textbook page numbers in catalog chapter titles.
 9. **Grade and curriculum:** fits the grade and the Ministry of Education topics (`public/share/curriculum.json`); explanation ≤ 10 words, simple, says why.
 10. **After a previous round:** check that every fix of the last fix prompt (`docs/catalog-review/fix-prompt-round*.md`) really happened and did not create a new problem (a new clash, a new duplicate, distractors in another form).
+11. **Explanations (`EXPLAIN`, when the set has them):** per topic – the rule is correct and in one simple sentence; every step of an example is right and follows from the one before; the `warn` mistake is a real one; nothing beyond what the topic's questions practise; no example is a question of the set (also not the same numbers reworded); the English says the same, with the same numbers. Look at the cards: `OUT=<dir> node tools/tests/local_explain.js`.
 
 ## 3. Severity
 - **ודאי (certain):** a child who answers correctly gets "טעות" (wrong key, two correct options, a match clash), the picture shows the answer, a factual or language error.

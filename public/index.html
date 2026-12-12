@@ -1390,6 +1390,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 .lgsun{background:linear-gradient(#FF5C8A,#FF8FB0);color:#fff;text-align:center;padding:16px 12px 0;border-radius:28px 28px 0 0}
 .lgsun h3{margin:0;font-size:1.25em;color:#fff}.lgsun p{margin:2px 0 10px;font-size:.8em;opacity:.95}
 .lgpod{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.kegen{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.kegb{display:flex;gap:6px}
 .lgpod>div{width:86px;text-align:center;display:grid;justify-items:center;gap:3px}
 .lgpnm{font-weight:700;font-size:.82em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lgst{width:100%;border-radius:10px 10px 0 0;background:#fff;color:var(--ink);display:grid;align-content:start;padding-top:6px}
@@ -3796,11 +3797,11 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
-  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
+  const payload={v:1,src:s.src||'',words:s.words||[],name:'',grade:s.grade,subject:s.subject,topics:s.topics,examDate:s.examDate||'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}};
   $('shareCode').value='SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   const code=s.src?String(s.src).replace(/_/g,'-'):'';
   $('shareLinkRow').classList.toggle('hidden',!code); if(code) $('shareLink').value=pubUrl(`/?add=${encodeURIComponent(code)}`);
@@ -3836,7 +3837,7 @@ function applyImport(p, ik){
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
   if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -4383,7 +4384,7 @@ function renderKids(){
     return `<div class="card herocard kidhero"><div class="khbody">
       <div class="who">${avatarHtml(k,72)}<div><h2>${esc(k.name)}${k.nick?` <span class="hint">(${esc(k.nick)})</span>`:''}</h2><span class="khsub"><span class="hint">כיתה ${GRADES[k.grade]}</span><span class="khstat" title="${esc(sffTx('ימים ברצף'))}"><span aria-hidden="true">🔥</span> ${kidStreak(k)}</span><span class="khstat" title="${esc(sffTx('גביעים'))}"><span aria-hidden="true">🏆</span> ${kidTrophies(k)}</span></span></div><span style="display:flex;gap:6px;margin-inline-start:auto"><button class="btn ghost small kmore" onclick="kidMenu(this,'${k.id}')" aria-label="עוד" aria-haspopup="menu">⋯</button></span></div>
       <div style="display:flex;flex-direction:column;gap:10px">${pend}${rows}</div>${anyReady?`<div class="rdlegend2"><span>מוכנות למבחן:</span><span><i style="background:#F2A63B"></i>בדרך</span><span><i style="background:#2F6BFF"></i>כמעט שם</span><span><i style="background:#24C78E"></i>מוכנים</span></div>`:''}</div>
-      ${focusRowFor(k)}
+      ${focusRowFor(k)}${lgBackRowFor(k)}
       <button class="btn ${ss.length?'ghost':'big'} khadd" style="justify-content:center" onclick="openCatalog('${k.id}')">＋ תרגול ל${esc(k.name)}</button>
     </div>`; });
   if(canManage()) slides.push(`<div class="card herocard kidhero addcard" id="kidForm">
@@ -4417,7 +4418,7 @@ function resetKidForm(){ KF={id:null,color:KID_COLORS[kids.length%5]}; if($('kfN
 // edit a kid in place (name, grade, colour) – the window opens over the kid's own card, and the screen stays on it.
 // Reset / delete are at the bottom, apart from the usual buttons, and each asks first.
 let KE=null;
-function openKidEdit(id){ const k=kidById(id); if(!k||!canManage()) return; KE={id,color:k.color,rem:{...(cleanRemind(k.remind)||{on:false,at:REM_DEF})}}; if($('kidEditBody')) $('kidEditBody').innerHTML=''; renderKidEdit(); $('kidEditDlg').classList.remove('hidden'); setTimeout(()=>$('keName')?.focus(),50); }
+function openKidEdit(id){ const k=kidById(id); if(!k||!canManage()) return; KE={id,color:k.color,g:kidG(k),rem:{...(cleanRemind(k.remind)||{on:false,at:REM_DEF})}}; if($('kidEditBody')) $('kidEditBody').innerHTML=''; renderKidEdit(); $('kidEditDlg').classList.remove('hidden'); setTimeout(()=>$('keName')?.focus(),50); }
 function renderKidEdit(){
   const k=kidById(KE.id); if(!k) return; let d=$('kidEditDlg');
   if(!d){ d=document.createElement('div'); d.id='kidEditDlg'; d.className='dlgwrap hidden'; d.innerHTML='<div class="card dlgsm" id="kidEditBody"></div>'; document.body.appendChild(d);
@@ -4428,6 +4429,7 @@ function renderKidEdit(){
     <label for="keName">שם</label><input id="keName" type="text" maxlength="20" oninput="nameLeft(this)"><small class="nameleft"></small>
     <label for="keGrade" style="margin-top:8px;display:block">כיתה</label><select id="keGrade"></select>
     <div class="swatches" style="justify-content:center;margin-top:10px">${KID_COLORS.map(c=>`<button class="sw ${KE.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KE.color='${c}';renderKidEdit()"></button>`).join('')}</div>
+    ${kidGenRow()}
     ${kidRemindRow(k)}
     <div class="hint center" id="keMsg"></div>
     <button class="btn big" style="width:100%;justify-content:center;margin-top:10px" onclick="saveKidEdit()">שמירה</button>
@@ -4436,11 +4438,14 @@ function renderKidEdit(){
       <button class="btn ghost small danger" onclick="kidEditDelete()">🗑 מחיקת ${esc(k.name)}</button></details>`;
   gradeOptions($('keGrade')); $('keName').value=name; $('keGrade').value=grade; nameLeft($('keName'));
 }
+// the kid's settings: בן / בת (optional) – the league speaks to the kid in it; none = the neutral wording
+function kidGenRow(){ const b=(v,t)=>`<button type="button" class="btn ${KE.g===v?'':'ghost '}small" aria-pressed="${KE.g===v}" data-g="${v}" onclick="KE.g='${v}';renderKidEdit()">${t}</button>`;
+  return `<div class="kegen" id="keGen"><span class="hint">פונים אל הילד/ה בלשון</span><div class="kegb">${b('m','בן')}${b('f','בת')}${b('','לא לציין')}</div></div>`; }
 function saveKidEdit(){
   const k=kidById(KE.id); if(!k) return; const name=$('keName').value.trim(), grade=+$('keGrade').value;
   if(!name){ $('keMsg').textContent='צריך שם'; return; }
   const was=cleanRemind(k.remind)||{on:false,at:REM_DEF}; if(KE.rem&&(KE.rem.on!==was.on||(KE.rem.on&&KE.rem.at!==was.at))) k.remind={on:KE.rem.on,at:KE.rem.at,t:Date.now()};
-  Object.assign(k,{name,grade,color:KE.color}); sets.forEach(x=>{ if(x.kidId===k.id) x.name=name; }); store.save(); saveKids();
+  Object.assign(k,{name,grade,color:KE.color}); if(KE.g) k.g=KE.g; else delete k.g; sets.forEach(x=>{ if(x.kidId===k.id) x.name=name; }); store.save(); saveKids();
   $('kidEditDlg').classList.add('hidden'); const idx=visibleKids().indexOf(k); renderKids(); setTimeout(()=>carGo('kidCar',Math.max(0,idx)),50); toast(`✓ ${esc(name)}`);
 }
 async function kidEditReset(){ const k=kidById(KE.id); if(!k) return;
@@ -5089,7 +5094,7 @@ function award(ok){ sfx(ok); buzz(ok?'ok':'bad');
   else G.streak=0;
   hud(); if(ok&&G.streak>=2) bump('gStreak');
 }
-function quitGame(){ rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){} if(G.chal&&!G.res.length){ G=null; go('family'); return; } if(G.res.length){ G.quit=true; endGame(); } else if(G.set&&!G.set.demo&&getSet(G.set.id)) openRoad(G.set.id); else go('kid'); }
+function quitGame(){ rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){} if(G.chal&&!G.res.length){ const b=!!G.chal.back; G=null; go(b?'kids':'family'); return; } if(G.res.length){ G.quit=true; endGame(); } else if(G.set&&!G.set.demo&&getSet(G.set.id)) openRoad(G.set.id); else go('kid'); }
 const PRAISE=['כל הכבוד!','מעולה!','בדיוק!','יופי!','אלופים!','וואו!'];
 const curQ=()=>G.qs[G.i];
 function showSheet(ok, text){
@@ -5571,7 +5576,7 @@ function riddleGiveUp(){
 function endGame(){
   rdStop(); RD.text=''; try{speechSynthesis.cancel()}catch(e){}
   ['eMap','eHome'].forEach(id=>$(id)?.classList.remove('hidden')); $('eDone')?.classList.add('hidden');
-  if(G.chal){ if(!G.res.length){ G=null; go('family'); return; } return chalEnd(); }   // the parent's challenge round: never recorded (the league's challenge only)
+  if(G.chal){ if(!G.res.length){ const b=!!G.chal.back; G=null; go(b?'kids':'family'); return; } return chalEnd(); }   // the parent's challenge round: never recorded (the league's challenge only)
   if(!G.res.length){ openRoad(G.set.id); return; }
   const right=G.res.filter(r=>r.ok).length, n=G.res.length, pct=right/n;
   $('eCont').classList.add('hidden'); $('eTrophy').classList.remove('hidden');
@@ -5802,7 +5807,8 @@ const LG_PTS={goal:20, station:15, fix:5, game:5, again:2, streak:5}, LG_CAP={st
 const LG_KEYS=['goal','station','fix','game','again','streak'], LG_CHAL_DAYS=7, LG_GOAL_PER=170;
 function lgClean(x){ x=x&&typeof x==='object'?x:{}; const chal={}, names={};
   Object.entries(x.chal&&typeof x.chal==='object'?x.chal:{}).forEach(([k,c])=>{ if(!c||typeof c!=='object'||typeof c.setId!=='string'||!Number.isInteger(+c.ch)||!(+c.n>0)) return;
-    chal[k]={kid:k, setId:c.setId.slice(0,60), ch:+c.ch, right:Math.max(0,Math.min(Math.round(+c.right)||0,Math.round(+c.n))), n:Math.round(+c.n), by:String(c.by||'').replace(/[<>]/g,'').trim().slice(0,20), at:+c.at||0, exp:+c.exp||0, ...(typeof c.uid==='string'?{uid:c.uid.slice(0,64)}:{})}; });
+    chal[k]={kid:k, setId:c.setId.slice(0,60), ch:+c.ch, right:Math.max(0,Math.min(Math.round(+c.right)||0,Math.round(+c.n))), n:Math.round(+c.n), by:String(c.by||'').replace(/[<>]/g,'').trim().slice(0,20), at:+c.at||0, exp:+c.exp||0, ...(typeof c.uid==='string'?{uid:c.uid.slice(0,64)}:{})};
+    const b=c.back; if(b&&typeof b==='object'&&+b.n>0) chal[k].back={right:Math.max(0,Math.min(Math.round(+b.right)||0,Math.round(+b.n))), n:Math.round(+b.n), at:+b.at||0}; });
   Object.entries(x.names&&typeof x.names==='object'?x.names:{}).forEach(([u,n])=>{ if(typeof n==='string'&&n.trim()) names[String(u).slice(0,64)]=n.replace(/[<>]/g,'').trim().slice(0,20); });
   const g=Math.round(+x.goal);
   return {on:x.on!==false, goal:g>0&&g<=99990?g:0, prize:typeof x.prize==='string'?x.prize.replace(/[<>]/g,'').trim().slice(0,40):'', chal, names}; }
@@ -5843,7 +5849,7 @@ function leagueWeek(kid, weekStart, opts){
     const per={}; D.forEach(h=>{ if(!h.part) per[h.setId]=(per[h.setId]||0)+1; });
     if(Object.keys(per).some(id=>per[id]>=lgGoalOf(lgSetOf(id), d))) L.push(['goal',LG_PTS.goal]);
     let st=0; D.forEach(h=>{ if(st<LG_CAP.station&&first[h.setId+'|'+h.ch]===h.at){ st++; L.push(['station',LG_PTS.station]); } });
-    let fx=0; D.forEach(h=>{ const s=lgSetOf(h.setId); if(!h.part&&s&&s.reinf) fx+=Math.max(0,h.right|0); });
+    let fx=0; D.forEach(h=>{ if(h.part) return; const s=h.reinf?null:lgSetOf(h.setId); if(h.reinf||(s&&s.reinf)) fx+=Math.max(0,h.right|0); });   // the game's own mark (reinf: 1); an older entry: its set
     for(let j=0;j<Math.min(fx,LG_CAP.fix/LG_PTS.fix);j++) L.push(['fix',LG_PTS.fix]);
     let g=0; D.forEach(h=>{ if(!lgQual(h)) return; out.games++; if(g>=LG_CAP.games) return; g++;
       const f=Number.isInteger(h.ch)&&h.ch>=0?first[h.setId+'|'+h.ch]:null, old=f!=null&&lgDay(f)<weekStart;
@@ -5863,23 +5869,29 @@ function lgGoal(){ return LG.goal||Math.max(10,Math.round(LG_GOAL_PER*Math.max(1
 function lgRows(week, opts){ return leagueKids().map(k=>({k, w:leagueWeek(k, week, opts)})).sort((a,b)=>b.w.pts-a.w.pts||kidName(a.k).localeCompare(kidName(b.k))); }
 const lgPtsTxt=n=>n===1?'נקודה אחת':`${n} נקודות`;
 // the one line under the table: how far to the next one up, or the lead – never a place number, never "last"
+// the kid's gender (fam/kids: kids[].g – 'f' / 'm', set by the parent in the kid's settings; none = the neutral wording)
+const kidG=k=>k&&(k.g==='f'||k.g==='m')?k.g:'';
+const gw=(k,n,f,m)=>{ const g=kidG(k); return g==='f'?f:g==='m'?m:n; };
 function lgNudge(rows, meId){ const i=rows.findIndex(r=>r.k.id===meId); if(i<0) return '';
-  const me=rows[i].w.pts;
+  const me=rows[i].w.pts, K=rows[i].k;
   if(rows.every(r=>!r.w.pts)) return 'עונה חדשה! משחק אחד וכבר יש נקודות';
   if(i===0||rows[0].w.pts===me){ const nx=rows.find(r=>r.k.id!==meId&&r.w.pts<me), tie=rows.find(r=>r.k.id!==meId&&r.w.pts===me);
-    if(tie) return `👑 שוויון במקום הראשון עם ${kidName(tie.k)} – עוד משחק ועוקפים`;
-    return nx?`👑 במקום הראשון! ${kidName(nx.k)} במרחק ${me-nx.w.pts}`:'👑 במקום הראשון!'; }
+    if(tie) return gw(K,`👑 שוויון במקום הראשון עם ${kidName(tie.k)} – עוד משחק ועוקפים`,`👑 את במקום הראשון יחד עם ${kidName(tie.k)} – עוד משחק ואת עוקפת`,`👑 אתה במקום הראשון יחד עם ${kidName(tie.k)} – עוד משחק ואתה עוקף`);
+    const first=gw(K,'👑 במקום הראשון!','👑 את במקום הראשון!','👑 אתה במקום הראשון!');
+    return nx?`${first} ${kidName(nx.k)} במרחק ${me-nx.w.pts}`:first; }
   const up=rows.slice(0,i).reverse().find(r=>r.w.pts>me)||rows[i-1];
-  return `עוד ${lgPtsTxt(up.w.pts-me+1)} לעקוף את ${kidName(up.k)}`; }
+  const d=up.w.pts-me+1;
+  return gw(K,`עוד ${lgPtsTxt(d)} לעקוף את ${kidName(up.k)}`,`עוד ${lgPtsTxt(d)} ואת עוקפת את ${kidName(up.k)}`,`עוד ${lgPtsTxt(d)} ואתה עוקף את ${kidName(up.k)}`); }
 // a kid alone: this week against last week (the ghost = last week up to the same moment)
 function lgSelf(k){ const t=lgNow(), w=lgWeekOf(t), pw=lgAdd(w,-7);
   return {now:leagueWeek(k,w), ghost:leagueWeek(k,pw,{until:t-7*864e5}).pts, last:leagueWeek(k,pw).pts}; }
-function lgSelfNudge(S){ const {now,ghost,last}=S, p=now.pts;
+function lgSelfNudge(S, k){ const {now,ghost,last}=S, p=now.pts;
   if(!p&&!last) return 'שבוע חדש – משחק אחד וכבר יש נקודות';
   if(!last) return 'השבוע הראשון בליגה – ממשיכים!';
   if(p>last) return '🎉 שיא חדש! עברת את כל השבוע שעבר';
   const d=p-ghost, rec=`עוד ${last-p+1} לשיא`;
-  return d>0?`מקדימים את השבוע שעבר ב-${d} · ${rec}`:d===0?`בדיוק כמו בשבוע שעבר · ${rec}`:`עוד ${-d} כדי להשיג את השבוע שעבר · ${rec}`; }
+  return d>0?gw(k,`מקדימים את השבוע שעבר ב-${d} · ${rec}`,`את מקדימה את עצמך מהשבוע שעבר ב-${d} · ${rec}`,`אתה מקדים את עצמך מהשבוע שעבר ב-${d} · ${rec}`)
+    :d===0?`בדיוק כמו בשבוע שעבר · ${rec}`:`עוד ${-d} כדי להשיג את השבוע שעבר · ${rec}`; }
 function lgLeft(){ const d=lgDay(lgNow()), n=7-lgWd(d); return n<=1?'היום האחרון':`נשארו ${n} ימים`; }
 const lgAva=(k,s=30)=>`<span class="lgava">${avatarHtml(k,s)}</span>`;
 const lgBar=(v,max,c,ghost)=>`<span class="lgbar" role="img" aria-label="${v}"><b style="width:${max?Math.min(100,v/max*100).toFixed(1):0}%;background:${c}"></b>${ghost!=null&&max?`<i class="lgghost" style="--ins:${Math.min(100,ghost/max*100).toFixed(1)}%;inset-inline-start:${Math.min(100,ghost/max*100).toFixed(1)}%"></i>`:''}</span>`;
@@ -5895,7 +5907,7 @@ function leagueCardFor(me){
     html=`<div class="card lgcard"><h3 class="lgh"><span>🏅 השבוע שלי</span><small>${lgLeft()}</small></h3>
       <div class="lgrow me">${lgAva(me)}<div class="lgmid"><div class="lgnm">השבוע${S.now.streak>1?` <em>🔥 ${S.now.streak} ימים ברצף</em>`:''}</div>${lgBar(S.now.pts,max,me.color||'#FF5C8A',S.last?S.ghost:null)}</div><b class="lgpts">${S.now.pts}</b></div>
       <div class="lgrow"><span class="lgava lgghosta" aria-hidden="true">👻</span><div class="lgmid"><div class="lgnm">השבוע שעבר <em>כולו</em></div>${lgBar(S.last,max,'#C9D2EA')}</div><b class="lgpts soft">${S.last}</b></div>
-      <div class="lgnudge">${esc(lgSelfNudge(S))}</div></div>`; }
+      <div class="lgnudge">${esc(lgSelfNudge(S,me))}</div></div>`; }
   return html+lgChalCard(me)+lgGoalCard(L.length>1); }
 function lgGoalCard(fam, week){ const w=week||lgWeekOf(lgNow()), tot=leagueKids().reduce((a,k)=>a+leagueWeek(k,w).pts,0), g=lgGoal(), done=tot>=g;
   const pz=LG.prize?`: <bdi translate="no">${esc(LG.prize)}</bdi>`:'';
@@ -5906,18 +5918,30 @@ const lgGoalBar=(tot,g)=>`<div class="lggbar" role="img" aria-label="${tot}/${g}
    score with more right answers). One open challenge a kid; it ends after LG_CHAL_DAYS. */
 function lgChalFor(kidId){ const c=LG.chal[kidId]; if(!c||!(c.exp>lgNow())) return null; const s=lgSetOf(c.setId), k=kidById(kidId);
   return s&&k&&kidOfSet(s)===k&&!s.binAt?c:null; }
-function lgChalRes(c){ if(!c) return null; const R=c.right/c.n;
+// the parent's score to beat now: the return round (c.back – the parent played the kid's challenge back) when there is one
+const lgChalP=c=>c.back||c;
+function lgChalRes(c){ if(!c) return null; const P=lgChalP(c), R=P.right/P.n;
   const G0=history.filter(h=>h&&h.kidId===c.kid&&h.setId===c.setId&&h.ch===c.ch&&h.at>c.at&&!h.part&&h.mode!=='memory'&&h.n>0);
   if(!G0.length) return {st:'none'};
   const b=G0.slice().sort((x,y)=>(y.right/y.n-x.right/x.n)||(y.right-x.right))[0], p=b.right/b.n;
-  return {st:p>R||(p===R&&b.right>c.right)?'win':p===R?'tie':'lose', r:b.right, n:b.n, at:b.at}; }
-function lgChalCard(me){ const c=lgChalFor(me.id); if(!c) return ''; const r=lgChalRes(c), by=c.by||'ההורה', sc=`${c.right}/${c.n}`;
+  return {st:p>R||(p===R&&b.right>P.right)?'win':p===R?'tie':'lose', r:b.right, n:b.n, at:b.at}; }
+function lgChalCard(me){ const c=lgChalFor(me.id); if(!c) return '';   // the kid's side (the return challenge is on the adult's kids screen – lgBackRowFor)
+  const r=lgChalRes(c), by=c.by||'ההורה', P=lgChalP(c), sc=`${P.right}/${P.n}`;
   const txt=r.st==='win'?`ניצחת את ${by}! ${r.r}/${r.n} מול ${sc} בתחנה ${c.ch+1}`:r.st==='tie'?`השוויתם! ${r.r}/${r.n} מול ${sc} בתחנה ${c.ch+1}`
-    :r.st==='lose'?`${r.r}/${r.n} מול ${sc} בתחנה ${c.ch+1} – עוד ניסיון?`:`התוצאה של ${by}: ${sc} בתחנה ${c.ch+1}. אפשר לנצח?`;
-  const btn=r.st==='win'?`<button class="btn lgalt" onclick="lgChalBack('${esc(me.id)}')">לאתגר את ${esc(by)} בחזרה</button>`
+    :r.st==='lose'?(c.back?`הפעם הניצחון של ${by}: ${sc} מול ${r.r}/${r.n} בתחנה ${c.ch+1} – אפשר לנסות שוב`:`${r.r}/${r.n} מול ${sc} בתחנה ${c.ch+1} – עוד ניסיון?`)
+    :`התוצאה של ${by}: ${sc} בתחנה ${c.ch+1}. אפשר לנצח?`;
+  const btn=r.st==='win'||r.st==='tie'?`<button class="btn lgalt" id="lgChBack" onclick="lgChalBack('${esc(me.id)}')">לאתגר את ${esc(by)} בחזרה</button>`
     :`<button class="btn lgalt" onclick="startStation('${esc(c.setId)}',${c.ch})">אני מנסה!</button>`;
   return `<div class="card lgchal"><b>🎯 אתגר מ${esc(by)}</b><p>${esc(txt)}</p>${btn}</div>`; }
-function lgChalBack(kidId){ const c=lgChalFor(kidId); toast(`✓ התוצאה מחכה ל${esc((c&&c.by)||'ההורה')}`); }
+// "challenge back": the kid's phone writes nothing – the parent's app sees from the kid's own history that the kid beat (or tied) the
+// parent's score, and shows the return challenge there (lgBackRowFor) until the challenge ends
+function lgChalBack(kidId){ const c=lgChalFor(kidId); toast(`✓ האתגר יופיע ל${esc((c&&c.by)||'ההורה')} בטלפון`); }
+function lgBackFor(k){ if(!k||window.SFF_KID_DEVICE||!canManage()||isClassMode()) return null; const c=lgChalFor(k.id); if(!c) return null;
+  if(c.uid&&window.SFF_UID&&c.uid!==window.SFF_UID) return null;   // the adult who set it
+  const r=lgChalRes(c); return r&&(r.st==='win'||r.st==='tie')?{c,r}:null; }
+function lgBackRowFor(k){ const b=lgBackFor(k); if(!b) return ''; const {c,r}=b;
+  return `<div class="card lgchal lgback" id="lgBack_${esc(k.id)}"><b>${esc(`🎯 ${kidName(k)} ${gw(k,'מאתגר/ת','מאתגרת','מאתגר')} אותך: ${r.r}/${r.n} בתחנה ${c.ch+1}`)}</b>
+    <p>${esc(c.back?'התוצאה החדשה גברה על שלך – עוד סיבוב?':'משחקים את אותו הסבב – המשחק שלך לא נכנס להתקדמות של אף ילד')}</p><button class="btn lgalt" onclick="chalBackPlay('${esc(k.id)}')">לנסות</button></div>`; }
 // the parent's side: the settings (the family screen) and the challenge sheet
 function lgSettingsHtml(){ if(!canManage()||window.SFF_KID_DEVICE||isClassMode()||window.SFF_APP==='teach') return '';
   const n=Math.max(1,leagueKids().length||kids.length), def=Math.max(10,Math.round(LG_GOAL_PER*n/10)*10);
@@ -5944,14 +5968,19 @@ function renderChal(){ const b=$('lgChalBody'); if(!b||!CH) return; const K=kids
     <label for="lgChBy">איך הילדים קוראים לך?</label><input id="lgChBy" type="text" maxlength="20" value="${esc(my)}" placeholder="למשל: אמא">
     <button class="btn big" id="lgChPlay" onclick="chalPlay()">לשחק ולקבוע אתגר</button>`; }
 function closeChal(fromBack){ const el=$('lgChalDlg'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('lgc'); }
+// the parent plays the kid's return challenge: the same station round, never recorded (as chalPlay)
+function chalBackPlay(kidId){ const b=lgBackFor(kidById(kidId)); if(!b) return; const s=getSet(b.c.setId); if(!s) return;
+  startGame(s, null, 'choice', b.c.ch); if(!G||G.set!==s) return;
+  G.qs=G.qs.filter(q=>!(G.rev&&G.rev.has(q))); G.rev=new Set(); G.chal={kid:kidId, setId:s.id, ch:b.c.ch, by:b.c.by, back:{r:b.r.r, n:b.r.n}}; hud(); }
 function chalPlay(){ const by=($('lgChBy')?.value||'').replace(/[<>]/g,'').trim().slice(0,20); if(!by){ toast('✍️ כתבו איך הילדים קוראים לך'); $('lgChBy')?.focus(); return; }
   const s=getSet(CH&&CH.set); if(!s) return; const ch=CH.ch, kid=CH.kid; closeChal();
   startGame(s, null, 'choice', ch); if(!G||G.set!==s) return;
   G.qs=G.qs.filter(q=>!(G.rev&&G.rev.has(q))); G.rev=new Set(); G.chal={kid, setId:s.id, ch, by}; hud(); }
 // the end of the parent's challenge round: nothing recorded anywhere but fam/league
 function chalEnd(){ const C=G.chal, right=G.res.filter(r=>r.ok).length, n=G.res.length;
-  if(G.quit&&n<G.qs.length){ toast('האתגר לא נקבע'); G=null; go('family'); return; }
+  if(G.quit&&n<G.qs.length){ const back=!!C.back; toast(back?'הסבב לא הסתיים':'האתגר לא נקבע'); G=null; go(back?'kids':'family'); return; }
   const at=Date.now(), uid=window.SFF_UID||'';
+  if(C.back) return chalBackEnd(C, right, n, at);
   lgWrite({chal:{...LG.chal,[C.kid]:{setId:C.setId, ch:C.ch, right, n, by:C.by, at, exp:at+LG_CHAL_DAYS*864e5, ...(uid?{uid}:{})}}, names:uid?{...LG.names,[uid]:C.by}:LG.names});
   const k=kidById(C.kid);
   $('eStars').innerHTML=''; $('eTitle').textContent='🎯 האתגר נקבע!';
@@ -5959,7 +5988,15 @@ function chalEnd(){ const C=G.chal, right=G.res.filter(r=>r.ok).length, n=G.res.
   const ec=$('eComp'); ec.classList.remove('hidden'); ec.innerHTML=`<div class="lgflash calm">${esc(`האתגר מחכה ל${k?kidName(k):''}: ${right}/${n} בתחנה ${C.ch+1}`)}</div>`;
   ['eCont','eRetry','eBonus','eMap','eHome'].forEach(id=>$(id)?.classList.add('hidden')); $('eDone')?.classList.remove('hidden');
   show('vEnd'); }
-function chalDone(){ $('eDone')?.classList.add('hidden'); ['eMap','eHome'].forEach(id=>$(id)?.classList.remove('hidden')); G=null; go('family'); }
+function chalBackEnd(C, right, n, at){ const c=LG.chal[C.kid], k=kidById(C.kid), nm=k?kidName(k):'';
+  if(c&&c.setId===C.setId&&c.ch===C.ch) lgWrite({chal:{...LG.chal,[C.kid]:{...c, back:{right, n, at}}}});
+  const r=lgChalRes(LG.chal[C.kid]), won=r&&r.st==='lose', tie=r&&r.st==='tie';
+  $('eStars').innerHTML=''; $('eTitle').textContent=won?`🎯 ניצחת את ${nm}!`:tie?'🎯 תיקו!':`${nm} ${gw(k,'עדיין מוביל/ה','עדיין מובילה','עדיין מוביל')}`;
+  $('eSub').innerHTML=`<span>${esc(`${right}/${n} מול ${C.back.r}/${C.back.n}`)}</span>`; $('eTopics').innerHTML=''; $('eTrophy').innerHTML=''; $('eTrophy').classList.add('hidden');
+  const ec=$('eComp'); ec.classList.remove('hidden'); ec.innerHTML=`<div class="lgflash calm">${esc(won?`האתגר חוזר ל${nm}: ${right}/${n} בתחנה ${C.ch+1}`:'אפשר לנסות שוב מהכרטיס של הילד/ה')}</div>`;
+  ['eCont','eRetry','eBonus','eMap','eHome'].forEach(id=>$(id)?.classList.add('hidden')); $('eDone')?.classList.remove('hidden');
+  show('vEnd'); }
+function chalDone(){ const back=!!(G&&G.chal&&G.chal.back); $('eDone')?.classList.add('hidden'); ['eMap','eHome'].forEach(id=>$(id)?.classList.remove('hidden')); G=null; go(back?'kids':'family'); }
 // the end of a kid's game: what this game added to the week, and a big line on passing someone / a record
 const LG_LINE={goal:()=>'עמדת ביעד היומי', station:n=>n>1?`${n} תחנות חדשות – פעם ראשונה`:'תחנה חדשה – פעם ראשונה', fix:n=>n===1?'תיקנת שאלה בתרגול ממוקד':`תיקנת ${n} שאלות בתרגול ממוקד`,
   game:()=>'סיימת משחק', again:()=>'משחק על תחנה שכבר עברת', streak:(n,s)=>`${s} ימים ברצף`};
@@ -5972,23 +6009,23 @@ function leagueEndHtml(h){ const k=h&&kidById(h.kidId), L=leagueKids(); if(!k||!
   let flash='', big=false;
   if(L.length>1){ const rb=lgRows(w,{until:h.at-1}), ra=lgRows(w), ia=ra.findIndex(r=>r.k.id===k.id), ib=rb.findIndex(r=>r.k.id===k.id);
     const passed=rb.slice(0,ib).filter(r=>(ra.find(x=>x.k.id===r.k.id)||r).w.pts<A.pts).map(r=>r.k);
-    if(got>0&&passed.length){ big=true; flash=ia===0&&A.pts>((ra[1]||{w:{pts:-1}}).w.pts)?`👑 עקפת את ${kidName(passed[0])} – במקום הראשון!`:`עקפת את ${kidName(passed[0])}!`; }
+    if(got>0&&passed.length){ big=true; flash=ia===0&&A.pts>((ra[1]||{w:{pts:-1}}).w.pts)?gw(k,`👑 עקפת את ${kidName(passed[0])} – במקום הראשון!`,`👑 עקפת את ${kidName(passed[0])} – את במקום הראשון!`,`👑 עקפת את ${kidName(passed[0])} – אתה במקום הראשון!`):`עקפת את ${kidName(passed[0])}!`; }
     else flash=lgNudge(ra,k.id); }
   else { const pw=lgAdd(w,-7), last=leagueWeek(k,pw).pts;
     if(last&&B.pts<=last&&A.pts>last){ big=true; flash='🎉 שברת את השיא של השבוע שעבר!'; }
     else if(last&&A.pts>last) flash=`🎉 שיא חדש: ${A.pts} · השבוע שעבר ${last}`;
-    else if(last) flash=`עוד ${lgPtsTxt(last-A.pts+1)} לשבור את השיא!`; }
+    else if(last) flash=gw(k,`עוד ${lgPtsTxt(last-A.pts+1)} לשבור את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואת שוברת את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואתה שובר את השיא!`); }
   const c=lgChalFor(k.id), cr=c&&h.setId===c.setId&&h.ch===c.ch&&h.at>c.at?lgChalRes(c):null;
-  const cl=cr&&cr.at===h.at?(cr.st==='win'?`🎯 ניצחת את ${c.by||'ההורה'}! ${cr.r}/${cr.n} מול ${c.right}/${c.n}`:cr.st==='tie'?`🎯 השוויתם! ${cr.r}/${cr.n} מול ${c.right}/${c.n}`:''):'';
+  const cl=cr&&cr.at===h.at?(cr.st==='win'?`🎯 ניצחת את ${c.by||'ההורה'}! ${cr.r}/${cr.n} מול ${lgChalP(c).right}/${lgChalP(c).n}`:cr.st==='tie'?`🎯 השוויתם! ${cr.r}/${cr.n} מול ${lgChalP(c).right}/${lgChalP(c).n}`:''):'';
   return `<div class="lgearn">${rows}</div>${cl?`<div class="lgflash${REDUCED()?'':' pop'}">${esc(cl)}</div>`:''}${flash?`<div class="lgflash${big?(REDUCED()?'':' pop'):' calm'}">${esc(flash)}</div>`:''}`; }
 /* the week's summary: once, at the first open of the kid's home in a new week (each kid, each of its phones – sff_lg_seen_<kid>_<week>);
    a week nobody played shows nothing. Every kid a different title; the family goal; "יוצאים לעונה חדשה". The parent opens it from מעקב. */
-const LG_TITLES=[['best','🔥','הכי הרבה ימים ברצף'],['fixed','🧹','תיקן/ה הכי הרבה'],['stations','🚀','הכי הרבה תחנות חדשות'],['days','📅','הכי הרבה ימי תרגול'],['games','⭐','הכי הרבה משחקים'],['pts','🏆','הכי הרבה נקודות']];
+const LG_TITLES=[['best','🔥','הכי הרבה ימים ברצף'],['fixed','🧹',k=>gw(k,'תיקן/ה הכי הרבה','תיקנה הכי הרבה','תיקן הכי הרבה')],['stations','🚀','הכי הרבה תחנות חדשות'],['days','📅','הכי הרבה ימי תרגול'],['games','⭐','הכי הרבה משחקים'],['pts','🏆','הכי הרבה נקודות']];
 function lgAwards(rows){ const out={}, free=rows.slice();
   LG_TITLES.forEach(([key,ico,t])=>{ const c=free.filter(r=>r.w[key]>(key==='best'?1:0)).sort((a,b)=>b.w[key]-a.w[key]||b.w.pts-a.w.pts)[0]; if(!c) return;
-    out[c.k.id]={ico, t, v:c.w[key]}; free.splice(free.indexOf(c),1); });
+    out[c.k.id]={ico, t:typeof t==='function'?t(c.k):t, v:c.w[key]}; free.splice(free.indexOf(c),1); });
   const ZERO=[['🌱','מתחילים מחדש השבוע'],['🌈','העונה החדשה מחכה'],['🎈','השבוע הבא – יוצאים לדרך']], used=new Set(Object.values(out).map(a=>a.t)); let z=0;
-  free.forEach(r=>{ let a=r.w.pts?{ico:'💪', t:`צבר/ה ${r.w.pts} נקודות`, v:null}:null;
+  free.forEach(r=>{ let a=r.w.pts?{ico:'💪', t:gw(r.k,`צבר/ה ${r.w.pts} נקודות`,`צברה ${r.w.pts} נקודות`,`צבר ${r.w.pts} נקודות`), v:null}:null;
     if(!a||used.has(a.t)){ const [ico,t]=ZERO[Math.min(z++,ZERO.length-1)]; a={ico, t, v:null}; } used.add(a.t); out[r.k.id]=a; });
   return out; }
 function lgSummaryHtml(meId){ const L=leagueKids(), pw=lgAdd(lgWeekOf(lgNow()),-7), fam=L.length>1;
@@ -5996,9 +6033,10 @@ function lgSummaryHtml(meId){ const L=leagueKids(), pw=lgAdd(lgWeekOf(lgNow()),-
   const g=LG.goal||Math.max(10,Math.round(LG_GOAL_PER*Math.max(1,L.length)/10)*10), sun=lgWd(lgDay(lgNow()))===0;
   const goal=`<div class="card lggoal"><h4>${LG.prize?'🎁':'🎯'} ${fam?'היעד המשפחתי':'היעד של השבוע שעבר'}${LG.prize?`: <bdi translate="no">${esc(LG.prize)}</bdi>`:''}</h4>${lgGoalBar(tot,g)}</div>`;
   let head, body;
-  if(fam){ const rows=lgRows(pw), A=lgAwards(rows), top=rows.slice(0,3), ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top, hi=[70,100,52];
+  if(fam){ const rows=lgRows(pw), A=lgAwards(rows), top=rows.slice(0,3), ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
+    const mx=Math.max(1,top[0].w.pts), hOf=p=>Math.round(44+56*p/mx);   // the column's height by its points (44–100px) – never a place number
     head=`<h3>השבוע של המשפחה 🏆</h3><p>${sun?'עונה חדשה מתחילה היום':'עונה חדשה התחילה'}</p>
-      <div class="lgpod">${ord.map(r=>{ const f=r===top[0]&&r.w.pts>((top[1]||{w:{pts:-1}}).w.pts); return `<div class="${f?'first':''}">${f?'<span aria-hidden="true">👑</span>':''}${avatarHtml(r.k,40)}<span class="lgpnm"><bdi translate="no">${esc(kidName(r.k))}</bdi></span><span class="lgst" style="height:${f?hi[1]:r===top[1]?hi[0]:hi[2]}px"><b>${r.w.pts}</b><small>נקודות</small></span></div>`; }).join('')}</div>`;
+      <div class="lgpod">${ord.map(r=>{ const f=r.w.pts>0&&r.w.pts===top[0].w.pts; return `<div class="${f?'first':''}">${f?'<span class="lgpcr" aria-hidden="true">👑</span>':''}${avatarHtml(r.k,40)}<span class="lgpnm"><bdi translate="no">${esc(kidName(r.k))}</bdi></span><span class="lgst" style="height:${hOf(r.w.pts)}px"><b>${r.w.pts}</b><small>נקודות</small></span></div>`; }).join('')}</div>`;
     body=`<div class="lgaw">${rows.map(r=>{ const a=A[r.k.id]; return `<div><span aria-hidden="true">${a.ico}</span><span><b><bdi translate="no">${esc(kidName(r.k))}</bdi></b> – ${esc(a.t)}${a.v!=null?` (${a.v})`:''}</span></div>`; }).join('')}</div>`; }
   else { const k=L[0], W=leagueWeek(k,pw), prev=leagueWeek(k,lgAdd(pw,-7)).pts, best=W.pts>prev;
     head=`<h3>${best&&prev?'שבוע שיא! 🏆':`השבוע של ${esc(kidName(k))}`}</h3><p>${sun?'שבוע חדש מתחיל היום':'שבוע חדש התחיל'}</p>
@@ -6023,7 +6061,7 @@ function lgSummaryMaybe(me){ if(!me||!leagueKids().includes(me)) return;
 // מעקב: "השבוע" – points and the streak of every kid, the challenge's result, and last week's summary on a Sunday
 function leagueStatsHtml(){ const L=leagueKids(); if(!L.length) return '';
   const w=lgWeekOf(lgNow()), rows=lgRows(w), pw=lgAdd(w,-7), hadLast=L.some(k=>leagueWeek(k,pw).pts>0), sun=lgWd(lgDay(lgNow()))===0;
-  const chal=k=>{ const c=lgChalFor(k.id); if(!c) return ''; const r=lgChalRes(c), sc=`${c.right}/${c.n}`;
+  const chal=k=>{ const c=lgChalFor(k.id); if(!c) return ''; const r=lgChalRes(c), sc=`${lgChalP(c).right}/${lgChalP(c).n}`;
     const t=r.st==='win'?`🎯 ${r.r}/${r.n} מול ${sc} – ניצחון!`:r.st==='tie'?`🎯 ${r.r}/${r.n} מול ${sc} – תיקו`:r.st==='lose'?`🎯 ${r.r}/${r.n} מול ${sc} – עוד לא`:`🎯 האתגר (${sc}) מחכה`;
     return `<span class="hint lgpc">${esc(t)}</span>`; };
   return `<div class="card lgpar" id="lgPar"><h3 class="lgh"><span>🏅 ${L.length>1?'הליגה המשפחתית':'השבוע של '+esc(kidName(L[0]))} · השבוע</span><small>${lgLeft()}</small></h3>
@@ -6055,7 +6093,7 @@ function recordSession(by, right, n, part){
   const s=G.set, rv=G.res.filter(r=>G.rev&&G.rev.has(r.q));
   if(rv.length){ right-=rv.filter(r=>r.ok).length; n-=rv.length; }
   history.unshift({at:Date.now(), kidId:(kidOfSet(s)||{}).id||null, kid:s.name||'הילד/ה', subject:s.subject, grade:s.grade, setId:s.id,
-    retry:!!G.retry, topic:G.topic, ch:G.ch, right, n, score:G.score, mode:G.mode, ...(s.src?{src:String(s.src)}:{}), ...(rv.length?{rv:[rv.filter(r=>r.ok).length, rv.length]}:{}),
+    retry:!!G.retry, topic:G.topic, ch:G.ch, right, n, score:G.score, mode:G.mode, ...(s.src?{src:String(s.src)}:{}), ...(s.reinf?{reinf:1}:{}), ...(rv.length?{rv:[rv.filter(r=>r.ok).length, rv.length]}:{}),
     qr:G.res.map(r=>{ const i=s.questions.indexOf(r.q); return i<0?null:(i+'.'+(r.ok?1:0)+(!r.ok&&Number.isInteger(r.pick)?'.'+r.pick:'')); }).filter(Boolean),
     qk:G.res.filter(r=>s.questions.indexOf(r.q)>=0).map(r=>tkey(r.q.question)+(!r.ok&&Number.isInteger(r.pick)?':'+tkey(r.q.options[r.pick]):'')),
     topics:Object.fromEntries(Object.entries(by).map(([t,[a,b]])=>[t,{r:a,n:b}])),
@@ -6397,7 +6435,7 @@ function makeFocus(setId, quiet){
   const chapters=used.length<2?[{title:'🎯 תרגול ממוקד', topics, count:qs.length}]
     :used.map((c,k)=>{ const mine=qs.filter(q=>q.ch===k), tp=[...new Set(mine.map(q=>q.topic))]; return {title:'🎯 '+String((C[c]&&C[c].title)||tp.join(' + ')).slice(0,60), topics:tp, count:mine.length}; });
   const body={kidId:set.kidId, name:set.name, grade:set.grade, subject:'🎯 '+String(set.subject).replace(/^🎯\s*/,''), topics, questions:qs,
-    chapters, examDate:set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'', dailyGoal:Math.min(10,chapters.length), perRound:qs.length, compete:false, shared:true, reinf:set.id,
+    chapters, examDate:set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'', dailyGoal:Math.min(10,chapters.length), perRound:qs.length, shared:true, reinf:set.id,
     ...(cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{}),
     qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[]};
   if(old){ Object.assign(old, body, {updated:Date.now()}); delete old.order; delete old.pos; }
@@ -6875,7 +6913,7 @@ const QUEUE={};
 function qwrite(key, fn){ if(window.__sffDeleting) return Promise.resolve(); const prev=QUEUE[key]||Promise.resolve(); const p=prev.then(fn).catch(()=>{}); QUEUE[key]=p; return p; }
 const sent={};
 function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   // a group's students are written by the server
-  const list=kids.map(({id,name,grade,color,resetAt,cq,remind})=>({id,name,grade,color,...(resetAt?{resetAt}:{}),...(cleanRemind(remind)?{remind:cleanRemind(remind)}:{}),...(Array.isArray(cq)&&cq.length?{cq:cq.slice(-3000)}:{})}));
+  const list=kids.map(({id,name,grade,color,resetAt,cq,remind,g})=>({id,name,grade,color,...(g==='f'||g==='m'?{g}:{}),...(resetAt?{resetAt}:{}),...(cleanRemind(remind)?{remind:cleanRemind(remind)}:{}),...(Array.isArray(cq)&&cq.length?{cq:cq.slice(-3000)}:{})}));
   const j=JSON.stringify(list); if(sent.kids===j) return; sent.kids=j;
   qwrite('kids',()=>DB.doc('fam/kids').set({list})); syncTutorViewsSoon(); }
 let pushT=null;
@@ -7402,7 +7440,7 @@ const INTRO={
       <div style="align-self:center;background:#14A774;color:#fff;border-radius:99px;padding:7px 14px;font-size:14px;font-weight:700">מעולה! 3 ברצף</div>`)}`}),
   compete:K=>{ const col=(nm,c,place,pts,h,top,big)=>`<div class="ipod">${top?`<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 20L4 4l7 7 4-9 4 9 7-7 2 16z" fill="#F2A63B" stroke="#3A0716" stroke-width="1.5" stroke-linejoin="round"/></svg>`:''}
       ${iAva(nm,'#fff',c,big?60:50,big?24:20,big?'box-shadow:0 0 0 4px #F2A63B':'')}<b style="font-size:${big?15:14}px">${nm}</b>
-      <div style="height:${h}px;${big?'background:#1B2A4A;color:#fff':'background:#fff;color:#4A4870'}"><b style="font-size:${big?32:26}px;${big?'color:#F2A63B':''}">${place}</b><span>${pts} נקודות</span></div></div>`;
+      <div style="height:${h}px;${big?'background:#1B2A4A;color:#fff':'background:#fff;color:#4A4870'}"><b style="font-size:${big?32:26}px;${big?'color:#F2A63B':''}">${pts}</b><span>נקודות</span></div></div>`;   /* points, never a place number (the league) */
     return {bg:'#FF5C8A', html:`
     <h1 style="font-size:32px">הליגה המשפחתית<br>שמתחילה כל שבוע</h1>
     <p>נקודות על מאמץ – יעד יומי, תחנות חדשות ותיקון טעויות – כל אחד לפי התוכנית שלו${K?'':'. ההורה מפעיל ומכבה'}</p>
@@ -7449,7 +7487,7 @@ Object.assign(INTRO,{
 });
 /* the store's 5th screen (the canvas's StoreFamily – store only, not in any intro): siblings compete, adults follow, safe for kids */
 INTRO.family=K=>{ const kid=(nm,bg,c,place,pts,h,top)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">${iAva(nm,bg,c,top?44:38,top?18:16,top?'box-shadow:0 0 0 3px #F2A63B':'')}<b style="font-size:12px"><bdi>${esc(iT(nm))}</bdi></b>
-      <div style="width:100%;height:${h}px;background:${top?'#1B2A4A':'#EAF0FF'};border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:${top?22:place===2?18:16}px;color:${top?'#F2A63B':'#4A4870'}">${place}</b><span style="font-size:11px;color:${top?'#fff':'#4A4870'};font-weight:700">${pts} נקודות</span></div></div>`,
+      <div style="width:100%;height:${h}px;background:${top?'#1B2A4A':'#EAF0FF'};border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:${top?22:18}px;color:${top?'#F2A63B':'#4A4870'}">${pts}</b><span style="font-size:11px;color:${top?'#fff':'#4A4870'};font-weight:700">נקודות</span></div></div>`,
     adult=(t,l,bg,c)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:64px">${iAva(l,bg,c,40,16)}<span>${t}</span></div>`,
     li=t=>`<span style="display:flex;align-items:center;gap:5px">${IC.sv('#1B1440',14,IC.ok,2.6)}${t}</span>`;
   return {bg:'#B9A7FF', html:`<h1 style="margin-top:4px;font-size:32px;color:#1B1440">כל המשפחה<br>מתרגלת יחד</h1>
@@ -8486,8 +8524,8 @@ let ASG=null;
 async function asgOpen(baseId){ ASG={step:1, base:null, to:'all', pick:new Set(), one:'', due:isoDay(7), review:false};
   const b=baseId&&getSet(baseId); if(b){ ASG.base=b; ASG.step=2; } asgRender(); }
 function asgCopy(p){ return {subject:p.subject||'', title:p.title||'', ...(p.sname?{sname:String(p.sname).replace(/[<>]/g,'').slice(0,40)}:{}), grade:+((window.SFF_CLASS||{}).grade)||+p.grade||0, perRound:p.perRound||0, topics:p.topics||[],
-  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), words:Array.isArray(p.words)?p.words:[], group:p.group||'', src:p.src||'', ver:p.ver||'',
-  qa:p.qa?{...p.qa,log:[]}:{checked:(p.qs||p.questions||[]).length,passed:(p.qs||p.questions||[]).length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], compete:false}; }
+  questions:JSON.parse(JSON.stringify(p.qs||(p.questions||[]).filter(q=>!q||q.lvl!==2))), qs2:JSON.parse(JSON.stringify(p.qs2||(p.questions||[]).filter(q=>q&&q.lvl===2))), chapters:p.chapters||null, ...(p.listen?{listen:true}:{}), ...(p.enrich?{enrich:true}:{}), words:Array.isArray(p.words)?p.words:[], src:p.src||'', ver:p.ver||'',
+  qa:p.qa?{...p.qa,log:[]}:{checked:(p.qs||p.questions||[]).length,passed:(p.qs||p.questions||[]).length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[]}; }
 async function asgUsage(){ try{ const u=await window.__sffTeacherUsage?.(); return u; }catch(e){ return null; } }
 async function asgRender(){ const A=ASG; if(!A) return; const N=trStudents().length;
   const dots=`<div class="asteps">${['מה','למי','עד מתי'].map((t,i)=>`<span class="${i+1===A.step?'on':i+1<A.step?'ok':''}">${i+1}. ${t}</span>`).join('')}</div>`;
@@ -8550,7 +8588,7 @@ function tMistakes(kid){ const k=kidById(kid); if(!k) return; const seen=new Set
   if(!qs.length){ toast('עוד אין טעויות לתרגל 🎉'); return; }
   const subject=Object.entries(subj).sort((a,b)=>b[1]-a[1])[0][0], now=Date.now(), due=isoDay(7);
   sets.unshift({id:'a'+now+'m', subject, title:'🎯 תרגול מהטעויות', grade:k.grade||0, perRound:Math.min(10,qs.length), topics:[...new Set(qs.map(q=>q.topic).filter(Boolean))], questions:qs.slice(0,12),
-    chapters:[{title:'תרגול מהטעויות'}], words:[], group:'', src:'', ver:'', qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], compete:false,
+    chapters:[{title:'תרגול מהטעויות'}], words:[], src:'', ver:'', qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[], 
     to:[kid], toMap:{[kid]:true}, due, examDate:due, dailyGoal:1, ass:{by:window.SFF_UID||'', at:now, mist:1}, created:now, cloud:false});
   store.save(); tClose(); rerender(); toast(`✓ נשלח ל${k.name}: ${Math.min(12,qs.length)} שאלות מהטעויות`); }
 // a student's phone: the teacher's assignments at the top of the home screen

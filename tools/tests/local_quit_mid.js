@@ -1,7 +1,7 @@
 // A game left in the middle (✕) is not a whole game (a parent's report: 4 exercises, ✕, "מושלם!" + the day's trophy).
 // For choice, match and riddle, he + en: a station's game, 4 answers (one of them wrong), ✕ →
 //  - the screen: "עצרת באמצע", no stars / "perfect" / trophy, "continue where I stopped";
-//  - the history: part:1, of = the game's questions, n = 4; the station is not passed, not today's trophy count, no competition points,
+//  - the history: part:1, of = the game's questions, n = 4; the station is not passed, not today's trophy count, no league points,
 //    no chapter best; the mistake is in focusOf; the answers count for readiness; the streak counts the day;
 //  - the set's history sheet: "יצא/ה באמצע · 4/N", not in "N משחקים";
 //  - "continue" plays the questions left in the same station, and that game, played to its end, is a whole game (passed, counted).
@@ -19,7 +19,7 @@ const OUT = process.env.OUT || '';
     await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(1800);
     await p.evaluate(() => { document.getElementById('fbLogin')?.remove(); document.getElementById('sffLoad')?.remove(); });
     const R = await p.evaluate(async mode => {
-      const s = await loadShare('en4-nov26'); s.id = 'q1'; s.questions = s.qs; delete s.demo; s.kidId = 'k1'; s.compete = true; s.dailyGoal = 1;
+      const s = await loadShare('en4-nov26'); s.id = 'q1'; s.questions = s.qs; delete s.demo; s.kidId = 'k1'; s.dailyGoal = 1;
       kids.push({ id: 'k1', name: 'עדי', grade: 3, color: '#FF5C8A' }); activeKid = 'k1'; sets.push(s);
       const vis = id => !document.getElementById(id).classList.contains('hidden'), txt = id => document.getElementById(id).innerText;
       const before = { done: chaptersDone(s).size, today: todayCount(s.id), troph: trophyDays(s), ready: examReady(s) };
@@ -32,14 +32,14 @@ const OUT = process.env.OUT || '';
       quitGame(); await new Promise(r => setTimeout(r, 400));
       const h = history[0], scr = { end: vis('vEnd'), title: txt('eTitle'), sub: txt('eSub'), stars: document.querySelectorAll('#eStars svg').length,
         trophy: txt('eTrophy'), cont: vis('eCont'), comp: vis('eComp') };
-      const after = { done: chaptersDone(s).size, today: todayCount(s.id), troph: trophyDays(s), best: chapterBest(s)[0], pass: passedRound(h), q: qualifies(h),
+      const after = { done: chaptersDone(s).size, today: todayCount(s.id), troph: trophyDays(s), best: chapterBest(s)[0], pass: passedRound(h), q: lgQual(h), lg: leagueWeek(kidById("k1"), lgWeekOf(Date.now())).games,
         streak: kidStreak(kidById('k1')), focus: focusOf(s).items.map(x => x.label.toLowerCase()), want: String(bad.options[bad.answer]).trim().toLowerCase(), ready: examReady(s) };
       openSetHistory(s.id); await new Promise(r => setTimeout(r, 400)); const hist = document.getElementById('histDlg').innerText; closeSetHistory && closeSetHistory();
       // continue where I stopped: the questions left, the same station; played to its end → a whole game
       show('vEnd'); contGame();
       const cont = { game: vis('vGame'), n: G.qs.length, ch: G.ch, mode: G.mode, none: G.qs.every(q => !q4.includes(q)) };
       G.res = G.qs.map(q => ({ q, ok: true })); G.i = G.qs.length; endGame(); await new Promise(r => setTimeout(r, 300));
-      const h2 = history[0], fin = { part: !!h2.part, done: chaptersDone(s).size, today: todayCount(s.id), title: txt('eTitle'), stars: document.querySelectorAll('#eStars svg').length, q: qualifies(h2) };
+      const h2 = history[0], fin = { part: !!h2.part, done: chaptersDone(s).size, today: todayCount(s.id), title: txt('eTitle'), stars: document.querySelectorAll('#eStars svg').length, q: lgQual(h2) };
       return { CH, got, all, h: { part: h.part, of: h.of, n: h.n, right: h.right, ch: h.ch, qr: h.qr.length }, before, scr, after, hist, cont, fin };
     }, mode);
     if (OUT) await p.screenshot({ path: `${OUT}/quit_${lang}_${mode}.png` });
@@ -49,8 +49,8 @@ const OUT = process.env.OUT || '';
     ok(R.scr.end && (he ? R.scr.title === 'עצרת באמצע' : /stopped in the middle/i.test(R.scr.title)) && R.scr.stars === 0 && !/מושלם|perfect/i.test(R.scr.title + R.scr.sub)
       && !R.scr.trophy.trim() && !R.scr.comp && R.scr.cont, 'the screen: "' + R.scr.title + '" · ' + R.scr.sub.replace(/\s+/g, ' ') + ' – no stars, trophy or points, a continue button');
     ok(he ? /ענית על 4 מתוך/.test(R.scr.sub) : /You answered 4 of/.test(R.scr.sub), 'it says how many were answered');
-    ok(R.after.done === R.before.done && R.after.today === R.before.today && R.after.troph === R.before.troph && !R.after.pass && !R.after.q && R.after.best == null,
-      'not passed, not counted for the trophy, no competition points, no chapter best');
+    ok(R.after.done === R.before.done && R.after.today === R.before.today && R.after.troph === R.before.troph && !R.after.pass && !R.after.q && R.after.best == null && R.after.lg === 0,
+      'not passed, not counted for the trophy, no league points, no chapter best');
     ok(R.after.streak >= 1, 'the streak counts the day (a day of practice)');
     ok(R.after.focus.includes(R.after.want), 'the mistake is in focused practice (' + R.after.want + ')');
     ok(R.after.ready.pct > R.before.ready.pct || R.after.ready.pct > 0, 'the answers count for readiness (' + R.before.ready.pct + ' → ' + R.after.ready.pct + ')');

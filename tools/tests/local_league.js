@@ -219,6 +219,7 @@ const prep = async (p, lang, tz) => {
     // the end of a game: noa plays station 4 (ch 3) – passes yoav
     const E = await p.evaluate(async () => {
       // move every game to this real week so recordSession's "now" is inside it
+      Date.now = () => Date.parse('2026-12-12T18:00:00+02:00');   // a fixed clock inside the test's week (the real one crossed into a new week on Saturday night)
       const now = Date.now(), wk = lgWeekOf(now), sun = Date.parse(wk + 'T00:00:00+02:00'), shift = sun - Date.parse('2026-12-06T00:00:00+02:00');
       history.forEach(h => { h.at += shift; }); window.SFF_LG_NOW = now;
       // the kid's own today: noa's earlier games today, yoav ahead

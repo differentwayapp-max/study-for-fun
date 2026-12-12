@@ -426,6 +426,10 @@
   Object.assign(T, { 'העולם שלי': 'My world', 'עיצוב המסלול': 'Road design', 'לבחור עולם': 'Choose a world', 'בחרו את העולם שלכם': 'Choose your world', 'המסלול שלכם ייראה ככה. תמיד אפשר להחליף.': 'Your road will look like this. You can always change it.',
     'יוצאים לדרך!': "Let's go!", 'אחר כך': 'Later', 'פתחת את היעד!': 'You reached the goal!', 'היעד': 'The goal',
     'דרקונים וטירות': 'Dragons & castles', 'נסיכות וארמונות': 'Princesses & palaces', 'חלל': 'Space', 'פיראטים ואוצר': 'Pirates & treasure', 'מתחת לים': 'Under the sea', 'דינוזאורים': 'Dinosaurs' });
+  // הסברים – a topic's short lesson (openExplain)
+  Object.assign(T, { 'הכלל': 'The rule', 'דוגמה פתורה': 'Worked example', 'שימו לב': 'Watch out', 'נכון': 'Correct', 'טעות נפוצה': 'Common mistake',
+    'על איזה נושא להסביר?': 'Which topic to explain?', 'להסבר המלא': 'The full explanation', 'הסבר על הנושא': 'Explanation of the topic',
+    'הסבר קצר על הנושא – לוחצים על הסימן הכחול': 'A short explanation of the topic – tap the blue mark' });
   // the admins' AI usage screen (☰ → שימוש ב-AI)
   Object.entries({
     'שימוש ב-AI': 'AI usage', '🤖 שימוש ב-AI': '🤖 AI usage', 'רק מנהלי האפליקציה. העלות משוערת לפי מה שהשרת רושם בכל קריאה ל-AI.': 'App admins only. The cost is an estimate, from what the server records on every AI call.',

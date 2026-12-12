@@ -64,6 +64,18 @@ In these games all questions of a **chapter** meet: each question shows only its
 - **Core facts / characteristics (מאפיינים)** – the facts a child must simply know, e.g. "כמה דקות יש בשעה?" (60), "כמה מטרים יש בקילומטר?" (1,000), units, definitions, properties – are part of learning by repetition: the child should meet them more than once, but **varied** – a different game (choice → match → riddle), a different wording or angle ("כמה דקות בשעה וחצי?", "2 ק״מ = ? מטר", "60 דקות = ?"), a later chapter or the review. Never the identical question again and again in the same form.
 - **Mark the core facts** of a set in `tools/core_facts.json` (set id → exact question texts, about 10–15% of the set, questions that make sense on their own): the app brings them back as 2–3 "🔁 שאלת חזרה" questions at the end of later stations, in another kind of game. If you reword a marked question, update its text there too (the build warns when a listed text is not found).
 
+## 5b. Explanations (הסברים) – a short lesson per topic
+The kid opens it by a tap (the 📘 mark of a station, "להסבר המלא" after a mistake) to go over the material before / while practising. A set that has `EXPLAIN` must have one for **every** topic (the build refuses otherwise). Model: the end of `tools/sets/math7.py`.
+- `EXPLAIN = {topic: [card, …]}` – **2–4 cards**, the first a `rule`, at least one `ex`:
+  - `dict(k="rule", t="the rule in ONE sentence", m="3(x + 4)", n="a short note")` (+ `arc=[(from, to)…]` – arrows over `m`, by character; `shape=SHAPE(…)` with letter / number labels only);
+  - `dict(k="ex", m="the exercise", s=[("what is done", "the math of this step"), …], r="the result")` – 2–4 steps; `t` = a short story / question when there is one;
+  - `dict(k="warn", t="the common mistake", m=…, ok="the right result", bad="the mistake")`.
+- **Sentences** (`t`, `n`, a step's text): Hebrew, simple, ≤ 90 characters (a step ≤ 44); numbers and math inside them in `{…}`. **Math fields** (`m`, `r`, `ok`, `bad`, a step's math): math only, ≤ 26 characters, **no Hebrew** (a unit goes in the sentence) – they are shown the same in English.
+- Own words, the grade's level, the kinds of exercises the set's questions ask – nothing the questions do not practise. **An example is never a question of the set** (other numbers; the build checks the exact text – also avoid the same numbers in another wording).
+- One idea a card. The mistake of a `warn` card is the one kids really make in this topic (the set's distractors show them).
+- English: `SFF_EN_DUMP=<file>` adds `explain` (per card: `h`, `he`, and `t` / `n` / `s` to write) → copy it into `tools/sets_en/<id>.json`; same numbers as the Hebrew, no Hebrew left.
+- After the build: `node tools/tests/local_explain.js` (with `OUT=<dir>` look at the screenshots: nothing cut, the arrows land on the right characters).
+
 ## 6. Build and check (every time)
 1. `SFF_DRY=1 python3 -I tools/build_set.py tools/sets/<file>.py` – checks without writing (safe when several sets are edited at once). Must end with `ok (dry)`. Read every `warning:` line (picture card holding the answer, `DUP vs …`) and fix the real ones.
    `SFF_PICSTATS=1` prints how many option rows were shuffled and where the answer landed (≈25% per place is right).

@@ -269,6 +269,84 @@ try:
             elif _num_key(q["question"], q["options"][q["answer"]]) in _nums: warns.append(f"DUP vs {_e['id']} (same numbers, same answer): «{q['question']}» → {q['options'][q['answer']]}")
 except Exception as _ex: warns.append(f"duplicate check skipped: {_ex}")
 
+# ---------- explanations: a short lesson per topic, opened by the kid before / while practising (index.html: openExplain) ----------
+# EXPLAIN = {topic: [card, …]} in the set file – 2–4 cards a topic, the first a "rule", at least one "ex":
+#   dict(k="rule", t="the rule in one sentence", m="3(x + 4)", arc=[(0, 2), (0, 6)], n="a short note", shape=SHAPE(…))
+#   dict(k="ex",   m="3(x + 4) = ?", s=[("what is done", "3 · x = 3x"), …], r="3(x + 4) = 3x + 12", t=…, n=…)
+#   dict(k="warn", t="the common mistake", m="-(x - 6) = ?", ok="-x + 6", bad="-x - 6", n=…)
+# t / n / a step's text are sentences (Hebrew; numbers and math inside them in {…}); m / r / ok / bad / a step's math are math
+# only – no Hebrew, so they are the same in every language (a unit goes in the sentence). arc = arrows drawn over m, from one
+# character of it to another. A shape's labels: numbers / letters only. English: tools/sets_en "explain" (the sentences only).
+EXP_T, EXP_N, EXP_M, EXP_ST = 90, 90, 26, 44
+_EXP_HE = re.compile(r"[\u0590-\u05FF]")
+def _exp_iso(t): return re.sub(r"\{([^}]*)\}", lambda m: "\u2066" + m.group(1) + "\u2069", str(t or "")).strip()
+def _exp_len(t): return len(re.sub(r"[\u2066-\u2069]", "", t))
+def explain_cards(raw, tag, err):
+    out = []
+    if not isinstance(raw, (list, tuple)) or not 2 <= len(raw) <= 4: err(f"{tag}: 2–4 cards"); return out
+    for i, c in enumerate(raw):
+        ct = f"{tag} card {i+1}"
+        if not isinstance(c, dict) or c.get("k") not in ("rule", "ex", "warn"): err(f"{ct}: k must be rule / ex / warn"); continue
+        bad_keys = set(c) - {"k", "t", "n", "m", "s", "r", "ok", "bad", "arc", "shape"}
+        if bad_keys: err(f"{ct}: unknown field {sorted(bad_keys)}")
+        o = {"k": c["k"]}
+        for f, lim in (("t", EXP_T), ("n", EXP_N)):
+            v = _exp_iso(c.get(f))
+            if v:
+                if _exp_len(v) > lim: err(f"{ct}: {f} has {_exp_len(v)} characters (≤ {lim})")
+                o[f] = v
+        for f in ("m", "r", "ok", "bad"):
+            v = str(c.get(f) or "").strip()
+            if v:
+                if _EXP_HE.search(v): err(f"{ct}: {f} «{v}» – math only, no Hebrew (a unit goes in the sentence)")
+                if len(v) > EXP_M: err(f"{ct}: {f} «{v}» has {len(v)} characters (≤ {EXP_M})")
+                if PAIR_RE.search(v): err(f"{ct}: {f} «{v}» – a space after the comma of a pair")
+                o[f] = v
+        if c.get("s"):
+            st = []
+            for x in c["s"]:
+                if not isinstance(x, (list, tuple)) or len(x) != 2: err(f"{ct}: a step is (text, math)"); continue
+                tx, mm = _exp_iso(x[0]), str(x[1] or "").strip()
+                if not tx: err(f"{ct}: a step has no text")
+                if _exp_len(tx) > EXP_ST: err(f"{ct}: step «{tx}» has {_exp_len(tx)} characters (≤ {EXP_ST})")
+                if _EXP_HE.search(mm): err(f"{ct}: step math «{mm}» – no Hebrew")
+                if len(mm) > EXP_M: err(f"{ct}: step math «{mm}» has {len(mm)} characters (≤ {EXP_M})")
+                st.append([tx, mm])
+            if not 2 <= len(st) <= 4: err(f"{ct}: 2–4 steps")
+            o["s"] = st
+        if c.get("arc"):
+            arc = [[int(a), int(b)] for a, b in c["arc"]]
+            if "m" not in o or len(arc) > 3 or any(not (0 <= a < len(o["m"]) and 0 <= b < len(o["m"]) and a != b and o["m"][a] != " " and o["m"][b] != " ") for a, b in arc): err(f"{ct}: arc – up to 3 (from, to) characters of m")
+            o["arc"] = arc
+        if c.get("shape"):
+            sh = c["shape"][0].shape if isinstance(c["shape"], list) and c["shape"] and isinstance(c["shape"][0], ShapeItem) else None
+            if not sh: err(f"{ct}: shape=SHAPE(…)")
+            elif any(_EXP_HE.search(v) for v in sh["l"].values()): err(f"{ct}: a shape's labels – numbers and letters only")
+            else: o["shape"] = sh
+        if c["k"] in ("rule", "warn") and "t" not in o: err(f"{ct}: no sentence (t)")
+        if c["k"] == "ex" and "s" not in o: err(f"{ct}: an example needs steps (s)")
+        if ("ok" in o) != ("bad" in o): err(f"{ct}: ok and bad come together")
+        if c["k"] != "warn" and "ok" in o: err(f"{ct}: ok / bad belong to a warn card")
+        out.append(o)
+    if out and out[0]["k"] != "rule": err(f"{tag}: the first card is the rule")
+    if not any(o["k"] == "ex" for o in out): err(f"{tag}: no worked example (ex)")
+    return out
+def exp_texts(c): return [c.get("t", ""), c.get("n", "")] + [x[0] for x in c.get("s", [])]     # what a translation is made from
+def exp_hash(c): return __import__("hashlib").sha1(json.dumps(exp_texts(c), ensure_ascii=False).encode()).hexdigest()[:8]
+EXPLAIN = {}
+if ns.get("EXPLAIN"):
+    for t in ns["EXPLAIN"]:
+        if t not in SET["topics"]: errors.append(f"EXPLAIN: unknown topic «{t}»")
+    for t in SET["topics"]:
+        if t not in ns["EXPLAIN"]: errors.append(f"EXPLAIN: no explanation for the topic «{t}»"); continue
+        EXPLAIN[t] = explain_cards(ns["EXPLAIN"][t], f"EXPLAIN «{t}»", errors.append)
+    # an example is never a question of the set (it would hand the kid that question's answer)
+    _xn = lambda t: re.sub(r"[\s\u2066-\u2069]|=\?$", "", re.sub(r"=\s*\?\s*$", "", str(t).strip()))
+    _qset = {_xn(q["question"]) for q in qs}
+    for t, cards in EXPLAIN.items():
+        for i, c in enumerate(cards):
+            if c["k"] != "rule" and c.get("m") and _xn(c["m"]) in _qset: errors.append(f"EXPLAIN «{t}» card {i+1}: «{c['m']}» is a question of the set – another example")
+
 # ---------- the English version (tools/sets_en/<id>.json) – shown in the app's English mode; the Hebrew stays the key ----------
 HE_RE = re.compile(r"[֐-׿]")
 EN_PATH = pathlib.Path(__file__).resolve().parent / "sets_en" / f"{src.stem.replace('_', '-')}.json"
@@ -302,6 +380,15 @@ if __import__("os").environ.get("SFF_EN_DUMP"):
            "texts": {str(i): ((EN or {}).get("texts") or {}).get(str(i), "") for i, c in enumerate(chapters) if c.get("text")},
            "texts_he": {str(i): c["text"] for i, c in enumerate(chapters) if c.get("text")},
            "questions": []}
+    if EXPLAIN:    # the explanations' sentences: {"h", "he": […], "t", "n", "s": […]} per card (the math is not translated)
+        oe = (EN or {}).get("explain") or {}
+        out["explain"] = {t: [{"h": exp_hash(c), "he": [x for x in exp_texts(c) if x], "t": (oc.get("t", "") if "t" in c else None), "n": (oc.get("n", "") if "n" in c else None), "s": (oc.get("s") or [""] * len(c["s"])) if "s" in c else None,
+                               **({"stale": True} if oc and oc.get("h") != exp_hash(c) else {})}
+                              for c, oc in zip(cards, list(oe.get(t) or []) + [{}] * len(cards))] for t, cards in EXPLAIN.items()}
+        for cards in out["explain"].values():
+            for c in cards:
+                for f in ("t", "n", "s"):
+                    if c[f] is None: del c[f]
     for q in qs:
         e = en_entry(q); o = old.get(en_key(e["he"], e["a"]), {})
         keep = lambda t: "" if HE_RE.search(str(t)) else t      # text with no Hebrew (numbers, an English sentence) is copied as it is
@@ -402,9 +489,35 @@ if EN is not None:
             m.setdefault(en, he)
             if he in r and r[he] != en: warns.append(f"EN ch{ci+1}: «{he}» is «{r[he]}» in one question and «{en}» in another – the same answer should be the same English text")
             r.setdefault(he, en)
+    exp_en = {}
+    if EXPLAIN and not HEB_SUBJECT:
+        ee = EN.get("explain") or {}
+        for t, cards in EXPLAIN.items():
+            ec = ee.get(t)
+            if not isinstance(ec, list) or len(ec) != len(cards): en_err(f"explain «{t}»: no English (one entry per card)"); continue
+            outc = []
+            for i, (c, e) in enumerate(zip(cards, ec)):
+                ct = f"explain «{t}» card {i+1}"; o = {k: v for k, v in c.items() if k not in ("t", "n", "s")}
+                if e.get("h") != exp_hash(c): en_err(f"{ct}: the Hebrew changed since the translation")
+                for f, lim in (("t", EXP_T + 20), ("n", EXP_N + 20)):
+                    if f in c:
+                        v = _exp_iso(e.get(f))
+                        if not v: en_err(f"{ct}: {f} has no English")
+                        elif has_he(v) and not EN_SUBJECT: en_err(f"{ct}: {f} has Hebrew")
+                        elif _exp_len(v) > lim: en_err(f"{ct}: {f} has {_exp_len(v)} characters (≤ {lim})")
+                        elif sorted(re.findall(r"\d+(?:\.\d+)?", v)) != sorted(re.findall(r"\d+(?:\.\d+)?", c[f])): en_err(f"{ct}: {f} – the numbers differ from the Hebrew")
+                        o[f] = v
+                if "s" in c:
+                    es_ = e.get("s") or []
+                    if len(es_) != len(c["s"]) or any(not str(x).strip() for x in es_): en_err(f"{ct}: one English text per step")
+                    elif any(has_he(x) for x in es_) and not EN_SUBJECT: en_err(f"{ct}: a step has Hebrew")
+                    elif any(_exp_len(_exp_iso(x)) > EXP_ST + 12 for x in es_): en_err(f"{ct}: a step is over {EXP_ST + 12} characters")
+                    else: o["s"] = [[_exp_iso(x), st[1]] for x, st in zip(es_, c["s"])]
+                outc.append(o)
+            exp_en[t] = outc
     if str(es.get("name", "")).strip(): labels.setdefault(SET["name"], str(es["name"]).strip())   # the set's name (a catalog preview, the add screen)
     EN_OUT = {"labels": labels, **({"texts": texts} if texts else {}), "name": str(es.get("name", "")).strip(), "sname": _sne, "title": str(es.get("title", "")).strip(),
-              "tags": [str(t).strip() for t in (es.get("tags") or [])]}
+              "tags": [str(t).strip() for t in (es.get("tags") or [])], **({"explain": exp_en} if exp_en else {})}
     print(f"EN: {n_en}/{len(qs)} questions in English", file=sys.stderr)
 
 _missing = CORE_Q - {_nq(q["question"]) for q in qs}
@@ -417,8 +530,8 @@ if __import__("os").environ.get("SFF_DRY"):   # check only, write nothing (safe 
 
 riddle = sum(1 for q in qs if re.fullmatch(r"[A-Za-z0-9 '\-]{2,14}", q["options"][q["answer"]]))
 import hashlib
-ver = hashlib.sha1(json.dumps([SET, chapters, qs] + ([EN_OUT] if EN_OUT else []), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]   # changes only when the content changes
-payload = {"v": 1, "ver": ver, "src": src.stem, **SET, "group": "", **({"words": word_list} if word_list else {}), "chapters": chapters, "questions": qs, **({"en": EN_OUT} if EN_OUT else {}),
+ver = hashlib.sha1(json.dumps([SET, chapters, qs] + ([EN_OUT] if EN_OUT else []) + ([EXPLAIN] if EXPLAIN else []), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]   # changes only when the content changes
+payload = {"v": 1, "ver": ver, "src": src.stem, **SET, "group": "", **({"words": word_list} if word_list else {}), "chapters": chapters, "questions": qs, **({"explain": EXPLAIN} if EXPLAIN else {}), **({"en": EN_OUT} if EN_OUT else {}),
            "qa": {"checked": len(qs), "passed": len(qs), "fixed": 0, "dropped": 0, **ns.get("QA", {})}}   # QA = {"fixed": n}: questions reworded after review
 code = "SFF1:" + base64.b64encode(json.dumps(payload, ensure_ascii=False).encode("utf-8")).decode()
 sid = src.stem.replace("_", "-") + "-" + secrets.token_hex(3)
@@ -441,7 +554,7 @@ for q in qs:                                   # one sample from different chapt
     seen_ch.add(q["ch"]); samples.append({"q": q["question"], "e": "".join(it["e"] for it in q.get("scene", [])[:2]), **({"q_en": q["en"]["q"]} if "en" in q else {})})
 entry = {"id": code_name, "ver": ver, "subject": SET["subject"], "grade": SET["grade"], "sname": SET["sname"], "title": SET.get("title", SET["name"]),
          "desc": SET.get("desc", ""), "desc_en": SET.get("desc_en", ""), "tags": SET.get("tags", SET["topics"]), "questions": sum(1 for q in qs if q.get("lvl") != 2), **({"questions2": sum(1 for q in qs if q.get("lvl") == 2)} if any(q.get("lvl") == 2 for q in qs) else {}), "chapters": len(chapters),
-         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"shapes": sum(1 for q in qs if any("shape" in it for it in q.get("scene", [])))} if any("shape" in it for q in qs for it in q.get("scene", [])) else {}), **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
+         "reading": sum(1 for c in chapters if c.get("text")), "words": len(word_list), "samples": samples, "status": "ready", **({"shapes": sum(1 for q in qs if any("shape" in it for it in q.get("scene", [])))} if any("shape" in it for q in qs for it in q.get("scene", [])) else {}), **({"explain": len(EXPLAIN)} if EXPLAIN else {}), **({"listen": True} if LISTEN else {}), **({"enrich": True} if SET.get("enrich") else {}),
          **({"name_en": EN_OUT["name"], "sname_en": EN_OUT["sname"], "title_en": EN_OUT["title"] or EN_OUT["name"], "tags_en": EN_OUT["tags"] or SET.get("tags", SET["topics"])} if EN_OUT else {})}
 catalog["sets"] = [e for e in catalog["sets"] if e.get("id") != code_name] + [entry]
 cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=1), encoding="utf-8")

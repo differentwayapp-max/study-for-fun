@@ -27,7 +27,7 @@ const OUT = process.env.OUT || '';
       const C = getChapters(s), CH = C.findIndex((c, i) => { const P = modePool({ questions: chapterQs(s, i), chapters: s.chapters }, mode); return P.length >= MIN[mode] + 4 && P.filter(word).length >= 3; });   // a station that has this game
       startGame(s, null, mode, CH);
       const got = G.mode, all = G.qs.length;
-      const bad = G.qs.slice(3).find(word) || G.qs[3], q4 = [...G.qs.filter(q => q !== bad).slice(0, 3), bad], pick = (bad.answer + 1) % bad.options.length;
+      const bad = G.qs.find(word) || G.qs[3],   /* a word: a lone letter is never listed in focused practice */ q4 = [...G.qs.filter(q => q !== bad).slice(0, 3), bad], pick = (bad.answer + 1) % bad.options.length;
       G.res = q4.map((q, i) => i < 3 ? { q, ok: true } : { q, ok: false, pick }); G.i = 4; G.score = 30;
       quitGame(); await new Promise(r => setTimeout(r, 400));
       const h = history[0], scr = { end: vis('vEnd'), title: txt('eTitle'), sub: txt('eSub'), stars: document.querySelectorAll('#eStars svg').length,

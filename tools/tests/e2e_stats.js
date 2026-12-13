@@ -56,8 +56,8 @@ const GOOGLE = { sub: 'statsP', email: 'statsp@t.local', email_verified: true, n
   const wa = await p.evaluate(() => { const a = document.getElementById('stRem_k2'); return a ? { href: a.getAttribute('href'), target: a.target } : null; });
   const msg = wa && decodeURIComponent((wa.href.split('text=')[1] || ''));
   ok(wa && wa.href.startsWith('https://wa.me/?text=') && !/[?&](f|t|k)=/.test(msg) && /localhost:8765\/$/m.test(msg.trim()) && /יואב/.test(msg) && wa.target === '_blank', 'the reminder: wa.me for יואב, with the app\'s address and no personal link – "' + JSON.stringify(msg) + '"');
-  const h1 = await p.evaluate(() => document.documentElement.scrollHeight);
-  ok(h1 <= 1.5 * 844, `level 1 with 3 kids: ${h1}px (≤ 1.5 × 844)`);
+  const h1 = await p.evaluate(() => { const lg = document.getElementById('lgPar'); return document.documentElement.scrollHeight - (lg ? lg.offsetHeight + (parseFloat(getComputedStyle(lg).marginTop) || 0) + (parseFloat(getComputedStyle(lg).marginBottom) || 0) : 0); });   // the kids' cards; the family league's card (develop) comes on top of them
+  ok(h1 <= 1.5 * 844, `level 1 with 3 kids (without the league card): ${h1}px (≤ 1.5 × 844)`);
   await p.click('.srange button:nth-child(2)'); await p.waitForTimeout(400); L = await L1();
   ok(K('k1').days === 30 && /\/30 ימים/.test(K('k1').wk) && K('k1').on === 3 && await p.evaluate(() => /30 הימים האחרונים/.test(document.querySelector('.shead h2').textContent)), '30 days: 30 squares, נועה 3/30 (' + K('k1').wk + ')');
   await p.click('.srange button:nth-child(1)'); await p.waitForTimeout(300);

@@ -6699,8 +6699,13 @@ function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=se
 // the kid's own phone sends its whole progress as before (kid-rest.js has no merge)
 function pushWorld(k){ if(!DB||!k) return; if(window.SFF_KID_DEVICE) return pushProgress(k.id);
   qwrite('p:'+k.id,()=>DB.collection('progress').doc(k.id).set({profile:{world:cleanWorld(k.world)}},{merge:true})); }
+// the kid's games in the cloud: every set of the kid's, the bin's too (12.12: a set in the bin lost its games in the cloud at the next push –
+// restored on another phone, its history was gone). A set deleted for good is not sent (its progress goes with it); one past BIN_DAYS is
+// deleted in the cloud by the server (cleanBin). A phone that does not hold the bin (a kid's / an invited adult's) keeps its sets' ids: BIN_IDS.
+let BIN_IDS=(()=>{ try{ const a=JSON.parse(lsGet('sff_binids')||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]; }catch(e){ return []; } })();
 function pushProgress(kidId){ if(!DB||!kidId) return; const k=kidById(kidId); if(!k) return;
-  const mine=new Set(sets.filter(s=>kidOfSet(s)===k).map(s=>s.id));
+  const mine=new Set([...sets,...BIN.filter(s=>!binGone(s))].filter(s=>kidOfSet(s)===k).map(s=>s.id));
+  BIN_IDS.forEach(id=>{ if(!BIN.some(s=>s.id===id)) history.some(h=>h.setId===id&&h.kidId===k.id)&&mine.add(id); });
   const body={history:history.filter(h=>mine.has(h.setId)).slice(0,300), profile:{nick:k.nick||null, avatar:k.avatar||null, world:cleanWorld(k.world), rst:REM_ST.includes(k.rst)?k.rst:null}};
   const mem=memOut(kidId); if(mem&&Object.keys(mem.s).length) body.mem=mem;
   qwrite('p:'+kidId,()=>DB.collection('progress').doc(kidId).set(body)); }
@@ -6865,7 +6870,8 @@ async function cloudInit(){
       if(fresh){ const keep=s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3); sets=sets.filter(keep); BIN=BIN.filter(keep); }
       remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });
       pushSets(); }
-    else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[]; }   // a kid's phone: a set in the bin is not there
+    else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[];   // a kid's phone: a set in the bin is not there
+      BIN_IDS=remote.filter(r=>r.binAt&&!binGone(r)).map(r=>r.id); lsSet('sff_binids',BIN_IDS.length?JSON.stringify(BIN_IDS):null); }   // …but its games stay in the kid's progress (pushProgress)
     storeSaveLocal(); rerender(); binLive(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});

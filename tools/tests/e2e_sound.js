@@ -21,7 +21,7 @@ const ARGS = { args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecure
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...(mode === 'rest' ? { serviceWorkers: 'block' } : {}) }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
     if (mode === 'rest') await p.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
-    const before = (await logOf('FSND')).length;
+    const before = (await logOf('FSND')).filter(r => r.where === 'sound-check').length;   // a browser kid phone also logs 'kidstore' (persist) – count only the sound checks
     await openKid(p, 'http://localhost:8765/', 'FSND', 'k1', 40000); await p.waitForTimeout(6000);
     await p.evaluate(() => openSoundCheck()); await p.waitForFunction(() => window.__sffSoundLogged !== undefined, null, { timeout: 15000 });
     const note = await p.evaluate(() => document.querySelector('#moreDlg .moresheet').textContent);
@@ -30,7 +30,7 @@ const ARGS = { args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecure
     const r = L.sort((a, x) => Number(x.at) - Number(a.at))[0] || {};
     console.log(mode, JSON.stringify(r));
     ok(!/יומן/.test(note) && /בדיקת צליל/.test(note), `kid phone (${mode}): the check screen does not mention the log`);
-    ok(L.length > before - 0 && /Ben/.test(r.by || '') && /tone:/.test(r.msg || '') && /speak:/.test(r.msg || '') && ['ok', 'fail'].includes(r.code), `kid phone (${mode}): the log has who, tone, speech and the phone`);
+    ok(L.length > before && /Ben/.test(r.by || '') && /tone:/.test(r.msg || '') && /speak:/.test(r.msg || '') && ['ok', 'fail'].includes(r.code), `kid phone (${mode}): the log has who, tone, speech and the phone`);
     const read = await p.evaluate(async () => { try { const db = await window.claude.use('db'); const q = await db.collection('errlog').get(); return q.docs.length; } catch (e) { return 'denied'; } });
     ok(read === 'denied' || read === 0, `kid phone (${mode}) cannot read the family log (${read})`);
     await c.close();

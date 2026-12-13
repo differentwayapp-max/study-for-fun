@@ -138,7 +138,9 @@ const waitB = async (fam, id, ms = 240000) => { let b = {}; for (let t = 0; t < 
   const u5 = await call(P, 'submitUpdate', { famId: fam, setId: 's3', fake: true, test: { stopAt: 'gen' }, input: { topics: ['ג'], del: [0], examDate: '2027-02-01' } });
   const b5 = await waitB(fam, u5.buildId);
   ok(b5.status === 'failed' && !((await get(`families/${fam}/usage/${MONTH}`)).updates || {}).s3, 'a failed update is not counted: ' + b5.status);
-  const u5b = await call(P, 'submitUpdate', { famId: fam, setId: 's3', fake: true, test: { yieldMs: 1 }, input: { topics: ['ג'] } });
+  // a step that fails (a network error) is tried again only after 30 s – the parent cancels meanwhile
+  const u5b = await call(P, 'submitUpdate', { famId: fam, setId: 's3', fake: true, test: { failAt: 'solve' }, input: { topics: ['ג'] } });
+  for (let k = 0; k < 60; k++) { await sleep(500); const x = await get(`families/${fam}/builds/${u5b.buildId}`); if (x && x.testFailed) break; }
   const e5b = await call(P, 'endBuild', { famId: fam, buildId: u5b.buildId, cancel: true });
   const b5b = await waitB(fam, u5b.buildId);
   await sleep(4000);
@@ -258,4 +260,5 @@ const waitB = async (fam, id, ms = 240000) => { let b = {}; for (let t = 0; t < 
     ok(au.upd && au.upd.usd > 0 && au.upd.calls > 0 && au.upd.steps && au.upd.steps.gen, 'the month: updates apart – ' + JSON.stringify(au.upd && { usd: au.upd.usd, calls: au.upd.calls }));
     ok(mine && mine.runs.upd >= 5 && mine.list.some(x => x.upd && x.kind === 'upd') && !mine.builds, 'the family: its updates counted apart, no builds: ' + JSON.stringify(mine && { upd: mine.runs.upd, builds: mine.builds }));
   } else console.log('12. (skipped – set SFF_ADMIN_EMAIL to check the admins\' AI usage screen\'s split)');
+  process.exit(process.exitCode || 0);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

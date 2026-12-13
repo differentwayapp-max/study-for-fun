@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '';
 const DEV = [['SE', 375, 548], ['mini', 375, 629], ['14', 390, 664], ['ProMax', 430, 740], ['Android', 360, 740]];
-const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math7', 'data'], ['math7', 'shape'], ['math8', 'shape']];   // data: math7's coordinates chapter – a graph / table is shown as itself (4.12); shape: the chapter with the most drawn shapes (the drawing whole, its labels inside and 11px+)
+const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math7', 'data'], ['math7', 'shape'], ['math8', 'shape'], ['heb1', 'young'], ['math1', 'young'], ['en1', 'young']];   // young: grades 1–2 – always layout B (12.12), also a listening set   // data: math7's coordinates chapter – a graph / table is shown as itself (4.12); shape: the chapter with the most drawn shapes (the drawing whole, its labels inside and 11px+)
 (async () => {
   const b = await chromium.launch(); const fails = []; let n = 0;
   for (const lang of ['he', 'en']) for (const [dn, w, h] of DEV) {
@@ -25,7 +25,7 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
         const score = c => { const pool = noClash(modePool({ ...s, questions: c.qs }, 'match'), 'match'); if (pool.length < 4) return -1; const V = pool.map(qv);
           if (kind === 'data') return (/צירים|coordinate/i.test(c.title + ' ' + (c.title_en || '') + ' ' + lbl(c.title, s)) ? 1000 : 0) + pool.filter(dataPic).length;
           if (kind === 'shape') return pool.filter(q => sceneShape(qv(q).scene)).length;
-          if (kind === 'gap') return V.filter(q => matchParts(q.question).kind === 'in').length;
+          if (kind === 'gap' || kind === 'young') return V.filter(q => matchParts(q.question).kind === 'in').length;
           if (kind === 'words') return V.filter(q => { const a = String(q.options[q.answer]); return q.question.length <= 24 && ((/[A-Za-z]/.test(q.question) && !/[֐-׿]/.test(q.question) && /[֐-׿]/.test(a)) || (/[A-Za-z]/.test(a) && !/[֐-׿]/.test(a) && /[֐-׿]/.test(q.question) && !/[?_]/.test(q.question))); }).length / V.length;
           return Math.max(...V.map(q => q.question.length)); };
         let best = -1, ch = 0; C.forEach((c, i) => { const v = score(c); if (v > best) { best = v; ch = i; } }); return { sid: s.id, ch }; }, [id, kind]);
@@ -84,6 +84,8 @@ const SETS = [['math4', 'gap'], ['en4-nov26', 'words'], ['sci7', 'long'], ['math
       const dp = await p.evaluate(() => { const v = window.__dp || []; window.__dp = []; return v; });
       dp.forEach(x => { if (x.lay !== 'B' || x.h < 150 || x.tags.length || x.over > 2) fails.push(`${tag}: a data picture "${x.q}" – ${x.lay}, ${x.h}px high, tags [${x.tags.join(' ')}], over ${x.over}`); });
       dp.filter(x => x.svg).forEach(x => { if (x.px < 11 || x.out || x.cards) fails.push(`${tag}: the drawn shape of "${x.q}" – labels ${x.px}px, ${x.out} out of the picture, ${x.cards} text cards beside it`); });
+      if (kind === 'young' && lays.some(x => x[0] !== 'B')) fails.push(`${tag}: grade 1–2 with layout A (${lays.join(' ')})`);
+      if (kind !== 'young' && id === 'math4' && !lays.some(x => x[0] === 'A')) fails.push(`${tag}: grade 3+ never in layout A (${lays.join(' ')})`);
       if (kind === 'shape' && dp.filter(x => x.svg).length < 3) fails.push(`${tag}: ${dp.filter(x => x.svg).length} drawn shapes played`);
       if (kind === 'data' && !dp.length) fails.push(`${tag}: no data picture played`);
       n++; console.log(`  ${tag}: ${lays.join(' ')}${dp.length ? ` · ${dp.length} data pictures${dp.some(x => x.svg) ? `, ${dp.filter(x => x.svg).length} drawn shapes` : ''} (${Math.min(...dp.map(x => x.h))}–${Math.max(...dp.map(x => x.h))}px)` : ''}`);

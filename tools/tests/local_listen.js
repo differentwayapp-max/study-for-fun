@@ -44,8 +44,8 @@ const OUT = process.env.OUT || '';
   ok((await p.evaluate(() => window.__said.length)) > 0, 'choice: 🔊 says it again');
   // match: the question side is a 🔊 that says its word; the answers are pictures
   out.match = await p.evaluate(id => { try { quitGame(); } catch (e) {} const s = getSet(id); window.__said.length = 0; startGame(s, null, 'match', 0); const he = window.__said.map(x => x.t + '|' + x.lang); window.__said.length = 0;
-    const q = document.querySelector('#mrows .mqa'); q && q.click();
-    return { mode: G.mode, lsn: document.querySelectorAll('#mrows .mqa.lsn').length, text: [...document.querySelectorAll('#mrows .mqt')].map(x => x.innerText).join('').replace(/[🔊\s]/gu, ''), pics: document.querySelectorAll('.mtans .pic').length, said: window.__said.map(x => x.lang), he, howto: document.querySelector('.mhowto').innerText}; }, out.set.en1.id);
+    const q = document.querySelector('#mrows .mqa, #mrows .mBspeak'); q && q.click();   // (grades 1–2: layout B – one 🔊 in the middle, 12.12)
+    return { mode: G.mode, lsn: document.querySelectorAll('#mrows .mqa.lsn, #mrows .mBspeak').length, text: [...document.querySelectorAll('#mrows .mqt')].map(x => x.innerText).join('').replace(/[🔊\s]/gu, ''), pics: document.querySelectorAll('.mtans .pic').length, said: window.__said.map(x => x.lang), he, howto: document.querySelector('.mhowto').innerText}; }, out.set.en1.id);
   ok(out.match.mode === 'match' && out.match.lsn > 0 && !out.match.text && out.match.pics > 0 && out.match.said.includes('en-US'), `match: 🔊 cards (${out.match.lsn}) that say their word, picture answers – no text to read`);
   ok(out.match.he.join() === 'לחצו על הרמקול, ואז על התמונה המתאימה|he-IL' && /הרמקול/.test(out.match.howto), 'match: the Hebrew instruction is said once at the start ("לחצו על הרמקול, ואז על התמונה המתאימה") and shown');
   // memory: a flipped question card says its word

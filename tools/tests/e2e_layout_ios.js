@@ -71,6 +71,10 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
           add: a ? { top: Math.round(a.top), bottom: Math.round(a.bottom), vis: getComputedStyle(add).visibility } : null, streak: sr ? Math.round(sr.height) : 0, streakLH: st ? parseFloat(getComputedStyle(st).lineHeight) || 16 : 0 }; }).filter(Boolean); });
     K.forEach(k => { if (k.bottom > k.navTop || k.top < k.hdB || (k.add && (k.add.bottom > k.navTop || k.add.top < k.hdB))) fails.kids.push(`${tag} ${k.who}: card ${k.top}–${k.bottom}, + ${k.add && k.add.top + '–' + k.add.bottom}, bar at ${k.navTop}`);
       if (k.streak > k.streakLH * 1.5) fails.streak.push(`${tag} ${k.who}: ${k.streak}px`); });
+    { // no page scroll to the side; the open card is whole – the next one only peeks (the carousel, TestFlight 7.12)
+      const X = await p.evaluate(() => { const se = document.scrollingElement, car = document.getElementById('kidCar'), cr = car && car.getBoundingClientRect(), s = car && [...car.querySelectorAll('.slide')].find(x => { const r = x.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1; });
+        const r = s && s.getBoundingClientRect(); return { side: se.scrollWidth - innerWidth, card: r ? [Math.round(r.left), Math.round(r.right)] : null, w: innerWidth }; });
+      if (X.side > 0 || !X.card || X.card[0] < -1 || X.card[1] > X.w + 1) fails.kids.push(`${tag}: page scrolls ${X.side}px to the side / the open card at ${X.card} of ${X.w}`); }
     if (w === 390 && mode === 'home' && (h === 664 || h === 844)) await shot(p, `kids_${w}x${h}_home`);
     // 2. the catalog
     await p.evaluate(() => openCatalog('k1')); await p.waitForTimeout(700);

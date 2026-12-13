@@ -132,6 +132,12 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
   await P.evaluate(() => { closeKidLink(); openKidLink('k1'); });
   await P.waitForFunction(() => document.querySelectorAll('#klPhones .pphone').length === 4, null, { timeout: 8000 }).catch(() => {});
   ok(await P.evaluate(() => /4/.test(document.querySelector('#klPhones b').textContent)), 'נועה has 4 phones');
+  { // the same kind of phone connected again to נועה (12.12): one line in the server log, no names or ids; the older one is offered for disconnecting
+    const lg = (await list('serverLog')).filter(x => x.fn === 'pairApprove' && x.code === 'again');
+    ok(lg.length >= 1 && lg.every(x => /^חיבור חוזר של אותו סוג טלפון אחרי \d+ שעות/.test(x.msg) && !x.msg.includes(FAM) && !/נועה|k1/.test(x.msg)), 'a phone of the same kind connected again: logged on the server, no name or id – ' + JSON.stringify(lg.map(x => x.msg)));
+    const st = await P.evaluate(([a, b]) => { const r = u => [...document.querySelectorAll('#klPhones .pphone')].find(x => x.dataset.uid === u); return { a: !!r(a) && r(a).classList.contains('pstale') && /הישן/.test(r(a).innerText), b: !!r(b) && !r(b).classList.contains('pstale') }; }, [U1, U4]);
+    ok(st.a && st.b, 'the parent\'s phones list: the older one of the two is offered "לנתק את הישן", the newer is not – ' + JSON.stringify(st));
+  }
   // the third phone asks again (its old code ran out)
   await K3.reload({ waitUntil: 'load' }); await K3.waitForFunction(() => window.__sffPair && window.__sffPair.code, null, { timeout: 25000 });
   const c3b = await codeOf(K3);

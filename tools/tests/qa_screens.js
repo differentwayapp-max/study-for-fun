@@ -13,7 +13,7 @@ const SCREENS = [
   ['catalog', async p => p.evaluate(() => openCatalog('k1'))],
   ['practice', async p => p.evaluate(() => { curSet = sets.find(s => s.subject === 'מתמטיקה'); renderReview(curSet); show('vReview'); })],
   ['practice-more', async p => { await p.evaluate(() => { curSet = sets.find(s => s.subject === 'מתמטיקה'); renderReview(curSet); show('vReview'); }); await p.evaluate(() => openMore()); }, true],
-  ['practice-edit', async p => p.evaluate(() => { curSet = sets.find(s => s.subject === 'מתמטיקה'); EDIT_ON[curSet.id] = true; REV_OPEN[curSet.id] = 0; renderReview(curSet); show('vReview'); })],
+  ['practice-update', async p => p.evaluate(() => { curSet = sets.find(s => s.subject === 'מתמטיקה'); renderReview(curSet); show('vReview'); openUpd(curSet, { topics: ['גאומטריה'] }); updMore(0, true); })],
   ['builder-1', async p => p.evaluate(() => openWizard('k1'))],
   ['builder-4', async p => p.evaluate(() => { openWizard('k1'); W.subject = 'מתמטיקה'; $('fTopics').value = 'שברים\nאחוזים'; W.step = 4; wizRender(); })],
   ['users', async p => p.evaluate(() => openUsers())],

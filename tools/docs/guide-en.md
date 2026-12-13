@@ -80,7 +80,13 @@ On the kid's card each practice set shows its name, and under it the subject and
 
 - **🏷️ Rename** – every practice set has a name (a catalog set: "Math · Full year" or its topics; a set built with AI: a name the AI gives it from the material). You can change it (up to 40 characters) – your name stays even when the set is updated.
 - **🎮 Game types on the road** – the app picks a suitable game for each station. You can remove types that don't suit the kid.
-- **✏️ Edit practice set** – add questions from worksheets, add a chapter or remove one.
+- **✏️ Update the practice** (or **＋ Add material** beside "▶ Play") – one screen, every part optional:
+  - **What to add?** – new topics (each topic = a new chapter on the road, before the general review chapter if there is one – which gets review questions on it too), and worksheets or a presentation: the app reads them and shows which topics it found and which are "already in the practice".
+  - **More questions in existing chapters** – tick chapters and pick ＋6 / ＋12 / ＋18.
+  - **Remove chapters** – the chapter, its questions and its progress are removed (you can't remove every chapter).
+  - **Test date** – change, add or remove it.
+  - At the bottom, a summary line ("3 new chapters · 24 more questions in 2 chapters…") and the **Update the practice** button. An update doesn't count as a build – up to 2 updates a month for each practice set. Removing chapters or changing the date alone happens at once, with no AI and nothing counted.
+  - You can close the app while it updates; the kid keeps playing, and the new chapters are marked "New" on the map until they are played. If you reach this month's usage limit midway, what was built already goes in, and the rest can be **saved for next month** and added with one tap from the 1st (also on the kid's card), or cancelled. A catalog set that was updated no longer gets fixes from the catalog.
 - **💌 Invite friends to the app** – send the practice set to other parents. They get a copy for their kids and don't see yours.
 - **📤 Suggest for the catalog** – send the set for review, to be added to the catalog.
 - **✅ Answer check** – automatically checks the answers in the set.

@@ -19,8 +19,8 @@ const { chromium } = require('playwright'); const ok = (c, m) => { console.log((
   // after an edit (saved to the cloud) – the case that was reported
   await p.evaluate(() => carGo('kidCar', 1)); await p.waitForTimeout(700);
   await p.evaluate(() => { document.querySelectorAll('#kidCar .slide')[1].querySelector('.prow').click(); }); await p.waitForTimeout(800);
-  await p.evaluate(() => toggleEdit(true)); await p.evaluate(() => { REV_OPEN[curSet.id] = 0; renderReview(curSet); });
-  const del = p.evaluate(() => delChapter(0)); await p.waitForTimeout(300); await p.click('#sureYes'); await del; await p.waitForTimeout(3500);
+  await p.evaluate(() => openUpd(curSet)); await p.waitForTimeout(400); await p.evaluate(() => updDel(0, true));   // "✏️ עדכון התרגול": a chapter removed (no AI – done at once)
+  const del = p.evaluate(() => updGo()); await p.waitForTimeout(300); await p.click('#sureYes'); await del; await p.waitForTimeout(3500);
   const view1 = await p.evaluate(() => ({ review: !document.getElementById('vReview').classList.contains('hidden'), kid: kidById(curSet.kidId)?.name }));
   await p.click('#topBack'); await p.waitForTimeout(2500);
   const view2 = await p.evaluate(() => ({ kids: !document.getElementById('vKids').classList.contains('hidden'), review: !document.getElementById('vReview').classList.contains('hidden'), card: visibleKids()[carIndex('kidCar')]?.name, cur: curSet && kidById(curSet.kidId)?.name }));

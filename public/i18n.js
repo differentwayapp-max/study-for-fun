@@ -493,7 +493,57 @@
   // a name inside an English line stays a unit (a Hebrew name next to "!" or a number would turn around)
   const I = n => /[\u2068\u2069]/.test(n) ? n : '\u2068' + n + '\u2069', PN = n => n === 'ההורה' ? 'your parent' : I(n);
   // patterns for text with numbers or names in it
+  // updating a practice set (13.12, index.html openUpd): the screen, its summary, the set screen's cards, the kids screen's line
+  Object.assign(T, {
+    'עדכון התרגול': 'Update the practice', 'להוסיף חומר': 'Add material', 'מה להוסיף?': 'What to add?', 'נושא חדש = פרק חדש במסלול': 'A new topic = a new chapter on the road',
+    'דפי עבודה / מצגת': 'Worksheets / a presentation', 'לקרוא את הדפים': 'Read the pages', 'קוראים את הדפים…': 'Reading the pages…',
+    'עוד שאלות בפרקים קיימים': 'More questions in existing chapters', 'לסמן הכול': 'Select all', 'להסיר פרקים': 'Remove chapters', 'בלי תאריך': 'No date',
+    'אחרי עריכה, התרגול כבר לא יקבל תיקונים מהקטלוג': 'Once edited, the practice no longer gets fixes from the catalog', 'לעדכן את התרגול': 'Update the practice',
+    'בחרו מה לעדכן': 'Choose what to update', 'הנושאים שזיהינו בדפים': 'The topics we found in the pages',
+    'נושא חדש יהיה פרק חדש. אפשר להוסיף, ולתקן אחרי ההוספה.': 'A new topic becomes a new chapter. Add it, and edit it once added.',
+    'כבר בתרגול': 'Already in the practice', 'לא מצאנו בדפים נושאים חדשים.': 'We found no new topics in the pages.', 'הנושא כבר בתרגול': 'The topic is already in the practice',
+    'עריכת הנושא': 'Edit the topic', 'אי אפשר להסיר את כל הפרקים': "You can't remove every chapter", 'מה שחיכה להוספה כבר ברשימות': 'What was waiting to be added is already in the lists',
+    'נוסף פרק אחד': 'One new chapter', 'יוסר פרק אחד': 'One chapter removed', 'בלי תאריך מבחן': 'No test date',
+    'הסרה ושינוי תאריך – מיד, בלי AI': 'Removing and changing the date – at once, no AI', 'עדכון לא נספר כבנייה': "An update doesn't count as a build",
+    'נשאר עדכון אחד החודש לתרגול הזה': 'One update left this month for this practice',
+    'כבר עודכן פעמיים החודש. אפשר לבנות תרגול חדש, או לעדכן שוב ב-1 בחודש.': 'Already updated twice this month. You can build a new practice, or update again on the 1st of the month.',
+    'לעדכן': 'Update', 'ההתקדמות בהם תימחק.': 'Their progress will be deleted.', 'התרגול עודכן': 'The practice was updated', 'שולחים…': 'Sending…',
+    'התרגול מתעדכן עכשיו – אפשר לשחק בינתיים': 'The practice is being updated – you can play meanwhile', 'התרגול כבר מתעדכן': 'The practice is already being updated',
+    'לא הצלחנו לשלוח את העדכון. נסו שוב.': "We couldn't send the update. Try again.", 'אי אפשר לקרוא את הדפים החודש – כתבו את הנושאים': "The pages can't be read this month – write the topics",
+    'לא הצלחנו לקרוא את הדפים – נסו שוב, או כתבו את הנושאים': "We couldn't read the pages – try again, or write the topics",
+    'מעדכנים את התרגול…': 'Updating the practice…', 'אפשר לסגור את האפליקציה': 'You can close the app', 'ביטול העדכון': 'Cancel the update', 'לצפייה': 'View',
+    'העדכון בוטל': 'The update was cancelled', 'העדכון נעצר': 'The update stopped', 'התרגול נשאר כמו שהיה.': 'The practice stayed as it was.', 'להמשיך': 'Continue',
+    'התרגול עודכן חלקית': 'The practice was partly updated', 'התרגול עדיין לא עודכן': "The practice wasn't updated yet", 'נוספו:': 'Added:',
+    'מה שנקרא מהדפים:': 'What was read from the pages:', 'לשמור – כדי לא לצלם שוב': 'Keep – so you won\'t need to photograph again', 'למחוק עכשיו': 'Delete now',
+    '· כולל מה שנקרא מהדפים': '· including what was read from the pages', '· בלי הדפים': '· without the pages', 'למחוק את מה שנקרא מהדפים': 'Delete what was read from the pages',
+    'למחוק את מה שנקרא מהדפים?': 'Delete what was read from the pages?', 'הנושאים עדיין יחכו להוספה – בלי הדפים.': 'The topics will still wait to be added – without the pages.', '✓ נמחק': '✓ Deleted',
+    'נוספו שאלות בפרקים:': 'Questions added in chapters:', 'הוסרו:': 'Removed:', 'תאריך המבחן הוסר': 'The test date was removed', 'עדיין לא נוספו:': 'Not added yet:',
+    'ועוד שאלות בפרקים:': 'And more questions in chapters:', 'עדיין לא נוספו שאלות בפרקים:': 'Questions not added yet in chapters:',
+    'הגעתם למכסת השימוש של החודש.': "You've reached this month's usage limit.", 'להוסיף עכשיו': 'Add now', 'ביטול הבקשה': 'Cancel the request',
+    'לשמור לחודש הבא': 'Save for next month', 'לא צריך': 'No need', 'להוסיף עכשיו בתשלום': 'Add now (paid)', 'נושא אחד מחכה להוספה': 'One topic is waiting to be added',
+    'לבטל את העדכון?': 'Cancel the update?', 'התרגול יישאר כמו שהיה.': 'The practice will stay as it was.', 'להמשיך לעדכן': 'Keep updating',
+    'לא הצלחנו להמשיך. נסו שוב.': "We couldn't continue. Try again.", 'לבטל את הבקשה?': 'Cancel the request?', 'מה שחיכה להוספה לא יתווסף.': "What was waiting won't be added.",
+    'להשאיר': 'Keep', 'אין מה להוסיף': 'Nothing to add', 'לא הצלחנו להתחיל. נסו שוב.': "We couldn't start. Try again.", 'חדש': 'New'
+  });
   const P = [
+    // updating a practice set (13.12)
+    [/^נוספים (\d+) פרקים$/, (m, n) => `${n} new chapters`],
+    [/^עוד (\d+) שאלות בפרק אחד$/, (m, n) => `${n} more questions in one chapter`],
+    [/^עוד (\d+) שאלות ב-(\d+) פרקים$/, (m, n, c) => `${n} more questions in ${c} chapters`],
+    [/^יוסרו (\d+) פרקים$/, (m, n) => `${n} chapters removed`],
+    [/^מבחן ב-(\d+\.\d+)$/, (m, d) => `Test on ${d}`],
+    [/^עדכון גדול – ייקח כ-(\d+) דקות\. אפשר לסגור את האפליקציה\.$/, (m, n) => `A big update – about ${n} minutes. You can close the app.`],
+    [/^נשארו (\d+) עדכונים החודש לתרגול הזה$/, (m, n) => `${n} updates left this month for this practice`],
+    [/^להסיר (\d+) פרקים\?$/, (m, n) => `Remove ${n} chapters?`],
+    [/^התרגול גדול מדי לעוד שאלות(?: – אפשר עוד כ-(\d+))?\.$/, (m, n) => `The practice is too big for more questions${n ? ` – about ${n} more fit` : ''}.`],
+    [/^התרגול עודכן: נוסף פרק אחד \((\d+) שאלות\)$/, (m, q) => `The practice was updated: one new chapter (${q} questions)`],
+    [/^התרגול עודכן: נוספו (\d+) פרקים \((\d+) שאלות\)$/, (m, n, q) => `The practice was updated: ${n} new chapters (${q} questions)`],
+    [/^התרגול עודכן: נוספו (\d+) שאלות$/, (m, q) => `The practice was updated: ${q} new questions`],
+    [/^\((\d+) שאלות\)$/, (m, q) => `(${q} questions)`],
+    [/^תאריך המבחן עודכן: (\d+\.\d+)$/, (m, d) => `Test date updated: ${d}`],
+    [/^(\d+) נושאים מחכים להוספה$/, (m, n) => `${n} topics are waiting to be added`],
+    [/^✓ נשמר\. נוכל להוסיף מ-(\d+\.\d+)$/, (m, d) => `✓ Saved. We can add it from ${d}`],
+
     // the family league (12.26): (.+) = a kid's or a parent's name (kept as it is), "ההורה" = no name given
     [/^נשארו (\d+) ימים$/, (m, n) => `${n} days left`],
     [/^(🔥 )?(\d+) ימים ברצף$/, (m, f, n) => `${f || ''}${n} days in a row`],

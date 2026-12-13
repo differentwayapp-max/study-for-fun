@@ -24,7 +24,7 @@ const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq 
 
 async function genChapter(askFn, ctx, o){
   const r=await askFn('gen', {ctx, chapter:{i:o.ci||0, n:o.n||1, title:o.title||'', topics:o.topics||[]}, quota:o.quota, avoid:(o.avoid||[]).slice(-120),
-    styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
+    styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{}), ...(Number.isInteger(o.seed)&&o.seed>0?{seed:o.seed}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
   const tp=o.nameIt?Object.keys(o.quota):(o.topics||[]);
   return {title:String(r?.title||'').slice(0,40), setName:String(r?.set_name||'').slice(0,80), qs:clean(r?.questions, tp).map(q=>({...q,ch:o.ci||0}))};
 }
@@ -315,6 +315,58 @@ async function buildSet(I, askB, env={}){
     qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
+/* ---------- an update of an existing practice set (the server runs this: functions/index.js → runBuild, kind 'update') ----------
+   The parent's one edit: new topics (a new chapter each, at the end of the road), more questions for chapters of the set (a count
+   each), and the pages read on the phone (the scan – its answer comes from the build's log). U – the checked request (U.topics,
+   U.more [{ch, n}] in the set's numbering when it was sent, U.perRound = the questions of a new chapter); base – the set as it was
+   when the update was sent (the server's own copy, never the phone's). Work goes unit by unit (a new chapter, or more questions of
+   one chapter): written, pictured and checked whole before the next starts. Before each unit env.afford(k, unit) says whether the
+   money left is enough for it (a logged answer – a replay asks nothing); a cap reached inside a unit drops that unit whole. What
+   was finished always comes back (the partial update); the rest is listed in `left`. Nothing here writes the set. */
+const UPD_CAP=new Set(['budget','family_budget']);
+const updUnits=U=>[...(U.topics||[]).map(t=>({kind:'new', topic:t, n:U.perRound})), ...(U.more||[]).map(m=>({kind:'more', ch:m.ch, n:m.n}))];
+async function updateSet(U, base, askB, env={}){
+  const P=env.progress||(()=>{}), gi=gradeIx(base.grade), subject=String(base.subject||'').replace(/^🎯\s*/,'');
+  const BQ=(Array.isArray(base.questions)?base.questions:[]).filter(q=>q&&q.lvl!==2), BC=Array.isArray(base.chapters)?base.chapters:[];
+  P('scan','run');
+  const profile=U.files ? ((await askB('scan', {ctx:aiCtx(gi, subject, [...U.topics, ...(base.topics||[])]), text:''})) || SCAN_NONE) : SCAN_NONE;
+  // the set's own scope (its material) and what the new pages hold – both, the set's first (≤ 10 topics in all)
+  const s0=cleanScope(base.scope), scope=cleanScope([...s0, ...cleanScope(profile.scope).filter(x=>!s0.some(y=>y.topic===x.topic))]);
+  P('scan','done', U.files?`נמצאו ${(profile.detected_topics||[]).length} נושאים בדפים`:'');
+  const units=updUnits(U), out=[], left={topics:[], more:[]}; let stopped=null, all=BQ.slice(), added=0;
+  const ctxFor=tp=>aiCtx(gi, subject, [...new Set([...tp, ...U.topics, ...(base.topics||[])])], scope.length?{scope}:{});
+  const keyOf=q=>tkey(q.question);
+  P('gen','run');
+  for(let k=0;k<units.length;k++){
+    const u=units[k], label=u.kind==='new'?u.topic:String((BC[u.ch]||{}).title||'');
+    if(stopped){ if(u.kind==='new') left.topics.push(u.topic); else left.more.push({ch:u.ch, n:u.n}); continue; }
+    if(env.afford && !(await env.afford(k, u))){ stopped='cap'; k--; continue; }     // not started: this unit and the rest are left
+    P('gen','run',`${k+1} מתוך ${units.length}: ${label}`);
+    try{
+      const ci=u.kind==='new'?BC.length+added:u.ch, tp=u.kind==='new'?[u.topic]:((BC[u.ch]&&Array.isArray(BC[u.ch].topics)&&BC[u.ch].topics.length)?BC[u.ch].topics:(base.topics||[]).slice(0,20));
+      const context=u.kind==='more'?BQ.filter(q=>(q.ch??0)===u.ch):[], ctx=ctxFor(tp);
+      const avoid=[...context, ...all.filter(q=>!context.includes(q))].map(q=>q.question).slice(0,120).reverse();
+      const g=await genChapter(askB, ctx, {ci, n:Math.max(ci+1, BC.length+(U.topics||[]).length), title:label, topics:tp, quota:distribute(u.n, tp),
+        avoid, styles:profile.styles, difficulty:profile.difficulty, seed:all.length+k*100+1});
+      const have=new Set(all.map(keyOf));
+      let qs=g.qs.filter(q=>!have.has(keyOf(q))).map(q=>({...q, ch:ci}));
+      if(qs.length){
+        qs=await picturePass(qs, ctx, askB, null, q=>needsPic(q));
+        const qa=await qaSet(qs, ctx, askB, {context, onProgress:t=>P('qa','run',`${label}: ${t}`)});
+        qs=qa.questions.map(q=>({...q, ch:ci}));
+        out.push({...u, ci, qs, qa:{checked:qa.checked, passed:qa.passed, fixed:qa.fixed, dropped:qa.dropped}});
+      } else out.push({...u, ci, qs:[], qa:{checked:0, passed:0, fixed:0, dropped:0}});
+      if(u.kind==='new') added++;
+      all=all.concat(qs);
+    }catch(e){
+      if(!(e && UPD_CAP.has(e.code||(e.details&&e.details.reason)||e.message))) throw e;
+      stopped='cap'; k--;                                                      // this unit is dropped whole – it goes to `left` too
+    }
+  }
+  P('gen','done',`${out.reduce((a,x)=>a+x.qs.length,0)} שאלות חדשות`); P('qa','done','');
+  return {units:out, left, stopped, scope, profile};
+}
+
 /* Notifications – when a message may reach a phone (docs/notifications-plan.md §2, the owner's decisions 4.12): Israel time,
    07:30–20:30 only, never on Shabbat or a holiday (from the Hebrew calendar – Intl's 'hebrew', no fixed table); a kid's reminder
    also only Sunday–Thursday. The same code on the server (the parent's push) and on the kid's phone (its local reminders). */
@@ -358,4 +410,4 @@ function pushNextOpen(t, who){
 }
 
 if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
-  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};
+  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, updateSet, updUnits, UPD_CAP, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

@@ -3772,7 +3772,7 @@ async function sheetToNewChapter(){ const set=curSet; if(!set||EDIT_BUSY){ if(ED
   EDIT_IMGS=[]; EDIT_BUSY=false; }
 function busyNote(){ toast('⏳ עדיין כותבים את השאלות הקודמות – זה לוקח 2–5 דקות. אפשר להמשיך באפליקציה.'); }
 function toggleEdit(on){ if(!curSet) return; EDIT_ON[curSet.id]=on; renderReview(curSet); if(on) toast('✏️ פותחים פרק כדי לערוך'); }
-function markEdited(set){ set.edited=true; set.updated=Date.now(); store.save(); }   // catalog updates no longer overwrite it
+function markEdited(set){ set.edited=true; set.updated=updNow(set); store.save(); }   // catalog updates no longer overwrite it
 async function delChapter(ci){ const set=curSet, C=getChapters(set); if(!set||!C[ci]) return;
   if(!(await askSure({ico:'🗑',title:'להסיר את הפרק?',text:`"${String(C[ci].title).replace(PG_RE,'')}" וכל ${C[ci].qs.length} השאלות שבו יוסרו מהתרגול.`,yes:'הסרה',danger:true}))) return;
   set.questions=set.questions.filter(q=>q.ch!==ci).map(q=>q.ch>ci?{...q,ch:q.ch-1}:q);
@@ -3873,7 +3873,7 @@ function applyImport(p, ik){
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
-  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; if(p.explain) old.explain=p.explain; else delete old.explain; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
+  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; if(p.explain) old.explain=p.explain; else delete old.explain; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:updNow(old)});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
   const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),...(p.explain?{explain:p.explain}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
@@ -4132,14 +4132,25 @@ function binMove(s, at){ sets=sets.filter(x=>x!==s); BIN=BIN.filter(x=>x!==s);
   delete s.binAt; const i=sets.findIndex(x=>(x.created||0)>(s.created||0)); if(i<0) sets.push(s); else sets.splice(i,0,s); }   // back to its place
 function binSet(id){ const s=sets.find(x=>x.id===id); if(!s||!binnable(s)) return false; BIN_HELD[id]=Date.now(); binMove(s,Date.now()); store.save(); pushSets(true); return true; }
 function unbinSet(id){ const s=BIN.find(x=>x.id===id); if(!s) return false; BIN_HELD[id]=Date.now(); binMove(s,0); store.save(); pushSets(true); return true; }
-// a set from the cloud: into `sets` or the bin by its binAt; past BIN_DAYS gone here too (the server deletes it anyway)
+// set.updated only grows (firestore.rules: updOk refuses an older copy) – a change on this phone is later than the copy it changes,
+// even when this phone's clock is behind the server's (an update of the set is written by the server, with the server's time)
+const updNow=s=>Math.max(Date.now(), (+(s&&s.updated)||0)+1);
+// a set from the cloud: into `sets` or the bin by its binAt; past BIN_DAYS gone here too (the server deletes it anyway).
+// A newer copy (set.updated – an update the server wrote, another adult's edit) replaces this phone's copy – never the other way:
+// this phone's older copy is never written back over it
 function binTake(r){
   if(binGone(r)){ sets=sets.filter(x=>x.id!==r.id); BIN=BIN.filter(x=>x.id!==r.id);
     if(DB&&IS_OWNER&&canManage()){ delete sent['s:'+r.id]; qwrite('s:'+r.id,()=>DB.collection('sets').doc(r.id).delete()); } return; }
   const l=sets.find(x=>x.id===r.id)||BIN.find(x=>x.id===r.id);
   if(!l){ (r.binAt?BIN:sets).push({...r,cloud:true}); return; }
   l.cloud=true;
+  const newer=(+r.updated||0)>(+l.updated||0);
+  if(newer){ const lb=l.binAt, keep={order:l.order,pos:l.pos};
+    Object.keys(l).forEach(k=>{ delete l[k]; }); delete l._byKey; delete l._byKeyN;
+    Object.assign(l, r, {cloud:true}); if(keep.order!==undefined) l.order=keep.order; if(keep.pos!==undefined) l.pos=keep.pos;
+    if(lb) l.binAt=lb; else delete l.binAt; }                                  // its place (sets / the bin) follows below, as before
   if((+l.binAt||0)!==(+r.binAt||0) && !(Date.now()-(BIN_HELD[r.id]||0)<8000)) binMove(l,+r.binAt||0);
+  if(newer){ const {order,pos,cloud,...body}=l; sent['s:'+r.id]=JSON.stringify(body); }   // the cloud's own copy – not written back
 }
 const binOf=k=>canManage()?BIN.filter(s=>!binGone(s)&&kidOfSet(s)===k):[];
 /* the bin's sheet: a row per set – its name and subject, when it was deleted, when it goes for good; "שחזור" / "מחיקה לצמיתות" */
@@ -4914,7 +4925,7 @@ const GAME_OPTS=[['match','🔗 התאמה בקו'],['riddle','🧩 חידות']
 function renderGames(set){ const box=$('rGames'); if(!box) return; if(set.demo){ box.classList.add('hidden'); return; } box.classList.remove('hidden');
   box.querySelector('.glist').innerHTML=`<label class="pick on" style="opacity:.7"><input type="checkbox" checked disabled><span class="box" aria-hidden="true">✓</span><span class="t">✅ בחירה מתשובות (תמיד)</span></label>`
     +GAME_OPTS.map(([m,l])=>`<label class="pick ${gameOn(set,m)?'on':''}"><input type="checkbox" ${gameOn(set,m)?'checked':''} onchange="setGame('${m}',this.checked)"><span class="box" aria-hidden="true">✓</span><span class="t">${l}</span></label>`).join(''); }
-function setGame(m,on){ const set=curSet; if(!set) return; const L=new Set(set.noGames||[]); on?L.delete(m):L.add(m); set.noGames=[...L]; set.updated=Date.now(); store.save(); renderGames(set); toast(on?'✓':'✕ '+GAME_OPTS.find(x=>x[0]===m)[1]); }
+function setGame(m,on){ const set=curSet; if(!set) return; const L=new Set(set.noGames||[]); on?L.delete(m):L.add(m); set.noGames=[...L]; set.updated=updNow(set); store.save(); renderGames(set); toast(on?'✓':'✕ '+GAME_OPTS.find(x=>x[0]===m)[1]); }
 function pickMode(set, ch){
   const C=getChapters(set), c=ch>=0?C[ch]:null, type=c?chType(set,c):'rev';
   let cand=[...(FIT[type]||['choice'])].filter(m=>gameOn(set,m));
@@ -6559,7 +6570,7 @@ function makeFocus(setId, quiet){
     chapters, examDate:set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'', dailyGoal:Math.min(10,chapters.length), perRound:qs.length, shared:true, reinf:set.id,
     ...(cleanScope(set.scope).length?{scope:cleanScope(set.scope)}:{}),
     qa:{checked:qs.length,passed:qs.length,fixed:0,dropped:0,log:[]}, coverage:{}, suggestions:[]};
-  if(old){ Object.assign(old, body, {updated:Date.now()}); delete old.order; delete old.pos; }
+  if(old){ Object.assign(old, body, {updated:updNow(old)}); delete old.order; delete old.pos; }
   else sets.unshift({id, created:Date.now(), ...body});
   store.save(); if(!quiet){ const n=isEnSet(set)?F.items.length:qs.length; toast(`🎯 תרגול ממוקד · ${n} ${focusUnit(set,n)} ✓`); }
   rerender(); return id;
@@ -6895,7 +6906,7 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   if(v==null) return; const nv=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
   if(nv===setName(set)) return;
   if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
-  set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
+  set.updated=updNow(set); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
 function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
 function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
 let REINF=[];

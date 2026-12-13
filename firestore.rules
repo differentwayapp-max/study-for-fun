@@ -18,7 +18,7 @@ rules_version = '2';
 //                                tutor's own kids; keyed by the tutor's invitation code (written with the invitation, kept up to
 //                                date by the parent's app), read only by the tutor who joined with that code
 // users/{uid}                    { fams: [familyId…] } – the families an adult belongs to (written by that adult)
-//   families/{f}/usage/{YYYY-MM}  { builds, light } · billing/main { credits } · builds/{id}  – server only
+//   families/{f}/usage/{YYYY-MM}  { builds, light, updates: {setId: n} } · billing/main { credits } · builds/{id} · setPend/{setId}  – server only
 // families/{classId}             a teacher's group: kind 'class', ownerUid = the teacher, a random 20-character id (never a
 //                                uid – those are 28), made only by the server (createClass: at most 10 a teacher); kind and
 //                                ownerUid never change. No other adults (no invitations).
@@ -72,6 +72,10 @@ service cloud.firestore {
     function snameOk(d) { return !('sname' in d.get('set', {})) || (d.set.sname is string && d.set.sname.size() <= 40 && !d.set.sname.matches('.*[<>].*')); }
     // the recycle bin (a family's sets only): set.binAt – the time it was deleted – is put or taken off only by an adult who may delete a set
     function binAt(d) { return d.get('set', {}).get('binAt', null); }
+    // a phone's old copy never writes over a newer set (an update the server wrote, another adult's edit): set.updated may only
+    // grow, and a set once edited (set.edited – an update, a parent's edit) stays edited (a stale copy has neither)
+    function updOk(d, old) { return d.get('set', {}).get('updated', 0) >= old.get('set', {}).get('updated', 0)
+      && (old.get('set', {}).get('edited', false) != true || d.get('set', {}).get('edited', false) == true); }
     function binOk(f, d, old) { return binAt(d) == old || (isAdmin(f) && !isClass(f) && (binAt(d) == null || binAt(d) is number)); }
     function sharedOk(d) { return snameOk(d) && (!('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
       && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to))))); }
@@ -202,7 +206,7 @@ service cloud.firestore {
         allow read: if isFull(familyId) || tutorHas(familyId, setKid(resource.data))
           || (isDevice(familyId) && (!isClass(familyId) || setKid(resource.data) == deviceKid(familyId) || setForKid(resource.data, deviceKid(familyId))));
         allow create: if binOk(familyId, request.resource.data, null) && ((isFull(familyId) && sharedOk(request.resource.data)) || tutorHas(familyId, setKid(request.resource.data)));
-        allow update: if binOk(familyId, request.resource.data, binAt(resource.data))
+        allow update: if binOk(familyId, request.resource.data, binAt(resource.data)) && updOk(request.resource.data, resource.data)
           && ((isFull(familyId) && sharedOk(request.resource.data)) || (tutorHas(familyId, setKid(resource.data)) && tutorHas(familyId, setKid(request.resource.data))));
         allow delete: if isAdmin(familyId);
       }
@@ -239,6 +243,9 @@ service cloud.firestore {
       match /billing/{doc} { allow read: if isAdult(familyId); allow write: if false; }
       // a build: the parent and the helpers; a tutor sees only the builds it started (its own build screen)
       match /builds/{id} { allow read: if isFull(familyId) || (isTutor(familyId) && resource.data.by == request.auth.uid); allow write: if false; }
+      // an update's leftovers kept for later (functions/index.js: keepLeft / savePend / cancelPend) – what the parent asked for and
+      // what was read from the pages (never the files): read by the family's full adults, written only by the server
+      match /setPend/{setId} { allow read: if isFull(familyId); allow write: if false; }
       // a phone of a full adult that hears when a build is ready / stopped (notifications – functions/push.js): written and
       // deleted only by that adult (its own uid), read by no phone – only the server sends. {token, kind, uid, platform, lang, at, last}
       match /push/{h} {

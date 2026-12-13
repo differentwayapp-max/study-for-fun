@@ -86,6 +86,13 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
       ['מעקב – כל הילדים', "go('stats')", 'vStats'], ['מעקב – ילד אחד', "statsKid('k2')", 'vStats']];
     for (const [name, js, view] of screens) { await p.evaluate(js); await p.waitForTimeout(450); e = await p.evaluate(END, view); seen.add(name);
       if (!e.ok || !e.nav) fails.end.push(`${tag} ${name}: ${e.low} ends at ${e.lowB}, bar at ${e.navTop}${e.nav ? '' : ' (no bar)'}`); }
+    // the update screen ("✏️ עדכון התרגול"): its summary is pinned above the bottom bar – scrolled to the end, nothing lies under it
+    await p.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); openUpd(curSet); UPD.topics = ['גאומטריה', 'מדידות']; updMore(0, true); $('uDelBox').open = true; updDel(1, true); updExam('2027-03-10'); renderUpd(); }, ids.five[0]);
+    await p.waitForTimeout(450); e = await p.evaluate(END, 'vUpd'); seen.add('עדכון התרגול');
+    const U = await p.evaluate(() => { const bar = document.getElementById('uBar').getBoundingClientRect(), nav = [...document.querySelectorAll('.bnav')].find(n => n.offsetHeight > 0); return { top: Math.round(bar.top), bottom: Math.round(bar.bottom), navTop: nav ? Math.round(nav.getBoundingClientRect().top) : innerHeight, w: document.documentElement.scrollWidth }; });
+    if (e.lowB > U.top + 0.5 || U.bottom > U.navTop + 0.5 || U.w > w) fails.end.push(`${tag} עדכון התרגול: ${e.low} ends at ${e.lowB}, the summary ${U.top}–${U.bottom}, bar at ${U.navTop}, width ${U.w}`);
+    if (w === 390 && mode === 'home' && h === 664) await shot(p, `update_${w}x${h}_home_end`);
+    await p.evaluate(() => goBack());
     // the map's readiness header leaves at least two rows of the map on the screen (no scrolling)
     await p.evaluate(id => openRoad(id), ids.five[0]); await p.waitForTimeout(500);
     const M = await p.evaluate(() => { window.scrollTo(0, 0); const sv = document.querySelector('#rdMap svg'), r = sv.getBoundingClientRect(), k = r.width / 390, nav = document.getElementById('bNav').getBoundingClientRect();

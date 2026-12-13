@@ -1506,12 +1506,18 @@ exports.resumeBuild = onCall({ region: 'europe-west1', invoker: 'public', maxIns
 const UPD_PER_MONTH = 2;
 const UPD_MORE = [6, 12, 18];                 // more questions for a chapter: the counts the parent may pick
 const PEND_DAYS = 60;                         // a request kept for later (with what was read from the pages) – at most this long
-const PEND_OFFER_DAYS = 7;                    // a stopped update's leftovers the parent never kept (saved: false) – deleted after this
+// a stopped update's leftovers are kept even when the parent never chose (saved: false = not chosen yet – the phone still offers
+// "לשמור לחודש הבא" / "לא צריך"; closing the app without choosing keeps it, the owner's decision 13.12)
 const PAY_ON = false;                         // "להוסיף עכשיו בתשלום" – not built yet: payUpdate refuses while this is off
 const UPD_CALL_USD = 0.1, UPD_MARGIN = 1.5;   // a unit is started only when the money left covers its calls (×margin) + one call at its most
 // Firestore's limit is 1,048,576 bytes a document. A catalog question is 270–680 bytes (median ~485, science sets ~670);
 // UPD_Q_BYTES is a new AI question's estimate – an update that would pass SET_MAX_BYTES is refused before it starts.
 const SET_MAX_BYTES = 950000, UPD_Q_BYTES = 700;
+// the owner's decision (13.12): new chapters go before a set's general review chapter, which gets review questions on them
+const UPD_REV_ON = true, UPD_REV_MAX = 12;
+// what the parent asked that needs no AI (removing chapters, the test's date) – sent back when nothing of the AI went in, for the
+// phone to do at once (the owner's decision 13.12, "b": the removals / date never wait for the money)
+const askNoAi = (U, base) => (U.del && U.del.length) || U.examDate !== undefined ? { ask: { del: (U.del || []).map(i => ({ i, title: chTitle(base.chapters[i]) })), ...(U.examDate !== undefined ? { examDate: U.examDate } : {}) } } : {};
 const pendRef = (famId, setId) => db.doc(`families/${famId}/setPend/${setId}`);
 const setIdOk = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id);
 const updErr = (reason, extra = {}, code = 'failed-precondition') => new HttpsError(code, reason, { reason, ...extra });
@@ -1557,7 +1563,7 @@ function chapterMap(baseC, liveC) {
 const unitCalls = (n, ctxN = 0) => 1 + 2 * Math.ceil(n / 12) + Math.ceil(n / 40) + Math.ceil((n + ctxN) / 40) + 1 + Math.ceil(n / 40) + Math.ceil((n + ctxN) / 40);
 function updBudget(U, base) {
   const ctxN = ch => base.questions.filter(q => q && q.lvl !== 2 && (q.ch ?? 0) === ch).length;
-  const units = core.updUnits(U), calls = units.reduce((a, u) => a + unitCalls(u.n, u.kind === 'more' ? ctxN(u.ch) : 0), 0) + 10;
+  const units = core.updUnits(U), calls = units.reduce((a, u) => a + unitCalls(u.n, u.kind !== 'new' ? ctxN(u.ch) : 0), 0) + 10;
   return { units: units.length, maxCalls: calls, hours: Math.max(BUILD_HOURS, Math.ceil(calls / 40)), questions: units.reduce((a, u) => a + u.n, 0) };
 }
 const setBytes = set => Buffer.byteLength(JSON.stringify({ set }));
@@ -1671,6 +1677,9 @@ async function startUpdate(auth, famId, setId, input, o) {
   scan = U.scan; delete U.scan;
   U.kind = 'update'; U.setId = setId; U.files = scan ? Math.max(1, scan.files || 0) : 0;
   U.perRound = Math.max(5, Math.min(20, Number.isInteger(base.perRound) && base.perRound > 0 ? base.perRound : 10));
+  // a set with a general review chapter: review questions on the new topics too (a few each – core.revPer – at most UPD_REV_MAX)
+  const ri = core.revChapter(base);
+  if (UPD_REV_ON && ri >= 0 && U.topics.length && !U.del.includes(ri)) U.rev = { ch: ri, n: Math.min(UPD_REV_MAX, core.revPer(base) * U.topics.length) };
   // Firestore's 1 MB a document: refused before anything is spent when the grown set could not be written
   const B = updBudget(U, base), now = setBytes(live), grow = B.questions * UPD_Q_BYTES;
   if (now + grow > SET_MAX_BYTES) throw updErr('too_big', { bytes: now, max: Math.max(0, Math.floor((SET_MAX_BYTES - now) / UPD_Q_BYTES)) });
@@ -1680,7 +1689,7 @@ async function startUpdate(auth, famId, setId, input, o) {
   let capped = null;
   try { await checkBudget(); if (!adminUser) await checkFamilyBudget(auth, famId); } catch (e) { if (e.code === 'resource-exhausted') capped = reasonOf(e); else throw e; }
   if (capped) {
-    const ref = db.collection(`families/${famId}/builds`).doc(), res = { added: [], moreDone: [], removed: [], left: leftNames(U, base), reason: 'cap' };
+    const ref = db.collection(`families/${famId}/builds`).doc(), res = { added: [], moreDone: [], removed: [], left: leftNames(U, base), reason: 'cap', ...askNoAi(U, base) };
     await ref.set({ by: auth.uid, at: Date.now(), endedAt: Date.now(), kind: adminUser ? 'admin' : 'upd', calls: 0, status: 'failed', err: capped, resumable: false,
       subject: String(base.subject || '').slice(0, 60), month, srv: true, kidId: typeof base.kidId === 'string' ? base.kidId : '', prog: {}, upd: { setId, ...(o.cont ? { cont: true } : {}) }, res, ...extra });
     await keepLeft(famId, setId, ref.id, res.left, base.chapters.map((_, i) => i), scan, o.cont);
@@ -1695,7 +1704,7 @@ async function keepLeft(famId, setId, buildId, left, fin, scan, cont) {
   const ref = pendRef(famId, setId), old = (await ref.get()).data();
   const more = left.more.map(m => fin[m.i] == null ? null : { ch: fin[m.i], n: m.n, title: m.ch }).filter(Boolean);
   if (!left.topics.length && !more.length) return;
-  await ref.set({ topics: left.topics, more, ...(scan ? { scan: scanKeep(scan) } : {}), at: Date.now(), from: buildId, saved: !!(cont && old && old.saved) });
+  await ref.set({ topics: left.topics, more, ...(scan ? { scan: scanKeep(scan) } : (cont && old && old.scanDropped) ? { scanDropped: true } : {}), at: Date.now(), from: buildId, saved: !!(cont && old && old.saved) });
 }
 // "לשמור לחודש הבא": the leftovers of a stopped update are kept (up to PEND_DAYS); "ביטול": gone, with what was read from the pages
 exports.savePend = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function savePend(request) {
@@ -1704,6 +1713,17 @@ exports.savePend = onCall({ region: 'europe-west1', invoker: 'public', maxInstan
   if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
   const ref = pendRef(famId, setId);
   await db.runTransaction(async tx => { const p = await tx.get(ref); if (!p.exists) throw updErr('no_pending'); tx.update(ref, { saved: true }); });
+  return { ok: true };
+});
+// "למחוק עכשיו" (the owner, 13.12: the parent decides): what was read from the pages leaves the kept request at once; the topics /
+// more questions stay, and going on later works without the pages (the questions follow the set's own scope)
+exports.dropPendScan = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function dropPendScan(request) {
+  const auth = parentOnly(request), { famId, setId } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  const ref = pendRef(famId, setId);
+  await db.runTransaction(async tx => { const p = await tx.get(ref); if (!p.exists) throw updErr('no_pending');
+    if (p.data().scan) tx.update(ref, { scan: FieldValue.delete(), scanDropped: true }); });
   return { ok: true };
 });
 exports.cancelPend = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function cancelPend(request) {
@@ -1716,7 +1736,7 @@ exports.cancelPend = onCall({ region: 'europe-west1', invoker: 'public', maxInst
 // a set deleted (the phone, the bin's purge, anything) takes its kept request with it
 exports.setDeleted = require('firebase-functions/v2/firestore').onDocumentDeleted({ document: 'families/{famId}/sets/{setId}', region: 'europe-west1', maxInstances: 5, retry: false },
   async ev => { await pendRef(ev.params.famId, ev.params.setId).delete().catch(() => {}); });
-// every night: a kept request older than PEND_DAYS, leftovers never kept after PEND_OFFER_DAYS, and one whose set is gone
+// every night: a kept request older than PEND_DAYS, and one whose set is gone
 async function cleanPend(now) {
   let n = 0, last = null;
   for (;;) {
@@ -1725,7 +1745,7 @@ async function cleanPend(now) {
     for (const d of s.docs) {
       const m = /^families\/([^/]+)\/setPend\/([^/]+)$/.exec(d.ref.path); if (!m) continue;
       const x = d.data(), age = now - (+x.at || 0);
-      const gone = age > PEND_DAYS * 864e5 || (!x.saved && age > PEND_OFFER_DAYS * 864e5) || !(await db.doc(`families/${m[1]}/sets/${m[2]}`).get()).exists;
+      const gone = age > PEND_DAYS * 864e5 || !(await db.doc(`families/${m[1]}/sets/${m[2]}`).get()).exists;
       if (gone) { await d.ref.delete(); n++; }
     }
     if (s.size < 300) break;
@@ -1739,6 +1759,7 @@ async function writeUpdate(famId, buildId, U, base, r) {
   const setRef = db.doc(`families/${famId}/sets/${U.setId}`);
   const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics.slice(), more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || null };
   let fin = base.chapters.map((_, i) => i);
+  if (!(r.units.length)) return { res, fin };
   await db.runTransaction(async tx => {
     const snap = await tx.get(setRef), cur = snap.exists ? snap.data().set : null;
     if (!cur || cur.binAt || cur.demo || cur.reinf) throw ctl('set_gone');
@@ -1749,51 +1770,45 @@ async function writeUpdate(famId, buildId, U, base, r) {
     const fresh = qs => qs.filter(q => { const k = core.tkey(q.question); if (live.has(k)) return false; live.add(k); return true; });
     const qa = set.qa && typeof set.qa === 'object' ? set.qa : (set.qa = { checked: 0, passed: 0, fixed: 0, dropped: 0, log: [] });
     const addQa = x => ['checked', 'passed', 'fixed', 'dropped'].forEach(k => { qa[k] = (+qa[k] || 0) + (+x[k] || 0); });
-    // 1. more questions, each into its chapter as it is now (one the parent removed meanwhile: its questions are not added)
-    for (const u of r.units.filter(u => u.kind === 'more')) {
+    // 1. more questions (and the review chapter's questions on the new topics), each into its chapter as it is now (one the
+    //    parent removed meanwhile: its questions are not added)
+    for (const u of r.units.filter(u => u.kind === 'more' || u.kind === 'rev')) {
       const li = map[u.ch], name = chTitle(base.chapters[u.ch]);
-      if (li == null) { res.left.more.push({ ch: name, i: u.ch, n: u.n, gone: true }); continue; }
+      if (li == null) { if (u.kind === 'more') res.left.more.push({ ch: name, i: u.ch, n: u.n, gone: true }); continue; }
       const qs = fresh(u.qs).map(q => ({ ...q, ch: li }));
       set.questions.push(...qs); set.chapters[li].count = (+set.chapters[li].count || 0) + qs.length; addQa(u.qa);
-      res.moreDone.push({ ch: name, n: qs.length, asked: u.n });
+      if (u.kind === 'more') res.moreDone.push({ ch: name, n: qs.length, asked: u.n }); else res.revAdded = qs.length;
     }
-    // 2. chapters removed (only when something of the update went in): their questions – the test level too – and their games
-    const drop = U.del.map(c => map[c]).filter(x => x != null).sort((a, b) => b - a), at = Math.max(Date.now(), (+cur.updated || 0) + 1);
-    const goneQ = [];
-    if (r.units.length && drop.length) {
-      const shift = ch => ch == null ? ch : drop.includes(ch) ? -1 : ch - drop.filter(d => d < ch).length;
-      const cut = list => (Array.isArray(list) ? list : []).filter(q => { if (q && drop.includes(q.ch)) { goneQ.push(q); return false; } return true; }).map(q => q && q.ch != null ? { ...q, ch: shift(q.ch) } : q);
-      res.removed = drop.slice().reverse().map(i => chTitle(set.chapters[i]));
-      set.questions = cut(set.questions); if (Array.isArray(set.qs2)) set.qs2 = cut(set.qs2);
-      drop.forEach(i => set.chapters.splice(i, 1));
-      const used = new Set(set.chapters.flatMap(c => c.topics || [])); set.topics = (set.topics || []).filter(t => used.has(t));
-      set.chDel = [...(Array.isArray(set.chDel) ? set.chDel : []), ...drop.slice().reverse().map((ci, k) => ({ at, ci: ci - k }))].slice(-50);
-      fin = base.chapters.map((_, i) => map[i] == null ? null : shift(map[i]));
-      fin = fin.map(x => x === -1 ? null : x);
-      if (pSnap && pSnap.exists) {
+    // 2. chapters removed and new chapters (only when something of the update went in) – one change of the chapters
+    //    (core.chapterChange): new chapters before the general review chapter, set.chMap, the kid's games moved (core.chRemap)
+    const at = Math.max(Date.now(), (+cur.updated || 0) + 1), drop = U.del.map(c => map[c]).filter(x => x != null);
+    const add = [];
+    for (const u of r.units.filter(u => u.kind === 'new')) {
+      const qs = fresh(u.qs); res.added.push({ topic: u.topic, n: qs.length }); if (!qs.length) continue;
+      add.push({ title: u.topic, topics: [u.topic], qs });
+      set.coverage = { ...(set.coverage && typeof set.coverage === 'object' ? set.coverage : {}), [u.topic]: qs.length };
+      addQa(u.qa);
+    }
+    let cmap = set.chapters.map((_, i) => i);
+    if (r.units.length && (drop.length || add.length)) {
+      const before = set.chMap ? set.chMap.length : 0, ch = core.chapterChange(set, { del: drop, add, at });
+      cmap = ch.map; res.removed = ch.removed.map(t => String(t).slice(0, 80));
+      if (pSnap && pSnap.exists && (set.chMap || []).length > before) {
         const P = pSnap.data() || {}, up = {};
-        if (Array.isArray(P.history) && P.history.some(h => h && h.setId === U.setId && Number.isInteger(h.ch) && h.ch >= 0))
-          up.history = P.history.map(h => h && h.setId === U.setId && Number.isInteger(h.ch) && h.ch >= 0 ? { ...h, ch: shift(h.ch), cn: at } : h);
+        if (Array.isArray(P.history) && P.history.some(h => h && h.setId === U.setId && Number.isInteger(h.ch) && h.ch >= 0)) {
+          let moved = false; const H = P.history.map(h => { if (!h || h.setId !== U.setId) return h; const c = { ...h }; if (core.chRemap(c, set)) moved = true; return c; });
+          if (moved) up.history = H; }
         const S = P.mem && P.mem.s && P.mem.s[U.setId];
-        if (S) { const keys = new Set(goneQ.map(q => core.tkey(q.question))); if (Object.keys(S).some(k => keys.has(k))) {
+        if (S && ch.gone.length) { const keys = new Set(ch.gone.map(q => core.tkey(q.question))); if (Object.keys(S).some(k => keys.has(k))) {
           up.mem = { ...P.mem, s: { ...P.mem.s, [U.setId]: Object.fromEntries(Object.entries(S).filter(([k]) => !keys.has(k))) } }; } }
         if (Object.keys(up).length) tx.update(pRef, up);
       }
-    } else fin = base.chapters.map((_, i) => map[i] == null ? null : map[i]);
-    // 3. a new chapter per new topic – at the end of the road
-    for (const u of r.units.filter(u => u.kind === 'new')) {
-      const qs = fresh(u.qs); if (!qs.length) { res.added.push({ topic: u.topic, n: 0 }); continue; }
-      const ci = set.chapters.length;
-      set.chapters.push({ title: String(u.topic).slice(0, 80), topics: [u.topic], count: qs.length });
-      set.questions.push(...qs.map(q => ({ ...q, ch: ci })));
-      set.topics = [...new Set([...(set.topics || []), u.topic])];
-      set.coverage = { ...(set.coverage && typeof set.coverage === 'object' ? set.coverage : {}), [u.topic]: qs.length };
-      addQa(u.qa); res.added.push({ topic: u.topic, n: qs.length });
     }
+    fin = base.chapters.map((_, i) => { const x = map[i] == null ? null : cmap[map[i]]; return x == null || x < 0 ? null : x; });
     if (r.units.length) {
       if (U.examDate !== undefined) { set.examDate = U.examDate; res.examDate = U.examDate; }
       if (r.scope && r.scope.length) set.scope = r.scope;
-      set.edited = true; set.updated = at;
+      set.edited = true; set.updated = at; set.uv = (+cur.uv || 0) + 1; set.uat = at;   // uv: an older copy on a phone is never pushed over it (rules)
       if (setBytes(set) > SET_MAX_BYTES + 90000) throw ctl('too_big');          // Firestore's own limit is 1,048,576 bytes
       tx.set(setRef, { set: JSON.parse(JSON.stringify(set)) });
     }
@@ -2010,7 +2025,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         const bs = (await ref.collection('state').doc('base').get()).data();
         if (!bs) throw ctl('replay_mismatch');
         const base = JSON.parse(bs.S);
-        const ctxN = u => u.kind === 'more' ? base.questions.filter(q => q && q.lvl !== 2 && (q.ch ?? 0) === u.ch).length : 0;
+        const ctxN = u => u.kind !== 'new' ? base.questions.filter(q => q && q.lvl !== 2 && (q.ch ?? 0) === u.ch).length : 0;
         const r = await core.updateSet(I, base, askB, { progress, afford: (k, u) => { curUnit = k; return next('~budget', async () => {
           if (test.spendAt && test.spendAt.step == null && test.spendAt.unit === k && !b.testSpent) await testSpend();
           return affordUnit(famId, ref, b.kind === 'admin', u, ctxN(u)); }); } });
@@ -2018,7 +2033,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         if ((await ref.get()).data()?.status !== 'running') { await cleanBuild(ref); return; }     // cancelled at the last moment
         const scan = I.files ? (log.find(e => e.step === 'scan' && e.v) || {}).v : null, scanV = scan ? JSON.parse(scan) : null;
         if (!r.units.length) {                     // stopped before anything was finished: the set stays as it was, not counted
-          const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics, more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || 'cap' };
+          const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics, more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || 'cap', ...askNoAi(I, base) };
           await keepLeft(famId, I.setId, buildId, res.left, base.chapters.map((_, i) => i), scanV, !!b.upd.cont);
           await closeBuild(famId, buildId, 'failed', { err: 'family_budget', resumable: false, res, setId: I.setId });
           await cleanBuild(ref);
@@ -2026,7 +2041,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         }
         const w = await writeUpdate(famId, buildId, I, base, r);
         if (r.stopped) await keepLeft(famId, I.setId, buildId, w.res.left, w.fin, scanV, !!b.upd.cont);
-        else if (b.upd.cont) await pendRef(famId, I.setId).delete();
+        else await pendRef(famId, I.setId).delete();     // all of it went in: a request kept from before is done too (the phone's form held it)
         await closeBuild(famId, buildId, 'done', { setId: I.setId, res: JSON.parse(JSON.stringify(w.res)) });
         await cleanBuild(ref);
         return;

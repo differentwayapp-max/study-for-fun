@@ -75,7 +75,8 @@ service cloud.firestore {
     // a phone's old copy never writes over a newer set (an update the server wrote, another adult's edit): set.updated may only
     // grow, and a set once edited (set.edited – an update, a parent's edit) stays edited (a stale copy has neither)
     function updOk(d, old) { return d.get('set', {}).get('updated', 0) >= old.get('set', {}).get('updated', 0)
-      && (old.get('set', {}).get('edited', false) != true || d.get('set', {}).get('edited', false) == true); }
+      && (old.get('set', {}).get('edited', false) != true || d.get('set', {}).get('edited', false) == true)
+      && d.get('set', {}).get('uv', 0) >= old.get('set', {}).get('uv', 0); }   // uv: the server's update count – a copy from before it is refused
     function binOk(f, d, old) { return binAt(d) == old || (isAdmin(f) && !isClass(f) && (binAt(d) == null || binAt(d) is number)); }
     function sharedOk(d) { return snameOk(d) && (!('to' in d.get('set', {})) || (!('kidId' in d.set) && !('name' in d.set)
       && (d.set.to == 'all' || (d.set.to is list && d.set.to.size() <= 40 && d.set.get('toMap', {}).keys().hasOnly(d.set.to))))); }

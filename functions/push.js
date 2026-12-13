@@ -16,6 +16,13 @@ module.exports = function makePush({ db, core, fake, site, log }) {
   // the text of one message, in one language (the kid's name only as the parent typed it – never translated)
   function text(kind, lang, kidName, subject) {
     const en = lang === 'en', s = subjOf(subject, en), k = String(kidName || '').slice(0, 30);
+    // an update of an existing set (index.html: openUpd): updated, or stopped (by the month's cap – what went in stays)
+    if (kind === 'updated') return en
+      ? { title: 'The practice was updated ✓', body: k ? `${k}'s ${s ? s + ' ' : ''}practice was updated – the new material is on the road` : `The ${s ? s + ' ' : ''}practice was updated` }
+      : { title: 'התרגול עודכן ✓', body: k ? `התרגול${s ? ' ב' + s : ''} של ${k} עודכן – החומר החדש כבר במסלול` : `התרגול${s ? ' ב' + s : ''} עודכן` };
+    if (kind === 'upd_stopped') return en
+      ? { title: 'The update stopped', body: k ? `Updating ${k}'s practice stopped – see what's left in the app` : 'Updating the practice stopped – see what\'s left in the app' }
+      : { title: 'עדכון התרגול נעצר', body: k ? `עדכון התרגול של ${k} נעצר – אפשר לראות באפליקציה מה נשאר` : 'עדכון התרגול נעצר – אפשר לראות באפליקציה מה נשאר' };
     if (kind === 'ready') return en
       ? { title: 'The practice is ready ✓', body: k ? `${k}'s ${s ? s + ' ' : ''}practice is ready – open it to start` : `The ${s ? s + ' ' : ''}practice is ready` }
       : { title: 'התרגול מוכן ✓', body: k ? `התרגול${s ? ' ב' + s : ''} ל${k} מוכן – אפשר להתחיל` : `התרגול${s ? ' ב' + s : ''} מוכן` };
@@ -23,7 +30,7 @@ module.exports = function makePush({ db, core, fake, site, log }) {
       ? { title: 'The build stopped', body: k ? `Building ${k}'s practice stopped – you can continue it in the app` : 'Building the practice stopped – you can continue it in the app' }
       : { title: 'הבנייה נעצרה', body: k ? `הבנייה של התרגול ל${k} נעצרה – אפשר להמשיך מהאפליקציה` : 'הבנייה של התרגול נעצרה – אפשר להמשיך מהאפליקציה' };
   }
-  const linkOf = (kind, setId) => kind === 'ready' && setId ? `/?go=set&id=${encodeURIComponent(setId)}` : '/?go=builds';
+  const linkOf = (kind, setId) => (kind === 'ready' || kind === 'updated' || kind === 'upd_stopped') && setId ? `/?go=set&id=${encodeURIComponent(setId)}` : '/?go=builds';
 
   async function kidName(famId, kidId) {
     if (!kidId) return '';
@@ -62,7 +69,7 @@ module.exports = function makePush({ db, core, fake, site, log }) {
   // a build on the server is over: ready (done) or stopped (failed) – now, or in the morning when it is quiet now
   async function afterBuild(famId, b, status, setId, now = Date.now()) {
     if (!b || !b.srv || (status !== 'done' && status !== 'failed')) return 'skip';
-    const m = { famId, kind: status === 'done' ? 'ready' : 'stopped', kidId: b.kidId || '', subject: b.subject || '', setId: setId || '' };
+    const up = !!b.upd, m = { famId, kind: up ? (status === 'done' ? 'updated' : 'upd_stopped') : status === 'done' ? 'ready' : 'stopped', kidId: b.kidId || '', subject: b.subject || '', setId: setId || (up && b.upd.setId) || '' };
     if (!(await db.collection(`families/${famId}/push`).limit(1).get()).size) return 'none';
     const due = core.pushNextOpen(now, 'adult');
     if (due > now) { await db.collection('pushQueue').add({ ...m, due, at: now }); return 'queued'; }

@@ -324,7 +324,48 @@ async function buildSet(I, askB, env={}){
    money left is enough for it (a logged answer – a replay asks nothing); a cap reached inside a unit drops that unit whole. What
    was finished always comes back (the partial update); the rest is listed in `left`. Nothing here writes the set. */
 const UPD_CAP=new Set(['budget','family_budget']);
-const updUnits=U=>[...(U.topics||[]).map(t=>({kind:'new', topic:t, n:U.perRound})), ...(U.more||[]).map(m=>({kind:'more', ch:m.ch, n:m.n}))];
+// units: a new chapter per topic, more questions per chapter, and – a set with a general review chapter (revChapter) and new topics –
+// review questions on the new topics for that chapter (U.rev = {ch, n}: its number in the base, the questions; written last)
+const updUnits=U=>[...(U.topics||[]).map(t=>({kind:'new', topic:t, n:U.perRound})), ...(U.more||[]).map(m=>({kind:'more', ch:m.ch, n:m.n})),
+  ...(U.rev&&U.rev.n>0&&(U.topics||[]).length?[{kind:'rev', ch:U.rev.ch, n:U.rev.n}]:[])];
+/* Chapter numbers that move. A set's chapters may change place (removed, or new ones put before the general review chapter); every
+   change is kept on the set as set.chMap = [{at, m}] – m[old number] = the new number (-1 = removed). A game in the history (h.ch)
+   played before the change (h.at, or h.cn – the last change already applied to it) is moved by every later entry, in order, and
+   stamped h.cn – on the server, on every phone and kid-rest.js alike, so a phone that pushes an old copy of the history
+   moves it the same way again (never twice). */
+const REV_TITLE='חזרה כללית';
+// the set's general review chapter: the last real chapter of a wizard-built set (defChapters names it 'חזרה כללית') – else -1
+function revChapter(set){ const C=Array.isArray(set&&set.chapters)?set.chapters:[]; return C.length>1&&String((C[C.length-1]||{}).title||'').trim()===REV_TITLE?C.length-1:-1; }
+// how many review questions a new topic gets: the review chapter's own share of a topic (its questions ÷ the set's topics), 2–4
+function revPer(set){ const ri=revChapter(set); if(ri<0) return 0; const n=(set.questions||[]).filter(q=>q&&q.lvl!==2&&q.ch===ri).length,
+  T=Math.max(1,(set.topics||[]).length||((set.chapters[ri]||{}).topics||[]).length); return Math.max(2,Math.min(4,Math.round(n/T)||2)); }
+function chRemap(h, set){ const L=Array.isArray(set&&set.chMap)?set.chMap:[]; if(!h||!Number.isInteger(h.ch)||h.ch<0||!L.length) return false;
+  const t0=+h.cn||+h.at||0; let ch=h.ch, cn=+h.cn||0, did=false;
+  L.slice().sort((a,b)=>(+a.at||0)-(+b.at||0)).forEach(e=>{ if(!e||!(+e.at>t0)||!Array.isArray(e.m)) return;
+    if(ch>=0){ const x=e.m[ch]; ch=Number.isInteger(x)?x:-1; } cn=Math.max(cn,+e.at); did=true; });
+  if(!did) return false; h.ch=ch; h.cn=cn; return true; }
+/* One change of a set's chapters (the server's update and the phone's own removal share it): del – chapter numbers to remove; add –
+   new chapters [{title, topics, qs}], put before the general review chapter (at the end when there is none); at – the time (set.chMap
+   and the new chapters' `nu`, the map's "חדש"). The review chapter loses the questions only about a removed chapter's topics, and
+   takes the new topics. Removed questions (both levels) come back in `gone` (their per-question memory goes too). Changes `set`. */
+function chapterChange(set, o){
+  const C=set.chapters, n=C.length, del=new Set((o.del||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n)), add=o.add||[];
+  const rv=revChapter(set), rev=rv>=0&&!del.has(rv)?rv:-1, order=[];
+  for(let i=0;i<n;i++) if(!del.has(i)&&i!==rev) order.push(i);
+  const map=Array(n).fill(-1); order.forEach((i,k)=>{ map[i]=k; }); if(rev>=0) map[rev]=order.length+add.length;
+  const removed=[...del].sort((a,b)=>a-b).map(i=>String((C[i]||{}).title||'')), newT=add.flatMap(a=>a.topics||[]);
+  const kept=new Set([...order.flatMap(i=>C[i].topics||[]), ...newT]), delT=new Set([...del].flatMap(i=>C[i].topics||[]).filter(t=>!kept.has(t)));
+  const gone=[], keepQ=q=>{ if(!q||q.ch==null) return true; if(del.has(q.ch)||(q.ch===rev&&q.topic&&delT.has(q.topic))){ gone.push(q); return false; } return true; };
+  const re=q=>q&&Number.isInteger(q.ch)&&q.ch>=0&&q.ch<n?{...q,ch:map[q.ch]}:q;
+  set.questions=set.questions.filter(keepQ).map(re); if(Array.isArray(set.qs2)) set.qs2=set.qs2.filter(keepQ).map(re);
+  const NC=order.map(i=>C[i]), a0=NC.length;
+  add.forEach((a,k)=>{ NC.push({title:String(a.title).slice(0,80), topics:a.topics, count:a.qs.length, ...(o.at?{nu:o.at}:{})}); set.questions.push(...a.qs.map(q=>({...q,ch:a0+k}))); });
+  if(rev>=0){ const R={...C[rev]}; R.topics=[...new Set([...(R.topics||[]).filter(t=>!delT.has(t)), ...newT])]; R.count=set.questions.filter(q=>q&&q.lvl!==2&&q.ch===map[rev]).length; NC.push(R); }
+  set.chapters=NC;
+  set.topics=[...new Set([...(set.topics||[]).filter(t=>!delT.has(t)), ...newT])];
+  if(map.some((x,i)=>x!==i)) set.chMap=[...(Array.isArray(set.chMap)?set.chMap:[]), {at:o.at||Date.now(), m:map}].slice(-30);
+  return {map, gone, removed};
+}
 async function updateSet(U, base, askB, env={}){
   const P=env.progress||(()=>{}), gi=gradeIx(base.grade), subject=String(base.subject||'').replace(/^🎯\s*/,'');
   const BQ=(Array.isArray(base.questions)?base.questions:[]).filter(q=>q&&q.lvl!==2), BC=Array.isArray(base.chapters)?base.chapters:[];
@@ -339,12 +380,14 @@ async function updateSet(U, base, askB, env={}){
   P('gen','run');
   for(let k=0;k<units.length;k++){
     const u=units[k], label=u.kind==='new'?u.topic:String((BC[u.ch]||{}).title||'');
-    if(stopped){ if(u.kind==='new') left.topics.push(u.topic); else left.more.push({ch:u.ch, n:u.n}); continue; }
+    if(stopped){ if(u.kind==='new') left.topics.push(u.topic); else if(u.kind==='more') left.more.push({ch:u.ch, n:u.n}); continue; }   // the review questions come again with the topics
+    const newDone=out.filter(x=>x.kind==='new'&&x.qs.length).map(x=>x.topic);
+    if(u.kind==='rev'&&!newDone.length) continue;                                    // no new chapter went in: nothing to review
     if(env.afford && !(await env.afford(k, u))){ stopped='cap'; k--; continue; }     // not started: this unit and the rest are left
     P('gen','run',`${k+1} מתוך ${units.length}: ${label}`);
     try{
-      const ci=u.kind==='new'?BC.length+added:u.ch, tp=u.kind==='new'?[u.topic]:((BC[u.ch]&&Array.isArray(BC[u.ch].topics)&&BC[u.ch].topics.length)?BC[u.ch].topics:(base.topics||[]).slice(0,20));
-      const context=u.kind==='more'?BQ.filter(q=>(q.ch??0)===u.ch):[], ctx=ctxFor(tp);
+      const ci=u.kind==='new'?BC.length+added:u.ch, tp=u.kind==='new'?[u.topic]:u.kind==='rev'?newDone:((BC[u.ch]&&Array.isArray(BC[u.ch].topics)&&BC[u.ch].topics.length)?BC[u.ch].topics:(base.topics||[]).slice(0,20));
+      const context=u.kind!=='new'?BQ.filter(q=>(q.ch??0)===u.ch):[], ctx=ctxFor(tp);
       const avoid=[...context, ...all.filter(q=>!context.includes(q))].map(q=>q.question).slice(0,120).reverse();
       const g=await genChapter(askB, ctx, {ci, n:Math.max(ci+1, BC.length+(U.topics||[]).length), title:label, topics:tp, quota:distribute(u.n, tp),
         avoid, styles:profile.styles, difficulty:profile.difficulty, seed:all.length+k*100+1});
@@ -410,4 +453,4 @@ function pushNextOpen(t, who){
 }
 
 if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
-  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, updateSet, updUnits, UPD_CAP, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};
+  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, updateSet, updUnits, UPD_CAP, revChapter, revPer, chRemap, chapterChange, REV_TITLE, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

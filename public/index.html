@@ -1314,6 +1314,30 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .chrow.done .no{background:var(--mint)}
 
 /* picture scenes */
+.rplayrow{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.rplayrow .btn{flex:1 1 150px;justify-content:center}
+#vUpd{padding-bottom:calc(var(--ubar,200px) + 8px)}
+.updcard .updh{margin:0 0 2px}.updcard .rsec{margin:18px 0 6px}.usub2{margin:0 0 4px}.umath{margin:14px 0 6px;font-size:1em}
+.utopics{margin-top:8px}.uedit{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-align:start}
+.scanchip.have{border-style:dashed;opacity:.85}.scanchip.have .hint{margin:0 0 0 4px;font-size:.85em}
+.umat .srcgrid{margin-top:4px}
+.uall{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-weight:600}
+.umrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:var(--line);border-radius:14px;padding:8px 10px;margin:0 0 6px;background:#fff}
+.umrow.on{background:#EEF4FF}.umrow.off{opacity:.55}
+.umrow label,.udrow{display:flex;align-items:center;gap:8px;flex:1 1 180px;min-width:0}.umt{flex:1;min-width:0;overflow-wrap:anywhere}
+.useg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}.useg button{border:0;background:#fff;font:inherit;font-weight:700;padding:6px 10px;min-height:36px;cursor:pointer;color:var(--ink)}
+.useg button.on{background:var(--ink);color:#fff}
+.udel{margin-top:14px}.udrow{padding:8px 2px;border-bottom:1px solid #E3E8F3}
+.umore input[type=checkbox],.udel input[type=checkbox],.uall input{width:22px;height:22px;flex:none;margin:0}
+.ubar{position:fixed;left:0;right:0;bottom:calc(var(--nh,70px) + 4px);z-index:30;margin:0 auto;max-width:600px;padding:10px 16px 8px;background:var(--sky);border-top:var(--line);box-shadow:0 -6px 16px rgba(27,42,74,.08)}
+.ubar .btn{width:100%;justify-content:center;margin-top:6px}.usum{font-weight:700;line-height:1.35}.uquota,.ucat,.ubig{margin-top:4px;line-height:1.3}.ulim{color:#B4232A;font-weight:600}
+.ucard{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}.ucard .actions{margin-top:8px;flex-wrap:wrap}.ucard .uico{font-size:1.4em}
+.ucard.upart{display:block;background:#FFF8E6;border-color:#F2A63B}.uhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.uline{display:flex;gap:6px;margin:6px 0;align-items:flex-start}.uline.usub{margin-top:0}.uok{color:#178A5B;font-weight:700}.uwt{min-width:1.3em}
+.usaved{margin-top:8px;font-weight:600}.uscan{font-weight:400;color:var(--muted,#555)}.uscandel{display:block;margin-top:4px}.uscanc{border:0;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.uscanc legend{font-weight:600;padding:0;margin-bottom:4px}.uscanc label{display:flex;align-items:center;gap:8px;min-height:32px;margin:0;font-family:inherit}.uscanc input{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}.umoren{font-size:inherit}
+.kpend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:2px dashed #F2A63B;border-radius:14px;padding:8px 10px;margin:6px 0;background:#FFF8E6}
+.kpendt{flex:1 1 160px;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:0}
+.chnew{display:inline-block;background:#FF5C8A;color:#fff;border-radius:999px;padding:0 8px;font-size:.78em;font-weight:700;vertical-align:middle}
+body.updlock #vReview .rqact,body.updlock #rAdd{display:none}
 .scancard{border:var(--line);border-radius:18px;background:#F3F0FF;padding:12px 14px;margin:0 0 14px}
 .scancard>b{display:block;margin-bottom:2px}.scancard .hint{margin:2px 0 8px}
 .scanchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -1727,7 +1751,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     <div class="card dlgsm moresheet">
       <div class="dlghead"><b id="moreTitle">אפשרויות לתרגול</b><button class="btn ghost small" onclick="closeMore()" aria-label="סגירה">✕</button></div>
       <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
-      <button class="ditem" id="rEdit" onclick="closeMore();toggleEdit(true)"><span class="di">✏️</span>עריכת התרגול</button>
+      <button class="ditem" id="rEdit" onclick="closeMore();openUpd(curSet)"><span class="di">✏️</span>עדכון התרגול</button>
       <button class="ditem" onclick="closeMore();openPracticeShare(curSet)"><span class="di">💌</span>להזמין חברים לאפליקציה</button>
       <button class="ditem" id="rSuggest2" onclick="closeMore();suggestToCatalog()"><span class="di">📤</span>להציע לקטלוג</button>
       <details class="ditem dqa"><summary><span class="di">✅</span>בדיקת התשובות</summary><div id="rQA"></div></details>
@@ -1801,7 +1825,8 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     <div class="card herocard">
       <div class="rhead"><div class="subjico" id="rIco"></div><div><h2 id="rTitle"></h2><div class="hint" id="rSub"></div></div><button class="btn ghost small" style="margin-inline-start:auto" onclick="openMore()" aria-label="אפשרויות">⋯ עוד</button></div>
       <div class="bigstats" id="rStats"></div>
-      <button class="btn big" id="rPlay" style="width:100%;justify-content:center;margin:0 0 14px" onclick="openModes(curSet)">▶ לשחק</button>
+      <div class="rplayrow"><button class="btn big" id="rPlay" onclick="openModes(curSet)">▶ לשחק</button><button class="btn big ghost hidden" id="rAdd" onclick="openUpd(curSet)">＋ להוסיף חומר</button></div>
+      <div id="rUpd" class="hidden"></div>
       <div id="rCover" style="margin-bottom:10px"></div>
       <details id="rWords" class="wordcov hidden"><summary></summary><div class="wchips"></div></details>
       <div id="rSuggest" class="hidden"></div>
@@ -1814,6 +1839,37 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       </div>
       <div id="workBox" class="workbox hidden" role="status" aria-live="polite"></div>
 
+    </div>
+  </section>
+
+
+  <!-- PARENT: updating a practice set (openUpd) – one screen, four optional parts, the summary pinned above the bottom bar -->
+  <section id="vUpd" class="hidden">
+    <div class="card herocard updcard">
+      <h2 class="updh">✏️ עדכון התרגול</h2>
+      <div class="hint" id="uSet"></div>
+      <div id="uPendNote"></div>
+      <h3 class="rsec">➕ מה להוסיף?</h3>
+      <p class="hint usub2">נושא חדש = פרק חדש במסלול</p>
+      <div class="edrow"><input id="uTopic" type="text" maxlength="120" placeholder="שם הנושא" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();updTopicAdd();}"><button class="btn small" onclick="updTopicAdd()">הוספה</button></div>
+      <div class="scanchips utopics" id="uTopics"></div>
+      <h4 class="umath">📷 דפי עבודה / מצגת <span class="hint">לא חובה</span></h4>
+      <div id="uMat" class="umat"></div>
+      <button id="uScanBtn" class="btn small hidden" type="button" onclick="updScan()">🔎 לקרוא את הדפים</button>
+      <div id="uScan" class="scancard hidden" role="region" aria-live="polite"></div>
+      <h3 class="rsec">📈 עוד שאלות בפרקים קיימים</h3>
+      <label class="uall"><input type="checkbox" id="uAll" onchange="updAll(this.checked)"> לסמן הכול</label>
+      <div id="uMore" class="umore"></div>
+      <details id="uDelBox" class="wordcov udel"><summary>🗑 להסיר פרקים</summary><div id="uDel"></div></details>
+      <h3 class="rsec">🏁 תאריך המבחן</h3>
+      <div class="edrow"><input id="uExam" type="date" style="max-width:260px" onchange="updExam(this.value)"><button class="linkbtn" id="uExamDel" type="button" onclick="updExam('');$('uExam').value=''">בלי תאריך</button></div>
+    </div>
+    <div id="uBar" class="ubar">
+      <div class="usum" id="uSum"></div>
+      <div class="hint ucat hidden" id="uCat">אחרי עריכה, התרגול כבר לא יקבל תיקונים מהקטלוג</div>
+      <div class="hint ubig hidden" id="uBig"></div>
+      <button class="btn big" id="uGo" onclick="updGo()" disabled>לעדכן את התרגול</button>
+      <div class="hint uquota" id="uQuota"></div>
     </div>
   </section>
 
@@ -2115,7 +2171,13 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       submit: async (input, blobs) => { const images = await Promise.all((blobs || []).slice(0, 6).map(toB64));
         try { return (await callSubmit({ famId: W.__sffFamily?.famId, input, images, ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; }
         catch (e) { throw buildErr(e); } },
-      resume: async buildId => { try { return (await callResume({ famId: W.__sffFamily?.famId, buildId })).data; } catch (e) { throw buildErr(e); } }
+      resume: async buildId => { try { return (await callResume({ famId: W.__sffFamily?.famId, buildId })).data; } catch (e) { throw buildErr(e); } },
+      // an update of an existing set (functions/index.js submitUpdate): the form only – the pages were read on the phone (input.scan)
+      update: async ({ setId, input, cont }) => { try { return (await httpsCallable(fns, 'submitUpdate', { timeout: 120000 })({ famId: W.__sffFamily?.famId, setId, ...(cont ? { cont: true } : { input }), ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; } catch (e) { throw buildErr(e); } },
+      savePend: async setId => { try { return (await httpsCallable(fns, 'savePend')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
+      dropPendScan: async setId => { try { return (await httpsCallable(fns, 'dropPendScan')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
+      cancelPend: async setId => { try { return (await httpsCallable(fns, 'cancelPend')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
+      pay: async setId => { try { return (await httpsCallable(fns, 'payUpdate')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } }
     };
     // notifications (functions/push.js): this adult's phone hears when a build on the server is ready / stopped. Its token goes to
     // families/{f}/push/{hash} (only this adult writes it, no phone reads it); the phone keeps only {f, h} – to delete it on sign-out
@@ -2851,7 +2913,7 @@ function cleanHist(h){
   const str=(v,n=120)=>typeof v==='string'?v.slice(0,n):'', num=v=>Number.isFinite(+v)?+v:0;
   const topics={}; if(h.topics&&typeof h.topics==='object') Object.entries(h.topics).slice(0,60).forEach(([t,v])=>{ if(v&&typeof v==='object') topics[String(t).slice(0,120)]={r:num(v.r),n:num(v.n)}; });
   return {at:+h.at, kidId:typeof h.kidId==='string'?h.kidId.slice(0,40):null, kid:str(h.kid,60), subject:str(h.subject,60), grade:Number.isInteger(+h.grade)?+h.grade:0,
-    setId:str(h.setId,60), retry:!!h.retry, topic:typeof h.topic==='string'?h.topic.slice(0,120):null, ch:Number.isInteger(h.ch)?h.ch:null,
+    setId:str(h.setId,60), retry:!!h.retry, topic:typeof h.topic==='string'?h.topic.slice(0,120):null, ch:Number.isInteger(h.ch)?h.ch:null, ...(Number.isFinite(+h.cn)&&+h.cn>0?{cn:+h.cn}:{}),
     right:num(h.right), n:Math.max(1,num(h.n)), score:num(h.score), mode:['choice','memory','match','riddle','spell'].includes(h.mode)?h.mode:'choice',
     qr:Array.isArray(h.qr)?h.qr.filter(x=>typeof x==='string'&&/^\d+\.[01](\.\d)?$/.test(x)).slice(0,200):[], topics,
     // each question's text key (and the picked option's when wrong) – finds the question again after the set changed or was deleted
@@ -3259,7 +3321,13 @@ function wizGo(d){
    wrote topics sees what the pages have beyond them ("+ add"). */
 const wizTopics=()=>$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean);
 const wizHasMat=()=>(canImages&&images.length>0)||!!$('fText').value.trim();
-const wizScanKey=()=>[W.subject,(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
+// the material part (pages / pasted text) – the wizard's and, while it holds it, the update screen's: its key and its one scan call
+const matKey=(subject,grade)=>[subject,grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
+async function matScan(grade, subject, own){
+  const r=await ask('scan',{ctx:aiCtx(grade,subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
+  return {detected:[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS),
+    styles:String((r&&r.styles)||'').slice(0,400), difficulty:String((r&&r.difficulty)||'').slice(0,200), scope:cleanScope(r&&r.scope), files:canImages?images.length:0}; }
+const wizScanKey=()=>matKey(W.subject,(kidById(W.kidId)||{}).grade);
 const wizScanOk=()=>!!(W.scan&&W.scan.key===wizScanKey());
 async function wizToSummary(){ if(needNet()) return;
   const has=wizHasMat(), auto=W.scan&&W.scan.auto&&[W.scan.detected.join('\n'),W.scan.list].includes($('fTopics').value.trim());   // still just what an earlier scan filled in
@@ -3268,9 +3336,8 @@ async function wizToSummary(){ if(needNet()) return;
     const own=auto?[]:wizTopics(), k=kidById(W.kidId)||{grade:+((window.SFF_CLASS||{}).grade)||0}, btn=$('wNext'), was=btn.textContent;
     btn.disabled=true; btn.textContent='🔎 קוראים את הדפים…'; $('wBack').disabled=true;
     try{
-      const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
-      const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
-      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length};
+      const sc=await matScan(k.grade,W.subject,own), det=sc.detected;
+      W.scan={key:wizScanKey(),...sc,auto:!own.length};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
     }catch(e){
       W.scan=null; logFail('scan:wizard',e,W.subject);
@@ -3373,7 +3440,7 @@ function viewTitle(v){
   if(isClassMode()&&(v==='vKids'||v==='vFamily')) return v==='vKids'?((window.SFF_CLASS||{}).name||''):'הקבוצה';
   if(v==='vPlaces') return 'הקבוצות שלי';
   if(v==='vTStud') return 'תלמידים'; if(v==='vTAsg') return 'משימות'; if(v==='vTLes') return 'שיעורים';
-  return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vFams:'המשפחות שלי',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
+  return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vFams:'המשפחות שלי',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vUpd:'עדכון התרגול',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
     vReview:curSet?`${setName(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?setName(rs):'',vMe:'מה אני יודע',vProfile:'הדמות שלי',
     vModes:curSet?setName(curSet):'',vTopics:'נושאים'})[v]||'';
 }
@@ -3478,13 +3545,14 @@ if(window.SFF_PACKED) try{ window.Capacitor.Plugins.App.addListener('backButton'
 // a tab beside a tab only fades. It moves with `left` (not a transform: the buttons pinned to a bar stay where they are) and
 // is in place and clickable from the first frame – the screen before it is gone at once. No motion: reduced motion, shot=1.
 let NAV_BACK=false;
-const VIEWS=['vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vFams','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
+const VIEWS=['vUpd','vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vFams','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
 const TAB_VIEWS=['vKids','vStats','vFamily','vKid','vAdmin','vPlaces','vTStud','vTAsg','vTLes'];
 function slideIn(el, how){ if(!el||REDUCED()) return; el.classList.remove('vin-f','vin-b','vin-t'); void el.offsetWidth; el.classList.add('vin-'+how);
   clearTimeout(el._vin); el._vin=setTimeout(()=>el.classList.remove('vin-'+how),260); }
 function show(v){
   try{ chrome(v); }catch(e){}
   const prev=VIEWS.find(x=>!$(x).classList.contains('hidden'));
+  if(prev==='vUpd'&&v!=='vUpd') try{ updLeave(); }catch(e){}
   VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v)); $('worldBtn')?.classList.toggle('hidden',v!=='vRoad'); document.querySelector('header')?.classList.toggle('hasw',v==='vRoad');
   if(prev&&prev!==v&&document.body.classList.contains('ready')) slideIn($(v), TAB_VIEWS.includes(prev)&&TAB_VIEWS.includes(v)?'t':NAV_BACK?'b':'f');
   window.scrollTo(0,0); if(v==='vKids') fitCar();
@@ -3522,8 +3590,10 @@ function addFiles(list){
 }
 function renderThumbs(){
   $('thumbs').innerHTML = images.map((im,i)=>`<div class="thumb"><img src="${im.url}" alt="דף דוגמה ${i+1}"><button onclick="images.splice(${i},1);renderThumbs()" aria-label="הסר">✕</button></div>`).join('');
+  if(typeof updMat==='function') updMat();
 }
 $('fLink').oninput=()=>$('linkNote').classList.toggle('hidden',!$('fLink').value.trim());
+$('fText').addEventListener('input',()=>{ if(typeof updMat==='function') updMat(); });
 
 function fillDemo(){
   let k=kids.find(x=>x.name==='נועה'); if(!k){ k={id:'k'+Date.now(),name:'נועה',grade:5,color:KID_COLORS[1]}; kids.push(k); saveKids(); }
@@ -3674,8 +3744,11 @@ async function resumeBuild(id){ const b=BUILDS.find(x=>x.id===id); if(!b) return
 // the family's builds of the last day, live
 function watchBuilds(by){                       // by: a tutor reads only the builds it started (firestore.rules)
   try{ const c=DB.collection('builds'); (by?c.where('by','==',by):c.where('at','>',Date.now()-24*36e5)).onSnapshot(q=>{
-    BUILDS=q.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.srv&&b.at>Date.now()-24*36e5);
+    const all=q.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.srv&&b.at>Date.now()-24*36e5);
+    BUILDS=all.filter(b=>!b.upd); UPDS=all.filter(b=>b.upd);          // an update of a set (UPDS) is shown on that set's screen, not as a new build
     BUILDS.forEach(b=>{ if(b.status==='done'&&b.setId) builtNote(b); });
+    UPDS.forEach(b=>{ updAskApply(b); if(b.status!=='running'&&b.status!=='cancelled'&&!b.hidden&&(b.status==='done'||(b.res&&b.res.reason==='cap'))) updNote(b); if(b.status==='done'&&!(b.res&&b.res.reason==='cap')) updKeep(b.upd.setId,null); });
+    if(curSet&&!$('vReview').classList.contains('hidden')) renderUpdCard(curSet);
     if(CUR_BUILD&&CUR_BUILD!=='send'&&!$('vBuild').classList.contains('hidden')) renderBuild();
     if(!$('vKids').classList.contains('hidden')) renderKids();
   },()=>{}); }catch(e){}
@@ -3715,6 +3788,7 @@ function renderReview(set){
   const C=getChapters(set), dn=chaptersDone(set);
   $('rStats').innerHTML=`<span>📚 ${C.length} פרקים</span><span>❓ ${set.questions.length} שאלות</span><span>⭐ ${dn.size} עברו</span>`;
   { const kn=(kidOfSet(set)||{}).name; $('rPlay').textContent = kn ? `▶ לשחק עם ${kn}` : '▶ לשחק'; }
+  renderUpdCard(set);
   $('rCover').innerHTML=`<h3 class="rsec">📚 פרקי התרגול – לפי הסדר במסלול של ${esc((kidOfSet(set)||{}).name||(EN()?'the kid':'הילד/ה'))}</h3>
     <div class="hint" style="margin:-4px 2px 8px">לוחצים על פרק כדי לראות את השאלות שלו · ⭐ = עבר/ה את הפרק (70% ומעלה)</div>
     <div class="chlist" id="revChs" style="width:100%"></div>`;
@@ -3723,7 +3797,7 @@ function renderReview(set){
   const sg=$('rSuggest');
   if(set.suggestions&&set.suggestions.length){
     sg.classList.remove('hidden');
-    sg.innerHTML=`<div class="notice" style="margin-bottom:10px">➕ ${set.suggestions.map(esc).join(', ')}<div class="actions" style="margin-top:8px"><button class="btn small" id="addSug" onclick="addSuggested()">להוסיף</button></div></div>`;
+    sg.innerHTML=`<div class="notice" style="margin-bottom:10px">➕ ${set.suggestions.map(esc).join(', ')}<div class="actions" style="margin-top:8px"><button class="btn small" id="addSug" onclick="openUpd(curSet,{topics:curSet.suggestions})" ${updable(set)?'':'disabled'}>להוסיף</button></div></div>`;
   } else sg.classList.add('hidden');
   const log=set.qa.log||[], N=set.questions.length, fx=(set.qa.fixed||0), dr=(set.qa.dropped||0);
   $('rQA').innerHTML = `<p style="margin:0 0 6px"><b>כל ${N} השאלות נבדקו, וכל התשובות נכונות.</b></p>`
@@ -3739,78 +3813,282 @@ function revQ(set,q0){ const i=set.questions.indexOf(q0), q=qv(q0);
     <div class="rqact">${q.fixed||q.reported?'<span class="hint">🔧</span>':''}<button class="btn ghost small" onclick="openReport(curSet,${i})">🚩 דיווח</button><button class="btn ghost small" onclick="delQ(${i})">🗑 מחיקה</button></div></details>`; }
 function renderRevChapters(set){
   const box=$('revChs'); if(!box) return;
-  const C=getChapters(set), dn=chaptersDone(set), op=REV_OPEN[set.id]??-1, ed=!!EDIT_ON[set.id];
-  box.innerHTML=(ed?`<div class="notice editbar"><b>✏️ מצב עריכה</b><div class="hint">${EN()?`Open a chapter to add questions or remove it${set.shared&&set.src?' · an edited catalog set no longer updates from the catalog':''}`:`פותחים פרק כדי להוסיף שאלות או להסיר אותו${set.shared&&set.src?' · אחרי עריכה, התרגול כבר לא יקבל תיקונים מהקטלוג':''}`}</div><div class="edrow"><label class="btn small" style="cursor:pointer" ${sample?'':'aria-disabled="true"'}>📷 להוסיף שאלות מדפי עבודה או מצגת <input type="file" accept="image/*,application/pdf" multiple hidden onchange="editImgs(this.files);this.value=''" ${sample?'':'disabled'}></label></div><button class="btn small" onclick="toggleEdit(false)">✓ סיום עריכה</button></div>`:'')+C.map((ch,i)=>{ const pg=chPages(ch), t=String(ch.title||'').replace(/^📖\s*/,'').replace(PG_RE,''), on=i===op;
+  const C=getChapters(set), dn=chaptersDone(set), op=REV_OPEN[set.id]??-1;
+  box.innerHTML=C.map((ch,i)=>{ const pg=chPages(ch), t=String(ch.title||'').replace(/^📖\s*/,'').replace(PG_RE,''), on=i===op;
     return `<div class="chbox ${on?'open':''}" id="chb${i}">
       <button class="chrow ${dn.has(i)?'done':''}" onclick="toggleRevCh(${i})" aria-expanded="${on}"><span class="no">${dn.has(i)?'★':i+1}</span>
-        <span class="nmw"><span class="nm" dir="auto">${esc(t)}</span><span class="hint">${pg?esc(pg.replace(/(\d[\d–-]*)/,'\u2066$1\u2069'))+' · ':''}${ch.qs.length} שאלות</span></span><span class="chev">${on?'▾':'◂'}</span></button>
+        <span class="nmw"><span class="nm" dir="auto">${esc(t)}${chNew(set,i,ch)?' <span class="chnew">חדש</span>':''}</span><span class="hint">${pg?esc(pg.replace(/(\d[\d–-]*)/,'\u2066$1\u2069'))+' · ':''}${ch.qs.length} שאלות</span></span><span class="chev">${on?'▾':'◂'}</span></button>
       ${on?`<div class="chqs">${ch.qs.map(q=>revQ(set,q)).join('')}
-        ${ed?`<div class="edrow"><button class="btn small" onclick="moreQs(${i})" ${sample?'':'disabled'}>➕ עוד 6 שאלות</button><button class="btn ghost small danger" onclick="delChapter(${i})">🗑 להסיר את הפרק</button></div>`:''}
         <div class="chnav">${i>0?`<button class="btn ghost small" onclick="toggleRevCh(${i-1})">› הפרק הקודם</button>`:'<span></span>'}${i<C.length-1?`<button class="btn small" onclick="toggleRevCh(${i+1})">הפרק הבא ‹</button>`:`<button class="btn ghost small" onclick="toggleRevCh(${i})">סגירה ▴</button>`}</div></div>`:''}
-    </div>`; }).join('')
-    +(ed?`<div class="newch"><b>➕ פרק לנושא חדש</b><div class="hint">למשל נושא שנוסף למבחן</div><div class="edrow"><input id="newChName" type="text" maxlength="40" placeholder="שם הנושא"><button class="btn small" onclick="addChapter()" ${sample?'':'disabled'}>הוספה</button></div></div>`:'');
+    </div>`; }).join('');
 }
-/* ---------- editing a practice set: remove a chapter, more questions, a new topic ---------- */
-const EDIT_ON={}; let EDIT_IMGS=[];
-function editImgs(files){ const all=[...files], big=all.find(f=>f.type==='application/pdf'&&f.size>PDF_MAX);
-  if(big){ toast('⚠️ הקובץ גדול מדי (עד 6MB). אפשר לשמור חלק מהעמודים כ-PDF נפרד או לצלם את הדפים.'); return; }
-  EDIT_IMGS=all.filter(f=>/^image\//.test(f.type)||f.type==='application/pdf').slice(0,6); if(!EDIT_IMGS.length||!curSet) return;
-  // where should the new questions go?
-  const C=getChapters(curSet), box=$('moreDlg').querySelector('.moresheet'); box.dataset.keep=box.dataset.keep||box.innerHTML;
-  box.innerHTML=`<div class="dlghead"><b>📷 ${EDIT_IMGS.length} דפים · לאן להוסיף?</b><button class="btn ghost small" onclick="EDIT_IMGS=[];closeMore()" aria-label="סגירה">✕</button></div>
-    <button class="ditem" onclick="closeMore();sheetToNewChapter()"><span class="di">🆕</span>פרק חדש לפי הדפים</button>
-    ${C.map((c,i)=>`<button class="ditem" onclick="closeMore();moreQs(${i})"><span class="di">➕</span>להוסיף לפרק: ${esc(String(c.title).replace(PG_RE,''))}</button>`).join('')}`;
-  $('moreDlg').classList.remove('hidden'); }
-async function sheetToNewChapter(){ const set=curSet; if(!set||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } EDIT_BUSY=true;
-  workShow(`✨ קוראים את ${EDIT_IMGS.length} הקבצים ובונים פרק חדש…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const C=getChapters(set), ci=C.length; if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
-    const r=await aiQuestions(set, ci, '', [], 8, true), name=r.title||'מדפי העבודה';
-    set.chapters.push({title:name,topics:[name],count:r.qs.length}); set.topics=[...new Set([...(set.topics||[]),name])];
-    set.questions=set.questions.concat(r.qs.map(q=>({...q,topic:name}))); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set);
-    workDone(`נוסף הפרק "${name}" עם ${r.qs.length} שאלות מדפי העבודה`); }
-  catch(e){ logFail('edit:sheets', e, set.subject); workDone('לא הצלחנו לקרוא את הדפים. נסו צילום חד יותר, או נסו שוב מאוחר יותר.', true); }
-  EDIT_IMGS=[]; EDIT_BUSY=false; }
-function busyNote(){ toast('⏳ עדיין כותבים את השאלות הקודמות – זה לוקח 2–5 דקות. אפשר להמשיך באפליקציה.'); }
-function toggleEdit(on){ if(!curSet) return; EDIT_ON[curSet.id]=on; renderReview(curSet); if(on) toast('✏️ פותחים פרק כדי לערוך'); }
+const PDF_MAX=6*1024*1024;
 function markEdited(set){ set.edited=true; set.updated=updNow(set); store.save(); }   // catalog updates no longer overwrite it
-async function delChapter(ci){ const set=curSet, C=getChapters(set); if(!set||!C[ci]) return;
-  if(!(await askSure({ico:'🗑',title:'להסיר את הפרק?',text:`"${String(C[ci].title).replace(PG_RE,'')}" וכל ${C[ci].qs.length} השאלות שבו יוסרו מהתרגול.`,yes:'הסרה',danger:true}))) return;
-  set.questions=set.questions.filter(q=>q.ch!==ci).map(q=>q.ch>ci?{...q,ch:q.ch-1}:q);
-  if(set.chapters){ set.chapters.splice(ci,1); }
-  const used=new Set((set.chapters||[]).flatMap(c=>c.topics||[])); if(set.chapters) set.topics=(set.topics||[]).filter(t=>used.has(t));
-  history.forEach(h=>{ if(h.setId!==set.id||h.ch==null||h.ch<0) return; if(h.ch===ci) h.ch=-1; else if(h.ch>ci) h.ch--; });   // progress follows the chapters
-  saveHistoryLocal(); try{ pushProgress(set.kidId); }catch(e){}
-  REV_OPEN[set.id]=-1; markEdited(set); renderReview(set); toast('🗑 ✓');
+/* ---------- updating a practice set (the phone; the server's side: functions/index.js submitUpdate → runBuild 'update') ----------
+   One screen (vUpd, opened from the set screen: "＋ להוסיף חומר" / ⋯ "✏️ עדכון התרגול"): new topics (and sample pages – the wizard's
+   own material part and its scan), more questions for chapters (+6 / +12 / +18), chapters to remove, the test's date; a summary pinned
+   above the bottom bar. With AI parts it is ONE update on the server (not one of the month's builds; at most 2 a month per set);
+   removing chapters / the date alone is done here at once (localChange – no AI, not counted). While it runs the set is locked for
+   editing (games go on) and its card on the set screen shows how far it got (UPDS – the family's update builds of the last day).
+   Stopped by the month's usage cap: a card says what went in and what did not (by name), and the rest waits in
+   families/{f}/setPend/{setId} (PENDS) – kept for next month (savePend) or dropped (cancelPend); from the 1st it may go on with one
+   tap (submitUpdate cont: true – not counted). Never on a kid's phone, a group, the demo, a focused set or a set in the bin. */
+const UPD_ZERO_LOCAL=true;       // the owner's decision 13.12 ("b"): the cap reached before anything of the AI went in – the removals / date are done here at once
+const UPD_PAY_ON=false;          // "להוסיף עכשיו בתשלום" – not in the page while payments are off (functions/index.js PAY_ON)
+const UPD_MORE=[6,12,18], UPD_PER_MONTH=2, UPD_BIG_CH=6, UPD_BIG_Q=60;
+let UPDS=[], PENDS={}, UPD=null;
+const updable=s=>!!s&&canManage()&&!window.SFF_KID_DEVICE&&!isClassMode()&&!s.demo&&!s.reinf&&!s.binAt&&!s.to&&!s.ass&&!s.grp&&Array.isArray(s.questions);
+const updRun=s=>!!s&&UPDS.find(b=>b.upd&&b.upd.setId===s.id&&b.status==='running');
+const chT=c=>String((c&&(c.he||c.title))||'').replace(/^📖\s*/,'').replace(PG_RE,'').trim();       // a chapter's own (Hebrew) title – how the server finds it
+const chShow=c=>String((c&&c.title)||'').replace(/^📖\s*/,'').replace(PG_RE,'').trim();           // as the parent sees it
+const nm=t=>`<span translate="no" dir="auto">${esc(t)}</span>`;                                  // a name the parent wrote / the set's own – never translated
+const updKeep=(id,v)=>{ try{ v?localStorage.setItem('sff_updf_'+id,JSON.stringify(v)):localStorage.removeItem('sff_updf_'+id); }catch(e){} };
+const updKept=id=>{ try{ return JSON.parse(localStorage.getItem('sff_updf_'+id)||'null'); }catch(e){ return null; } };
+const pendMonth=p=>{ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit'}).format(new Date(+p.at||0)).slice(0,7); }catch(e){ return ''; } };
+const pendReady=p=>!!p&&pendMonth(p)<monthKeyIL();                                               // a new month: it may go on (not counted)
+const pendFrom=p=>{ const [y,m]=pendMonth(p).split('-').map(Number); return `1.${m===12?1:m+1}`; };   // the 1st of the next month
+const pendN=p=>(p.topics||[]).length+((p.more||[]).length);
+// a set without its own chapter list (from before chapters): the chapters as the app shows them – rounds of perRound (the server's ensureChapters)
+function ensureCh(set){ const QS=set.questions.filter(q=>q&&q.lvl!==2);
+  if(Array.isArray(set.chapters)&&set.chapters.length&&QS.some(q=>q.ch!=null)) return set;
+  const per=set.perRound||10, n=Math.max(1,Math.ceil(QS.length/per)), C=[];
+  for(let i=0;i<n;i++){ const part=QS.slice(i*per,(i+1)*per), tp=[...new Set(part.map(q=>q.topic))]; part.forEach(q=>{ q.ch=i; }); C.push({title:tp.join(' + '),topics:tp,count:part.length}); }
+  set.chapters=C; delete set._byKey; delete set._byKeyN; return set; }
+// the kid's games follow the chapters (set.chMap – build-core.js chRemap): on load, after every snapshot of sets / progress
+function histRemapAll(){ let c=false; history.forEach(h=>{ const s=h&&h.setId&&(sets.find(x=>x.id===h.setId)||BIN.find(x=>x.id===h.setId)); if(s&&s.chMap&&chRemap(h,s)) c=true; });
+  if(c) saveHistoryLocal(); return c; }
+function memDrop(set, gone){ const m=set.kidId&&MEM[set.kidId], S=m&&m.s&&m.s[set.id]; if(!S||!gone||!gone.length) return; gone.forEach(q=>{ delete S[tkey(q.question)]; }); memSaveLocal(); }
+// what needs no AI, done on this phone: chapters removed (their questions, the review chapter's questions only about them, the kid's
+// games and memory – the same change as the server's, core.chapterChange) and the test's date. uv grows: an older copy on another
+// phone never writes over it (rules) – that phone takes this one and puts its own small edits back on it (edReplay)
+function localChange(set, o){ ensureCh(set); const at=updNow(set);
+  const r=o.del&&o.del.length?chapterChange(set,{del:o.del, add:[], at}):null;
+  if(o.examDate!==undefined){ set.examDate=o.examDate; edLog(set,'exam',{v:o.examDate}); }
+  set.uv=(+set.uv||0)+1; set.uat=at; set.edited=true; set.updated=at; delete set._byKey; delete set._byKeyN;
+  if(r){ histRemapAll(); memDrop(set, r.gone); REV_OPEN[set.id]=-1; }
+  store.save(); if(r&&set.kidId) try{ pushProgress(set.kidId); }catch(e){}
+  return r; }
+/* the phone's own small edits, kept a while (sff_edlog): a phone whose copy turns out older than the server's update (set.uv) takes the
+   server's copy and puts these back on it – a deleted / fixed question and the name always (an update never changes them; by the
+   question's text key – nothing happens when it is gone already), the test's date only when changed after that update (set.uat) */
+let EDLOG=(()=>{ try{ const x=JSON.parse(localStorage.getItem('sff_edlog')||'{}'); return x&&typeof x==='object'?x:{}; }catch(e){ return {}; } })();
+function edLog(set,k,o){ if(!set||!set.id) return; const L=(EDLOG[set.id]=(EDLOG[set.id]||[]).filter(e=>Date.now()-e.at<30*864e5)); L.push({k,at:Date.now(),...o}); EDLOG[set.id]=L.slice(-40);
+  try{ localStorage.setItem('sff_edlog',JSON.stringify(EDLOG)); }catch(e){} }
+function edReplay(l){ const L=EDLOG[l.id]; if(!L||!L.length) return 0; let n=0; const uat=+l.uat||0;
+  L.forEach(e=>{ if(e.k==='delQ'){ const b=l.questions.length; l.questions=l.questions.filter(q=>tkey(q.question)!==e.key); if(Array.isArray(l.qs2)) l.qs2=l.qs2.filter(q=>tkey(q.question)!==e.key); if(l.questions.length!==b) n++; }
+    else if(e.k==='fix'&&e.q){ const i=l.questions.findIndex(q=>tkey(q.question)===e.key); if(i>=0){ l.questions[i]={...e.q,ch:l.questions[i].ch}; n++; } }
+    else if(e.k==='sname'){ if(e.v){ l.sname=e.v; l.snameP=true; } else { delete l.sname; delete l.snameP; } n++; }
+    else if(e.at>uat&&e.k==='exam'){ l.examDate=e.v; n++; } });
+  if(n){ delete l._byKey; delete l._byKeyN; } return n; }
+
+/* the screen */
+const MAT_KEEP={};          // the wizard's material part while the update screen holds it
+function matTake(){ if(MAT_KEEP.nodes) return; const st=document.querySelector('.wstep[data-step="3"]'); if(!st) return;
+  MAT_KEEP.nodes=[...st.children].filter(n=>n.tagName!=='H2'); MAT_KEEP.images=images; MAT_KEEP.v=['fText','fLink','fPages'].map(id=>$(id).value);
+  images=[]; ['fText','fLink','fPages'].forEach(id=>{ $(id).value=''; }); $('uMat').append(...MAT_KEEP.nodes); renderThumbs(); }
+function matGive(){ if(!MAT_KEEP.nodes) return; const st=document.querySelector('.wstep[data-step="3"]');
+  images.forEach(i=>{ try{ URL.revokeObjectURL(i.url); }catch(e){} }); st.append(...MAT_KEEP.nodes); images=MAT_KEEP.images; ['fText','fLink','fPages'].forEach((id,k)=>{ $(id).value=MAT_KEEP.v[k]; });
+  delete MAT_KEEP.nodes; renderThumbs(); }
+const updSet=()=>UPD&&getSet(UPD.setId);
+const updScanKey=()=>{ const s=updSet()||{}; return matKey(String(s.subject||'').replace(/^🎯\s*/,''), s.grade); };
+const updScanOk=()=>!!(UPD&&UPD.scan&&UPD.scan.key===updScanKey());
+function openUpd(set, o={}){ set=set||curSet; if(!updable(set)) return; if(updRun(set)){ toast('⏳ התרגול מתעדכן עכשיו – אפשר לשחק בינתיים'); return; }
+  curSet=set; const C=getChapters(set), P=PENDS[set.id], F=o.form||null;
+  UPD={setId:set.id, topics:[], more:{}, del:new Set(), exam:set.examDate||'', exam0:set.examDate||'', scan:null, used:null, pend:!!P};
+  const byTitle=(t,ch)=>{ let i=C.findIndex((c,k)=>stOrig(C,k)===ch&&chT(c)===t); if(i<0) i=C.findIndex(c=>chT(c)===t); return i; };
+  const addT=t=>{ t=String(t||'').trim().slice(0,120); if(t&&!UPD.topics.includes(t)&&!(set.topics||[]).includes(t)) UPD.topics.push(t); };
+  if(P){ (P.topics||[]).forEach(addT); (P.more||[]).forEach(m=>{ const i=byTitle(m.title,m.ch); if(i>=0) UPD.more[i]=UPD_MORE.includes(m.n)?m.n:6; }); }
+  if(F){ (F.topics||[]).forEach(addT); (F.more||[]).forEach(m=>{ const i=byTitle(m.t,m.ch); if(i>=0) UPD.more[i]=m.n; }); (F.del||[]).forEach(t=>{ const i=byTitle(t,-1); if(i>=0&&UPD.more[i]==null) UPD.del.add(i); });
+    if(F.exam!==undefined) UPD.exam=F.exam; if(F.scan) UPD.scan=null; }
+  (o.topics||[]).forEach(addT);
+  matTake(); show('vUpd'); ovOpen('upd',()=>{ UPD_BACK=true; goBack(); }); renderUpd();
+  if(DB) DB.doc('usage/'+monthKeyIL()).get().then(d=>{ if(!UPD||UPD.setId!==set.id) return; UPD.used=+(((d.exists&&d.data().updates)||{})[set.id])||0; updSum(); }).catch(()=>{});
 }
-async function aiQuestions(set, ci, title, topics, n, nameIt){
-  const ctx=setAiCtx(set), imgs=EDIT_IMGS.slice(), quota=nameIt?{'מדפי העבודה':n}:distribute(n, topics);
-  const g=await genChapter(ask, ctx, {ci, n:Math.max(ci+1,getChapters(set).length), title, topics, quota, avoid:set.questions.map(q=>q.question).slice(-120), images:imgs, nameIt});
-  const tp=nameIt?(g.title||'מדפי העבודה'):null;
-  let qs=g.qs.map(q=>({...q, ...(tp?{topic:tp}:{}), ch:ci}));
-  if(!qs.length) throw {code:'error',message:'no questions'};
-  qs=await picturePass(qs,ctx);
-  const qa=await qaSet(qs, ctx, ask, {context:set.questions.filter(q=>q.ch===ci), par:3}), out=qa.questions.map(q=>({...q,ch:ci}));
-  return nameIt?{qs:out,title:tp}:out;
-}
-let EDIT_BUSY=false; const PDF_MAX=6*1024*1024;
-async function moreQs(ci){ const set=curSet, C=getChapters(set), c=C[ci]; if(!set||!c||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
-  EDIT_BUSY=true; workShow(EDIT_IMGS.length?`✨ קוראים את ${EDIT_IMGS.length} הדפים וכותבים 6 שאלות…`:'✨ כותבים 6 שאלות חדשות…','2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const add=await aiQuestions(set, ci, String(c.title).replace(PG_RE,''), c.topics&&c.topics.length?c.topics:set.topics, 6);
-    set.questions=set.questions.concat(add); if(set.chapters&&set.chapters[ci]) set.chapters[ci].count=(set.chapters[ci].count||0)+add.length;
-    REV_OPEN[set.id]=ci; markEdited(set); renderReview(set); workDone(`נוספו ${add.length} שאלות לפרק${EDIT_IMGS.length?' מדפי העבודה':''}`); }
-  catch(e){ logFail('edit:more', e, set.subject); workDone('לא הצלחנו להוסיף שאלות. נסו שוב מאוחר יותר.', true); }
-  EDIT_IMGS=[]; EDIT_BUSY=false;
-}
-async function addChapter(){ const set=curSet, name=($('newChName')?.value||'').trim(); if(!set||!name||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
-  EDIT_BUSY=true; workShow(`✨ בונים פרק חדש: ${name}…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const C=getChapters(set), ci=C.length;
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
-    const add=await aiQuestions(set, ci, name, [name], 8);
-    set.chapters.push({title:name,topics:[name],count:add.length}); set.topics=[...new Set([...(set.topics||[]),name])];
-    set.questions=set.questions.concat(add); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set); workDone(`נוסף הפרק "${name}" עם ${add.length} שאלות`); }
-  catch(e){ logFail('edit:chapter', e, set.subject); workDone('לא הצלחנו לבנות את הפרק. נסו שוב מאוחר יותר.', true); }
-  EDIT_BUSY=false;
-}
+let UPD_BACK=false;
+// leaving the screen (back, the top bar's back, a tab): the wizard gets its material part back, the history entry goes
+function updLeave(){ matGive(); if(!UPD_BACK) ovDrop('upd'); UPD_BACK=false; UPD=null; }
+function renderUpd(){ const set=updSet(); if(!set) return; const C=getChapters(set);
+  $('uSet').innerHTML=setNameHtml(set);
+  $('uTopics').innerHTML=UPD.topics.map((t,i)=>`<span class="scanchip"><button type="button" class="uedit" onclick="updTopicEdit(${i})" dir="auto" translate="no">${esc(t)}</button><button type="button" onclick="updTopicDel(${i})" aria-label="הסרה">✕</button></span>`).join('');
+  updScanCard();
+  $('uMore').innerHTML=C.map((c,i)=>{ const on=UPD.more[i]!=null, off=UPD.del.has(i);
+    return `<div class="umrow ${on?'on':''} ${off?'off':''}"><label><input type="checkbox" ${on?'checked':''} ${off?'disabled':''} onchange="updMore(${i},this.checked)"><span class="umt" dir="auto" translate="no">${esc(chShow(c))}</span><span class="hint">${c.qs.length} שאלות</span></label>
+      ${on?`<span class="useg">${UPD_MORE.map(n=>`<button type="button" class="${UPD.more[i]===n?'on':''}" onclick="updMoreN(${i},${n})" aria-pressed="${UPD.more[i]===n}">＋${n}</button>`).join('')}</span>`:''}</div>`; }).join('');
+  $('uAll').checked=C.length>0&&C.every((_,i)=>UPD.more[i]!=null||UPD.del.has(i));
+  const last=UPD.del.size>=C.length-1&&!UPD.topics.length;
+  $('uDel').innerHTML=C.map((c,i)=>{ const on=UPD.del.has(i);
+    return `<label class="udrow"><input type="checkbox" ${on?'checked':''} ${!on&&last?'disabled':''} onchange="updDel(${i},this.checked)"><span class="umt" dir="auto" translate="no">${esc(chShow(c))}</span><span class="hint">${c.qs.length} שאלות</span></label>`; }).join('')
+    +(last&&C.length>1?`<p class="hint">אי אפשר להסיר את כל הפרקים</p>`:'');
+  if(UPD.del.size) $('uDelBox').open=true;
+  $('uExam').value=UPD.exam||''; $('uExamDel').classList.toggle('hidden',!UPD.exam);
+  $('uPendNote').innerHTML=UPD.pend?`<div class="notice uwait">⏳ מה שחיכה להוספה כבר ברשימות</div>`:'';
+  updSum(); }
+function updScanCard(){ const el=$('uScan'), set=updSet(), has=wizHasMat(), ok=updScanOk();
+  $('uScanBtn').classList.toggle('hidden',!has||ok||!sample);
+  if(!ok){ el.classList.add('hidden'); return; }
+  const inSet=new Set([...(set.topics||[]), ...getChapters(set).map(chT)]), det=UPD.scan.detected;
+  const fresh=det.filter(t=>!inSet.has(t)&&!UPD.topics.includes(t)), have=det.filter(t=>inSet.has(t));
+  el.innerHTML=`<b>🔎 הנושאים שזיהינו בדפים</b><p class="hint">נושא חדש יהיה פרק חדש. אפשר להוסיף, ולתקן אחרי ההוספה.</p>
+    ${fresh.length?`<div class="scanchips">${fresh.map(t=>`<button type="button" class="scanchip add" dir="auto" onclick='updTopicAdd(${esc(JSON.stringify(t))})'>＋ <span translate="no">${esc(t)}</span></button>`).join('')}</div>`:''}
+    ${have.length?`<div class="scanchips">${have.map(t=>`<span class="scanchip have"><span translate="no" dir="auto">${esc(t)}</span><span class="hint">כבר בתרגול</span></span>`).join('')}</div>`:''}
+    ${!fresh.length&&!have.length?'<p class="hint">לא מצאנו בדפים נושאים חדשים.</p>':''}
+    ${UPD.scan.styles?`<p class="hint" dir="auto" translate="no">📝 ${esc(UPD.scan.styles)}</p>`:''}`;
+  el.classList.remove('hidden'); }
+function updTopicAdd(t){ if(!UPD) return; const v=String(t==null?$('uTopic').value:t).trim().slice(0,120), set=updSet(); if(!v) return;
+  if((set.topics||[]).includes(v)||getChapters(set).some(c=>chT(c)===v)){ toast('הנושא כבר בתרגול'); return; }
+  if(!UPD.topics.includes(v)) UPD.topics.push(v); if(t==null) $('uTopic').value=''; renderUpd(); }
+function updTopicDel(i){ UPD.topics.splice(i,1); renderUpd(); }
+async function updTopicEdit(i){ const v=await askSure({ico:'✎',title:'עריכת הנושא',input:{value:UPD.topics[i],ph:'שם הנושא',max:120},yes:'שמירה',no:'ביטול'}); if(v==null||!UPD) return;
+  const t=String(v).trim().slice(0,120); if(t) UPD.topics[i]=t; else UPD.topics.splice(i,1); UPD.topics=[...new Set(UPD.topics)]; renderUpd(); }
+function updMore(i,on){ if(on){ UPD.more[i]=UPD.more[i]||6; UPD.del.delete(i); } else delete UPD.more[i]; renderUpd(); }
+function updMoreN(i,n){ UPD.more[i]=n; renderUpd(); }
+function updAll(on){ const C=getChapters(updSet()); C.forEach((_,i)=>{ if(UPD.del.has(i)) return; if(on) UPD.more[i]=UPD.more[i]||6; else delete UPD.more[i]; }); renderUpd(); }
+function updDel(i,on){ if(on){ UPD.del.add(i); delete UPD.more[i]; } else UPD.del.delete(i); renderUpd(); }
+function updExam(v){ UPD.exam=v||''; $('uExamDel').classList.toggle('hidden',!UPD.exam); updSum(); }
+// the pages: read here once, like the wizard (one scan call, cached by its key)
+async function updScan(){ const set=updSet(); if(!set||!wizHasMat()||updScanOk()) return true; if(needNet()) return false;
+  const b=$('uScanBtn'), was=b.textContent; b.disabled=true; b.textContent='🔎 קוראים את הדפים…'; $('uGo').disabled=true;
+  try{ const s=await matScan(set.grade, String(set.subject||'').replace(/^🎯\s*/,''), [...UPD.topics, ...(set.topics||[])]);
+    UPD.scan={...s, key:updScanKey()}; return true; }
+  catch(e){ logFail('scan:update',e,set.subject); toast(['light','family_budget','budget'].includes(e&&e.code)?'אי אפשר לקרוא את הדפים החודש – כתבו את הנושאים':'לא הצלחנו לקרוא את הדפים – נסו שוב, או כתבו את הנושאים'); return false; }
+  finally{ b.disabled=false; b.textContent=was; if(UPD) renderUpd(); } }
+// the pages changed (the wizard's material part, while it is here)
+function updMat(){ if(UPD&&!$('vUpd').classList.contains('hidden')) updScanCard(), updSum(); }
+const updExamCh=()=>UPD&&(UPD.exam||'')!==(UPD.exam0||'');
+function updParts(){ const set=updSet(), per=Math.max(5,Math.min(20,+set.perRound||10)), more=Object.values(UPD.more), q=more.reduce((a,n)=>a+n,0), t=UPD.topics.length, d=UPD.del.size;
+  return {t, q, mc:more.length, d, ex:updExamCh(), ai:t+more.length>0, qn:q+t*per, units:t+more.length}; }
+function updSum(){ if(!UPD) return; const set=updSet(), P=updParts(), parts=[];
+  if(P.t) parts.push(P.t===1?'נוסף פרק אחד':`נוספים ${P.t} פרקים`);
+  if(P.mc) parts.push(P.mc===1?`עוד ${P.q} שאלות בפרק אחד`:`עוד ${P.q} שאלות ב-${P.mc} פרקים`);
+  if(P.d) parts.push(P.d===1?'יוסר פרק אחד':`יוסרו ${P.d} פרקים`);
+  if(P.ex) parts.push(UPD.exam?`מבחן ב-${fmtDate(UPD.exam)}`:'בלי תאריך מבחן');
+  $('uSum').innerHTML=parts.length?parts.map(p=>`<span>${p}</span>`).join(' · '):'<span class="hint">בחרו מה לעדכן</span>';
+  const lim=P.ai&&UPD.used!=null&&UPD.used>=UPD_PER_MONTH;
+  $('uGo').disabled=!parts.length||lim;
+  $('uCat').classList.toggle('hidden',!(set.src&&set.shared&&!set.edited&&parts.length));
+  const big=P.ai&&(P.t>UPD_BIG_CH||P.qn>UPD_BIG_Q); $('uBig').classList.toggle('hidden',!big);
+  if(big) $('uBig').textContent=`עדכון גדול – ייקח כ-${Math.max(5,Math.ceil(P.units*2))} דקות. אפשר לסגור את האפליקציה.`;
+  const left=UPD.used==null?null:Math.max(0,UPD_PER_MONTH-UPD.used);
+  $('uQuota').innerHTML=lim?`<span class="ulim">כבר עודכן פעמיים החודש. אפשר לבנות תרגול חדש, או לעדכן שוב ב-1 בחודש.</span>`
+    :!P.ai&&parts.length?'<span>הסרה ושינוי תאריך – מיד, בלי AI</span>'
+    :`<span>עדכון לא נספר כבנייה</span>${left==null?'':` · <span>${left===1?'נשאר עדכון אחד החודש לתרגול הזה':`נשארו ${left} עדכונים החודש לתרגול הזה`}</span>`}`;
+  requestAnimationFrame(()=>{ const b=$('uBar'); if(b&&b.offsetParent) $('vUpd').style.setProperty('--ubar',Math.ceil(b.getBoundingClientRect().height)+'px'); }); }
+async function updGo(){ const set=updSet(); if(!set||!UPD) return; const C=getChapters(set), P=updParts();
+  if(!P.ai&&!P.d&&!P.ex) return;
+  if(P.ai&&needNet()) return;
+  if(P.d&&P.d>=C.length&&!P.t){ toast('אי אפשר להסיר את כל הפרקים'); return; }
+  if(P.d){ const names=[...UPD.del].sort((a,b)=>a-b).map(i=>chShow(C[i]));
+    if(!(await askSure({ico:'🗑', title:P.d===1?'להסיר את הפרק?':`להסיר ${P.d} פרקים?`, text:names.join('\n')+'\nההתקדמות בהם תימחק.', yes:'לעדכן', no:'ביטול', danger:true}))) return; }
+  const del=[...UPD.del].map(i=>stOrig(C,i)), exam=P.ex?{examDate:UPD.exam||''}:{};
+  if(!P.ai){ localChange(set,{del, ...exam}); const id=set.id; goBack(); toast('✓ התרגול עודכן'); const s=getSet(id); if(s&&curSet===s) renderReview(s); return; }
+  if(wizHasMat()&&!updScanOk()&&!(await updScan())&&!UPD.topics.length&&!Object.keys(UPD.more).length) return;
+  const input={topics:UPD.topics.slice(), more:Object.entries(UPD.more).map(([i,n])=>({ch:stOrig(C,+i), n})), del, ...exam,
+    ...(updScanOk()?{scan:{detected_topics:UPD.scan.detected, styles:UPD.scan.styles, difficulty:UPD.scan.difficulty, scope:UPD.scan.scope||[], files:UPD.scan.files}}:{})};
+  const form={topics:input.topics, more:Object.entries(UPD.more).map(([i,n])=>({t:chT(C[+i]), ch:stOrig(C,+i), n})), del:[...UPD.del].map(i=>chT(C[i])), ...(P.ex?{exam:UPD.exam}:{})};
+  const b=$('uGo'), was=b.textContent; b.disabled=true; b.textContent='שולחים…';
+  try{ const r=await window.__sffAI.update({setId:set.id, input}); netOk(); updKeep(set.id, form);
+    if(r&&r.buildId&&!UPDS.some(x=>x.id===r.buildId)) UPDS.push({id:r.buildId, srv:1, upd:{setId:set.id}, status:r.status||'running', err:r.err||null, res:r.res||null, at:Date.now(), prog:r.prog||{}});
+    const id=set.id; goBack(); const s=getSet(id); if(s){ curSet=s; renderReview(s); } pushOffer().catch(()=>{}); }
+  catch(e){ netMark(e); b.textContent=was; updSum();
+    const c=e&&e.code; toast(c==='update_limit'?'כבר עודכן פעמיים החודש. אפשר לבנות תרגול חדש, או לעדכן שוב ב-1 בחודש.':c==='update_running'?'⏳ התרגול כבר מתעדכן':c==='too_big'?`התרגול גדול מדי לעוד שאלות${e.max?` – אפשר עוד כ-${e.max}`:''}.`:c==='network'||c==='offline'?'צריך אינטרנט בשביל זה – נסו שוב כשהחיבור יחזור.':'לא הצלחנו לשלוח את העדכון. נסו שוב.');
+    if(c==='update_limit'&&UPD){ UPD.used=UPD_PER_MONTH; updSum(); } } }
+
+/* the set screen: the update's card – running / done / stopped / partial / waiting for next month */
+function updCardFor(set){ if(!updable(set)) return '';
+  const L=UPDS.filter(b=>b.upd&&b.upd.setId===set.id&&!b.hidden&&!updSeen(b)).sort((a,b)=>b.at-a.at), b=L[0], P=PENDS[set.id];
+  if(b&&b.status==='running'){ const d=(b.prog&&b.prog.gen&&b.prog.gen.d)||'';
+    return `<div class="notice ucard urun"><div class="ring sm"></div><div><b>מעדכנים את התרגול…</b><div class="hint">אפשר לסגור את האפליקציה</div>${d?`<div class="hint" dir="auto" translate="no">${esc(d)}</div>`:''}
+      <div class="actions"><button class="btn ghost small" onclick="updCancel('${b.id}')">✕ ביטול העדכון</button></div></div></div>`; }
+  const res=b&&b.res, cap=res&&res.reason==='cap';
+  if(P||cap) return pendCard(set, P, cap?b:null);
+  if(b&&b.status==='done') return `<div class="notice ucard udone"><span class="uico">✅</span><div><b>${updDoneLine(res)}</b>
+      <div class="actions"><button class="btn small" onclick="updView('${b.id}')">לצפייה</button><button class="btn ghost small" onclick="updDismiss('${b.id}')" aria-label="סגירה">✕</button></div></div></div>`;
+  if(b&&(b.status==='failed'||b.status==='cancelled')) return `<div class="notice ucard uerr"><span class="uico">⚠️</span><div><b>${b.status==='cancelled'?'העדכון בוטל':'העדכון נעצר'}</b>${b.status==='failed'?`<div class="hint">התרגול נשאר כמו שהיה.</div>`:''}
+      <div class="actions">${b.resumable?`<button class="btn small" onclick="updResume('${b.id}')">▶ להמשיך</button>`:''}<button class="btn small ${b.resumable?'ghost':''}" onclick="updRetry('${b.id}')">לנסות שוב</button><button class="btn ghost small" onclick="updDismiss('${b.id}')" aria-label="סגירה">✕</button></div></div></div>`;
+  return ''; }
+function updDoneLine(res){ const a=(res&&res.added||[]).filter(x=>x.n>0), m=(res&&res.moreDone||[]).filter(x=>x.n>0), q=a.reduce((s,x)=>s+x.n,0)+m.reduce((s,x)=>s+x.n,0);
+  if(a.length) return a.length===1?`התרגול עודכן: נוסף פרק אחד (${q} שאלות)`:`התרגול עודכן: נוספו ${a.length} פרקים (${q} שאלות)`;
+  if(m.length) return `התרגול עודכן: נוספו ${q} שאלות`;
+  return 'התרגול עודכן'; }
+// a long list: the first 3 + "ועוד N" (a tap opens the rest)
+function updList(L){ const s=L.map(nm); if(s.length<=3) return s.join(' · ');
+  return s.slice(0,3).join(' · ')+` <button type="button" class="linkbtn umoren" onclick="this.nextElementSibling.classList.remove('hidden');this.remove()">ועוד ${s.length-3}</button><span class="hidden"> · ${s.slice(3).join(' · ')}</span>`; }
+function pendCard(set, P, b){ const res=b&&b.res, a=(res&&res.added||[]).filter(x=>x.n>0), md=(res&&res.moreDone||[]).filter(x=>x.n>0), q=a.reduce((s,x)=>s+x.n,0)+md.reduce((s,x)=>s+x.n,0);
+  const L=P?{topics:P.topics||[], more:(P.more||[]).map(m=>m.title)}:{topics:(res&&res.left.topics)||[], more:((res&&res.left.more)||[]).filter(m=>!m.gone).map(m=>m.ch)};
+  const ask=res&&res.ask&&UPD_ZERO_LOCAL&&updAsked(b.id)?res.ask:null, ready=P&&pendReady(P);
+  if(ready) return `<div class="notice ucard uwait"><span class="uico">⏳</span><div><b>${pendN(P)===1?'נושא אחד מחכה להוספה':`${pendN(P)} נושאים מחכים להוספה`}</b>
+      <div class="hint ulist">${updList([...L.topics, ...L.more])}</div>
+      <div class="actions"><button class="btn small" onclick="pendGo('${set.id}')">להוסיף עכשיו</button><button class="btn ghost small" onclick="pendCancel('${set.id}')" aria-label="ביטול הבקשה">✕</button></div></div></div>`;
+  const head=a.length||md.length||(ask&&(ask.del.length||ask.examDate!==undefined))?'התרגול עודכן חלקית':'התרגול עדיין לא עודכן';
+  return `<div class="notice ucard upart"><div class="uhead"><b>${head}</b>${b?`<button class="btn ghost small" onclick="updDismiss('${b.id}')" aria-label="סגירה">✕</button>`:''}</div>
+    ${a.length?`<div class="uline"><span class="uok">✓</span><span><span>נוספו:</span> ${updList(a.map(x=>x.topic))} <span>(${q} שאלות)</span></span></div>`:md.length?`<div class="uline"><span class="uok">✓</span><span><span>נוספו שאלות בפרקים:</span> ${updList(md.map(x=>x.ch))} <span>(${q} שאלות)</span></span></div>`:''}
+    ${ask&&ask.del.length?`<div class="uline"><span class="uok">✓</span><span><span>הוסרו:</span> ${updList(ask.del.map(x=>x.title))}</span></div>`:''}
+    ${ask&&ask.examDate!==undefined?`<div class="uline"><span class="uok">✓</span><span>${ask.examDate?`תאריך המבחן עודכן: ${fmtDate(ask.examDate)}`:'תאריך המבחן הוסר'}</span></div>`:''}
+    ${L.topics.length?`<div class="uline"><span class="uwt">⏳</span><span><span>עדיין לא נוספו:</span> ${updList(L.topics)}</span></div>`:''}
+    ${L.more.length?`<div class="uline ${L.topics.length?'usub':''}"><span class="uwt">${L.topics.length?'':'⏳'}</span><span><span>${L.topics.length?'ועוד שאלות בפרקים:':'עדיין לא נוספו שאלות בפרקים:'}</span> ${updList(L.more)}</span></div>`:''}
+    <p class="hint">הגעתם למכסת השימוש של החודש.</p>
+    ${!P?'':ready?`<div class="actions"><button class="btn small" onclick="pendGo('${set.id}')">להוסיף עכשיו</button><button class="btn ghost small" onclick="pendCancel('${set.id}')">ביטול הבקשה</button></div>`
+      :P.saved?`<div class="usaved"><span>✓ נשמר. נוכל להוסיף מ-${pendFrom(P)}</span>${P.scan?' <span class="uscan">· כולל מה שנקרא מהדפים</span>':P.scanDropped?' <span class="uscan">· בלי הדפים</span>':''} <button type="button" class="linkbtn" onclick="pendCancel('${set.id}')">ביטול הבקשה</button>${P.scan?`<button type="button" class="linkbtn uscandel" onclick="pendDropScan('${set.id}',true)">למחוק את מה שנקרא מהדפים</button>`:''}</div>`
+      :`<div class="actions"><button class="btn small" onclick="pendSave('${set.id}')">לשמור לחודש הבא</button>${UPD_PAY_ON?`<button class="btn ghost small" onclick="pendPay('${set.id}')">להוסיף עכשיו בתשלום</button>`:''}<button class="btn ghost small" onclick="pendCancel('${set.id}')">לא צריך</button></div>${pendScanChoice(set.id,P)}`}
+  </div>`; }
+function renderUpdCard(set){ const el=$('rUpd'); if(!el) return; const h=updCardFor(set); el.innerHTML=h; el.classList.toggle('hidden',!h);
+  const lock=!!updRun(set); document.body.classList.toggle('updlock',lock);
+  $('rAdd')?.classList.toggle('hidden',!updable(set)); if($('rAdd')) $('rAdd').disabled=lock; }
+const updSeen=b=>{ try{ return (JSON.parse(localStorage.getItem('sff_updseen')||'[]')).includes(b.id); }catch(e){ return false; } };
+function updDismiss(id){ try{ const L=JSON.parse(localStorage.getItem('sff_updseen')||'[]'); localStorage.setItem('sff_updseen',JSON.stringify(L.concat(id).slice(-40))); }catch(e){}
+  const b=UPDS.find(x=>x.id===id); if(b) b.hidden=true; if(curSet) renderUpdCard(curSet); }
+function updView(id){ const b=UPDS.find(x=>x.id===id), s=b&&getSet(b.upd.setId); updDismiss(id); if(!s) return; curSet=s;
+  const C=getChapters(s), i=C.findIndex(c=>c.nu); REV_OPEN[s.id]=i>=0?i:-1; renderReview(s); show('vReview'); if(i>=0) setTimeout(()=>$('chb'+i)?.scrollIntoView({block:'center'}),60); }
+async function updCancel(id){ if(!(await askSure({ico:'✕',title:'לבטל את העדכון?',text:'התרגול יישאר כמו שהיה.',yes:'ביטול העדכון',no:'להמשיך',danger:true}))) return;
+  const b=UPDS.find(x=>x.id===id); if(b) b.status='cancelled'; if(curSet) renderUpdCard(curSet); if(window.__sffAI) window.__sffAI.end(id,false,{cancel:true}); }
+async function updResume(id){ const b=UPDS.find(x=>x.id===id); if(!b||needNet()) return; b.status='running'; if(curSet) renderUpdCard(curSet);
+  try{ await window.__sffAI.resume(id); }catch(e){ b.status='failed'; b.resumable=false; if(curSet) renderUpdCard(curSet); toast(e&&e.code==='update_limit'?'כבר עודכן פעמיים החודש. אפשר לבנות תרגול חדש, או לעדכן שוב ב-1 בחודש.':'לא הצלחנו להמשיך. נסו שוב.'); } }
+function updRetry(id){ const b=UPDS.find(x=>x.id===id), s=b&&getSet(b.upd.setId); if(!s) return; updDismiss(id); openUpd(s,{form:updKept(s.id)||{}}); }
+const pendCall=async(n,setId)=>{ if(needNet()) return false; try{ await window.__sffAI[n](setId); netOk(); return true; }catch(e){ netMark(e); toast('לא הצליח – נסו שוב'); return false; } };
+// the owner (13.12): the parent decides whether what was read from the pages is kept with the request (never the photos themselves)
+function pendScanChoice(id,P){ if(!P.scan&&!P.scanDropped) return '';
+  return `<fieldset class="uscanc"><legend>מה שנקרא מהדפים:</legend>
+    <label><input type="radio" name="uscan_${id}" ${P.scan?'checked':''} ${P.scan?'':'disabled'}> <span>לשמור – כדי לא לצלם שוב</span></label>
+    <label><input type="radio" name="uscan_${id}" ${P.scan?'':'checked'} ${P.scan?`onchange="pendDropScan('${id}')"`:'disabled'}> <span>למחוק עכשיו</span></label></fieldset>`; }
+async function pendDropScan(id,ask){ const P=PENDS[id]; if(!P||!P.scan) return;
+  if(ask&&!(await askSure({ico:'🗑',title:'למחוק את מה שנקרא מהדפים?',text:'הנושאים עדיין יחכו להוספה – בלי הדפים.',yes:'למחוק',no:'להשאיר',danger:true}))) return;
+  if(needNet()){ if(curSet) renderUpdCard(curSet); return; }
+  const keep=P.scan; delete P.scan; P.scanDropped=true; if(curSet) renderUpdCard(curSet);
+  if(!(await pendCall('dropPendScan',id))){ if(PENDS[id]){ PENDS[id].scan=keep; delete PENDS[id].scanDropped; } if(curSet) renderUpdCard(curSet); } else if(ask) toast('✓ נמחק'); }
+async function pendSave(id){ if(PENDS[id]) PENDS[id].saved=true; if(curSet) renderUpdCard(curSet); await pendCall('savePend',id); }
+async function pendCancel(id){ if(!(await askSure({ico:'✕',title:'לבטל את הבקשה?',text:'מה שחיכה להוספה לא יתווסף.',yes:'ביטול הבקשה',no:'להשאיר',danger:true}))) return;
+  delete PENDS[id]; UPDS.filter(b=>b.upd&&b.upd.setId===id&&b.res&&b.res.reason==='cap').forEach(b=>updDismiss(b.id)); rerender(); if(curSet&&curSet.id===id) renderUpdCard(curSet); await pendCall('cancelPend',id); }
+async function pendGo(id){ const s=getSet(id); if(!s||needNet()) return; if(updRun(s)){ toast('⏳ התרגול כבר מתעדכן'); return; }
+  UPDS.filter(b=>b.upd&&b.upd.setId===id&&b.status!=='running').forEach(b=>updDismiss(b.id));
+  try{ const r=await window.__sffAI.update({setId:id, cont:true}); netOk();
+    if(r&&r.buildId&&!UPDS.some(x=>x.id===r.buildId)) UPDS.push({id:r.buildId, srv:1, upd:{setId:id, cont:true}, status:r.status||'running', err:r.err||null, res:r.res||null, at:Date.now(), prog:r.prog||{}});
+    rerender(); if(curSet&&curSet.id===id&&!$('vReview').classList.contains('hidden')) renderUpdCard(s); else { curSet=s; renderReview(s); show('vReview'); } }
+  catch(e){ netMark(e); toast(e&&e.code==='no_pending'?'אין מה להוסיף':'לא הצלחנו להתחיל. נסו שוב.'); } }
+async function pendPay(id){ if(!UPD_PAY_ON) return; try{ await window.__sffAI.pay(id); }catch(e){ toast('לא הצליח – נסו שוב'); } }
+// the kids screen: a line on the kid's card for a request that may go on now (from the 1st of the next month)
+function pendRowFor(k){ if(!canManage()||window.SFF_KID_DEVICE||isClassMode()) return '';
+  return sets.filter(s=>kidOfSet(s)===k&&PENDS[s.id]&&pendReady(PENDS[s.id])&&!updRun(s)).map(s=>{ const P=PENDS[s.id], n=pendN(P);
+    return `<div class="kpend"><button class="kpendt" onclick="curSet=getSet('${s.id}');renderReview(curSet);show('vReview')"><b>⏳ ${n===1?'נושא אחד מחכה להוספה':`${n} נושאים מחכים להוספה`}</b><span class="hint">${setNameHtml(s)}</span></button>
+      <button class="btn small" onclick="pendGo('${s.id}')">להוסיף עכשיו</button><button class="btn ghost small" onclick="pendCancel('${s.id}')" aria-label="ביטול הבקשה">✕</button></div>`; }).join(''); }
+// (b): the cap was reached before anything of the AI went in – what needs no AI (removing, the date) is done here, once per update
+function updAsked(id){ try{ return (JSON.parse(localStorage.getItem('sff_updask')||'[]')).includes(id); }catch(e){ return false; } }
+function updAskApply(b){ if(!UPD_ZERO_LOCAL||!b||!b.res||!b.res.ask||b.status==='running'||!canManage()||updAsked(b.id)) return;
+  const s=getSet(b.upd.setId); if(!s||!updable(s)) return; ensureCh(s);
+  const del=b.res.ask.del.map(x=>{ const C=s.chapters; return C[x.i]&&chT(C[x.i])===x.title?x.i:C.findIndex(c=>chT(c)===x.title); }).filter(i=>i>=0);
+  try{ localStorage.setItem('sff_updask',JSON.stringify(JSON.parse(localStorage.getItem('sff_updask')||'[]').concat(b.id).slice(-40))); }catch(e){}
+  if(!del.length&&(b.res.ask.examDate===undefined||b.res.ask.examDate===(s.examDate||''))) return;
+  localChange(s,{del, ...(b.res.ask.examDate!==undefined?{examDate:b.res.ask.examDate}:{})}); }
+// an update that ended: once per phone, a note that opens the set
+function updNote(b){ let seen=[]; try{ seen=JSON.parse(localStorage.getItem('sff_bdone')||'[]'); }catch(e){}
+  if(seen.includes(b.id)||Date.now()-(b.endedAt||0)>6*36e5) return;
+  try{ localStorage.setItem('sff_bdone',JSON.stringify(seen.concat(b.id).slice(-30))); }catch(e){}
+  const s=getSet(b.upd.setId); if(!s||(curSet===s&&!$('vReview').classList.contains('hidden'))) return;
+  toast('<span>'+(b.res&&b.res.reason==='cap'?'⏳ התרגול עודכן חלקית':'✅ '+updDoneLine(b.res))+`</span> · <span translate="no">${esc(setName(s))}</span>`, ()=>{ curSet=s; go('kids'); renderReview(s); show('vReview'); }); }
+function watchPend(){ try{ DB.collection('setPend').onSnapshot(q=>{ PENDS={}; q.docs.forEach(d=>{ PENDS[d.id]=d.data(); });
+  if(curSet&&!$('vReview').classList.contains('hidden')) renderUpdCard(curSet); if(!$('vKids').classList.contains('hidden')) renderKids(); },()=>{}); }catch(e){} }
+// the map: a chapter added by an update is "חדש" until it is played once
+const chNew=(set,i,c)=>!!(c&&c.nu)&&!history.some(h=>h.setId===set.id&&h.ch===i&&h.at>=c.nu-6e4);
+
 function toggleRevCh(i){ const set=curSet; if(!set) return; REV_OPEN[set.id]=(REV_OPEN[set.id]===i?-1:i); renderRevChapters(set);
   const el=$('chb'+i); if(el && REV_OPEN[set.id]===i){ const y=el.getBoundingClientRect().top+scrollY-10; scrollTo({top:y,behavior:'smooth'}); } }
 let PIC_BUSY=false;
@@ -3831,7 +4109,7 @@ async function fixPictures(){
     const left=missingPics(set).length; workDone(`🖼️ ${n0-left} שאלות קיבלו תמונה${left?` · ${left} עוד בלי`:''}`, false);
   }catch(e){ PIC_BUSY=false; logFail('pictures', e, set.subject); const w=$('workBox'); if(w) w.classList.add('hidden'); }
 }
-function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
+function delQ(i){ if(updRun(curSet)) return; const q=curSet.questions[i]; if(q) edLog(curSet,'delQ',{key:tkey(q.question)}); curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
 function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),...(cleanExplain(s.explain)?{explain:cleanExplain(s.explain)}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
@@ -4065,7 +4343,7 @@ async function sendReport(){ if(needNet()) return;
     const entry={at:Date.now(),set:set.subject+' · כיתה '+GRADES[set.grade],question:q.question,note,
       verdict:r?.is_error?'confirmed':'rejected',category:r?.category||'',feedback:r?.feedback||'',fixedTo:fixedQ?fixedQ.question:null};
     if(r?.is_error){
-      if(fixedQ){ set.questions[i]={...fixedQ,reported:true}; store.save(); if(!$('vReview').classList.contains('hidden')) renderReview(set); }
+      if(fixedQ){ edLog(set,'fix',{key:tkey(q.question), q:{...fixedQ,reported:true}}); set.questions[i]={...fixedQ,reported:true,...(q.ch!=null?{ch:q.ch}:{})}; set.updated=updNow(set); store.save(); if(!$('vReview').classList.contains('hidden')) renderReview(set); }
       reports.unshift(entry); saveReports();
       out.className='notice'; out.style.background='var(--okbg)';
       out.innerHTML='<b>תודה! זו אכן שגיאה.</b> '+esc(r.feedback)+' <span>'+(fixedQ?'השאלה תוקנה, והדיווח הועבר למנהל המערכת.':'הדיווח הועבר למנהל המערכת.')+'</span>';   /* its own element: translated apart from the verdict */
@@ -4088,20 +4366,6 @@ function renderAdmin(){
     <td>${esc(r.note)}</td>
     <td><span class="pill ${r.verdict==='confirmed'?'bad':'ok'}">${r.verdict==='confirmed'?'שגיאה אומתה':'תקין'}</span><div class="hint">${esc(r.feedback)}</div></td></tr>`).join('')}</tbody></table>`
     : '<p class="sub" style="margin:0">אין דיווחים עדיין.</p>';
-}
-
-async function addSuggested(){
-  const set=curSet, btn=$('addSug'); if(!set||!set.suggestions||!set.suggestions.length) return; btn.disabled=true; btn.textContent='בונה ובודק…';
-  try{
-    const C=getChapters(set), ci=C.length, sug=set.suggestions.slice(0,10), title=sug.join(' + ').slice(0,60);
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
-    const add=await aiQuestions({...set, topics:[...new Set([...(set.topics||[]),...sug])]}, ci, title, sug, Math.min(20,sug.length*2));
-    set.chapters.push({title, topics:sug, count:add.length});
-    set.topics=[...new Set([...set.topics,...sug])]; set.suggestions=[];
-    set.questions=set.questions.concat(add);
-    set.qa.checked+=add.length; set.qa.passed+=add.length;
-    markEdited(set); renderReview(set);
-  }catch(e){ logFail('edit:suggested', e, set.subject); btn.disabled=false; btn.textContent='לא הצליח – נסו שוב'; }
 }
 
 /* ---------- sets lists ---------- */
@@ -4144,13 +4408,15 @@ function binTake(r){
   const l=sets.find(x=>x.id===r.id)||BIN.find(x=>x.id===r.id);
   if(!l){ (r.binAt?BIN:sets).push({...r,cloud:true}); return; }
   l.cloud=true;
-  const newer=(+r.updated||0)>(+l.updated||0);
+  const stale=(+r.uv||0)>(+l.uv||0), newer=stale||(+r.updated||0)>(+l.updated||0);   // stale: this copy is from before the server's update
   if(newer){ const lb=l.binAt, keep={order:l.order,pos:l.pos};
     Object.keys(l).forEach(k=>{ delete l[k]; }); delete l._byKey; delete l._byKeyN;
     Object.assign(l, r, {cloud:true}); if(keep.order!==undefined) l.order=keep.order; if(keep.pos!==undefined) l.pos=keep.pos;
     if(lb) l.binAt=lb; else delete l.binAt; }                                  // its place (sets / the bin) follows below, as before
   if((+l.binAt||0)!==(+r.binAt||0) && !(Date.now()-(BIN_HELD[r.id]||0)<8000)) binMove(l,+r.binAt||0);
-  if(newer){ const {order,pos,cloud,...body}=l; sent['s:'+r.id]=JSON.stringify(body); }   // the cloud's own copy – not written back
+  let re=0; if(stale) re=edReplay(l);                                      // this phone's own small edits, back on the cloud's copy
+  if(re){ l.updated=updNow(r); l.edited=true; }                             // …and written to the cloud (pushSets)
+  else if(newer){ const {order,pos,cloud,...body}=l; sent['s:'+r.id]=JSON.stringify(body); }   // the cloud's own copy – not written back
 }
 const binOf=k=>canManage()?BIN.filter(s=>!binGone(s)&&kidOfSet(s)===k):[];
 /* the bin's sheet: a row per set – its name and subject, when it was deleted, when it goes for good; "שחזור" / "מחיקה לצמיתות" */
@@ -4436,7 +4702,7 @@ function renderKids(){
     return `<div class="card herocard kidhero"><div class="khbody">
       <div class="who">${avatarHtml(k,72)}<div><h2>${esc(k.name)}${k.nick?` <span class="hint">(${esc(k.nick)})</span>`:''}</h2><span class="khsub"><span class="hint">כיתה ${GRADES[k.grade]}</span><span class="khstat" title="${esc(sffTx('ימים ברצף'))}"><span aria-hidden="true">🔥</span> ${kidStreak(k)}</span><span class="khstat" title="${esc(sffTx('גביעים'))}"><span aria-hidden="true">🏆</span> ${kidTrophies(k)}</span></span></div><span style="display:flex;gap:6px;margin-inline-start:auto"><button class="btn ghost small kmore" onclick="kidMenu(this,'${k.id}')" aria-label="עוד" aria-haspopup="menu">⋯</button></span></div>
       <div style="display:flex;flex-direction:column;gap:10px">${pend}${rows}</div>${anyReady?`<div class="rdlegend2"><span>מוכנות למבחן:</span><span><i style="background:#F2A63B"></i>בדרך</span><span><i style="background:#2F6BFF"></i>כמעט שם</span><span><i style="background:#24C78E"></i>מוכנים</span></div>`:''}</div>
-      ${focusRowFor(k)}${lgBackRowFor(k)}
+      ${pendRowFor(k)}${focusRowFor(k)}${lgBackRowFor(k)}
       <button class="btn ${ss.length?'ghost':'big'} khadd" style="justify-content:center" onclick="openCatalog('${k.id}')">＋ תרגול ל${esc(k.name)}</button>
     </div>`; });
   if(canManage()) slides.push(`<div class="card herocard kidhero addcard" id="kidForm">
@@ -4889,7 +5155,7 @@ function renderRoad(){
       <circle cx="${x+r-5}" cy="${y-r+5}" r="13" fill="#fff" stroke="#1B2A4A" stroke-width="2"/><text x="${x+r-5}" y="${y-r+10}" font-size="13" text-anchor="middle">${T.i}</text>
       ${again?`<rect x="${x-r-6}" y="${y+r-18}" width="46" height="22" rx="11" fill="#6B5BD6" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+17}" y="${y+r-2}" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">↺${Math.round(best[it.i]*100)}%</text>`:''}
       ${!isRev&&done&&lv2.has(it.i)?`<g class="st2" role="button" aria-label="${esc(sffTx('שלב מבחן'))}" onclick="event.stopPropagation();startLvl2('${set.id}',${it.i})"><circle cx="${x-r+2}" cy="${y+r-6}" r="16" fill="${p2.has(it.i)?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="2.5" ${p2.has(it.i)?'':'stroke-dasharray="5 3"'}/><text x="${x-r+2}" y="${y+r}" font-size="16" text-anchor="middle" ${p2.has(it.i)?'':'opacity=".6"'}>⭐</text></g>`:''}
-      ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}${isRev?'':expMark(set,it.i,x,y,r)}</g>
+      ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}${isRev?'':expMark(set,it.i,x,y,r)}${!isRev&&!done&&!again&&chNew(set,it.i,it.c)?`<g class="stnew"><rect x="${x-r-10}" y="${y+r-20}" width="44" height="21" rx="10.5" fill="#FF5C8A" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+12}" y="${y+r-5}" font-size="12" text-anchor="middle" font-weight="700" fill="#fff">${esc(sffTx('חדש'))}</text></g>`:''}</g>
       <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${WD?WD.lab:'#3c4a6b'}"${WD?' opacity=".85"':''}${!isRev&&chPages(it.c)?` direction="rtl" style="direction:rtl;unicode-bidi:embed${WD?`;paint-order:stroke;stroke:${WD.bg[0]};stroke-width:4px;stroke-linejoin:round`:''}"`:lab}>${isRev?esc(T.l):(it.i+1)+' · '+(chPages(it.c)?esc(chPages(it.c).replace(/(\d[\d–-]*)/,'\u2066$1\u2069')):esc(T.l))}</text>
       <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chName(it.c)))}</text>`;
     if(now) svg+=`<foreignObject x="${x-20}" y="${y-r-44}" width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml">${me?avatarHtml(me,38):'🧒'}</div></foreignObject>`;
@@ -6205,7 +6471,7 @@ function leagueStatsHtml(){ const L=leagueKids(); if(!L.length) return '';
 let history=[]; try{ history=JSON.parse(localStorage.getItem('sff_history')||'[]'); }catch(e){}
 history.forEach(h=>{ if(Array.isArray(h.qr)) h.qr=h.qr.map(x=>Array.isArray(x)?x.join('.'):x); });
 kids.forEach(k=>{ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; }); try{ if(kids.length||localStorage.getItem('sff_kids')) localStorage.setItem('sff_kids',JSON.stringify(kids)); }catch(e){}
-setTimeout(()=>{ try{ if(applyResets()) rerender(); }catch(e){} },0);
+setTimeout(()=>{ try{ if(applyResets()|histRemapAll()) rerender(); }catch(e){} },0);
 // drop games played before a child's progress was reset (on every device)
 function applyResets(){
   const n=history.length;
@@ -6906,6 +7172,7 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   if(v==null) return; const nv=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
   if(nv===setName(set)) return;
   if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
+  edLog(set,'sname',{v:nv});
   set.updated=updNow(set); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
 function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
 function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
@@ -7014,7 +7281,7 @@ function menuArrange(TA, T){
 }
 function closeMenu(){ $('sideMenu').classList.add('hidden'); }
 function curKidForCatalog(){ try{ return visibleKids()[carIndex('kidCar')]?.id||null; }catch(e){ return null; } }
-function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
+function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!updable(curSet)||!!updRun(curSet)); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()||!!updRun(curSet)); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
 function closeMore(){ $('moreDlg').classList.add('hidden'); const box=$('moreDlg').querySelector('.moresheet'); if(box.dataset.keep){ box.innerHTML=box.dataset.keep; delete box.dataset.keep; if(curSet) renderReview(curSet); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeMore(); } });
 function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&(IS_OWNER||window.SFF_KID_DEVICE))); }
@@ -7225,11 +7492,11 @@ async function cloudInit(){
       remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });
       pushSets(); }
     else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[]; }   // a kid's phone: a set in the bin is not there
-    storeSaveLocal(); rerender(); binLive(); kidResend();
+    histRemapAll(); storeSaveLocal(); rerender(); binLive(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
   if(!isClassMode()) DB.doc('fam/league').onSnapshot(snap=>lgFromCloud(snap.exists?snap.data():null),()=>{});   // the family league's settings and challenges (a kid's phone reads them too – kid-rest.js the same way)
-  if(!window.SFF_KID_DEVICE) watchBuilds();
+  if(!window.SFF_KID_DEVICE){ watchBuilds(); if(!isClassMode()) watchPend(); }
 }
 const PROG_WORLD={}, PROG_RST={};
 function progDocs(docs){
@@ -7246,6 +7513,7 @@ function progDocs(docs){
         if(p.profile.avatar&&p.profile.avatar.type==='photo'){ if(k.avatar&&k.avatar.type==='photo') k.avatar=null; changed=true; pushProgress(k.id); } }
     });
     if(applyResets()) changed=true;
+    if(histRemapAll()) changed=true;          // the kid's games follow chapters that moved (set.chMap) – also an old copy pushed by another phone
     setTimeout(kidResend,0);
     if(changed){ history.sort((a,b)=>b.at-a.at); Object.keys(MEM).forEach(id=>{ if(MEM[id]&&MEM[id].h) delete MEM[id]; }); saveHistoryLocal(); saveKidsLocal(); rerender(); }
 }

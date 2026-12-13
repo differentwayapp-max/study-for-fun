@@ -1,14 +1,14 @@
 // The match game, layout A: the first open question is chosen when a round starts, a right answer solves it and the next open
 // one is chosen by itself; a tap on an answer with nothing chosen (or after all are solved) is never a mistake – the open
 // question cards and the instruction flash. The instruction: bold, the text's dark colour, one line (17px, down to 14px) on
-// 360 / 375 px phones, Hebrew and English, for every kind (questions, words, listening).
+// 320 / 360 / 375 px phones, Hebrew and English, for every kind (questions, words, listening).
 // Usage: the app served on 8765 → node tools/tests/local_match_select.js   (OUT=dir: screenshots at 375×812)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '';
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  for (const lang of ['he', 'en']) for (const [w, h] of [[375, 812], [360, 740]]) {
+  for (const lang of ['he', 'en']) for (const [w, h] of [[375, 812], [360, 740], [320, 568]]) {
     const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT && w === 375 ? 2 : 1, hasTouch: true })).newPage();
     p.on('pageerror', e => errs.push(`${lang} ${w}: ${e.message}`));
     await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang);

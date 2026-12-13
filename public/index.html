@@ -5449,7 +5449,7 @@ function matchRound(){
   const words=!L&&slice.every(q0=>{ const q=qv(q0), a=String(q.options[q.answer]); return q.question.length<=24&&((EN_SAY(q.question)&&/[֐-׿]/.test(a))||(EN_SAY(a)&&/[֐-׿]/.test(q.question)&&!/[?_]/.test(q.question))); });
   // layout A first; if it does not fit (measured), the whole round is layout B
   /* the instruction: bold, in one line (17px, down to 14px on a narrow phone) – measured before the layout is chosen */
-  $('gTop').innerHTML=`<div class="mhowto" id="mhow">👆 ${esc(sffTx(L?'לוחצים על הרמקול, ואז על התמונה המתאימה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'))}</div>`;
+  $('gTop').innerHTML=`<div class="mhowto" id="mhow">👆 ${esc(sffTx(L?'לוחצים על הרמקול ואז על התמונה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'))}</div>`;
   { const h=$('mhow'); let f=17; h.style.fontSize=f+'px'; while(f>14&&h.scrollWidth>h.clientWidth+1){ f-=1; h.style.fontSize=f+'px'; } }
   $('gPlay').innerHTML=`<div class="mrows mA" id="mrows">${slice.map((q,i)=>matchCardA(q,i)).join('')}</div>${matchTrayHtml()}`; hasmSync();
   matchTrayFit();

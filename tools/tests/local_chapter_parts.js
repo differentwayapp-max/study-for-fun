@@ -1,7 +1,7 @@
 // Chapters with one name (11.12, the owner: an AI set of one topic – "מקצועות" – had 4 chapters named "מקצועות" + "חזרה כללית";
 // nobody could tell them apart on the map, the chapter list or the tracking): an existing set is SHOWN "מקצועות · חלק 1–4" (English
 // "· Part 1–4") – the set itself and its history (kept by chapter number) never change; a chapter the parent adds never makes a
-// second chapter with one name (chUniq); build-core's helpers (chParts / uniqTitles / partTitle / snameBuild, SN_APP in cleanSname).
+// second chapter with one name (chapterChange – an update); build-core's helpers (chParts / uniqTitles / partTitle / snameBuild, SN_APP in cleanSname).
 // Usage: the app served on 8765 → node tools/tests/local_chapter_parts.js   (OUT= screenshots)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT;
@@ -33,10 +33,11 @@ const OUT = process.env.OUT;
     ok(want.every(w => map.includes(w)) || want.every(w => map.includes(w.split(' · ')[1])), `${lang}: the map tells the stations apart`);
     if (OUT) await p.screenshot({ path: `${OUT}/parts_map_${lang}.png` });
     if (lang === 'he') {
-      // a chapter the parent adds with a name the set already has → no two chapters with one name
-      const a = await p.evaluate(() => { const s = getSet('sJobs'); s.chapters.push({ title: 'צבעים', topics: ['צבעים'], count: 1 }, { title: 'צבעים', topics: ['צבעים'], count: 1 }); chUniq(s);
-        const t = s.chapters.map(c => c.title); s.chapters.splice(5, 2); return t; });
-      ok(a[5] === 'צבעים · חלק 1' && a[6] === 'צבעים · חלק 2' && new Set(a.filter(t => t !== 'מקצועות')).size === a.filter(t => t !== 'מקצועות').length - 0, 'chUniq: an added chapter with a name already there → "· חלק N" ' + JSON.stringify(a.slice(5)));
+      // a chapter an update adds with a name the set already has → no two chapters with one name (chapterChange; the old one keeps its name)
+      const a = await p.evaluate(() => { const s = JSON.parse(JSON.stringify(getSet('sJobs'))); const n0 = s.chapters.length;
+        chapterChange(s, { add: [{ title: 'צבעים', topics: ['צבעים'], qs: [{ question: 'q1', topic: 'צבעים' }] }, { title: 'צבעים', topics: ['צבעים'], qs: [{ question: 'q2', topic: 'צבעים' }] }], at: 1 });
+        return s.chapters.map(c => c.title).slice(n0 - 1); });
+      ok(a.filter(t => /^צבעים/.test(t)).length === 2 && new Set(a).size === a.length && a.some(t => /· חלק \d/.test(t)), 'an update adding a name already there → "· חלק N" ' + JSON.stringify(a));
       const h = await p.evaluate(() => ({ parts: chParts([{ title: 'א', topics: ['א'] }, { title: 'ב', topics: ['ב'] }, { title: 'א + ב', topics: ['א', 'ב'] }, { title: 'ב + א', topics: ['ב', 'א'] }, { title: 'חזרה כללית', topics: ['א', 'ב'] }]),
         pg: uniqTitles(["X · עמ' 5", 'X', 'Y']), app: ['מקצועות', 'המקצועות', 'נושאים', 'תרגול', 'מקצועות ועבודות (Jobs)'].map(x => SN_APP.test(x)),
         clean: cleanSname('מקצועות', ['מקצועות']), clean2: cleanSname('מקצועות ועבודות (Jobs)', ['מקצועות', 'What is his job? jobs', 'עבודות']),

@@ -1704,7 +1704,7 @@ async function keepLeft(famId, setId, buildId, left, fin, scan, cont) {
   const ref = pendRef(famId, setId), old = (await ref.get()).data();
   const more = left.more.map(m => fin[m.i] == null ? null : { ch: fin[m.i], n: m.n, title: m.ch }).filter(Boolean);
   if (!left.topics.length && !more.length) return;
-  await ref.set({ topics: left.topics, more, ...(scan ? { scan: scanKeep(scan) } : (cont && old && old.scanDropped) ? { scanDropped: true } : {}), at: Date.now(), from: buildId, saved: !!(cont && old && old.saved) });
+  await ref.set({ topics: left.topics, more, ...(scan ? { scan: scanKeep(scan), scanAt: (cont && old && +old.scanAt) || Date.now() } : (cont && old && old.scanDropped) ? { scanDropped: true } : {}), at: Date.now(), from: buildId, saved: !!(cont && old && old.saved) });
 }
 // "לשמור לחודש הבא": the leftovers of a stopped update are kept (up to PEND_DAYS); "ביטול": gone, with what was read from the pages
 exports.savePend = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function savePend(request) {
@@ -1747,6 +1747,8 @@ async function cleanPend(now) {
       const x = d.data(), age = now - (+x.at || 0);
       const gone = age > PEND_DAYS * 864e5 || !(await db.doc(`families/${m[1]}/sets/${m[2]}`).get()).exists;
       if (gone) { await d.ref.delete(); n++; }
+      // the privacy policy: what was read from the pages is kept 60 days at most – also when a continued update was kept again
+      else if (x.scan && now - (+x.scanAt || +x.at || 0) > PEND_DAYS * 864e5) { await d.ref.update({ scan: FieldValue.delete(), scanAt: FieldValue.delete(), scanDropped: true }); n++; }
     }
     if (s.size < 300) break;
   }

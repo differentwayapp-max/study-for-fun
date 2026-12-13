@@ -269,6 +269,11 @@ const waitB = async (fam, id, ms = 240000) => { let b = {}; for (let t = 0; t < 
   ok(!!(await get(`families/${fam}/setPend/s3`)) && !!(await get(`families/${fam}/setPend/s4`)), 'after 8 days: both stay – one never chosen is kept like a saved one (nothing lost) ' + JSON.stringify(c1));
   const c2 = await tc(['pend'], now + 61 * 864e5);
   ok(!(await get(`families/${fam}/setPend/s4`)) && !(await get(`families/${fam}/setPend/s2`)) && !(await get(`families/${fam}/setPend/s3`)), 'after 61 days: gone with its scan ' + JSON.stringify(c2));
+  // a continued update kept again: the request is new, but what was read from the pages keeps its first day – 60 days at most
+  await put(`families/${fam}/setPend/s4`, { ...pend, saved: true, at: now, scanAt: now - 50 * 864e5 });
+  await tc(['pend'], now + 11 * 864e5);
+  { const p4 = await get(`families/${fam}/setPend/s4`); ok(p4 && !p4.scan && p4.scanDropped === true && p4.topics.length === pend.topics.length, 'the pages\' description goes 60 days after it was first kept; the request stays ' + JSON.stringify(p4).slice(0, 120)); }
+  await del(`families/${fam}/setPend/s4`);
   await put(`families/${fam}/setPend/s3`, { ...pend, saved: true, at: now });
   await del(`families/${fam}/sets/s3`);
   let gone = false; for (let k = 0; k < 30 && !gone; k++) { await sleep(500); gone = !(await get(`families/${fam}/setPend/s3`)); }

@@ -129,7 +129,60 @@ function cleanScene(sc){
     if(s===undefined) return true; if(s&&!shp) shp=s; return false; });
   const out=sc.slice(0,12).filter(it=>it&&typeof it.e==='string'&&([...it.e].length<=4||(it.e.length<=16&&!PIC_CH.test(it.e)))).map(it=>({e:it.e.trim(),x:n(it.x),y:n(it.y),s:Math.max(10,Math.min(90,+it.s||40))}));
   if(shp) out.push({e:SHAPE_E, x:50, y:50, s:10, shape:shp});
-  return out.length?out:null;
+  return out.length?sceneFix(out):null;
+}
+/* A text item of a picture is drawn as a card (index.html .scene span.tx: white, a 2px border, padding .08em .35em): its size and
+   place are worked out here, for the app (sceneHtml) and for sceneFix – one measure. The picture is 16:10 (container units: cqw = 1%
+   of its width, cqh = 1% of its height); a card's font is min(s cqh, 92/txEm cqw) and its centre is moved in so it stays inside. */
+const txEm=it=>[...String(it.e)].length*.62+.9;                       // the card's width in em (the letters + padding + border)
+const txSize=it=>`min(${it.s}cqh,${(92/txEm(it)).toFixed(2)}cqw)`;
+const txX=it=>{ const half=Math.min(46,it.s*.625*txEm(it)/2); return +Math.min(Math.max(it.x,4+half),96-half).toFixed(1); };
+const TX_HE=/[\u0590-\u05FF]/;
+// a card's box in % of the picture (x of its width, y of its height): the font in % of the width is min(s × .625, 92 / em)
+function txBox(it){ const em=txEm(it), f=Math.min(it.s*.625,92/em), w=f*em, h=f/.625*(TX_HE.test(it.e)?1.55:1.3), x=txX(it);
+  return {l:x-w/2, r:x+w/2, t:it.y-h/2, b:it.y+h/2}; }
+/* Text cards that cover each other (an AI's "و ن م ل" at s 40, x 20/40/60/80) or run out of the picture: first every text card gets
+   smaller in its own place (a table stays a table; down to s 7); still not right → the text cards are laid again by rows (the rows they
+   were in, at most 2; else one row), in their order (left to right as drawn), the same gap between them, s smaller until they fit;
+   nothing fits → null (no picture rather than a broken one) – except a table / graph (2 rows or more), which stays as it is (its data is the question's). Emoji are never moved (a cat on a chair is a picture); an emoji over a
+   card is left as it is. A picture with nothing wrong comes back as it is (the same array) – so it is idempotent. What counts: two
+   cards on one row that cover a good part of each other – never a line / tick of a number line (━━━ with | on it). The real cards
+   are measured by their letters (txW); a picture made smaller / laid again has no touch at all. */
+const TX_MIN=14, TX_SHRINK=7, TX_GAP=3, TX_HIT=.25, TX_OUT=3, TX_LINE=/^[━─│┃|_—\-–·.:]+$/;
+// a card's real width in em, by its letters (measured in the card's font: padding + border .8, i / l / י / ו about .3, 1 .48,
+// m / W / ₪ / % / ש about .9, a digit .67, a space .26, most others .64) – txEm is the app's sizing rule and stays as it is
+const txW=e=>[...String(e)].reduce((a,c)=>a+(c==='1'?.48:/[iIl.,:;'|!()\[\]jtfrיוןׂ׳״]/.test(c)?.3:/[mMwW₪%שش@]/.test(c)?.9:c===' '?.26:/[0-9]/.test(c)?.67:.64),.8);
+function txReal(it){ const b=txBox(it), f=Math.min(it.s*.625,92/txEm(it)), w=f*txW(it.e), c=(b.l+b.r)/2; return {...b, l:c-w/2, r:c+w/2}; }
+function txBad(T, all){ const B=T.map(txReal), ln=T.map(it=>TX_LINE.test(it.e.trim())), hit=all?0:TX_HIT;   // all: any touch at all (a layout of its own)
+  if(B.some(b=>b.t< -TX_OUT||b.b>100+TX_OUT)) return true;
+  return B.some((a,i)=>B.some((b,j)=>{ if(j<=i||ln[i]||ln[j]) return false;
+    const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l), oy=Math.min(a.b,b.b)-Math.max(a.t,b.t);
+    return ox>hit*Math.min(a.r-a.l,b.r-b.l)&&oy>(all?0:.5)*Math.min(a.b-a.t,b.b-b.t); })); }
+function sceneFix(sc){
+  if(!Array.isArray(sc)||sceneShape(sc)) return sc;
+  const T=sc.map((it,i)=>({it,i})).filter(o=>o.it&&typeof o.it.e==='string'&&o.it.e.trim()&&!PIC_CH.test(o.it.e));
+  if(!T.length||!txBad(T.map(o=>o.it))) return sc;
+  const put=(f)=>{ const res=sc.slice(); T.forEach(o=>{ res[o.i]=f(o); }); return res; };
+  // 1. smaller, in place
+  for(let k=.9; k>0; k-=.1){ const S=T.map(o=>({...o.it, s:+Math.max(Math.min(o.it.s,TX_SHRINK),o.it.s*k).toFixed(1)}));   // down to 7 (a 15px letter on a 360px phone)
+    if(!txBad(S,true)) return put(o=>S[T.indexOf(o)]); if(S.every((it,j)=>it.s<=Math.min(T[j].it.s,TX_SHRINK))) break; }
+  // 2. laid again by rows
+  const W=(it,s)=>Math.min(92,s*.625*Math.max(txEm(it),txW(it.e))), H=(it,s)=>Math.min(s*.625,92/txEm(it))/.625*(TX_HE.test(it.e)?1.55:1.3);
+  const ys=[...new Set(T.map(o=>Math.round(o.it.y/8)))].sort((a,b)=>a-b), s0=Math.max(...T.map(o=>o.it.s));
+  if(ys.length>2) return sc;          // a table / a graph (3 rows or more): its data is the question's – never laid again, never dropped
+  const byX=L=>L.slice().sort((a,b)=>(txX(a.it)-txX(b.it))||(a.i-b.i));
+  const plans=[ys.length<=2?ys.map(y=>byX(T.filter(o=>Math.round(o.it.y/8)===y))):null, [byX(T)]];
+  if(T.length>1) { const o=byX(T), h=Math.ceil(o.length/2); plans.push([o.slice(0,h),o.slice(h)]); }
+  for(const R of plans.filter(Boolean)) for(let s=Math.min(s0,90); s>=TX_MIN; s-=2){
+    const ws=R.map(r=>r.map(o=>W(o.it,s))), tot=ws.map(w=>w.reduce((a,b)=>a+b,0)+TX_GAP*(w.length-1));
+    if(tot.some(t=>t>92)) continue;
+    const hs=R.map(r=>Math.max(...r.map(o=>H(o.it,s)))), tH=hs.reduce((a,b)=>a+b,0)+TX_GAP*(R.length-1); if(tH>96) continue;
+    const y0=T.reduce((a,o)=>a+o.it.y,0)/T.length, top=R.length===1?Math.min(Math.max(y0,2+hs[0]/2),98-hs[0]/2)-hs[0]/2:50-tH/2;
+    const pos=new Map(); let y=top;
+    R.forEach((r,k)=>{ let x=50-tot[k]/2; r.forEach((o,j)=>{ pos.set(o,{x:+(x+ws[k][j]/2).toFixed(1), y:+(y+hs[k]/2).toFixed(1)}); x+=ws[k][j]+TX_GAP; }); y+=hs[k]+TX_GAP; });
+    return put(o=>({...o.it, ...pos.get(o), s}));
+  }
+  return ys.length>1?sc:null;          // a table of two rows keeps its data; one row that never fits → no picture
 }
 /* Math inside a Hebrew sentence ("מהו √1.21?") goes in Unicode isolates ⁦…⁩, like the catalog's {…} (build_set.py) – otherwise the
    right-to-left line mirrors √ (Bidi_Mirrored) and puts it after the number. The app draws each isolate as a left-to-right <bdi>.
@@ -486,5 +539,5 @@ function pushNextOpen(t, who){
   return x;
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, sceneFix, txBad, txW, txEm, txX, txBox, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, updateSet, updUnits, UPD_CAP, revChapter, revPer, chRemap, chapterChange, REV_TITLE, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

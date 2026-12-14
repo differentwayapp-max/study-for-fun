@@ -3,7 +3,8 @@
 // Checks math7 (the first set with explanations): every topic × every card × he/en × 320 / 360 / 390 – nothing runs out of the
 // sheet, no Hebrew left in English mode; the mark / the legend / the link only where there is an explanation; the game goes on
 // after the sheet; the phone's back closes it; a focused set shows its source's; a share code / an assignment carry them;
-// a copy an older app updated (the same version, no explanations) gets them back once; junk in set.explain never reaches the page.
+// a copy an older app updated (the same version, no explanations) gets them back once; junk in set.explain never reaches the page;
+// a swipe turns the card (he: to the right = next, en the other way; the ends do nothing; not a short / up-down move; not in the topics list).
 // Usage: the app served on 8765 (APP=… for another) → node tools/tests/local_explain.js   (OUT=<dir> → screenshots)
 const { chromium } = require('playwright'); const fs = require('fs');
 const APP = process.env.APP || 'http://localhost:8765/', OUT = process.env.OUT || '';
@@ -105,6 +106,47 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     if (o.code !== 16 || o.asg !== 16) bad.push(`${tag}: a share code ${o.code} / an assignment ${o.asg} of 16`);
     if (o.heal !== 16 || !o.healVer || !o.healOnce) bad.push(`${tag}: an old app's copy ${JSON.stringify([o.heal, o.healVer, o.healOnce])}`);
     if (!o.junk || !o.esc) bad.push(`${tag}: junk ${o.junk}, escaped ${o.esc}`);
+    await p.context().close();
+  }
+  // a swipe turns the card like a page (the owner, 14.12): Hebrew – the finger to the right = the next card, English the other way;
+  // the first / last card: nothing (never closes); only a clear sideways move (≥ 40px, 1.5 × the vertical); never in "which topic?"
+  for (const lang of ['he', 'en']) {
+    const tag = `${lang} swipe`, p = await (await b.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
+    p.on('pageerror', e => pageErrs.push(tag + ': ' + e.message));
+    await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang);
+    await p.goto(APP, { waitUntil: 'load' }); await p.waitForTimeout(1800);
+    await p.evaluate(() => { document.getElementById('fbLogin')?.remove(); document.getElementById('sffLoad')?.remove(); });
+    const r = await p.evaluate(async fwd => {
+      const out = {}, wait = ms => new Promise(r => setTimeout(r, ms)), pl = await loadShare('math7');
+      kids.push({ id: 'k1', name: 'נועה', grade: 6, color: '#FF5C8A' }); const S = applyImport(pl, kidById('k1')).set;
+      const sw = async (dx, dy = 0) => { const el = document.querySelector('#xpSheet .rsheet'), R = el.getBoundingClientRect(), x = R.left + R.width / 2, y = R.top + R.height / 2;
+        const T = (cx, cy) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: cy });
+        el.dispatchEvent(new TouchEvent('touchstart', { touches: [T(x, y)], changedTouches: [T(x, y)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [T(x + dx, y + dy)], bubbles: true })); await wait(30); };
+      const st = () => ({ i: XP ? XP.i : -1, open: !!document.getElementById('xpSheet'), n: (document.querySelector('#xpHead .xpn') || {}).textContent || '' });
+      const topic = S.topics.find(t => (explainFor(S, t) || []).length >= 3); out.topic = topic; const n = explainFor(S, topic).length;
+      openExplain(S.id, topic); await wait(50);
+      await sw(-fwd * 80); out.firstBack = st();                                  // the first card: back does nothing
+      XP.say = true; let cancels = 0; const c0 = speechSynthesis.cancel; speechSynthesis.cancel = () => { cancels++; };
+      await sw(fwd * 80); out.next = st(); out.quiet = !XP.say && cancels === 1; speechSynthesis.cancel = c0;
+      out.anim = document.getElementById('xpBody').classList.contains(fwd > 0 ? 'xpinL' : 'xpinR');
+      await sw(fwd * 80); out.next2 = st(); await sw(-fwd * 80); out.back = st();
+      await sw(fwd * 30); out.short = st();                                       // under 40px
+      await sw(fwd * 50, 60); out.diag = st(); await sw(0, 160); out.vert = st();  // mostly up / down – a scroll
+      while (XP.i + 1 < n) xpStep(1); await sw(fwd * 80); out.last = st(); out.lastN = n;   // the last card: nothing, never closes
+      closeExplain();
+      const C = getChapters(S), mi = C.findIndex((c, k) => expTopics(S, k).length > 1);
+      if (mi >= 0) { openExplain(S.id, null, mi); await wait(30); await sw(fwd * 80); await sw(-fwd * 80);
+        out.list = XP && XP.topic == null && document.querySelectorAll('#xpBody .xplist .btn').length === expTopics(S, mi).length; closeExplain(); } else out.list = 'no multi';
+      return out; }, lang === 'he' ? 1 : -1);
+    const ok = (c, m) => { if (!c) bad.push(`${tag}: ${m} ${JSON.stringify(r)}`); };
+    ok(r.firstBack.i === 0 && r.firstBack.open, 'back on the first card changed something');
+    ok(r.next.i === 1 && r.next.n.startsWith('2 /'), 'a forward swipe did not show the next card');
+    ok(r.quiet, 'the reading did not stop (xpStep)'); ok(r.anim, 'no slide-in from the side the finger came from');
+    ok(r.next2.i === 2 && r.back.i === 1, 'forward / back');
+    ok(r.short.i === 1, 'a move under 40px turned the card'); ok(r.diag.i === 1 && r.vert.i === 1, 'an up / down move turned the card');
+    ok(r.last.open && r.last.i === r.lastN - 1, 'a forward swipe on the last card changed something / closed the sheet');
+    ok(r.list === true, 'a swipe in "which topic?" did something');
     await p.context().close();
   }
   await b.close();

@@ -5196,14 +5196,14 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
 const HL_RE=/^\s*(?:[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7]*){1,2}\s*$/;
 const hlTxt=s=>HL_RE.test(String(s==null?'':s));
 const hlE=s=>hlTxt(s)?`<span class="hl">${esc(s)}</span>`:esc(s);
-function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
+const SC_FIX=new WeakMap();   // a picture whose text cards cover each other (an AI's, a set built before sceneFix, a focused copy of it) is drawn laid out again
+const scFix=sc=>{ if(!Array.isArray(sc)) return sc; if(!SC_FIX.has(sc)) SC_FIX.set(sc,sceneFix(sc)); return SC_FIX.get(sc); };
+function sceneHtml(sc, cls=''){ sc=scFix(sc); if(!sc) return ''; const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
   return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
   const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}${he&&hlTxt(it.e)?' hl':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
 // a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
 // the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
-const txEm=it=>[...String(it.e)].length*.62+.9;
-const txSize=it=>`min(${it.s}cqh,${(92/txEm(it)).toFixed(2)}cqw)`;
-const txX=it=>{ const half=Math.min(46,it.s*.625*txEm(it)/2); return +Math.min(Math.max(it.x,4+half),96-half).toFixed(1); };
+// txEm / txSize / txX: build-core.js (one measure with sceneFix)
 function picOf(q, cls){ q=qv(q); if(Array.isArray(q.scene)&&q.scene.length) return sceneHtml(q.scene, cls); return q.emoji?`<div class="pic" aria-hidden="true">${esc(q.emoji)}</div>`:''; }
 
 /* --- 1. multiple choice with a quest path --- */

@@ -96,6 +96,7 @@ The catalog also has a **💌 Invite friends with this practice set** button.
 - ⭐ on a station = the kid passed the chapter with 70% or more.
 - A chapter not passed stays open for another try.
 - With a test date, the map spreads the chapters until the test and shows a daily goal.
+- You can set, move or delete the test date later too: on the practice page → ⋯ More → Test date. The window says how many chapters a day it takes, and whether they will all be done by the test.
 
 ### The games
 

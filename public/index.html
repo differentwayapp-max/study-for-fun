@@ -1023,7 +1023,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .cardcount{text-align:center;font-family:var(--display);font-weight:700;font-size:1.15em;margin-top:8px}
 #sureDlg{z-index:90}
 .suredlg{text-align:center;max-width:320px;width:100%}.surestrong{display:inline-block;margin-top:8px;color:var(--ink)}.suredlg h3{margin:6px 0 4px;font-family:var(--display);font-size:1.25em}.suredlg p{margin:0 0 14px}
-.sureico{font-size:44px;line-height:1}.sureinp{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:1.15em;text-align:center}.surebtns{display:flex;gap:10px;justify-content:center}.surealt{display:block;width:100%;margin:-4px 0 14px;justify-content:center}.surealt.hidden{display:none}.surebtns .btn{flex:1;justify-content:center}
+.sureico{font-size:44px;line-height:1}.sureinp{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:1.15em;text-align:center}.surebtns{display:flex;gap:10px;justify-content:center}.surebtns .btn{flex:1;justify-content:center}
 .btn.danger{background:#FF5C5C;color:#fff}
 .dlgwrap{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:60}
 .dlgwrap>*{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -1138,6 +1138,27 @@ html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .rsheet{width:100%;max-width:520px;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--sab));display:flex;flex-direction:column;gap:12px;animation:fnup .25s ease-out;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;box-sizing:border-box}
 .rsgrip{align-self:center;width:44px;height:5px;border-radius:9px;background:#D5DEF2}.rshead{display:flex;justify-content:space-between;align-items:center;gap:8px}.rshead>b{font-family:var(--display);font-size:1.1em}
 .rsx{width:40px;height:40px;border-radius:50%;border:0;background:#F4F7FC;font:inherit;cursor:pointer;flex:none}
+/* the test-date field and its sheet */
+.exf{display:flex;flex-direction:column;gap:10px;margin-top:6px;text-align:start;width:100%;min-width:0;max-width:100%;box-sizing:border-box}.exf>*{min-width:0}
+.exdate{position:relative;display:flex;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:18px;background:#fff;padding:10px 14px;min-height:62px;cursor:pointer;box-sizing:border-box;margin:0}
+.exdate::before{content:"📅";font-size:1.35em;flex:none}
+.exdt{display:flex;flex-direction:column;gap:2px;min-width:0}.exday{font-family:var(--display);font-size:1.18em;line-height:1.2}.exsub{color:var(--ink2);font-size:.85em}
+.exf.past .exsub{color:#B35C00}
+.exin{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;margin:0;padding:0;cursor:pointer;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.exchips{display:flex;gap:8px;overflow-x:auto;width:100%;max-width:100%;contain:inline-size;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px}
+.exchips::-webkit-scrollbar{display:none}
+.exchips.more{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+html[dir=rtl] .exchips.more{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
+.exchips button{flex:none;border:2px solid #D5DEF2;background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88em;cursor:pointer;white-space:nowrap;min-height:40px}
+.exchips button.on{border-color:#2F6BFF;background:#EAF0FF;font-weight:700}
+.exmean{font-size:.9em;line-height:1.45;color:var(--ink2)}.exmean:empty{display:none}
+.exmean.short{color:#7A4100;background:#FFF2DE;border-radius:14px;padding:10px 12px}
+.exwarn{display:block;font-weight:600}
+.exacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.exacts button{border:2px solid #E7B26A;background:#fff;color:#7A4100;border-radius:999px;padding:5px 12px;font:inherit;font-size:.9em;cursor:pointer;min-height:40px}
+.exsheet .exname{margin-top:-8px}.exsheet .exsave{width:100%;justify-content:center;min-height:52px}.exsheet .exsave:disabled{opacity:.45;cursor:default}
+.exline{display:block;font-size:.85em;margin-top:1px}.rdl3 .exshort{color:inherit;font-weight:inherit}.exnone{align-self:center;min-height:44px;font-size:.92em;color:var(--ink2)}
+.exshort{color:#B35C00;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
 .rsrows{display:flex;flex-direction:column}.rsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7}.rsrow:last-child{border-bottom:0}
 .rsrow>div{flex:1;min-width:0;display:flex;flex-direction:column}.rsrow small{font-size:.8em;color:var(--ink2)}.rsico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .rsgo,.rsgo2{flex:none;min-height:40px;border-radius:12px;padding:6px 12px;font:inherit;font-weight:700;font-size:.85em;cursor:pointer}.rsgo{background:var(--ink);color:#fff;border:0}.rsgo2{background:#fff;color:var(--ink);border:2px solid #D5DEF2}
@@ -1497,7 +1518,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
         <div class="chipsel" id="wSubj"></div>
         <div class="readycard hidden" id="wReady" role="region" aria-live="polite"></div>
         <label for="fExam">🏁 תאריך המבחן</label>
-        <input id="fExam" type="date" style="max-width:260px">
+        <div class="exf" id="exf_fExam"><label class="exdate"><span class="exdt"><b class="exday"></b><small class="exsub"></small></span><input id="fExam" type="date" class="exin" aria-label="תאריך המבחן"></label><div class="exchips"></div><div class="exmean" aria-live="polite"></div></div>
         <div style="margin-top:18px"><button class="linkbtn" onclick="$('impBox').classList.toggle('hidden')">🔗 קוד שיתוף</button>
           <div id="impBox" class="hidden" style="margin-top:8px"><textarea id="importCode" dir="ltr" style="min-height:64px" placeholder="SFF1:..."></textarea><div class="actions" style="margin-top:8px"><button class="btn ghost small" onclick="importSet()">ייבוא</button><span id="importMsg" class="hint"></span></div></div></div>
       </div>
@@ -1604,7 +1625,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
         <div><label for="adGrade">כיתה</label><select id="adGrade"></select></div>
       </div>
       <label for="adExam" style="display:block;margin-top:14px">🏁 תאריך המבחן <span class="hint">(לא חובה)</span></label>
-      <input id="adExam" type="date" style="max-width:220px;margin:0 auto;display:block">
+      <div class="exf" id="exf_adExam"><label class="exdate"><span class="exdt"><b class="exday"></b><small class="exsub"></small></span><input id="adExam" type="date" class="exin" aria-label="תאריך המבחן"></label><div class="exchips"></div><div class="exmean" aria-live="polite"></div></div>
       <button class="btn big" style="width:100%;justify-content:center;margin-top:16px" onclick="addConfirm()">הוספה ✓</button>
       <div class="hint" id="adMsg" style="margin-top:6px"></div>
     </div>
@@ -1652,7 +1673,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     <div class="card dlgsm moresheet">
       <div class="dlghead"><b id="moreTitle">אפשרויות לתרגול</b><button class="btn ghost small" onclick="closeMore()" aria-label="סגירה">✕</button></div>
       <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
-      <button class="ditem" id="rExam" onclick="closeMore();editExamDate(curSet)"><span class="di">🏁</span>תאריך המבחן</button>
+      <button class="ditem" id="rExam" onclick="closeMore();openExamSheet(curSet)"><span class="di">🏁</span>תאריך המבחן</button>
       <button class="ditem" id="rEdit" onclick="closeMore();toggleEdit(true)"><span class="di">✏️</span>עריכת התרגול</button>
       <button class="ditem" onclick="closeMore();openPracticeShare(curSet)"><span class="di">💌</span>להזמין חברים לאפליקציה</button>
       <button class="ditem" id="rSuggest2" onclick="closeMore();suggestToCatalog()"><span class="di">📤</span>להציע לקטלוג</button>
@@ -1663,7 +1684,6 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   </div>
   <div id="sureDlg" class="hidden dlgwrap" role="dialog" aria-modal="true" onclick="if(event.target===this)sureAns(false)">
     <div class="card dlgsm suredlg"><div class="sureico" id="sureIco">🚪</div><h3 id="sureT"></h3><p class="hint" id="sureP" style="white-space:pre-line"></p><input id="sureIn" class="hidden sureinp" autocomplete="off">
-      <button class="btn ghost small surealt hidden" id="sureAlt" onclick="sureAns('sff:alt')"></button>
       <div class="surebtns"><button class="btn ghost" id="sureNo" onclick="sureAns(false)">ביטול</button><button class="btn" id="sureYes" onclick="sureAns(true)"></button></div></div>
   </div>
   <div id="invDlg" class="hidden dlgwrap">
@@ -2872,7 +2892,7 @@ const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדע�
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){ if(needNet()) return;
   W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,edited:{},chapters:null,chKey:'',chEdited:{},scan:null};
-  ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value='');
+  ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value=''); examFieldRefresh('fExam');
   images=[]; renderThumbs(); ['srcLink','srcText','wKidQuick'].forEach(id=>$(id).classList.add('hidden'));
   document.querySelectorAll('.defin').forEach(i=>i.classList.add('hidden'));
   $('formErr').className='notice err hidden';
@@ -3232,12 +3252,15 @@ function editDef(id){ const i=$(id); i.classList.toggle('hidden'); if(!i.classLi
 ['fRound','fGoal','fCount'].forEach(id=>document.addEventListener('input',e=>{ if(e.target.id===id){ W.edited[id]=true; wizSummary(); } }));
 function chCount(i,d){ const ch=W.chapters[i]; ch.count=Math.max(5,Math.min(20,ch.count+d)); W.chEdited[i]=true; wizSummary(); }
 function defGoalCh(n, exam){
-  if(!exam) return {goal:2, why:'אין תאריך מבחן'};
+  if(!exam) return {goal:2, why:'אין תאריך מבחן', days:0, covers:n};
   const dl=daysLeft(exam);
-  if(dl<=1) return {goal:Math.min(6,n+1), why:`כל ${n} הפרקים + חזרה`};
+  if(dl<=1) return {goal:Math.min(6,n+1), why:`כל ${n} הפרקים + חזרה`, days:0, covers:n};
   const cover=dl-1, goal=Math.max(1,Math.min(5,Math.ceil(n/cover)));
-  return {goal, why:`${n} פרקים עד ${fmtDate(new Date(new Date(exam).getTime()-864e5).toISOString().slice(0,10))} + חזרה ביום שלפני`};
+  return {goal, why:`${n} פרקים עד ${fmtDate(new Date(new Date(exam).getTime()-864e5).toISOString().slice(0,10))} + חזרה ביום שלפני`, ...examCover(n,exam,goal)};
 }
+// the truth about a test date: the practice days before it (the day before is the review) and how many of n chapters a pace of
+// `goal` a day covers by then – one calculation for the date window, the forms and the cards (the 5-a-day cap is defGoalCh's)
+function examCover(n, exam, goal){ const dl=daysLeft(exam), days=dl>=2?dl-1:0; return {dl, days, covers:dl>=2?Math.min(n,goal*days):n}; }
 function wizSummary(){
   const k=kidById(W.kidId)||(isClassMode()?{id:null,name:'',grade:+((window.SFF_CLASS||{}).grade)||0}:null), topics=$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean), exam=$('fExam').value;
   $('fName').value=k.name; $('fGrade').value=k.grade; $('fSubject').value=W.subject;
@@ -3341,7 +3364,8 @@ const OVL=[]; let OVL_SKIP=0, OVL_PEND=[];
 // a sheet opened while the back of one just closed is still on its way (history.back() is async): its entry is pushed only once that
 // back has landed – else the late back takes the new sheet's entry, and the phone's next back leaves the app instead of closing it
 function ovPush(id){ try{ window.history.pushState({sffOv:id},''); }catch(e){} }
-function ovOpen(id, close){ ovDrop(id); OVL.push({id,close}); if(window.SFF_APP!=='teach'){ if(OVL_SKIP) OVL_PEND.push(id); else ovPush(id); } }   /* window.history: `history` here is the games' history */
+function toastClear(){ document.querySelectorAll('.toast').forEach(t=>t.remove()); }
+function ovOpen(id, close){ toastClear(); ovDrop(id); OVL.push({id,close}); if(window.SFF_APP!=='teach'){ if(OVL_SKIP) OVL_PEND.push(id); else ovPush(id); } }   /* window.history: `history` here is the games' history */
 // closed from the app (✕, a tap outside): forget it, and take back its history entry
 function ovDrop(id){ const i=OVL.findIndex(o=>o.id===id); if(i<0) return; OVL.splice(i,1); OVL_PEND=OVL_PEND.filter(x=>x!==id);
   if(window.SFF_APP!=='teach') try{ const H=window.history; if(H.state&&H.state.sffOv===id){ OVL_SKIP++; H.back(); } }catch(e){} }
@@ -3455,7 +3479,7 @@ $('fLink').oninput=()=>$('linkNote').classList.toggle('hidden',!$('fLink').value
 function fillDemo(){
   let k=kids.find(x=>x.name==='נועה'); if(!k){ k={id:'k'+Date.now(),name:'נועה',grade:5,color:KID_COLORS[1]}; kids.push(k); saveKids(); }
   W.kidId=k.id; W.subject='אנגלית'; W.edited={}; W.chapters=null;
-  { const d=new Date(); d.setDate(d.getDate()+7); $('fExam').value=d.toISOString().slice(0,10); }
+  { const d=new Date(); d.setDate(d.getDate()+7); $('fExam').value=d.toISOString().slice(0,10); examFieldRefresh('fExam'); }
   $('fTopics').value='Present Simple\nPast Simple\nThere is / There are\nWh- questions (What, Where, When, Who)\nVocabulary: food and family';
   $('srcText').classList.remove('hidden');
   $('fText').value='1. My mother ___ (cook) dinner every evening.\n2. Last summer we ___ (visit) London.\n3. ___ there any apples in the fridge?\n4. Where ___ you live?\n5. Match: aunt / bread / cousin / cheese';
@@ -3639,7 +3663,7 @@ function renderReview(set){
   const [c,ico]=subjStyle(set.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
   $('rIco').style.background=c; $('rIco').style.color=dark?'#1B2A4A':'#fff'; $('rIco').textContent=ico;
   $('rTitle').innerHTML=setNameHtml(set);
-  $('rSub').innerHTML=dotsHtml([nameHasSubj(set)?'':esc(subjOf(set)), `כיתה ${GRADES[set.grade]}`, ...setWhenParts(set), `🏆 ${todayGoal(set)} ביום`]);
+  $('rSub').innerHTML=dotsHtml([nameHasSubj(set)?'':esc(subjOf(set)), `כיתה ${GRADES[set.grade]}`, ...setWhenParts(set), `🏆 ${todayGoal(set)} ביום`, examShortHtml(set)]);
   const C=getChapters(set), dn=chaptersDone(set);
   $('rStats').innerHTML=`<span>📚 ${C.length} פרקים</span><span>❓ ${set.questions.length} שאלות</span><span>⭐ ${dn.size} עברו</span>`;
   { const kn=(kidOfSet(set)||{}).name; $('rPlay').textContent = kn ? `▶ לשחק עם ${kn}` : '▶ לשחק'; }
@@ -3825,7 +3849,7 @@ async function openPendingAdd(){
 async function openAddDialog(a, kidId, pick){
   let p; try{ p=pickTopics(await loadShare(a), pick); }catch(e){ toast('⚠️ הלינק לתרגול לא תקין'); return; }
   const k0=kidId || (kids.length===1?kids[0].id:null); ADD={p, kidIds: k0?[k0]:[], newKid: !kids.length};   // one practice set → one kid or several (twins)
-  $('adExam').value = p.examDate && daysLeft(p.examDate)>=0 ? p.examDate : '';
+  $('adExam').value = p.examDate && daysLeft(p.examDate)>=0 ? p.examDate : ''; examFieldRefresh('adExam');
   $('adGrade').innerHTML=GRADES.slice(0,MAX_GRADE+1).map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); $('adGrade').value=String(gradeIx(p.grade));
   $('adName').value=''; $('adMsg').textContent='';
   const [c,ico]=subjStyle(p.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
@@ -4335,8 +4359,9 @@ function renderKids(){
       return `<button class="prow ${x.reinf?'focus':''} ${why?'fin':''}" onclick="curSet=getSet('${x.id}');renderReview(curSet);show('vReview')"><span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${ico}${x.reinf?'<i class="tgt" aria-hidden="true">🎯</i>':''}</span>
         ${(()=>{ const S=!why&&!x.reinf&&x.examDate&&daysLeft(x.examDate)>=0?rdState(x):null, dl=S&&daysLeft(x.examDate);
           if(S) anyReady=true;
-          const sub=`<span class="hint rdl2 swhen">${dotsHtml([...setWhenParts(x), nameHasSubj(x)?'':esc(base)], true)}</span>`;
-          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}">${dotsHtml([S.word, S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'])}</b>`:sub;
+          // the pace does not reach the chapters left: the honest "10 מתוך 39 עד המבחן" takes the place of the word (it is "כדאי להאיץ" then) – no extra line
+          const xs=S?examShortHtml(x,true):'', sub=`<span class="hint rdl2 swhen">${dotsHtml([...setWhenParts(x), nameHasSubj(x)?'':esc(base)], true)}</span>`;
+          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}">${dotsHtml([xs||S.word, S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'])}</b>`:sub;
           const v=S?S.R.pct/100:setProgress(x), clr=S?S.st.bar:why?'#B9C0D4':'#1B2A4A';
           return `<span class="prmid"><span class="t">${setNameHtml(x)}${x.compete?' 🏅':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
         <span class="prring">${ringSvg(v,clr,'#EAF0FF',52,6)}<span><b>${Math.round(v*100)}%</b><small>${S?'מוכנות':'התקדמות'}</small></span></span></button>`; })()}`; };
@@ -6506,22 +6531,92 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   if(nv===setName(set)) return;
   if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
   set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
-// "תאריך המבחן" (⋯ עוד): set, move or remove the test's date of a set that already exists – the test was postponed, or the
-// date is known only now. The map's plan, the daily goal, the readiness meter and the parent's card all follow it; a set whose
-// test had passed comes back to life with a new date. Not a demo, not a teacher's assignment (its date is the teacher's), adults only.
+// "מתי המבחן?" (⋯ עוד → תאריך המבחן, or the orange "N מתוך M" on a card): set, move or remove the test's date of a set that
+// already exists. A sheet from the bottom (the phone's back closes it, a tap outside closes without saving): the set's name,
+// the date field (examField), one "שמירה" (off until something changed) and, when it has a date, "אין מבחן לתרגול הזה".
+// The map's plan, the daily goal, the readiness meter and the parent's card follow; a set whose test passed comes back with a
+// new date. Not a demo, not a teacher's assignment (its date is the teacher's), adults only.
 const canExamDate=s=>!!s&&!s.demo&&!s.ass&&canManage();
-async function editExamDate(set){ set=set||curSet; if(!canExamDate(set)) return;
-  const cur=set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'';
-  const v=await askSure({ico:'🏁', title:'תאריך המבחן', text:cur?'אפשר להזיז את התאריך, או לוותר עליו':'מתי המבחן? הפרקים במפה יתחלקו עד אליו',
-    input:{type:'date', value:cur, min:isoDay(0), dir:'ltr'}, yes:'שמירה', no:'ביטול', alt:set.examDate?'🚫 בלי מבחן':''});
-  if(v==null) return; const nv=v===SURE_ALT?'':String(v).trim();
-  if(nv&&!/^\d{4}-\d{2}-\d{2}$/.test(nv)) return;
-  if(nv&&daysLeft(nv)<0){ toast('התאריך כבר עבר'); return; }
+// the chapters still to pass (a passed one is not counted again)
+function examLeft(set){ const N=roundsTotal(set), dn=[...chaptersDone(set)].filter(i=>i>=0&&i<N).length; return {total:N, done:dn, left:Math.max(0,N-dn)}; }
+// the card's honest line: the set's own pace does not reach every chapter left before the test → {covers, left}
+function examShort(set){ if(!set||!set.examDate||set.demo) return null; const dl=daysLeft(set.examDate); if(dl<2) return null;
+  const {left}=examLeft(set); if(!left) return null; const c=examCover(left,set.examDate,set.dailyGoal||2); return c.covers<left?{covers:c.covers,left}:null; }
+function examShortHtml(set, inButton){ const x=canExamDate(set)&&examShort(set); if(!x) return '';
+  const t=`${x.covers} מתוך ${x.left} עד המבחן`, go=`openExamSheet('${esc(set.id)}')`;
+  return inButton?`<span class="exshort" role="button" tabindex="0" onclick="event.stopPropagation();${go}" onkeydown="if(event.key==='Enter'){event.stopPropagation();${go}}">${t}</span>`
+    :`<button class="exshort" onclick="${go}">${t}</button>`; }
+let EXS=null;
+function openExamSheet(s){ const set=typeof s==='string'?getSet(s):(s||curSet); if(!canExamDate(set)) return; closeExamSheet(true);
+  const cur=set.examDate&&daysLeft(set.examDate)>=0?set.examDate:''; EXS={set,cur};
+  const el=document.createElement('div'); el.id='exSheet'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeExamSheet(); };
+  el.innerHTML=`<div class="rsheet exsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('מתי המבחן?'))}"><span class="rsgrip" aria-hidden="true"></span>
+    <div class="rshead"><b>מתי המבחן?</b><button class="rsx" onclick="closeExamSheet()" aria-label="סגירה">✕</button></div>
+    <div class="hint exname">${setNameHtml(set)}</div>
+    ${examFieldHtml('exIn')}
+    <button class="btn big exsave" id="exSave" onclick="saveExamSheet()" disabled>שמירה</button>
+    ${set.examDate?'<button class="linkbtn exnone" id="exNone" onclick="saveExamSheet(\'\')">אין מבחן לתרגול הזה</button>':''}</div>`;
+  document.body.appendChild(el);
+  $('exIn').value=cur; examFieldInit('exIn',{left:()=>examLeft(set), onChange:exSheetSync}); examFieldRefresh('exIn'); exSheetSync();
+  ovOpen('exam',()=>closeExamSheet(true)); }
+function exSheetSync(){ const b=$('exSave'); if(!b||!EXS) return; const v=$('exIn').value; b.disabled=v===EXS.cur||(!!v&&daysLeft(v)<0); }
+function closeExamSheet(fromBack){ const el=$('exSheet'); if(!el) return; slideAway(el); el.remove(); delete EXF.exIn; if(!fromBack) ovDrop('exam'); }
+function saveExamSheet(force){ if(!EXS) return; const set=EXS.set, nv=String(force!=null?force:($('exIn').value||'')).trim();
+  if(nv&&(!/^\d{4}-\d{2}-\d{2}$/.test(nv)||daysLeft(nv)<0)) return;
+  closeExamSheet(); EXS=null;
   if(nv===(set.examDate||'')) return;
-  set.examDate=nv; set.dailyGoal=nv?defGoalCh(roundsTotal(set),nv).goal:2;
+  set.examDate=nv; set.dailyGoal=nv?defGoalCh(Math.max(1,examLeft(set).left),nv).goal:2;
   set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set);
   toast(nv?`✓ המבחן ב-${fmtDate(nv)}`:'✓ בלי תאריך מבחן'); }
-window.editExamDate=editExamDate;
+const editExamDate=s=>openExamSheet(s);
+setTimeout(()=>{ examFieldInit('fExam',{left:()=>W&&W.chapters&&W.chapters.length?{total:W.chapters.length,done:0,left:W.chapters.length}:null}); examFieldRefresh('fExam');
+  examFieldInit('adExam',{left:()=>{ if(!ADD||!ADD.p) return null; const n=(ADD.p.chapters||[]).length||Math.ceil(ADD.p.qs.length/(ADD.p.perRound||10)); return {total:n,done:0,left:n}; }}); examFieldRefresh('adExam'); },0);
+window.openExamSheet=openExamSheet; window.editExamDate=editExamDate;
+
+// the test-date field (the date sheet, the wizard's fExam, the catalog's adExam): the date in the APP's language ("יום חמישי,
+// 17.12" / "Thursday, Dec 17" – never the browser's 12/17/2026), how far it is, quick picks, and what the date means for the
+// chapters left (a pace that does not reach them all – in orange, never red – with "מבחן מאוחר יותר" / "להסתפק בזה").
+// The real <input type=date> lies see-through over the date button (old Chrome / Safari have no showPicker), 16px, min = today.
+const EXF={};
+const EX_EN_D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], EX_EN_M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function examDayTxt(iso){ const d=new Date(iso+'T12:00:00'), y=d.getFullYear()!==new Date().getFullYear();
+  if((window.SFF_LANG?SFF_LANG():'he')==='en') return `${EX_EN_D[d.getDay()]}, ${EX_EN_M[d.getMonth()]} ${d.getDate()}${y?', '+d.getFullYear():''}`;
+  return `יום ${WEEKDAY[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}${y?'.'+d.getFullYear():''}`; }
+const EX_CHIPS=[[3,'בעוד 3 ימים'],[7,'בעוד שבוע'],[14,'בעוד שבועיים']];
+function examFieldHtml(id){ return `<div class="exf" id="exf_${id}"><label class="exdate"><span class="exdt"><b class="exday"></b><small class="exsub"></small></span>
+  <input id="${id}" type="date" class="exin" aria-label="${esc(sffTx('תאריך המבחן'))}"></label><div class="exchips"></div><div class="exmean" aria-live="polite"></div></div>`; }
+function examFieldInit(id, o){ const inp=$(id); if(!inp) return; EXF[id]={...o, ok:false};
+  if(!inp._exf){ inp._exf=1; const f=()=>{ if(EXF[id]) EXF[id].ok=false; examFieldRefresh(id); }; inp.addEventListener('input',f); inp.addEventListener('change',f); } }
+function examFieldRefresh(id){ const inp=$(id), box=$('exf_'+id), F=EXF[id]; if(!inp||!box) return;
+  inp.min=isoDay(0); const v=inp.value, dl=v?daysLeft(v):null;
+  box.querySelector('.exday').textContent=v?examDayTxt(v):sffTx('בחרו תאריך');
+  box.querySelector('.exsub').textContent=v?sffTx(dl<0?'התאריך כבר עבר':dl===0?'היום':dl===1?'מחר':`עוד ${dl} ימים`):'';
+  box.classList.toggle('past',!!v&&dl<0);
+  box.querySelector('.exchips').innerHTML=EX_CHIPS.map(([n,t])=>`<button type="button" class="${v===isoDay(n)?'on':''}" aria-pressed="${v===isoDay(n)}" onclick="examPick('${id}',${n})">${t}</button>`).join('')
+    +`<button type="button" class="${v&&!EX_CHIPS.some(([n])=>v===isoDay(n))?'on':''}" onclick="examOther('${id}')">תאריך אחר</button>`;
+  const cb=box.querySelector('.exchips'), fit=()=>{ const end=Math.abs(cb.scrollLeft)+cb.clientWidth>=cb.scrollWidth-4; cb.classList.toggle('more',!end); };
+  if(!cb._exs){ cb._exs=1; cb.addEventListener('scroll',fit,{passive:true}); }
+  requestAnimationFrame(()=>{ const on=cb.querySelector('.on'); if(on){ const a=on.getBoundingClientRect(), c=cb.getBoundingClientRect(); if(a.left<c.left||a.right>c.right) cb.scrollLeft+=a.left<c.left?a.left-c.left-8:a.right-c.right+8; } fit(); });
+  const L=F&&F.left?F.left():null, m=box.querySelector('.exmean'), M=v&&L&&L.total?examMeaning(L,v):null;
+  m.className='exmean'+(M&&M.short&&!(F&&F.ok)?' short':''); m.innerHTML=M?examMeanHtml(id,M,F&&F.ok):'';
+  if(F&&F.onChange) F.onChange(); }
+function examPick(id,n){ const inp=$(id); if(!inp) return; inp.value=isoDay(n); inp.dispatchEvent(new Event('input',{bubbles:true})); }
+function examOther(id){ const inp=$(id); if(!inp) return; try{ if(inp.showPicker){ inp.showPicker(); return; } }catch(e){} inp.focus(); try{ inp.click(); }catch(e){} }
+// what a date means for {total, done, left} chapters: the days to practise, the chapters a day (defGoalCh – the same as saved), whether all fit
+function examMeaning(L, v){ const dl=daysLeft(v); if(dl<0) return null; if(dl<=1) return {soon:dl};
+  if(!L.left) return {allDone:true}; const g=defGoalCh(L.left,v), short=g.covers<L.left;
+  let later=null; if(short){ const d=Math.ceil(L.left/5)+1; if(d<=60) later=isoDay(d); }
+  return {left:L.left, done:L.done, days:g.days, goal:g.goal, covers:g.covers, short, later}; }
+function examMeanHtml(id, M, ok){
+  if(M.soon!=null) return M.soon===1?'המבחן מחר – חזרה על מה שכבר תורגל':'המבחן היום – חזרה על מה שכבר תורגל';
+  if(M.allDone) return 'כל הפרקים עברו – חזרה עד המבחן';
+  const ch=M.left===1?(M.done?'נשאר פרק אחד':'פרק אחד'):(M.done?`נשארו ${M.left} פרקים`:`${M.left} פרקים`), day=M.goal===1?'פרק ביום':`${M.goal} פרקים ביום`;
+  if(!M.short||ok) return `${ch} · ${M.days===1?'יום אחד':`${M.days} ימים`} · ${day}, וחזרה ביום שלפני המבחן`;
+  return `<span class="exwarn">בקצב של ${M.goal} פרקים ביום יספיקו ${M.covers} מתוך ${M.left} עד המבחן.</span><span class="exacts">`
+    +(M.later?`<button type="button" onclick="examLater('${id}','${M.later}')">מבחן מאוחר יותר</button>`:'')+`<button type="button" onclick="examOk('${id}')">להסתפק בזה</button></span>`; }
+function examLater(id, d){ const inp=$(id); if(!inp) return; inp.value=d; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+function examOk(id){ if(EXF[id]) EXF[id].ok=true; const F=EXF[id], inp=$(id); if(!F||!inp) return; examFieldRefresh(id); }
+Object.assign(window,{examPick,examOther,examLater,examOk,saveExamSheet,closeExamSheet});
 function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
 function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
 let REINF=[];
@@ -7074,21 +7169,20 @@ async function removeMember(muid,btn){
 }
 let SURE_RES=null;
 // the app's own question window (never the browser's alert / confirm / prompt): yes / no → true / false; with `input`
-// ({type, mode, value, ph}) it asks for a text – the text on "yes", null on "no" / back; with no:'' it is a message (OK only);
-// alt: a third, full-width button right under the input, above the two (e.g. "בלי מבחן") – it answers SURE_ALT
-let SURE_IN=false; const SURE_ALT='sff:alt';
-function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null,strong='',alt=''}){ const T=x=>window.sffT?sffT(x):x;
-  if(SURE_RES) sureAns(false);
+// ({type, mode, value, ph}) it asks for a text – the text on "yes", null on "no" / back; with no:'' it is a message (OK only)
+let SURE_IN=false;
+function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null,strong=''}){ const T=x=>window.sffT?sffT(x):x;
+  if(SURE_RES) sureAns(false); toastClear();
   /* text: one line or several (each line translated on its own); strong: one bold line after it (what to type, …) */
   $('sureIco').textContent=ico; $('sureT').textContent=T(title); $('sureP').textContent=String(text).split('\n').map(T).join('\n'); $('sureP').classList.toggle('hidden',!text&&!strong);
   if(strong){ const b=document.createElement('b'); b.className='surestrong'; b.textContent=T(strong); if(text) $('sureP').appendChild(document.createTextNode('\n')); $('sureP').appendChild(b); }
-  $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger); $('sureAlt').textContent=alt?T(alt):''; $('sureAlt').classList.toggle('hidden',!alt);
+  $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger);
   const inp=$('sureIn'); SURE_IN=!!input; inp.classList.toggle('hidden',!input);
   if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto'; inp.maxLength=input.max||524288;
     inp.min=input.min||''; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); sureAns(true); } }; }
   $('sureDlg').classList.remove('hidden'); setTimeout(()=>(input?inp:no?$('sureNo'):$('sureYes')).focus(),30);
   return new Promise(r=>{ SURE_RES=r; }); }
-function sureAns(v){ $('sureDlg').classList.add('hidden'); const r=SURE_RES; SURE_RES=null; const val=v===SURE_ALT?SURE_ALT:SURE_IN?(v?$('sureIn').value:null):v; SURE_IN=false; if(r) r(val); }
+function sureAns(v){ $('sureDlg').classList.add('hidden'); const r=SURE_RES; SURE_RES=null; const val=SURE_IN?(v?$('sureIn').value:null):v; SURE_IN=false; if(r) r(val); }
 window.askSure=askSure;   /* (sayMsg is global too: the sign-in code calls W.sayMsg) */
 // a short message in the app's window (in place of alert)
 function sayMsg(title,text='',ico='⚠️'){ return askSure({ico,title,text,yes:'הבנתי',no:''}); }

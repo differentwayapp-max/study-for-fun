@@ -1652,6 +1652,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     <div class="card dlgsm moresheet">
       <div class="dlghead"><b id="moreTitle">אפשרויות לתרגול</b><button class="btn ghost small" onclick="closeMore()" aria-label="סגירה">✕</button></div>
       <button class="ditem" id="rRename" onclick="closeMore();renameSet(curSet)"><span class="di">🏷️</span>שינוי שם</button>
+      <button class="ditem" id="rExam" onclick="closeMore();editExamDate(curSet)"><span class="di">🏁</span>תאריך המבחן</button>
       <button class="ditem" id="rEdit" onclick="closeMore();toggleEdit(true)"><span class="di">✏️</span>עריכת התרגול</button>
       <button class="ditem" onclick="closeMore();openPracticeShare(curSet)"><span class="di">💌</span>להזמין חברים לאפליקציה</button>
       <button class="ditem" id="rSuggest2" onclick="closeMore();suggestToCatalog()"><span class="di">📤</span>להציע לקטלוג</button>
@@ -6504,6 +6505,22 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   if(nv===setName(set)) return;
   if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
   set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
+// "תאריך המבחן" (⋯ עוד): set, move or remove the test's date of a set that already exists – the test was postponed, or the
+// date is known only now. The map's plan, the daily goal, the readiness meter and the parent's card all follow it; a set whose
+// test had passed comes back to life with a new date. Not a demo, not a teacher's assignment (its date is the teacher's), adults only.
+const canExamDate=s=>!!s&&!s.demo&&!s.ass&&canManage();
+async function editExamDate(set){ set=set||curSet; if(!canExamDate(set)) return;
+  const cur=set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'';
+  const v=await askSure({ico:'🏁', title:'תאריך המבחן', text:cur?'אפשר להזיז את התאריך, או למחוק אותו – תרגול בלי מבחן':'מתי המבחן? הפרקים במפה יתחלקו עד אליו',
+    input:{type:'date', value:cur, min:isoDay(0), dir:'ltr'}, yes:'שמירה', no:'ביטול'});
+  if(v==null) return; const nv=String(v).trim();
+  if(nv&&!/^\d{4}-\d{2}-\d{2}$/.test(nv)) return;
+  if(nv&&daysLeft(nv)<0){ toast('התאריך כבר עבר'); return; }
+  if(nv===(set.examDate||'')) return;
+  set.examDate=nv; set.dailyGoal=nv?defGoalCh(roundsTotal(set),nv).goal:2;
+  set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set);
+  toast(nv?`✓ המבחן ב-${fmtDate(nv)}`:'✓ בלי תאריך מבחן'); }
+window.editExamDate=editExamDate;
 function todayCount(setId){ const d=new Date().toDateString(); return history.filter(h=>h.setId===setId&&!h.part&&new Date(h.at).toDateString()===d).length; }
 function trophyDays(set){ const per={}; history.filter(h=>h.setId===set.id&&!h.part).forEach(h=>{const k=new Date(h.at).toDateString(); per[k]=(per[k]||0)+1;}); return Object.values(per).filter(c=>c>=(set.dailyGoal||2)).length; }
 let REINF=[];
@@ -6611,7 +6628,7 @@ function menuArrange(TA, T){
 }
 function closeMenu(){ $('sideMenu').classList.add('hidden'); }
 function curKidForCatalog(){ try{ return visibleKids()[carIndex('kidCar')]?.id||null; }catch(e){ return null; } }
-function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
+function openMore(){ if(!curSet) return; $('rDel').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rRename').classList.toggle('hidden',!!curSet.demo||!canManage()); $('rExam')?.classList.toggle('hidden',!canExamDate(curSet)); $('rEdit')?.classList.toggle('hidden',!!curSet.demo); $('rSuggest2')?.classList.toggle('hidden',!!curSet.demo||(!!curSet.src&&!curSet.edited)); $('moreDlg').classList.remove('hidden'); }
 function closeMore(){ $('moreDlg').classList.add('hidden'); const box=$('moreDlg').querySelector('.moresheet'); if(box.dataset.keep){ box.innerHTML=box.dataset.keep; delete box.dataset.keep; if(curSet&&$('rCompete')) $('rCompete').checked=!!curSet.compete; if(curSet) renderReview(curSet); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); closeMore(); } });
 function applyLock(){ document.body.classList.toggle('locked', locked()); if(locked()) activeKid=LOCK; $('ownerExit').classList.toggle('hidden', !(locked()&&(IS_OWNER||window.SFF_KID_DEVICE))); }
@@ -7066,7 +7083,7 @@ function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',dange
   $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger);
   const inp=$('sureIn'); SURE_IN=!!input; inp.classList.toggle('hidden',!input);
   if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto'; inp.maxLength=input.max||524288;
-    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); sureAns(true); } }; }
+    inp.min=input.min||''; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); sureAns(true); } }; }
   $('sureDlg').classList.remove('hidden'); setTimeout(()=>(input?inp:no?$('sureNo'):$('sureYes')).focus(),30);
   return new Promise(r=>{ SURE_RES=r; }); }
 function sureAns(v){ $('sureDlg').classList.add('hidden'); const r=SURE_RES; SURE_RES=null; const val=SURE_IN?(v?$('sureIn').value:null):v; SURE_IN=false; if(r) r(val); }

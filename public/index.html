@@ -1301,6 +1301,14 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .scancard{border:var(--line);border-radius:18px;background:#F3F0FF;padding:12px 14px;margin:0 0 14px}
 .scancard>b{display:block;margin-bottom:2px}.scancard .hint{margin:2px 0 8px}
 .scanchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.scanchip.pick{cursor:pointer;border-color:#D5DEF2}.scanchip.pick.on{border-color:#2F6BFF;background:#EAF0FF;font-weight:700}
+.vocq{margin:10px 0 4px}.vocq>b{display:block;margin-bottom:6px}.vochr{border:0;border-top:1px solid #E3E9F5;margin:12px 0}
+.voclist{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.vocrow{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #E3E9F5;border-radius:14px;padding:2px 4px 2px 2px}
+.vocedit{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;font:inherit;color:var(--ink);text-align:start;padding:8px 10px;min-height:44px;cursor:pointer}
+.vocedit .vw{font-weight:700;font-size:1.08em}.vocedit .vt{color:var(--ink2);font-size:.92em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vocdel{flex:none;width:36px;height:36px;border:0;background:#F4F7FC;border-radius:50%;font:inherit;cursor:pointer;color:var(--ink)}
+.vocall{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;cursor:pointer;min-height:44px}.vocall input{width:22px;height:22px;flex:none}
 .scanchip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:.95em;color:var(--ink);max-width:100%}
 .scanchip button{border:0;background:none;font:inherit;color:var(--ink);padding:0 0 0 2px;cursor:pointer;min-width:24px;min-height:24px}
 .scanchip.add{border-style:dashed;cursor:pointer}
@@ -3217,7 +3225,9 @@ async function wizToSummary(){ if(needNet()) return;
     try{
       const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
       const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
-      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length};
+      W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length,
+        kind:VOC_KINDS.some(([k])=>k===(r&&r.kind))?r.kind:'', lang:String((r&&r.lang)||'').replace(/[<>]/g,'').trim().slice(0,30), items:vocClean(r&&r.items)};
+      W.voc={goal:W.scan.kind||'', all:true, dir:'both', open:false};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
     }catch(e){
       W.scan=null; logFail('scan:wizard',e,W.subject);
@@ -3228,9 +3238,43 @@ async function wizToSummary(){ if(needNet()) return;
   if(!wizTopics().length) return wizErr('כתבו לפחות נושא אחד בשלב הקודם.');
   W.step=4; wizRender(); window.scrollTo(0,0);
 }
+/* "מה מצאנו בדפים" (the owner's decision, 14.12 – stage 1: vocabulary): after the scan the parent sees what the pages are for
+   (chips, the scan's guess selected) and, for vocabulary, every word it found with its meaning – a word can be removed or its
+   meaning fixed, "לתרגל את כל המילים" is on, and the direction is chosen. Then the chapters are the words, ≤ 10 a chapter
+   (vocChapters), each word goes with its chapter to the build (chapters[].items) and the build checks every one got questions
+   (build-core: wordHits, "fill"). Math / science (kinds of exercise, concepts) come next on the same card. */
+const VOC_KINDS=[['vocab','אוצר מילים'],['grammar','דקדוק'],['reading','הבנת הנקרא'],['exercises','תרגילים'],['concepts','מושגים ועובדות']];
+const VOC_MAX=100, VOC_CH=10;
+function vocClean(a){ const out=[], seen=new Set(); (Array.isArray(a)?a:[]).forEach(x=>{ if(!x||typeof x!=='object') return;
+    const w=String(x.w||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60), t=String(x.t||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,80);
+    const k=w.normalize('NFC').replace(/[\u0591-\u05C7\u064B-\u065F\u0670\u0640]/g,'').toLowerCase(); if(!w||seen.has(k)) return; seen.add(k); out.push({w,t}); });
+  return out.slice(0,120); }
+const vocOn=()=>!!(wizScanOk()&&W.scan&&W.voc&&W.voc.goal==='vocab'&&W.voc.all&&(W.scan.items||[]).length>=3);
+// the words → chapters of ≤ 10 (evenly), 2 questions a word (5–20 a chapter); one chapter → "אוצר מילים"
+function vocChapters(topics){ const it=(W.scan.items||[]).slice(0,VOC_MAX), n=Math.max(1,Math.ceil(it.length/VOC_CH)), per=Math.ceil(it.length/n), tp=[topics[0]||'אוצר מילים'];
+  return Array.from({length:n},(_,k)=>{ const items=it.slice(k*per,(k+1)*per); return {title:n===1?'אוצר מילים':`אוצר מילים · חלק ${k+1}`, topics:tp, count:Math.max(5,Math.min(20,items.length*2)), items}; }).filter(c=>c.items.length); }
+const vocDirs=lang=>{ const L=lang||'השפה'; return [['from',`מ${L} לעברית`],['to',`מעברית ל${L}`],['both','שני הכיוונים']]; };
+function vocCardHtml(){ const sc=W.scan, v=W.voc||{}, it=sc.items||[];
+  const goal=`<div class="vocq"><b>מה המטרה של הדפים?</b><div class="scanchips">${VOC_KINDS.map(([k,t])=>`<button type="button" class="scanchip pick ${v.goal===k?'on':''}" aria-pressed="${v.goal===k}" onclick="vocGoal('${k}')">${t}</button>`).join('')}</div></div>`;
+  if(v.goal!=='vocab') return goal;
+  if(it.length<3) return goal+`<p class="hint">לא מצאנו בדפים רשימת מילים – התרגול ייבנה לפי הנושאים.</p>`;
+  const show=v.open?it:it.slice(0,8), more=it.length-show.length;
+  return goal+`<div class="vocq"><b>מצאנו ${it.length} מילים</b>${it.length>VOC_MAX?`<p class="hint">בתרגול אחד – ${VOC_MAX} המילים הראשונות.</p>`:''}
+    <div class="voclist" translate="no">${show.map((x,i)=>`<div class="vocrow"><button type="button" class="vocedit" onclick="vocEdit(${i})" aria-label="${esc(sffTx('תיקון הפירוש'))}"><bdi class="vw" dir="auto">${esc(x.w)}</bdi><bdi class="vt" dir="auto">${esc(x.t||'—')}</bdi></button>${it.length>3?`<button type="button" class="vocdel" onclick="vocDel(${i})" aria-label="הסרה">✕</button>`:''}</div>`).join('')}</div>
+    ${more>0?`<button type="button" class="linkbtn" onclick="W.voc.open=true;wizScanCard()">הצגת כל ${it.length} המילים</button>`:''}
+    <label class="vocall"><input type="checkbox" ${v.all?'checked':''} onchange="W.voc.all=this.checked;W.chapters=null;wizSummary()"> <span>לתרגל את כל המילים</span></label></div>
+    <div class="vocq"><b>באיזה כיוון?</b><div class="scanchips">${vocDirs(sc.lang).map(([k,t])=>`<button type="button" class="scanchip pick ${v.dir===k?'on':''}" aria-pressed="${v.dir===k}" onclick="W.voc.dir='${k}';wizScanCard()" dir="auto">${esc(t)}</button>`).join('')}</div></div>`; }
+function vocGoal(k){ if(!W.voc) return; W.voc.goal=k; W.chapters=null; wizSummary(); }
+function vocDel(i){ const it=W.scan&&W.scan.items; if(!it||it.length<=3) return; it.splice(i,1); W.chapters=null; wizSummary(); }
+async function vocEdit(i){ const x=W.scan&&W.scan.items&&W.scan.items[i]; if(!x) return;
+  const v=await askSure({ico:'✏️', title:x.w, text:'הפירוש בעברית', input:{value:x.t||'', max:80}, yes:'שמירה', no:'ביטול'}); if(v==null) return;
+  x.t=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,80); W.chapters=null; wizSummary(); }
+Object.assign(window,{vocGoal,vocDel,vocEdit});
 function wizScanCard(){
   const el=$('wScan'); if(!el) return; const sc=wizScanOk()&&W.scan, tp=wizTopics();
   if(!sc){ el.classList.add('hidden'); return; }
+  const voc=sc.kind||(sc.items||[]).length?`<b>🔎 מה מצאנו בדפים</b>${vocCardHtml()}`:'';
+  if(voc&&W.voc&&W.voc.goal==='vocab'){ el.innerHTML=voc; el.classList.remove('hidden'); return; }
   const more=sc.detected.filter(t=>!tp.includes(t)), auto=sc.auto&&[sc.detected.join('\n'),sc.list].includes(tp.join('\n'));   // edited in the text box: the parent's own list
   if(auto){
     el.innerHTML=`<b>🔎 הנושאים שזיהינו בדפים</b><p class="hint">מהם נבנים הפרקים. אפשר להסיר נושא, או לתקן ולהוסיף.</p>
@@ -3241,7 +3285,9 @@ function wizScanCard(){
   } else if(more.length){
     el.innerHTML=`<b>🔎 בדפים מצאנו גם</b><p class="hint">נושאים שלא ברשימה שלכם – להוסיף?</p>
       <div class="scanchips">${more.map(t=>`<button type="button" class="scanchip add" dir="auto" onclick='wizTopicAdd(${esc(JSON.stringify(t))})'>＋ ${esc(t)}</button>`).join('')}</div>`;
-  } else { el.classList.add('hidden'); return; }
+  } else if(voc){ el.innerHTML=voc; el.classList.remove('hidden'); return; }
+  else { el.classList.add('hidden'); return; }
+  if(voc) el.innerHTML=voc+'<hr class="vochr">'+el.innerHTML;
   el.classList.remove('hidden');
 }
 function wizTopicDel(i){ const tp=wizTopics(); if(tp.length<2) return; tp.splice(i,1); $('fTopics').value=tp.join('\n'); wizKeepAuto(); wizSummary(); }   // it comes back as "＋" (still found in the pages)
@@ -3267,8 +3313,9 @@ function wizSummary(){
   if(!W.edited.fRound) $('fRound').value=defRound(k.grade,W.subject);
   const round=+$('fRound').value||defRound(k.grade,W.subject);
   const key=topics.join('|');
-  if(!W.chapters || W.chKey!==key){ W.chapters=defChapters(topics,round); W.chKey=key; W.chEdited={}; }
-  W.chapters.forEach((ch,i)=>{ if(!W.chEdited[i]) ch.count=round; });
+  const vk=vocOn()?'voc|'+W.scan.items.map(x=>x.w+'='+x.t).join('|'):'';
+  if(!W.chapters || W.chKey!==key+vk){ W.chapters=vk?vocChapters(topics):defChapters(topics,round); W.chKey=key+vk; W.chEdited={}; }
+  W.chapters.forEach((ch,i)=>{ if(!W.chEdited[i]&&!ch.items) ch.count=round; });
   const count=W.chapters.reduce((a,ch)=>a+ch.count,0); $('fCount').value=count;
   const g=defGoalCh(W.chapters.length,exam);
   $('wChapters').innerHTML=W.chapters.map((ch,i)=>`<div class="chrow"><span class="no">${i+1}</span><span class="nm" dir="auto">${esc(ch.title)}</span>
@@ -3563,7 +3610,8 @@ async function build(){ if(needNet()) return;
   const gi=+$('fGrade').value, subject=$('fSubject').value, topics=$('fTopics').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const perRound=Math.max(5,Math.min(20,+$('fRound').value||defRound(gi,subject)));
   const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
-    chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
+    chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count)),...(vocOn()&&c.items?{items:c.items.map(x=>({w:x.w,t:x.t}))}:{})})),
+    ...(vocOn()?{vocab:{dir:W.voc.dir, lang:W.scan.lang||''}}:{}),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
     examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
   const err=$('formErr'); err.className='notice err hidden'; err.style.background='';

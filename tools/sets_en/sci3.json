@@ -4039,5 +4039,528 @@
    ],
    "x": "Turn off the tap as soon as you're done."
   }
- ]
+ ],
+ "explain": {
+  "תכונות החומרים ושימושם": [
+   {
+    "h": "38739fed",
+    "he": [
+     "לכל חומר יש תכונות: קשה או רך, שקוף או אטום, גמיש או נוקשה, סופג מים או לא.",
+     "בוחרים חומר למוצר לפי התכונות שלו."
+    ],
+    "t": "Every material has properties: hard or soft, see-through or not, bendy or stiff, soaks up water or not.",
+    "n": "We choose a material for a product by its properties."
+   },
+   {
+    "h": "4477897e",
+    "he": [
+     "ממה כדאי לעשות מעיל גשם?",
+     "המעיל צריך לשמור עלינו יבשים",
+     "מחפשים חומר שלא סופג מים",
+     "הוא צריך גם להיות גמיש וקל",
+     "מתאים ניילון או בד מצופה"
+    ],
+    "t": "What should a raincoat be made of?",
+    "s": [
+     "The coat has to keep us dry",
+     "We look for a material that does not soak up water",
+     "It also has to be bendy and light",
+     "Nylon or coated cloth fits"
+    ]
+   },
+   {
+    "h": "a45f0ff7",
+    "he": [
+     "אותו חפץ יכול להיות עשוי מחומרים שונים.",
+     "כוס יכולה להיות מזכוכית, מפלסטיק או מנייר. לכל אחת תכונות אחרות."
+    ],
+    "t": "The same object can be made of different materials.",
+    "n": "A cup can be made of glass, plastic or paper. Each one has other properties."
+   }
+  ],
+  "תערובות והפרדה": [
+   {
+    "h": "590b1fa1",
+    "he": [
+     "תערובת היא כמה חומרים שמעורבבים יחד. אפשר להפריד אותם שוב.",
+     "בסלט ירקות, למשל, כל ירק נשאר כמו שהיה."
+    ],
+    "t": "A mixture is several materials mixed together. They can be separated again.",
+    "n": "In a vegetable salad, for example, each vegetable stays as it was."
+   },
+   {
+    "h": "70c66268",
+    "he": [
+     "יש כמה דרכים להפריד תערובת: ביד, בנפה, בסינון, במגנט ובאידוי.",
+     "הדרך מתאימה לתכונות של החומרים שבתערובת."
+    ],
+    "t": "Ways to separate a mixture: by hand, with a sieve, by filtering, with a magnet, by evaporation.",
+    "n": "The way fits the properties of the materials in the mixture."
+   },
+   {
+    "h": "cf550aee",
+    "he": [
+     "איך מפרידים אורז מקמח?",
+     "הגרגרים של האורז גדולים",
+     "הגרגרים של הקמח קטנים מאוד",
+     "שופכים את התערובת לנפה",
+     "הקמח עובר בחורים, והאורז נשאר למעלה"
+    ],
+    "t": "How do we separate rice from flour?",
+    "s": [
+     "The grains of rice are big",
+     "The grains of flour are very small",
+     "Pour the mixture into a sieve",
+     "The flour goes through the holes, the rice stays on top"
+    ]
+   },
+   {
+    "h": "6d2afdb5",
+    "he": [
+     "חומר שהתמוסס במים לא נעלם.",
+     "הוא עדיין שם. אם המים יתאדו, הוא יישאר בכלי."
+    ],
+    "t": "A material that dissolved in water did not disappear.",
+    "n": "It is still there. If the water evaporates, it will stay in the dish."
+   }
+  ],
+  "בעירה ובטיחות באש": [
+   {
+    "h": "6799d515",
+    "he": [
+     "כדי שאש תבער צריך שלושה דברים: חומר בעירה, אוויר וחום.",
+     "אם מוציאים אחד מהם, האש כבה."
+    ],
+    "t": "A fire needs three things to burn: something that burns, air and heat.",
+    "n": "If one of them is taken away, the fire goes out."
+   },
+   {
+    "h": "2a2ee56e",
+    "he": [
+     "בבעירה החומר משתנה ולא חוזר להיות מה שהיה.",
+     "עץ שנשרף הופך לאפר ולעשן. אי אפשר להחזיר אותו לעץ."
+    ],
+    "t": "In burning, the material changes and does not go back to what it was.",
+    "n": "Wood that burned turns into ash and smoke. It cannot be turned back into wood."
+   },
+   {
+    "h": "0ccd7366",
+    "he": [
+     "למה האש במנגל מתחזקת כשמנפנפים?",
+     "האש צריכה אוויר כדי לבעור",
+     "הנפנוף מביא אל הגחלים אוויר חדש",
+     "יש יותר אוויר, והאש מתחזקת"
+    ],
+    "t": "Why does a barbecue fire grow when we fan it?",
+    "s": [
+     "A fire needs air to burn",
+     "Fanning brings new air to the coals",
+     "There is more air, and the fire grows"
+    ]
+   },
+   {
+    "h": "11f6fda7",
+    "he": [
+     "לא משחקים באש, ולא מדליקים אש בלי מבוגר.",
+     "אם יש שריפה: יוצאים מהר, וקוראים למבוגר או מתקשרים למכבי האש."
+    ],
+    "t": "We do not play with fire, and do not light a fire without an adult.",
+    "n": "If there is a fire: get out fast, and call an adult or the fire service."
+   }
+  ],
+  "המעגל החשמלי": [
+   {
+    "h": "ffafd302",
+    "he": [
+     "מעגל חשמלי הוא מסלול סגור שהחשמל זורם בו.",
+     "במעגל פשוט יש סוללה, חוטים, נורה ומתג."
+    ],
+    "t": "An electric circuit is a closed path that electricity flows in.",
+    "n": "A simple circuit has a battery, wires, a bulb and a switch."
+   },
+   {
+    "h": "3f81cf07",
+    "he": [
+     "למה הנורה לא נדלקת?",
+     "בודקים שהחוטים מחוברים לשני קצוות הסוללה",
+     "בודקים שהמתג סגור",
+     "בודקים שהנורה מהודקת ולא שרופה",
+     "בודקים שהסוללה לא ריקה"
+    ],
+    "t": "Why does the bulb not light up?",
+    "s": [
+     "Check the wires are joined to both ends of the battery",
+     "Check that the switch is closed",
+     "Check the bulb is tight and not burnt out",
+     "Check that the battery is not empty"
+    ]
+   },
+   {
+    "h": "9d706477",
+    "he": [
+     "אם המעגל פתוח במקום אחד, החשמל לא זורם בכלל.",
+     "מספיק חוט אחד מנותק, והנורה תכבה."
+    ],
+    "t": "If the circuit is open in one place, electricity does not flow at all.",
+    "n": "One loose wire is enough, and the bulb goes out."
+   }
+  ],
+  "מוליכים ומבודדים": [
+   {
+    "h": "c3a2e7f1",
+    "he": [
+     "מוליך הוא חומר שחשמל עובר דרכו. מבודד הוא חומר שחשמל לא עובר דרכו.",
+     "מתכות הן מוליכות. פלסטיק, זכוכית ונייר הם מבודדים."
+    ],
+    "t": "A conductor is a material electricity passes through. An insulator is a material it does not pass through.",
+    "n": "Metals are conductors. Plastic, glass and paper are insulators."
+   },
+   {
+    "h": "ba0032a5",
+    "he": [
+     "איך בודקים אם חומר מוליך חשמל?",
+     "בונים מעגל עם סוללה ונורה",
+     "משאירים בו פתח בין שני חוטים",
+     "מניחים את החומר בפתח",
+     "אם הנורה נדלקת, החומר מוליך"
+    ],
+    "t": "How do we check if a material conducts electricity?",
+    "s": [
+     "Build a circuit with a battery and a bulb",
+     "Leave a gap in it between two wires",
+     "Put the material in the gap",
+     "If the bulb lights up, it is a conductor"
+    ]
+   },
+   {
+    "h": "be711426",
+    "he": [
+     "גם מים וגוף האדם מוליכים חשמל.",
+     "לכן לא נוגעים במכשיר חשמלי בידיים רטובות."
+    ],
+    "t": "Water and the human body conduct electricity too.",
+    "n": "So we never touch an electric device with wet hands."
+   }
+  ],
+  "בטיחות בחשמל": [
+   {
+    "h": "9323ca97",
+    "he": [
+     "החשמל שבשקעים חזק מאוד ומסוכן. החשמל שבסוללות קטנות חלש ובטוח.",
+     "לכן ניסויים עושים רק עם סוללות."
+    ],
+    "t": "The electricity in sockets is very strong and dangerous. In small batteries it is weak and safe.",
+    "n": "So we do experiments only with batteries."
+   },
+   {
+    "h": "c5603456",
+    "he": [
+     "מה עושים כשמכשיר חשמלי נפל למים?",
+     "לא מוציאים אותו ביד",
+     "לא נוגעים במים",
+     "קוראים מיד למבוגר"
+    ],
+    "t": "What do we do when an electric device fell into water?",
+    "s": [
+     "Do not take it out by hand",
+     "Do not touch the water",
+     "Call an adult at once"
+    ]
+   },
+   {
+    "h": "2267d92f",
+    "he": [
+     "מים וחשמל לא הולכים יחד.",
+     "לא מפעילים מכשיר חשמלי ליד אמבטיה, כיור או שלולית."
+    ],
+    "t": "Water and electricity do not go together.",
+    "n": "Never use an electric device near a bath, a sink or a puddle."
+   }
+  ],
+  "מקורות אנרגיה והפיכת חשמל לאור, חום ותנועה": [
+   {
+    "h": "de33a361",
+    "he": [
+     "אנרגיה מפעילה כל דבר. מקורות אנרגיה: שמש, רוח, מים זורמים ודלק.",
+     "שמש, רוח ומים לא נגמרים. דלק נגמר, והוא מזהם את האוויר."
+    ],
+    "t": "Energy makes everything work. Sources of energy: sun, wind, flowing water and fuel.",
+    "n": "Sun, wind and water do not run out. Fuel runs out, and it pollutes the air."
+   },
+   {
+    "h": "db5c5af8",
+    "he": [
+     "מכשירים הופכים חשמל לאור, לחום, לתנועה או לקול.",
+     "במנורה מקבלים אור. בתנור מקבלים חום. במאוורר מקבלים תנועה. ברדיו מקבלים קול."
+    ],
+    "t": "Devices turn electricity into light, heat, movement or sound.",
+    "n": "A lamp gives light. An oven gives heat. A fan gives movement. A radio gives sound."
+   },
+   {
+    "h": "783132b9",
+    "he": [
+     "למה הופך החשמל במייבש שיער?",
+     "המייבש נושף אוויר: זו תנועה",
+     "האוויר שיוצא חם: זה חום",
+     "המייבש גם מרעיש: זה קול"
+    ],
+    "t": "What does electricity turn into in a hair dryer?",
+    "s": [
+     "The dryer blows air: that is movement",
+     "The air that comes out is hot: that is heat",
+     "The dryer is also noisy: that is sound"
+    ]
+   },
+   {
+    "h": "74fe39b6",
+    "he": [
+     "מכשיר אחד יכול להפוך חשמל לכמה דברים בבת אחת."
+    ],
+    "t": "One device can turn electricity into several things at once."
+   }
+  ],
+  "מה צריך הצמח": [
+   {
+    "h": "c30ca35d",
+    "he": [
+     "כדי לחיות ולגדול הצמח צריך מים, אור, אוויר וחומרים מזינים מהאדמה.",
+     "בעזרת אור השמש הצמח מכין לעצמו מזון בעלים."
+    ],
+    "t": "To live and grow a plant needs water, light, air and nutrients from the soil.",
+    "n": "With sunlight the plant makes its own food in the leaves."
+   },
+   {
+    "h": "84b87452",
+    "he": [
+     "למה חקלאי מוסיף דשן לשדה?",
+     "הצמחים קולטים חומרים מזינים מהאדמה",
+     "אחרי כמה גידולים נשאר באדמה פחות",
+     "הדשן מחזיר לאדמה חומרים מזינים"
+    ],
+    "t": "Why does a farmer add fertiliser to a field?",
+    "s": [
+     "Plants take in nutrients from the soil",
+     "After a few crops less is left in the soil",
+     "Fertiliser gives nutrients back to the soil"
+    ]
+   },
+   {
+    "h": "73c7ea0d",
+    "he": [
+     "בניסוי בצמחים משנים רק דבר אחד.",
+     "אם נשנה גם את האור וגם את המים, לא נדע מה השפיע."
+    ],
+    "t": "In a plant experiment we change only one thing.",
+    "n": "If we change both the light and the water, we will not know what had the effect."
+   }
+  ],
+  "חלקי הצמח ותפקידם": [
+   {
+    "h": "c53086be",
+    "he": [
+     "לצמח יש חלקים, ולכל חלק יש תפקיד.",
+     "שורשים קולטים מים. הגבעול מוביל אותם. העלים מכינים מזון. הפרח יוצר זרעים."
+    ],
+    "t": "A plant has parts, and each part has a job.",
+    "n": "Roots take in water. The stem carries it. Leaves make food. The flower makes seeds."
+   },
+   {
+    "h": "20671d0d",
+    "he": [
+     "מה הדרך של המים בצמח?",
+     "השורשים קולטים מים מהאדמה",
+     "המים עולים דרך הגבעול",
+     "הם מגיעים אל העלים ואל הפרחים"
+    ],
+    "t": "What is the path of water in a plant?",
+    "s": [
+     "The roots take in water from the soil",
+     "The water goes up through the stem",
+     "It reaches the leaves and the flowers"
+    ]
+   },
+   {
+    "h": "fdf7fe76",
+    "he": [
+     "לא כל מה שגדל באדמה הוא שורש, ולא כל מה שמתוק הוא פרי.",
+     "פרי הוא החלק שבתוכו נמצאים הזרעים. לכן גם מלפפון הוא פרי."
+    ],
+    "t": "Not everything that grows in the soil is a root, and not everything sweet is a fruit.",
+    "n": "A fruit is the part that has the seeds inside. So a cucumber is a fruit too."
+   }
+  ],
+  "נביטה, גדילה והאבקה": [
+   {
+    "h": "6e7c53e3",
+    "he": [
+     "נביטה היא הרגע שבו הזרע מתחיל לצמוח. בשביל זה הוא צריך מים, אוויר וחום מתאים.",
+     "קודם יוצא שורש קטן כלפי מטה, ואחריו גבעול כלפי מעלה."
+    ],
+    "t": "Sprouting is when a seed starts to grow. For that it needs water, air and the right warmth.",
+    "n": "First a small root comes out downwards, then a stem upwards."
+   },
+   {
+    "h": "a0252a2f",
+    "he": [
+     "בהאבקה אבקה עוברת מפרח לפרח. כך נוצרים פרי וזרעים.",
+     "את האבקה מעבירים חרקים, ציפורים והרוח."
+    ],
+    "t": "In pollination, pollen moves from flower to flower. That is how fruit and seeds form.",
+    "n": "Pollen is carried by insects, birds and the wind."
+   },
+   {
+    "h": "99081d5b",
+    "he": [
+     "איך זרעים מגיעים למקום חדש?",
+     "הרוח מעיפה זרעים קלים",
+     "בעלי חיים אוכלים פירות ומפזרים את הזרעים",
+     "זרעים קוצניים נדבקים לפרווה",
+     "כך הצמח החדש לא גדל צפוף ליד ההורה"
+    ],
+    "t": "How do seeds get to a new place?",
+    "s": [
+     "The wind blows light seeds away",
+     "Animals eat fruit and spread the seeds",
+     "Prickly seeds stick to fur",
+     "So the new plant does not grow crowded by its parent"
+    ]
+   },
+   {
+    "h": "be25bc04",
+    "he": [
+     "זרע לא צריך אור כדי לנבוט.",
+     "יש בתוכו מזון. רק כשיוצאים עלים, הצמח צריך אור."
+    ],
+    "t": "A seed does not need light to sprout.",
+    "n": "It has food inside. Only when leaves come out does the plant need light."
+   }
+  ],
+  "צמחים בישראל": [
+   {
+    "h": "efe75de3",
+    "he": [
+     "בישראל רוב הגשם יורד בחורף. לכן רוב צמחי הבר נובטים ופורחים בחורף ובאביב.",
+     "בקיץ היבש הם מתייבשים, והזרעים מחכים לגשם הבא."
+    ],
+    "t": "In Israel most rain falls in winter. So most wild plants sprout and bloom in winter and spring.",
+    "n": "In the dry summer they dry up, and the seeds wait for the next rain."
+   },
+   {
+    "h": "3bc8d0b0",
+    "he": [
+     "שבעת המינים: חיטה, שעורה, גפן, תאנה, רימון, זית ותמר.",
+     "אלה צמחים שארץ ישראל התברכה בהם."
+    ],
+    "t": "The Seven Species: wheat, barley, grapevine, fig, pomegranate, olive and date.",
+    "n": "These are plants the Land of Israel was blessed with."
+   },
+   {
+    "h": "4c36e513",
+    "he": [
+     "איך צמח שורד בקיץ בלי גשם?",
+     "יש צמחים שאוגרים מים בגבעול עבה",
+     "יש צמחים עם שורשים עמוקים מאוד",
+     "ויש שנשארים באדמה כבצל או כזרע"
+    ],
+    "t": "How does a plant get through a summer with no rain?",
+    "s": [
+     "Some plants store water in a thick stem",
+     "Some plants have very deep roots",
+     "And some stay in the soil as a bulb or a seed"
+    ]
+   },
+   {
+    "h": "6182ebb6",
+    "he": [
+     "פרחי בר מוגנים לא קוטפים.",
+     "מסתכלים, מריחים ומצלמים. כך הם יפרחו גם בשנה הבאה."
+    ],
+    "t": "We do not pick protected wild flowers.",
+    "n": "We look, smell and take photos. That way they will bloom next year too."
+   }
+  ],
+  "זיהום הסביבה": [
+   {
+    "h": "e1a16ad0",
+    "he": [
+     "זיהום הוא לכלוך שמזיק לאוויר, למים או לאדמה, וגם לבריאות שלנו.",
+     "מקורות זיהום: עשן, אשפה, שפכים ורעש."
+    ],
+    "t": "Pollution is dirt that harms the air, the water or the soil, and our health too.",
+    "n": "Sources of pollution: smoke, rubbish, sewage and noise."
+   },
+   {
+    "h": "130ac37b",
+    "he": [
+     "מה קורה לבקבוק שזורקים בטבע?",
+     "הוא לא מתפרק במשך שנים רבות",
+     "בעלי חיים עלולים להיפגע ממנו",
+     "הגשם סוחף אותו אל הנחל ואל הים",
+     "לכן לוקחים את האשפה איתנו"
+    ],
+    "t": "What happens to a bottle thrown away in nature?",
+    "s": [
+     "It does not break down for many years",
+     "Animals may get hurt by it",
+     "Rain washes it into the stream and the sea",
+     "So we take our rubbish with us"
+    ]
+   },
+   {
+    "h": "d2cc90a5",
+    "he": [
+     "גם מה שלא רואים יכול לזהם.",
+     "עשן שהתפזר באוויר עדיין נמצא שם."
+    ],
+    "t": "What we cannot see can pollute too.",
+    "n": "Smoke that spread in the air is still there."
+   }
+  ],
+  "מחזור וחיסכון במים ובחשמל": [
+   {
+    "h": "745b22db",
+    "he": [
+     "שלוש דרכים להקטין פסולת: להפחית, להשתמש שוב ולמחזר.",
+     "במחזור הופכים פסולת לחומר גלם למוצרים חדשים."
+    ],
+    "t": "Three ways to make less waste: reduce, reuse and recycle.",
+    "n": "In recycling, waste becomes raw material for new products."
+   },
+   {
+    "h": "f05ef016",
+    "he": [
+     "מים וחשמל הם משאבים יקרים. חוסכים בהם בפעולות קטנות.",
+     "מפעילים מדיח רק כשהוא מלא, ומכבים מזגן בחדר ריק."
+    ],
+    "t": "Water and electricity are precious resources. We save them with small actions.",
+    "n": "Run a dishwasher only when it is full, and turn off the air conditioner in an empty room."
+   },
+   {
+    "h": "19678e08",
+    "he": [
+     "מה עושים עם חולצה שקטנה עלינו?",
+     "לא זורקים אותה לפח",
+     "אפשר למסור אותה לילד קטן יותר",
+     "אפשר להכין ממנה סמרטוט לניקוי",
+     "זה שימוש חוזר, וכך יש פחות פסולת"
+    ],
+    "t": "What do we do with a shirt that is too small?",
+    "s": [
+     "Do not throw it in the bin",
+     "You can give it to a younger child",
+     "You can make a cleaning rag from it",
+     "That is reuse, and so there is less waste"
+    ]
+   },
+   {
+    "h": "7199f06c",
+    "he": [
+     "לא כל דבר זורקים לפח הרגיל.",
+     "סוללות ותרופות מזיקות לסביבה. מביאים אותן לנקודת איסוף."
+    ],
+    "t": "Not everything goes in the regular bin.",
+    "n": "Batteries and medicines harm the environment. Take them to a collection point."
+   }
+  ]
+ }
 }

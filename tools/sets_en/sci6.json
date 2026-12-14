@@ -4608,5 +4608,630 @@
     "0": "Microwave"
    }
   }
- ]
+ ],
+ "explain": {
+  "סוגי אנרגיה": [
+   {
+    "h": "a61d215a",
+    "he": [
+     "אנרגיה היא היכולת לגרום לשינוי: להזיז, לחמם, להאיר או להשמיע.",
+     "סוגי אנרגיה: תנועה, חום, אור, קול, חשמל, כימית (במזון ובדלק), גובה ואלסטית."
+    ],
+    "t": "Energy is the ability to cause a change: to move, heat, light up or make a sound.",
+    "n": "Kinds of energy: motion, heat, light, sound, electric, chemical (in food and fuel), height and elastic."
+   },
+   {
+    "h": "0649cb09",
+    "he": [
+     "יש אנרגיה פעילה, שרואים או מרגישים, ויש אנרגיה אגורה, שמחכה לשימוש.",
+     "אגורה: אנרגיה כימית בסוללה, אנרגיית גובה של אבן על צוק, אנרגיה אלסטית בקפיץ מכווץ."
+    ],
+    "t": "There is active energy, which we see or feel, and stored energy, which waits to be used.",
+    "n": "Stored: chemical energy in a battery, height energy of a rock on a cliff, elastic energy in a pressed spring."
+   },
+   {
+    "h": "5ff270b3",
+    "he": [
+     "איזו אנרגיה יש לכדור שמונח על מדף גבוה?",
+     "הכדור לא זז, אז אין לו אנרגיית תנועה",
+     "אבל הוא נמצא גבוה מעל הרצפה",
+     "אם ייפול, הוא יתחיל לנוע",
+     "יש לו אנרגיית גובה, שהיא אנרגיה אגורה"
+    ],
+    "t": "What energy does a ball lying on a high shelf have?",
+    "s": [
+     "The ball is not moving, so it has no motion energy",
+     "But it is high above the floor",
+     "If it falls, it will start to move",
+     "It has height energy, which is stored energy"
+    ]
+   },
+   {
+    "h": "dac698ed",
+    "he": [
+     "אנרגיה לא נעלמת ולא נוצרת מכלום: היא רק עוברת מסוג לסוג."
+    ],
+    "t": "Energy does not disappear and is not made from nothing: it only passes from one kind to another."
+   }
+  ],
+  "המרות ושרשראות אנרגיה": [
+   {
+    "h": "0c3f8ab8",
+    "he": [
+     "המרת אנרגיה היא מעבר מסוג אחד של אנרגיה לסוג אחר.",
+     "במאוורר, אנרגיה חשמלית הופכת לאנרגיית תנועה."
+    ],
+    "t": "An energy conversion is a change from one kind of energy to another.",
+    "n": "In a fan, electric energy turns into motion energy."
+   },
+   {
+    "h": "350389a8",
+    "he": [
+     "אילו המרות אנרגיה יש בפנס?",
+     "בסוללה אגורה אנרגיה כימית",
+     "כשלוחצים על המתג היא הופכת לחשמלית",
+     "בנורה החשמל הופך לאור",
+     "וחלק ממנו הופך גם לחום"
+    ],
+    "t": "Which energy conversions happen in a torch?",
+    "s": [
+     "The battery stores chemical energy",
+     "Pressing the switch turns it into electric energy",
+     "In the bulb the electricity turns into light",
+     "And part of it turns into heat too"
+    ]
+   },
+   {
+    "h": "8baa2aa3",
+    "he": [
+     "שרשרת אנרגיה מראה את ההמרות לפי הסדר. רוב השרשראות בטבע מתחילות בשמש.",
+     "אור השמש, אנרגיה כימית בצמח, אנרגיה כימית בגוף של מי שאוכל אותו, ותנועה."
+    ],
+    "t": "An energy chain shows the conversions in order. Most chains in nature start with the sun.",
+    "n": "Sunlight, chemical energy in a plant, chemical energy in the body of whoever eats it, and motion."
+   },
+   {
+    "h": "e35ae8cd",
+    "he": [
+     "בכל המרה חלק מהאנרגיה הופך לחום שלא מנצלים.",
+     "לכן מכשירים מתחממים כשהם פועלים."
+    ],
+    "t": "In every conversion part of the energy turns into heat that is not used.",
+    "n": "That is why appliances warm up when they work."
+   }
+  ],
+  "ייצור חשמל וחיסכון באנרגיה": [
+   {
+    "h": "458e3f73",
+    "he": [
+     "בתחנת כוח שורפים דלק ומרתיחים מים. הקיטור מסובב טורבינה, והגנרטור מפיק חשמל."
+    ],
+    "t": "In a power station fuel is burned to boil water. The steam turns a turbine, and a generator makes electricity."
+   },
+   {
+    "h": "b93f7753",
+    "he": [
+     "מקורות אנרגיה מתחדשים, כמו שמש, רוח ומים זורמים, אינם נגמרים.",
+     "דלקים כמו פחם, נפט וגז נגמרים, ושריפתם מזהמת את האוויר."
+    ],
+    "t": "Renewable energy sources, like sun, wind and flowing water, do not run out.",
+    "n": "Fuels like coal, oil and gas run out, and burning them pollutes the air."
+   },
+   {
+    "h": "da90a4bd",
+    "he": [
+     "איך מפיקים חשמל מרוח?",
+     "הרוח מסובבת את הכנפיים של הטורבינה",
+     "הטורבינה מסובבת גנרטור",
+     "הגנרטור הופך תנועה לחשמל",
+     "לא שורפים דלק, והאוויר נשאר נקי"
+    ],
+    "t": "How is electricity made from wind?",
+    "s": [
+     "The wind turns the blades of the turbine",
+     "The turbine turns a generator",
+     "The generator turns motion into electricity",
+     "No fuel is burned, and the air stays clean"
+    ]
+   },
+   {
+    "h": "54336f0e",
+    "he": [
+     "חוסכים באנרגיה כשלא מבזבזים: מכבים אור, סוגרים חלון כשהמזגן פועל, ומשתמשים בנורות לד."
+    ],
+    "t": "We save energy by not wasting it: turn off lights, close the window when the AC is on, use LED bulbs."
+   }
+  ],
+  "אור – מקורות, התפשטות וצללים": [
+   {
+    "h": "a487e80e",
+    "he": [
+     "מקור אור הוא גוף שמפיק אור בעצמו, כמו השמש, נר או נורה. האור מתפשט בקווים ישרים.",
+     "האור נע מהר מאוד: בערך 300,000 ק״מ בשנייה."
+    ],
+    "t": "A light source makes its own light, like the sun, a candle or a bulb. Light travels in straight lines.",
+    "n": "Light moves very fast: about 300,000 km a second."
+   },
+   {
+    "h": "3ba7f74b",
+    "he": [
+     "צל נוצר כשגוף אטום חוסם את האור. הצל מופיע בצד הרחוק ממקור האור."
+    ],
+    "t": "A shadow forms when an opaque object blocks the light. It appears on the side far from the light source."
+   },
+   {
+    "h": "72706b16",
+    "he": [
+     "למה הצל שלנו ארוך בבוקר וקצר בצהריים?",
+     "בבוקר השמש נמוכה בשמיים",
+     "האור מגיע באלכסון, והצל נמתח",
+     "בצהריים השמש גבוהה מעלינו",
+     "האור מגיע מלמעלה, והצל קצר"
+    ],
+    "t": "Why is our shadow long in the morning and short at noon?",
+    "s": [
+     "In the morning the sun is low in the sky",
+     "The light comes at a slant, and the shadow stretches",
+     "At noon the sun is high above us",
+     "The light comes from above, and the shadow is short"
+    ]
+   },
+   {
+    "h": "67fbae85",
+    "he": [
+     "הירח איננו מקור אור: הוא רק מחזיר את האור של השמש."
+    ],
+    "t": "The Moon is not a light source: it only reflects the light of the sun."
+   }
+  ],
+  "אור – החזרה, שקיפות וצבעים": [
+   {
+    "h": "b9d73330",
+    "he": [
+     "חומר שקוף מעביר את האור, חומר עכור מעביר רק חלק ממנו, וחומר אטום אינו מעביר אור.",
+     "שקוף: זכוכית. עכור: נייר פרגמנט. אטום: עץ."
+    ],
+    "t": "A transparent material lets light through, a translucent one only part of it, and an opaque one none.",
+    "n": "Transparent: glass. Translucent: baking paper. Opaque: wood."
+   },
+   {
+    "h": "5202acb1",
+    "he": [
+     "משטח חלק ומבריק, כמו מראה, מחזיר את האור בצורה מסודרת, ולכן רואים בו בבואה."
+    ],
+    "t": "A smooth shiny surface, like a mirror, reflects light in an orderly way, so we see an image in it."
+   },
+   {
+    "h": "111d6c25",
+    "he": [
+     "למה עלה נראה ירוק?",
+     "אור השמש הלבן מורכב מכל הצבעים",
+     "העלה בולע את רוב הצבעים",
+     "הוא מחזיר לעיניים רק את האור הירוק",
+     "לכן אנחנו רואים אותו ירוק"
+    ],
+    "t": "Why does a leaf look green?",
+    "s": [
+     "White sunlight is made of all the colours",
+     "The leaf absorbs most of the colours",
+     "It reflects only the green light to our eyes",
+     "So we see it as green"
+    ]
+   },
+   {
+    "h": "75a66e05",
+    "he": [
+     "אנחנו רואים גוף רק כשאור שהוא מפיק או מחזיר מגיע אל העיניים שלנו.",
+     "בחושך מוחלט לא רואים שום צבע."
+    ],
+    "t": "We see an object only when light that it makes or reflects reaches our eyes.",
+    "n": "In total darkness we see no colour at all."
+   }
+  ],
+  "קול – רעידות, גובה ועוצמה": [
+   {
+    "h": "ae449698",
+    "he": [
+     "קול נוצר מרעידות. הרעידות עוברות דרך חומר, כמו אוויר, מים או מתכת, עד שהן מגיעות לאוזן.",
+     "בריק אין חומר, ולכן קול לא עובר בו."
+    ],
+    "t": "Sound is made by vibrations. They pass through a material, like air, water or metal, until they reach the ear.",
+    "n": "In a vacuum there is no material, so sound does not pass through it."
+   },
+   {
+    "h": "dd88639d",
+    "he": [
+     "גובה הצליל תלוי במהירות הרעידות: רעידות מהירות נותנות צליל גבוה.",
+     "עוצמת הצליל תלויה בגודל הרעידות: רעידות גדולות נותנות צליל חזק."
+    ],
+    "t": "The pitch of a sound depends on how fast the vibrations are: fast vibrations give a high sound.",
+    "n": "The loudness depends on the size of the vibrations: big vibrations give a loud sound."
+   },
+   {
+    "h": "a4ee2131",
+    "he": [
+     "מה משתנה כשפורטים חזק יותר על אותו מיתר?",
+     "המיתר רועד רעידות גדולות יותר",
+     "מהירות הרעידות לא השתנתה",
+     "לכן הצליל חזק יותר",
+     "אבל הגובה שלו נשאר אותו גובה"
+    ],
+    "t": "What changes when the same string is plucked harder?",
+    "s": [
+     "The string makes bigger vibrations",
+     "The speed of the vibrations has not changed",
+     "So the sound is louder",
+     "But its pitch stays the same"
+    ]
+   },
+   {
+    "h": "81b5f096",
+    "he": [
+     "צליל גבוה איננו צליל חזק: גובה ועוצמה הם שני דברים שונים.",
+     "צפצוף של ציפור גבוה אבל חלש, ותוף גדול נמוך אבל חזק."
+    ],
+    "t": "A high sound is not a loud sound: pitch and loudness are two different things.",
+    "n": "A bird's chirp is high but quiet, and a big drum is low but loud."
+   }
+  ],
+  "מעגל חשמלי – טורי ומקבילי": [
+   {
+    "h": "b53b028b",
+    "he": [
+     "נורה דולקת רק במעגל סגור: סוללה, חוטים ונורה שמחוברים בלי הפסקה."
+    ],
+    "t": "A bulb lights up only in a closed circuit: a battery, wires and a bulb connected with no break."
+   },
+   {
+    "h": "7099d334",
+    "he": [
+     "בחיבור בטור כל הנורות על מסלול אחד. בחיבור במקביל לכל נורה יש מסלול משלה."
+    ],
+    "t": "In a series connection all the bulbs are on one path. In a parallel connection each bulb has its own path."
+   },
+   {
+    "h": "794aca0e",
+    "he": [
+     "שתי נורות מחוברות במקביל, ואחת נשרפה. מה יקרה לשנייה?",
+     "לכל נורה יש מסלול משלה אל הסוללה",
+     "הנורה השרופה פתחה רק את המסלול שלה",
+     "המסלול של הנורה השנייה נשאר סגור",
+     "לכן היא ממשיכה לדלוק"
+    ],
+    "t": "Two bulbs are connected in parallel, and one burnt out. What happens to the other?",
+    "s": [
+     "Each bulb has its own path to the battery",
+     "The burnt-out bulb opened only its own path",
+     "The other bulb's path stays closed",
+     "So it keeps shining"
+    ]
+   },
+   {
+    "h": "1a61c570",
+    "he": [
+     "כשמוסיפים נורות בטור, כל הנורות מאירות חלש יותר.",
+     "כשמוסיפים נורות במקביל, כל נורה מאירה כמו קודם."
+    ],
+    "t": "When bulbs are added in series, all the bulbs shine more weakly.",
+    "n": "When bulbs are added in parallel, each bulb shines as before."
+   }
+  ],
+  "מוליכים, מבודדים ובטיחות בחשמל": [
+   {
+    "h": "ec495878",
+    "he": [
+     "מוליך הוא חומר שמעביר זרם חשמלי, כמו מתכות. מבודד הוא חומר שאינו מעביר זרם.",
+     "מבודדים: פלסטיק, גומי, עץ יבש וזכוכית."
+    ],
+    "t": "A conductor is a material that lets electric current pass, like metals. An insulator does not let it pass.",
+    "n": "Insulators: plastic, rubber, dry wood and glass."
+   },
+   {
+    "h": "06d411da",
+    "he": [
+     "איך בודקים אם חומר מוליך חשמל?",
+     "בונים מעגל עם סוללה ונורה",
+     "משאירים רווח בין שני חוטים",
+     "מחברים את החומר בתוך הרווח",
+     "אם הנורה נדלקת, החומר מוליך"
+    ],
+    "t": "How do we check whether a material conducts electricity?",
+    "s": [
+     "Build a circuit with a battery and a bulb",
+     "Leave a gap between two wires",
+     "Connect the material in the gap",
+     "If the bulb lights up, the material conducts"
+    ]
+   },
+   {
+    "h": "430836e8",
+    "he": [
+     "גם מים וגוף האדם מוליכים חשמל, ולכן חשמל מסוכן.",
+     "לא נוגעים בשקע, לא משתמשים בכבל קרוע, ולא מפעילים מכשיר בידיים רטובות."
+    ],
+    "t": "Water and the human body conduct electricity too, and that is why electricity is dangerous.",
+    "n": "Never touch a socket, never use a torn cable, and never use an appliance with wet hands."
+   }
+  ],
+  "מגנטים ואלקטרומגנט": [
+   {
+    "h": "72b7e90f",
+    "he": [
+     "מגנט מושך ברזל, וחומרים שיש בהם ברזל, כמו פלדה. לכל מגנט שני קטבים: צפוני ודרומי.",
+     "קטבים שונים נמשכים זה לזה, וקטבים זהים דוחים זה את זה."
+    ],
+    "t": "A magnet attracts iron, and materials with iron in them, like steel. A magnet has two poles: north and south.",
+    "n": "Different poles attract each other, and like poles repel each other."
+   },
+   {
+    "h": "9d629e66",
+    "he": [
+     "אלקטרומגנט הוא סליל של חוט סביב ליבת ברזל. הוא מגנט רק כשעובר בו זרם חשמלי."
+    ],
+    "t": "An electromagnet is a coil of wire around an iron core. It is a magnet only when current flows in it."
+   },
+   {
+    "h": "98f78866",
+    "he": [
+     "איך מחזקים אלקטרומגנט?",
+     "מלפפים יותר ליפופים סביב המסמר",
+     "או מוסיפים עוד סוללה, והזרם גדל",
+     "האלקטרומגנט מושך עכשיו יותר מהדקים"
+    ],
+    "t": "How do we make an electromagnet stronger?",
+    "s": [
+     "Wind more turns around the nail",
+     "Or add another battery, and the current grows",
+     "The electromagnet now lifts more paper clips"
+    ]
+   },
+   {
+    "h": "8e433931",
+    "he": [
+     "מגנט אינו מושך כל מתכת: נחושת, אלומיניום וזהב אינם נמשכים אליו."
+    ],
+    "t": "A magnet does not attract every metal: copper, aluminium and gold are not attracted to it."
+   }
+  ],
+  "העין – מבנה וראייה": [
+   {
+    "h": "1a73cdd3",
+    "he": [
+     "האור נכנס לעין דרך האישון. העדשה ממקדת אותו על הרשתית, ועצב הראייה מעביר את המידע למוח.",
+     "הקשתית היא החלק הצבעוני, והיא מגדילה ומקטינה את האישון."
+    ],
+    "t": "Light enters the eye through the pupil. The lens focuses it on the retina, and a nerve tells the brain.",
+    "n": "The iris is the coloured part, and it makes the pupil bigger and smaller."
+   },
+   {
+    "h": "25e6fd7a",
+    "he": [
+     "למה האישון קטן כשיוצאים לשמש?",
+     "באור חזק נכנס לעין הרבה אור",
+     "יותר מדי אור עלול להזיק לרשתית",
+     "הקשתית מקטינה את האישון",
+     "כך נכנס לעין פחות אור"
+    ],
+    "t": "Why does the pupil get small when we go out into the sun?",
+    "s": [
+     "In strong light a lot of light enters the eye",
+     "Too much light may harm the retina",
+     "The iris makes the pupil smaller",
+     "This way less light enters the eye"
+    ]
+   },
+   {
+    "h": "d97dc50e",
+    "he": [
+     "העין אינה שולחת אור: אנחנו רואים רק כשאור מגיע אל העין.",
+     "שומרים על העיניים: לא מסתכלים על השמש, ומרכיבים משקפי מגן כשצריך."
+    ],
+    "t": "The eye does not send out light: we see only when light reaches the eye.",
+    "n": "Protect your eyes: never look at the sun, and wear safety glasses when needed."
+   }
+  ],
+  "שבירת אור, עדשות וליקויי ראייה": [
+   {
+    "h": "e081b16a",
+    "he": [
+     "כשאור עובר מחומר שקוף אחד לאחר, למשל מאוויר למים, הוא משנה כיוון. זו שבירת אור."
+    ],
+    "t": "When light passes from one transparent material to another, like from air to water, it changes direction."
+   },
+   {
+    "h": "57fbf0f4",
+    "he": [
+     "עדשה מרכזת עבה במרכז ואוספת את קרני האור. עדשה מפזרת דקה במרכז ומפזרת אותן.",
+     "זכוכית מגדלת היא עדשה מרכזת."
+    ],
+    "t": "A converging lens is thick in the middle and gathers light rays. A diverging lens is thin and spreads them.",
+    "n": "A magnifying glass is a converging lens."
+   },
+   {
+    "h": "648f7063",
+    "he": [
+     "לילדה קשה לקרוא מקרוב, אבל היא רואה היטב מרחוק. מה יעזור לה?",
+     "זו רוחק ראייה: רואים טוב רק מרחוק",
+     "התמונה לא מתמקדת בדיוק על הרשתית",
+     "משקפיים עם עדשה מרכזת יתקנו את זה"
+    ],
+    "t": "A girl finds it hard to read up close, but sees well far away. What will help her?",
+    "s": [
+     "This is far-sightedness: seeing well only far away",
+     "The picture is not focused exactly on the retina",
+     "Glasses with a converging lens will fix it"
+    ]
+   },
+   {
+    "h": "d31c75f3",
+    "he": [
+     "קוצר ראייה: רואים טוב מקרוב ומטושטש מרחוק. מתקנים אותו בעדשה מפזרת.",
+     "השם מספר מה קשה: למי שיש קוצר ראייה, הראייה \"קצרה\"."
+    ],
+    "t": "Short-sightedness: seeing well up close and blurry far away. It is fixed with a diverging lens.",
+    "n": "The name says what is hard: with short-sightedness, the sight is \"short\"."
+   }
+  ],
+  "האוזן ושמירה על השמיעה": [
+   {
+    "h": "626f3ab9",
+    "he": [
+     "האפרכסת אוספת את הקול, עור התוף רועד, ועצמות השמע מעבירות את הרעידות אל השבלול.",
+     "השבלול הופך את הרעידות לאותות, ועצב השמע מעביר אותם למוח."
+    ],
+    "t": "The outer ear collects the sound, the eardrum vibrates, and the ear bones pass the vibrations to the cochlea.",
+    "n": "The cochlea turns the vibrations into signals, and the hearing nerve takes them to the brain."
+   },
+   {
+    "h": "8a1e081b",
+    "he": [
+     "איך אנחנו שומעים צלצול?",
+     "הפעמון רועד, והאוויר סביבו רועד",
+     "הרעידות נכנסות לאוזן ומרעידות את עור התוף",
+     "הן עוברות לעצמות השמע ולשבלול",
+     "עצב השמע שולח אותות למוח"
+    ],
+    "t": "How do we hear a bell ring?",
+    "s": [
+     "The bell vibrates, and the air around it vibrates",
+     "The vibrations enter the ear and shake the eardrum",
+     "They pass to the ear bones and the cochlea",
+     "The hearing nerve sends signals to the brain"
+    ]
+   },
+   {
+    "h": "9c617ac4",
+    "he": [
+     "רעש חזק לאורך זמן פוגע בשמיעה, ופגיעה כזאת אינה מתרפאת.",
+     "שומעים באוזניות בעוצמה נמוכה, ומתרחקים מרעש חזק."
+    ],
+    "t": "Loud noise over a long time harms hearing, and such harm does not heal.",
+    "n": "Listen with earphones at a low volume, and move away from loud noise."
+   }
+  ],
+  "יצרנים, צרכנים ומפרקים · מארג מזון": [
+   {
+    "h": "49067719",
+    "he": [
+     "היצרנים הם הצמחים: הם מייצרים מזון בעצמם, בעזרת אור. הצרכנים אוכלים יצורים אחרים.",
+     "בפוטוסינתזה הצמח קולט פחמן דו-חמצני ומים, ופולט חמצן."
+    ],
+    "t": "Producers are the plants: they make their own food, using light. Consumers eat other living things.",
+    "n": "In photosynthesis the plant takes in carbon dioxide and water, and gives off oxygen."
+   },
+   {
+    "h": "aa087c0c",
+    "he": [
+     "שרשרת מזון מראה מי אוכל את מי. מארג מזון הוא כמה שרשראות שקשורות זו לזו."
+    ],
+    "t": "A food chain shows who eats whom. A food web is several chains connected to one another."
+   },
+   {
+    "h": "ee9bea17",
+    "he": [
+     "בשרשרת: חסה, חילזון, קיפוד. מי היצרן ומי הצרכנים?",
+     "החסה היא צמח, ולכן היא היצרן",
+     "החילזון אוכל צמח: צרכן ראשוני",
+     "הקיפוד אוכל את החילזון: צרכן שניוני"
+    ],
+    "t": "In the chain: lettuce, snail, hedgehog. Who is the producer and who are the consumers?",
+    "s": [
+     "The lettuce is a plant, so it is the producer",
+     "The snail eats a plant: a primary consumer",
+     "The hedgehog eats the snail: a secondary consumer"
+    ]
+   },
+   {
+    "h": "715a4ac5",
+    "he": [
+     "המפרקים, כמו פטריות וחיידקים, מחזירים חומרים לקרקע, והצמחים משתמשים בהם שוב."
+    ],
+    "t": "Decomposers, like fungi and bacteria, return materials to the soil, and plants use them again."
+   }
+  ],
+  "בתי גידול בישראל והשפעת האדם": [
+   {
+    "h": "256a4724",
+    "he": [
+     "בית גידול הוא המקום שבו יצור חי. היצורים מותאמים לתנאים בו: מים, טמפרטורה, אור וקרקע.",
+     "בישראל: מדבר, חורש ים תיכוני, חוף הים, ובתי גידול לחים."
+    ],
+    "t": "A habitat is where a creature lives. Creatures are adapted to its conditions: water, temperature, light, soil.",
+    "n": "In Israel: desert, Mediterranean woodland, the seashore, and wet habitats."
+   },
+   {
+    "h": "6b9df8f6",
+    "he": [
+     "איך צמחי מדבר מסתדרים עם מעט מים?",
+     "העלים קטנים, או שהפכו לקוצים",
+     "כך מתאדים מהם פחות מים",
+     "השורשים ארוכים ומגיעים למים עמוקים",
+     "יש צמחים שאוגרים מים בגבעול"
+    ],
+    "t": "How do desert plants manage with little water?",
+    "s": [
+     "The leaves are small, or have become thorns",
+     "So less water evaporates from them",
+     "The roots are long and reach deep water",
+     "Some plants store water in the stem"
+    ]
+   },
+   {
+    "h": "a21faf11",
+    "he": [
+     "האדם משפיע על בתי הגידול: בנייה, זיהום, ייבוש ביצות וקטיף פוגעים בהם.",
+     "שמורות טבע וחוקים שמגינים על צמחים ועל בעלי חיים עוזרים לשמור עליהם."
+    ],
+    "t": "People affect habitats: building, pollution, draining swamps and picking flowers harm them.",
+    "n": "Nature reserves and laws that protect plants and animals help to keep them safe."
+   },
+   {
+    "h": "80c269ca",
+    "he": [
+     "מין שנעלם מבית גידול משפיע על מינים אחרים, כי כולם קשורים במארג המזון."
+    ],
+    "t": "A species that disappears from a habitat affects other species, because all are linked in the food web."
+   }
+  ],
+  "מערכת טכנולוגית – קלט, פלט, בקרה ומשוב": [
+   {
+    "h": "418641d6",
+    "he": [
+     "במערכת טכנולוגית יש קלט (מה שנכנס), תהליך (מה שהמערכת עושה) ופלט (מה שיוצא)."
+    ],
+    "t": "A technological system has input (what goes in), process (what the system does) and output (what comes out)."
+   },
+   {
+    "h": "dae7fd13",
+    "he": [
+     "מהם הקלט, התהליך והפלט בטוסטר?",
+     "קלט: פרוסת לחם, חשמל ולחיצה על הידית",
+     "תהליך: גופי החימום מחממים את הלחם",
+     "פלט: פרוסה קלויה, וגם חום"
+    ],
+    "t": "What are the input, the process and the output of a toaster?",
+    "s": [
+     "Input: a slice of bread, electricity, pressing the lever",
+     "Process: the heating parts heat the bread",
+     "Output: a toasted slice, and heat too"
+    ]
+   },
+   {
+    "h": "64617101",
+    "he": [
+     "בקרה בודקת את הפלט, ומשוב מחזיר את המידע למערכת כדי שתתקן את עצמה.",
+     "במזגן, חיישן מודד את הטמפרטורה בחדר, והמזגן מפסיק לקרר כשקר מספיק."
+    ],
+    "t": "Control checks the output, and feedback returns the information to the system so that it corrects itself.",
+    "n": "In an air conditioner, a sensor measures the room's temperature, and it stops cooling when it is cool enough."
+   },
+   {
+    "h": "d6957a43",
+    "he": [
+     "קלט איננו רק חומר: גם אנרגיה, מידע ולחיצה על כפתור הם קלט."
+    ],
+    "t": "Input is not only material: energy, information and the press of a button are input too."
+   }
+  ]
+ }
 }

@@ -6077,5 +6077,899 @@
    ],
    "x": "A capital letter for a name, and a period at the end"
   }
- ]
+ ],
+ "explain": {
+  "Present Simple / Progressive": [
+   {
+    "h": "e053507f",
+    "he": [
+     "ב-Present Simple מדברים על מה שקורה תמיד או בדרך כלל. אחרי he, she, it מוסיפים לפועל s.",
+     "מילות זמן: every day, always, usually, often, never."
+    ],
+    "t": "Present Simple is for things that happen always or usually. After he, she, it the verb gets an s.",
+    "n": "Time words: every day, always, usually, often, never."
+   },
+   {
+    "h": "8f6fa2eb",
+    "he": [
+     "ב-Present Progressive מדברים על מה שקורה עכשיו: am, is או are, ואחריהם פועל עם ing.",
+     "מילות זמן: now, at the moment, Look!, Listen!"
+    ],
+    "t": "Present Progressive is for what is happening now: am, is or are, then a verb with ing.",
+    "n": "Time words: now, at the moment, Look!, Listen!"
+   },
+   {
+    "h": "f2a8d194",
+    "he": [
+     "המילה Listen מראה שזה קורה עכשיו",
+     "אחרי Dana בא is, והפועל מקבל ing"
+    ],
+    "s": [
+     "The word Listen shows it is happening now",
+     "After Dana comes is, and the verb gets ing"
+    ]
+   },
+   {
+    "h": "db0218e9",
+    "he": [
+     "בשאלה ב-Present Simple משתמשים ב-do או ב-does, והפועל נשאר בלי s."
+    ],
+    "t": "A Present Simple question uses do or does, and the verb stays without s."
+   }
+  ],
+  "can · there is / are · have got": [
+   {
+    "h": "eeebbbb3",
+    "he": [
+     "המילה can פירושה יכול. אחריה בא פועל בצורת הבסיס, בלי s ובלי to.",
+     "בשלילה: ⁦can't⁩."
+    ],
+    "t": "The word can shows ability. After it comes the base verb, without s and without to.",
+    "n": "Negative: can't."
+   },
+   {
+    "h": "9c5a5bb9",
+    "he": [
+     "כשיש דבר אחד אומרים There is. כשיש כמה דברים אומרים There are."
+    ],
+    "t": "For one thing we say There is. For several things we say There are."
+   },
+   {
+    "h": "3f5a112a",
+    "he": [
+     "אחרי I, you, we, they בא have got.",
+     "על מי מדברים? Tom, כלומר he",
+     "אחרי he, she, it בא has"
+    ],
+    "n": "After I, you, we, they comes have got.",
+    "s": [
+     "Who is it about? Tom, so he",
+     "After he, she, it comes has"
+    ]
+   },
+   {
+    "h": "fb41e186",
+    "he": [
+     "אחרי can לא מוסיפים s לפועל, גם אחרי he או she."
+    ],
+    "t": "After can the verb never gets an s, also after he or she."
+   }
+  ],
+  "Plurals": [
+   {
+    "h": "1c930c6d",
+    "he": [
+     "כדי לדבר על יותר מאחד, מוסיפים s. אחרי s, x, ch, sh, o מוסיפים es.",
+     "⁦a dog – two dogs⁩"
+    ],
+    "t": "To talk about more than one, add s. After s, x, ch, sh, o add es.",
+    "n": "a dog – two dogs"
+   },
+   {
+    "h": "2581d5c1",
+    "he": [
+     "כשהמילה נגמרת בעיצור ואחריו y, ה-y הופך ל-ies.",
+     "אבל אחרי תנועה מוסיפים רק s: ⁦a boy – two boys⁩."
+    ],
+    "t": "When the word ends in a consonant and then y, the y becomes ies.",
+    "n": "But after a vowel just add s: a boy – two boys."
+   },
+   {
+    "h": "64ee0de2",
+    "he": [
+     "המילה bus נגמרת ב-s",
+     "לכן מוסיפים es"
+    ],
+    "s": [
+     "The word bus ends in s",
+     "So we add es"
+    ]
+   },
+   {
+    "h": "b300ee59",
+    "he": [
+     "יש מילים עם צורת רבים מיוחדת, בלי s.",
+     "⁦a child – children⁩, ⁦a foot – feet⁩, ⁦a tooth – teeth⁩"
+    ],
+    "t": "Some words have a special plural form, without s.",
+    "n": "a child – children, a foot – feet, a tooth – teeth"
+   }
+  ],
+  "Pronouns & possessives": [
+   {
+    "h": "e9f2098a",
+    "he": [
+     "כינוי גוף בא במקום שם: I, you, he, she, it, we, they.",
+     "אחרי פועל באים: me, you, him, her, it, us, them."
+    ],
+    "t": "A pronoun stands for a name: I, you, he, she, it, we, they.",
+    "n": "After a verb we use: me, you, him, her, it, us, them."
+   },
+   {
+    "h": "357d0520",
+    "he": [
+     "כינוי שייכות בא לפני שם עצם: my, your, his, her, its, our, their.",
+     "בלי שם עצם אחריו אומרים: mine, yours, his, hers, ours, theirs."
+    ],
+    "t": "A possessive comes before a noun: my, your, his, her, its, our, their.",
+    "n": "With no noun after it we say: mine, yours, his, hers, ours, theirs."
+   },
+   {
+    "h": "30b949cb",
+    "he": [
+     "משלימים: ⁦I like Tom and Ben. I play with ___.⁩",
+     "מדברים על שניים: Tom and Ben",
+     "הם באים אחרי הפועל: them"
+    ],
+    "t": "Complete: I like Tom and Ben. I play with ___.",
+    "s": [
+     "It is about two people: Tom and Ben",
+     "They come after the verb: them"
+    ]
+   },
+   {
+    "h": "da22e9ef",
+    "he": [
+     "לבן אומרים his, ולבת אומרים her. מסתכלים על בעל החפץ, לא על החפץ."
+    ],
+    "t": "For a boy say his, for a girl say her. Look at the owner, not at the thing."
+   }
+  ],
+  "Prepositions: place & time": [
+   {
+    "h": "988051c3",
+    "he": [
+     "מילות מקום: in פירושה בתוך, on פירושה על, under פירושה מתחת.",
+     "⁦next to⁩ = ליד, ⁦behind⁩ = מאחורי, ⁦between⁩ = בין."
+    ],
+    "t": "Place words: in means inside, on means on top of, under means below.",
+    "n": "next to = beside, behind = at the back of, between = in the middle of two."
+   },
+   {
+    "h": "3a8efdbc",
+    "he": [
+     "מילות זמן: at לפני שעה, on לפני יום או תאריך, in לפני חודש, עונה או שנה."
+    ],
+    "t": "Time words: at before an hour, on before a day or a date, in before a month, a season or a year."
+   },
+   {
+    "h": "1fc4af6b",
+    "he": [
+     "המילה Friday היא יום בשבוע",
+     "לפני יום שמים on"
+    ],
+    "s": [
+     "The word Friday is a day of the week",
+     "Before a day we put on"
+    ]
+   },
+   {
+    "h": "fb68964a",
+    "he": [
+     "לפני חלקי היום אומרים in, אבל לפני night אומרים at."
+    ],
+    "t": "Before parts of the day we say in, but before night we say at."
+   }
+  ],
+  "Questions & question words": [
+   {
+    "h": "3259e8f9",
+    "he": [
+     "מילות שאלה: What = מה, Where = איפה, When = מתי, Who = מי, Why = למה, How = איך.",
+     "⁦How many⁩ = כמה, ⁦How old⁩ = בן כמה, ⁦What time⁩ = באיזו שעה."
+    ],
+    "t": "Question words: What asks about a thing, Where a place, When a time, Who a person, Why a reason, How a way.",
+    "n": "How many asks for a number, How old for an age, What time for an hour."
+   },
+   {
+    "h": "c1da42a1",
+    "he": [
+     "סדר המילים בשאלה: מילת שאלה, אחריה do או does, אחריהם מי שעושה, ובסוף הפועל."
+    ],
+    "t": "Word order in a question: the question word, then do or does, then who does it, then the verb."
+   },
+   {
+    "h": "4a09f006",
+    "he": [
+     "קוראים את התשובה: Red",
+     "התשובה היא צבע, אז שואלים על צבע"
+    ],
+    "s": [
+     "Read the answer: Red",
+     "The answer is a colour, so we ask about colour"
+    ]
+   },
+   {
+    "h": "c05b2ce1",
+    "he": [
+     "עם am, is, are לא צריך do: רק מחליפים את הסדר."
+    ],
+    "t": "With am, is, are there is no do: just change the order."
+   }
+  ],
+  "Past: was / were · -ed": [
+   {
+    "h": "425243d3",
+    "he": [
+     "העבר של am ו-is הוא was. העבר של are הוא were.",
+     "בשלילה: ⁦wasn't⁩, ⁦weren't⁩."
+    ],
+    "t": "The past of am and is is was. The past of are is were.",
+    "n": "Negative: wasn't, weren't."
+   },
+   {
+    "h": "a96a395a",
+    "he": [
+     "לרוב הפעלים מוסיפים ed בעבר. אם הפועל נגמר ב-e מוסיפים רק d.",
+     "⁦like – liked⁩"
+    ],
+    "t": "Most verbs get ed in the past. If the verb ends in e, add only d.",
+    "n": "like – liked"
+   },
+   {
+    "h": "f2afad0f",
+    "he": [
+     "משלימים: ⁦We ___ (watch) TV yesterday.⁩",
+     "כתוב: yesterday, כלומר עבר",
+     "מוסיפים ed לפועל"
+    ],
+    "t": "Complete: We ___ (watch) TV yesterday.",
+    "s": [
+     "It says yesterday, so it is the past",
+     "Add ed to the verb"
+    ]
+   },
+   {
+    "h": "3f140c81",
+    "he": [
+     "אחרי we, you, they בא were, ולא was."
+    ],
+    "t": "After we, you, they comes were, not was."
+   }
+  ],
+  "Past: irregular verbs": [
+   {
+    "h": "b8a8d69b",
+    "he": [
+     "יש פעלים שלא מקבלים ed בעבר. יש להם צורה מיוחדת, וצריך לזכור אותה.",
+     "⁦see – saw⁩, ⁦eat – ate⁩, ⁦have – had⁩"
+    ],
+    "t": "Some verbs do not get ed in the past. They have a special form to remember.",
+    "n": "see – saw, eat – ate, have – had"
+   },
+   {
+    "h": "0dc7a15a",
+    "he": [
+     "פעלים בעבר",
+     "קנה",
+     "בא",
+     "עשה",
+     "נתן",
+     "אמר",
+     "רץ",
+     "ישן"
+    ],
+    "t": "Verbs in the past",
+    "s": [
+     "got with money",
+     "arrived",
+     "made it happen",
+     "handed over",
+     "told in words",
+     "moved fast on foot",
+     "was in bed at night"
+    ]
+   },
+   {
+    "h": "7ea54fff",
+    "he": [
+     "הפועל find הוא פועל מיוחד",
+     "הצורה שלו בעבר"
+    ],
+    "s": [
+     "The verb find is a special verb",
+     "Its past form"
+    ]
+   },
+   {
+    "h": "aeee29d1",
+    "he": [
+     "לפועל מיוחד לא מוסיפים ed."
+    ],
+    "t": "A special verb never gets ed."
+   }
+  ],
+  "Past: didn't · Did…?": [
+   {
+    "h": "b9a98901",
+    "he": [
+     "בשלילה בעבר אומרים didn't, ואחריו הפועל בצורת הבסיס."
+    ],
+    "t": "A negative in the past uses didn't, and then the base verb."
+   },
+   {
+    "h": "c19469fa",
+    "he": [
+     "בשאלה בעבר מתחילים ב-Did, ואחריו מי שעשה והפועל בצורת הבסיס.",
+     "תשובה קצרה: ⁦Yes, I did.⁩ או ⁦No, I didn't.⁩"
+    ],
+    "t": "A past question starts with Did, then who did it and the base verb.",
+    "n": "Short answer: Yes, I did. or No, I didn't."
+   },
+   {
+    "h": "3049d189",
+    "he": [
+     "שלילה בעבר: didn't",
+     "אחריו הפועל בצורת הבסיס"
+    ],
+    "s": [
+     "A negative in the past: didn't",
+     "After it comes the base verb"
+    ]
+   },
+   {
+    "h": "b0613d4a",
+    "he": [
+     "אחרי did או didn't הפועל חוזר לצורת הבסיס, כי did כבר מראה על עבר."
+    ],
+    "t": "After did or didn't the verb goes back to its base form, because did already shows the past."
+   }
+  ],
+  "Words: family, routines & jobs": [
+   {
+    "h": "331ca483",
+    "he": [
+     "אחרי he או she הפועל מקבל s, גם כשמספרים על סדר היום.",
+     "לפני מקצוע שמים a או an: ⁦a pilot⁩."
+    ],
+    "t": "After he or she the verb gets an s, also when we tell about the daily routine.",
+    "n": "Before a job we put a or an: a pilot."
+   },
+   {
+    "h": "e5d82f5f",
+    "he": [
+     "משפחה",
+     "סבתא",
+     "סבא",
+     "דוד",
+     "דודה",
+     "בן דוד, בת דודה",
+     "בת של ההורים",
+     "בעל"
+    ],
+    "t": "Family",
+    "s": [
+     "your parent's mother",
+     "your parent's father",
+     "your parent's brother",
+     "your parent's sister",
+     "your uncle's child",
+     "a girl, to her parents",
+     "a married man"
+    ]
+   },
+   {
+    "h": "c8103296",
+    "he": [
+     "סדר היום",
+     "להתלבש",
+     "לצחצח שיניים",
+     "לאכול ארוחת בוקר",
+     "להכין שיעורים",
+     "לבשל",
+     "לרחוץ"
+    ],
+    "t": "Daily routine",
+    "s": [
+     "put on clothes",
+     "clean your teeth",
+     "eat in the morning",
+     "do school work at home",
+     "make food",
+     "clean with water"
+    ]
+   },
+   {
+    "h": "07c97226",
+    "he": [
+     "מקצועות",
+     "רופא",
+     "טייס",
+     "חקלאי",
+     "כבאי",
+     "רופא שיניים",
+     "מלצר",
+     "שוטר"
+    ],
+    "t": "Jobs",
+    "s": [
+     "helps sick people",
+     "flies a plane",
+     "grows food",
+     "puts out fires",
+     "takes care of teeth",
+     "serves food",
+     "keeps people safe"
+    ]
+   }
+  ],
+  "Words: school, sports & food": [
+   {
+    "h": "0469e225",
+    "he": [
+     "עם משחקי כדור אומרים play. עם ספורט שנגמר ב-ing אומרים go."
+    ],
+    "t": "With ball games we say play. With a sport that ends in ing we say go."
+   },
+   {
+    "h": "b9197588",
+    "he": [
+     "בבית הספר",
+     "חשבון",
+     "אומנות",
+     "מדעים",
+     "היסטוריה",
+     "חינוך גופני",
+     "מערכת שעות",
+     "הפסקה"
+    ],
+    "t": "At school",
+    "s": [
+     "numbers and sums",
+     "drawing and painting",
+     "nature and experiments",
+     "the past",
+     "sports lesson",
+     "the plan of lessons",
+     "rest between lessons"
+    ]
+   },
+   {
+    "h": "f6198fb9",
+    "he": [
+     "ספורט",
+     "כדורגל",
+     "שחייה",
+     "סקי",
+     "רכיבה על אופניים",
+     "לנצח",
+     "קבוצה"
+    ],
+    "t": "Sports",
+    "s": [
+     "a game with a ball and goals",
+     "moving in water",
+     "sliding on snow",
+     "riding a bike",
+     "be the best in a game",
+     "a group that plays together"
+    ]
+   },
+   {
+    "h": "19594949",
+    "he": [
+     "אוכל",
+     "גזר",
+     "ענבים",
+     "מרק",
+     "ביצים",
+     "מתוק",
+     "חמוץ",
+     "ארוחת ערב"
+    ],
+    "t": "Food",
+    "s": [
+     "an orange vegetable",
+     "small round fruit",
+     "hot liquid food",
+     "they come from hens",
+     "like sugar",
+     "like a lemon",
+     "the evening meal"
+    ]
+   }
+  ],
+  "Words: places, weather & feelings": [
+   {
+    "h": "bab4d26a",
+    "he": [
+     "מזג אוויר מתארים עם It is, ורגשות עם am, is או are."
+    ],
+    "t": "We describe the weather with It is, and feelings with am, is or are."
+   },
+   {
+    "h": "2f83357f",
+    "he": [
+     "מקומות",
+     "ספרייה",
+     "בית חולים",
+     "מוזיאון",
+     "שדה תעופה",
+     "שוק",
+     "מאפייה",
+     "שכונה"
+    ],
+    "t": "Places",
+    "s": [
+     "a place with books",
+     "a place for sick people",
+     "a place with old things",
+     "planes land here",
+     "people buy and sell here",
+     "bread is made here",
+     "the area near your home"
+    ]
+   },
+   {
+    "h": "323f4785",
+    "he": [
+     "מזג אוויר",
+     "גשום",
+     "שמשי",
+     "מעונן",
+     "עם רוח חזקה",
+     "קפוא",
+     "סערה",
+     "קשת בענן"
+    ],
+    "t": "Weather",
+    "s": [
+     "with rain",
+     "with sun",
+     "with clouds",
+     "with wind",
+     "very, very cold",
+     "strong wind and rain",
+     "colours in the sky"
+    ]
+   },
+   {
+    "h": "5dd8687f",
+    "he": [
+     "רגשות",
+     "מודאג",
+     "משועמם",
+     "כועס",
+     "מפחד",
+     "עייף",
+     "נרגש",
+     "גאה"
+    ],
+    "t": "Feelings",
+    "s": [
+     "afraid of a problem",
+     "nothing to do",
+     "very mad",
+     "afraid",
+     "needs rest",
+     "very happy about a plan",
+     "pleased with a success"
+    ]
+   }
+  ],
+  "this · that · these · those": [
+   {
+    "h": "e403bba2",
+    "he": [
+     "לדבר קרוב אומרים this, ולדבר רחוק אומרים that."
+    ],
+    "t": "For a thing that is near say this, for a thing that is far say that."
+   },
+   {
+    "h": "a66c1627",
+    "he": [
+     "לכמה דברים קרובים אומרים these, ולכמה דברים רחוקים אומרים those.",
+     "אחרי this ו-that בא is. אחרי these ו-those בא are."
+    ],
+    "t": "For several near things say these, for several far things say those.",
+    "n": "After this and that comes is. After these and those comes are."
+   },
+   {
+    "h": "82f7e010",
+    "he": [
+     "משלימים: ⁦___ are my shoes, over there.⁩",
+     "נעליים: יותר מאחת",
+     "הן רחוקות: over there"
+    ],
+    "t": "Complete: ___ are my shoes, over there.",
+    "s": [
+     "Shoes: more than one",
+     "They are far: over there"
+    ]
+   },
+   {
+    "h": "f72862d5",
+    "he": [
+     "אחרי these ו-those שם העצם ברבים, והפועל are."
+    ],
+    "t": "After these and those the noun is plural, and the verb is are."
+   }
+  ],
+  "Commands: Open… / Don't…": [
+   {
+    "h": "d67a1813",
+    "he": [
+     "כשמבקשים או מורים לעשות משהו, מתחילים את המשפט בפועל, בלי you."
+    ],
+    "t": "To ask or tell someone to do something, start the sentence with the verb, without you."
+   },
+   {
+    "h": "8a82b9f7",
+    "he": [
+     "כשמבקשים לא לעשות, מתחילים ב-Don't, ואחריו הפועל."
+    ],
+    "t": "To ask someone not to do it, start with Don't, and then the verb."
+   },
+   {
+    "h": "d657e068",
+    "he": [
+     "מבקשים לא לעשות: Don't",
+     "אחריו הפועל בצורת הבסיס"
+    ],
+    "s": [
+     "Asking not to do: Don't",
+     "After it comes the base verb"
+    ]
+   },
+   {
+    "h": "9900ec86",
+    "he": [
+     "בהוראה הפועל בצורת הבסיס, בלי s ובלי ing."
+    ],
+    "t": "In a command the verb is in its base form, without s and without ing."
+   }
+  ],
+  "Describing people": [
+   {
+    "h": "2d117632",
+    "he": [
+     "כשמתארים איך אדם נראה או מתנהג אומרים is ואחריו מילת תיאור. כשיש לו משהו אומרים has got.",
+     "⁦He has got a beard.⁩"
+    ],
+    "t": "To say how a person looks or behaves, say is and a describing word. For what the person has, say has got.",
+    "n": "He has got a beard."
+   },
+   {
+    "h": "b28b32d5",
+    "he": [
+     "איך האדם נראה",
+     "גבוה",
+     "צעיר",
+     "קירח",
+     "רזה",
+     "זקן",
+     "משקפיים"
+    ],
+    "t": "How the person looks",
+    "s": [
+     "not short",
+     "not old",
+     "with no hair",
+     "not fat",
+     "hair on the chin",
+     "they help you see"
+    ]
+   },
+   {
+    "h": "d9dd3727",
+    "he": [
+     "איך האדם מתנהג",
+     "טוב לב",
+     "עצלן",
+     "מצחיק",
+     "ביישן"
+    ],
+    "t": "How the person behaves",
+    "s": [
+     "good to others",
+     "does not like to work",
+     "makes you laugh",
+     "quiet near new people"
+    ]
+   },
+   {
+    "h": "b25939fb",
+    "he": [
+     "מילת התיאור באה לפני שם העצם, ולא אחריו."
+    ],
+    "t": "The describing word comes before the noun, not after it."
+   }
+  ],
+  "Words: clothes": [
+   {
+    "h": "5dbf8115",
+    "he": [
+     "כשמספרים מה אדם לובש עכשיו, אומרים is wearing.",
+     "דברים שבאים בזוג תמיד ברבים: ⁦socks⁩, ⁦gloves⁩, ⁦boots⁩, ⁦jeans⁩."
+    ],
+    "t": "To say what a person has on now, say is wearing.",
+    "n": "Things that come in a pair are always plural: socks, gloves, boots, jeans."
+   },
+   {
+    "h": "4d257eb1",
+    "he": [
+     "בגדים",
+     "כובע",
+     "מעיל",
+     "שמלה",
+     "עניבה",
+     "צעיף",
+     "תלבושת אחידה"
+    ],
+    "t": "Clothes",
+    "s": [
+     "goes on your head",
+     "worn outside in winter",
+     "one piece, top and skirt",
+     "worn with a shirt",
+     "keeps your neck warm",
+     "school clothes"
+    ]
+   },
+   {
+    "h": "81887b81",
+    "he": [
+     "בגדים בזוג",
+     "גרביים",
+     "כפפות",
+     "מגפיים",
+     "מכנסי ג'ינס"
+    ],
+    "t": "Clothes in pairs",
+    "s": [
+     "worn on the feet",
+     "worn on the hands",
+     "tall shoes",
+     "blue trousers"
+    ]
+   },
+   {
+    "h": "2ddc5863",
+    "he": [
+     "לפני בגד אחד שמים a. לפני בגדים בזוג לא שמים a."
+    ],
+    "t": "Before one piece of clothing put a. Before clothes in a pair there is no a."
+   }
+  ],
+  "Telling the time": [
+   {
+    "h": "07dbe8a1",
+    "he": [
+     "שעה שלמה אומרים עם o'clock. חצי שעה היא half past.",
+     "⁦half past five⁩ = חמש וחצי."
+    ],
+    "t": "A full hour is said with o'clock. Half an hour is half past.",
+    "n": "half past five = thirty minutes after five."
+   },
+   {
+    "h": "0e9821b8",
+    "he": [
+     "רבע אחרי השעה הוא quarter past. רבע לפני השעה הוא quarter to.",
+     "⁦quarter past two⁩ = שתיים ורבע. ⁦quarter to three⁩ = רבע לשלוש."
+    ],
+    "t": "A quarter after the hour is quarter past. A quarter before the hour is quarter to.",
+    "n": "quarter past two = fifteen minutes after two. quarter to three = fifteen minutes before three."
+   },
+   {
+    "h": "61528795",
+    "he": [
+     "עברה רבע שעה: quarter past",
+     "אחרי איזו שעה? עשר"
+    ],
+    "s": [
+     "A quarter of an hour has passed: quarter past",
+     "After which hour? Ten"
+    ]
+   },
+   {
+    "h": "736f4a58",
+    "he": [
+     "אחרי to באה השעה הבאה, ולא השעה שעברה."
+    ],
+    "t": "After to comes the next hour, not the hour that has passed."
+   }
+  ],
+  "Writing: sentences & connectors": [
+   {
+    "h": "d36e5359",
+    "he": [
+     "משפט מתחיל באות גדולה ונגמר בנקודה או בסימן שאלה. קודם בא מי שעושה, ואחריו הפועל."
+    ],
+    "t": "A sentence starts with a capital letter and ends with a full stop or question mark. First who, then the verb."
+   },
+   {
+    "h": "d3cc58ad",
+    "he": [
+     "מילות קישור מחברות שני חלקים של משפט.",
+     "‏and מוסיפה, but מראה ניגוד, because נותנת סיבה, so נותנת תוצאה."
+    ],
+    "t": "Connectors join two parts of a sentence.",
+    "n": "and adds, but shows a contrast, because gives a reason, so gives a result."
+   },
+   {
+    "h": "3197a48b",
+    "he": [
+     "מה הקשר בין שני החלקים?",
+     "השינה היא התוצאה"
+    ],
+    "s": [
+     "How are the two parts linked?",
+     "Sleeping is the result"
+    ]
+   },
+   {
+    "h": "544f0a40",
+    "he": [
+     "אחרי because באה הסיבה, ואחרי so באה התוצאה."
+    ],
+    "t": "After because comes the reason, and after so comes the result."
+   }
+  ],
+  "Reading": [
+   {
+    "h": "f982933a",
+    "he": [
+     "קוראים קודם את השאלה, ורק אחר כך מחפשים את התשובה בקטע.",
+     "מילות שאלה: Who = מי, Where = איפה, When = מתי, What = מה, How old = בן כמה."
+    ],
+    "t": "Read the question first, and only then look for the answer in the text.",
+    "n": "Question words: Who = a person, Where = a place, When = a time, What = a thing, How old = an age."
+   },
+   {
+    "h": "b4950c44",
+    "he": [
+     "בקטע כתוב: ⁦Roni visited her grandparents last summer.⁩",
+     "מילת השאלה When שואלת על זמן",
+     "מחפשים בקטע מילת זמן"
+    ],
+    "t": "The text says: Roni visited her grandparents last summer.",
+    "s": [
+     "The question word When asks about time",
+     "Look for a time word in the text"
+    ]
+   },
+   {
+    "h": "96547a87",
+    "he": [
+     "בקטע כתוב: ⁦The garden was huge. There was room for everyone.⁩",
+     "קוראים גם את המשפט הבא",
+     "אם יש מקום לכולם, הוא גדול מאוד"
+    ],
+    "t": "The text says: The garden was huge. There was room for everyone.",
+    "s": [
+     "Read the next sentence too",
+     "Room for everyone means it is very big"
+    ]
+   },
+   {
+    "h": "fd76edfb",
+    "he": [
+     "התשובה נמצאת בקטע, לא בידע כללי.",
+     "אם לא מבינים מילה, ממשיכים לקרוא. לפעמים המשפט הבא מסביר אותה."
+    ],
+    "t": "The answer is in the text, not in what you already know.",
+    "n": "If you do not know a word, keep reading. Sometimes the next sentence explains it."
+   }
+  ]
+ }
 }

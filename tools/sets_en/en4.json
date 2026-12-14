@@ -5296,5 +5296,816 @@
    ],
    "x": "More than one → There are"
   }
- ]
+ ],
+ "explain": {
+  "Rhymes & sounds": [
+   {
+    "h": "97446b31",
+    "he": [
+     "מילים מתחרזות כשהסוף שלהן נשמע אותו דבר.",
+     "האות הראשונה שונה, והסוף זהה."
+    ],
+    "t": "Words rhyme when their endings sound the same.",
+    "n": "The first letter is different, and the ending is the same."
+   },
+   {
+    "h": "c46d0b0a",
+    "he": [
+     "אילו שתי מילים מתחרזות?",
+     "אומרים בקול ומקשיבים לסוף המילה",
+     "המילה big נגמרת בצליל אחר"
+    ],
+    "t": "Which two words rhyme?",
+    "s": [
+     "Say them aloud and listen to the end of the word",
+     "The word big ends with a different sound"
+    ]
+   },
+   {
+    "h": "d65abbf7",
+    "he": [
+     "מילים יכולות גם להתחיל באותו צליל."
+    ],
+    "t": "Words can also start with the same sound."
+   }
+  ],
+  "Short vowels": [
+   {
+    "h": "8ada683c",
+    "he": [
+     "באנגלית יש חמש אותיות תנועה. באמצע מילה קצרה הצליל שלהן קצר."
+    ],
+    "t": "English has five vowel letters. In the middle of a short word their sound is short."
+   },
+   {
+    "h": "e9b7a60a",
+    "he": [
+     "מילים עם תנועה קצרה",
+     "חתול",
+     "אדום",
+     "חזיר",
+     "כלב",
+     "שמש"
+    ],
+    "t": "Words with a short vowel",
+    "s": [
+     "a pet that says meow",
+     "the colour of a tomato",
+     "a pink farm animal",
+     "a pet that barks",
+     "it shines in the sky"
+    ]
+   },
+   {
+    "h": "3d743621",
+    "he": [
+     "איזו אות חסרה במילה כובע?",
+     "אומרים את המילה לאט",
+     "באמצע שומעים את הצליל הקצר של a"
+    ],
+    "t": "Which letter is missing in the word for a thing you wear on your head?",
+    "s": [
+     "Say the word slowly",
+     "In the middle you hear the short sound of a"
+    ]
+   }
+  ],
+  "Magic e": [
+   {
+    "h": "3bdae0df",
+    "he": [
+     "האות e בסוף המילה לא נשמעת, אבל היא הופכת את התנועה שלפניה לארוכה.",
+     "תנועה ארוכה נשמעת כמו השם של האות."
+    ],
+    "t": "The letter e at the end of a word is silent, but it makes the vowel before it long.",
+    "n": "A long vowel sounds like the name of the letter."
+   },
+   {
+    "h": "c5b00527",
+    "he": [
+     "מוסיפים e בסוף המילה",
+     "עכשיו ה-u ארוכה, כמו שם האות"
+    ],
+    "s": [
+     "Add e at the end of the word",
+     "Now the u is long, like the name of the letter"
+    ]
+   },
+   {
+    "h": "0bd0fe9c",
+    "he": [
+     "את ה-e שבסוף המילה לא אומרים.",
+     "במילה ⁦name⁩ שומעים רק ⁦n-a-m⁩."
+    ],
+    "t": "The e at the end of the word is not said.",
+    "n": "In the word name you hear only n-a-m."
+   }
+  ],
+  "sh · ch · th": [
+   {
+    "h": "0d2be067",
+    "he": [
+     "שתי אותיות יחד יכולות לתת צליל אחד חדש.",
+     "⁦sh⁩ נשמע כמו ש. ⁦ch⁩ נשמע כמו צ׳. את ⁦th⁩ אומרים עם הלשון בין השיניים."
+    ],
+    "t": "Two letters together can make one new sound.",
+    "n": "sh sounds like in shop. ch sounds like in chips. For th the tongue goes between the teeth."
+   },
+   {
+    "h": "c44b00d6",
+    "he": [
+     "מילים לדוגמה",
+     "כבשה",
+     "חנות",
+     "ילד",
+     "שוקולד",
+     "דק",
+     "תודה"
+    ],
+    "t": "Example words",
+    "s": [
+     "a farm animal with wool",
+     "a place to buy things",
+     "a boy or a girl",
+     "a sweet brown food",
+     "not thick",
+     "what you say for a gift"
+    ]
+   },
+   {
+    "h": "1b3caf02",
+    "he": [
+     "הצליל th איננו t.",
+     "⁦three⁩ הוא המספר שלוש. ⁦tree⁩ הוא עץ."
+    ],
+    "t": "The sound th is not t.",
+    "n": "three is the number after two. tree is a tall plant."
+   }
+  ],
+  "ABC & sight words": [
+   {
+    "h": "34dff769",
+    "he": [
+     "באלף-בית האנגלי יש 26 אותיות. לכל אות יש צורה גדולה וצורה קטנה.",
+     "אותיות התנועה הן a, e, i, o, u."
+    ],
+    "t": "The English alphabet has 26 letters. Every letter has a big form and a small form.",
+    "n": "The vowel letters are a, e, i, o, u."
+   },
+   {
+    "h": "2709914b",
+    "he": [
+     "מילים שכדאי לזכור",
+     "אני",
+     "אתה, את",
+     "הוא",
+     "היא",
+     "אנחנו",
+     "הם, הן",
+     "שלי"
+    ],
+    "t": "Words to remember",
+    "s": [
+     "me, the speaker",
+     "the one I talk to",
+     "a boy or a man",
+     "a girl or a woman",
+     "me and others",
+     "other people",
+     "belongs to me"
+    ]
+   },
+   {
+    "h": "8989817e",
+    "he": [
+     "המילה I נכתבת תמיד באות גדולה."
+    ],
+    "t": "The word I is always written with a capital letter."
+   }
+  ],
+  "Greetings & talk": [
+   {
+    "h": "5a97631f",
+    "he": [
+     "כשנפגשים אומרים Hello או Hi. כשנפרדים אומרים Goodbye או Bye."
+    ],
+    "t": "When we meet we say Hello or Hi. When we leave we say Goodbye or Bye."
+   },
+   {
+    "h": "b9ca161f",
+    "he": [
+     "מילים מנומסות",
+     "בבקשה",
+     "תודה",
+     "סליחה",
+     "בוקר טוב",
+     "לילה טוב"
+    ],
+    "t": "Polite words",
+    "s": [
+     "said when asking for something",
+     "said when getting something",
+     "said after a mistake",
+     "said in the morning",
+     "said before sleep"
+    ]
+   },
+   {
+    "h": "c1e79cc5",
+    "he": [
+     "שואלים בן כמה אתה",
+     "עונים I am, ואחריו הגיל"
+    ],
+    "s": [
+     "They ask about your age",
+     "Answer I am, and then the age"
+    ]
+   }
+  ],
+  "Family & feelings": [
+   {
+    "h": "a94fd98c",
+    "he": [
+     "כדי לומר איך מרגישים אומרים I am, ואחריו מילת הרגש."
+    ],
+    "t": "To say how you feel, say I am, and then the feeling word."
+   },
+   {
+    "h": "6212d785",
+    "he": [
+     "משפחה",
+     "אמא",
+     "אבא",
+     "אח",
+     "אחות",
+     "סבתא",
+     "סבא",
+     "תינוק"
+    ],
+    "t": "Family",
+    "s": [
+     "mom",
+     "dad",
+     "a boy with the same parents",
+     "a girl with the same parents",
+     "your parent's mother",
+     "your parent's father",
+     "a very young child"
+    ]
+   },
+   {
+    "h": "1ccf0e4d",
+    "he": [
+     "רגשות",
+     "עצוב",
+     "כועס",
+     "עייף",
+     "רעב",
+     "צמא",
+     "מפחד"
+    ],
+    "t": "Feelings",
+    "s": [
+     "not happy",
+     "very mad",
+     "needs rest",
+     "wants to eat",
+     "wants to drink",
+     "afraid"
+    ]
+   }
+  ],
+  "Colors & numbers": [
+   {
+    "h": "daeeb558",
+    "he": [
+     "הצבע בא לפני הדבר שהוא מתאר."
+    ],
+    "t": "The color comes before the thing it describes."
+   },
+   {
+    "h": "58284232",
+    "he": [
+     "צבעים",
+     "אדום",
+     "כחול",
+     "ירוק",
+     "צהוב",
+     "ורוד",
+     "לבן",
+     "חום"
+    ],
+    "t": "Colors",
+    "s": [
+     "the color of a tomato",
+     "the color of the sky",
+     "the color of grass",
+     "the color of a lemon",
+     "light red",
+     "the color of snow",
+     "the color of chocolate"
+    ]
+   },
+   {
+    "h": "238b8e8c",
+    "he": [
+     "מספרים",
+     "11",
+     "12",
+     "13",
+     "15",
+     "18",
+     "20"
+    ],
+    "t": "Numbers",
+    "s": [
+     "11",
+     "12",
+     "13",
+     "15",
+     "18",
+     "20"
+    ]
+   },
+   {
+    "h": "58b53952",
+    "he": [
+     "המספרים מ-13 עד 19 נגמרים ב-teen."
+    ],
+    "t": "The numbers from 13 to 19 end in teen."
+   }
+  ],
+  "Body & clothes": [
+   {
+    "h": "71f82952",
+    "he": [
+     "כשיש יותר מאחד מוסיפים s. יש גם יוצאי דופן.",
+     "⁦one foot – two feet⁩, ⁦one tooth – two teeth⁩"
+    ],
+    "t": "For more than one add s. There are also special words.",
+    "n": "one foot – two feet, one tooth – two teeth"
+   },
+   {
+    "h": "2b5d00cc",
+    "he": [
+     "הגוף",
+     "אף",
+     "אוזן",
+     "עין",
+     "פה",
+     "יד",
+     "רגל",
+     "ראש"
+    ],
+    "t": "The body",
+    "s": [
+     "you smell with it",
+     "you hear with it",
+     "you see with it",
+     "you eat and talk with it",
+     "it has five fingers",
+     "you walk with it",
+     "the top of the body"
+    ]
+   },
+   {
+    "h": "4cd620e4",
+    "he": [
+     "בגדים",
+     "חולצה",
+     "שמלה",
+     "מכנסיים",
+     "נעל",
+     "כובע",
+     "צעיף",
+     "מעיל"
+    ],
+    "t": "Clothes",
+    "s": [
+     "worn on the top of the body",
+     "one piece, top and skirt",
+     "worn on the legs",
+     "worn on a foot",
+     "goes on your head",
+     "keeps your neck warm",
+     "worn outside in winter"
+    ]
+   }
+  ],
+  "Animals": [
+   {
+    "h": "b9f3b108",
+    "he": [
+     "כששואלים What is this? עונים It is a, ואחריו שם החיה."
+    ],
+    "t": "When they ask What is this? answer It is a, and then the name of the animal."
+   },
+   {
+    "h": "16201afa",
+    "he": [
+     "חיות",
+     "קוף",
+     "פיל",
+     "פרה",
+     "ארנב",
+     "צפרדע",
+     "דוב",
+     "ברווז"
+    ],
+    "t": "Animals",
+    "s": [
+     "it climbs trees and loves bananas",
+     "a huge animal with a trunk",
+     "it gives us milk",
+     "it has long ears and hops",
+     "it is green and jumps",
+     "a big furry animal",
+     "a bird that says quack"
+    ]
+   },
+   {
+    "h": "43156b32",
+    "he": [
+     "עוד חיות",
+     "דבורה",
+     "ציפור",
+     "תרנגולת",
+     "אריה",
+     "עכבר",
+     "כבשה"
+    ],
+    "t": "More animals",
+    "s": [
+     "it makes honey",
+     "it has wings and sings",
+     "it lays eggs",
+     "the king of the animals",
+     "a small animal that likes cheese",
+     "it gives us wool"
+    ]
+   }
+  ],
+  "Food": [
+   {
+    "h": "3069a591",
+    "he": [
+     "כדי לומר מה אוהבים לאכול אומרים I like."
+    ],
+    "t": "To say what you like to eat, say I like."
+   },
+   {
+    "h": "d58790e9",
+    "he": [
+     "אוכל",
+     "לחם",
+     "גבינה",
+     "ביצה",
+     "עוגה",
+     "גזר",
+     "מלפפון",
+     "דבש"
+    ],
+    "t": "Food",
+    "s": [
+     "made of flour, for a sandwich",
+     "made of milk",
+     "it comes from a hen",
+     "a sweet birthday food",
+     "an orange vegetable",
+     "a long green vegetable",
+     "sweet food from bees"
+    ]
+   },
+   {
+    "h": "1e9f7f69",
+    "he": [
+     "פירות ושתייה",
+     "תפוח",
+     "בננה",
+     "ענבים",
+     "מים",
+     "חלב"
+    ],
+    "t": "Fruit and drinks",
+    "s": [
+     "a round red or green fruit",
+     "a long yellow fruit",
+     "small round fruit",
+     "a clear drink",
+     "a white drink"
+    ]
+   }
+  ],
+  "School & instructions": [
+   {
+    "h": "60b24b02",
+    "he": [
+     "הוראה מתחילה בפועל. כדי לבקש יפה מוסיפים please."
+    ],
+    "t": "An instruction starts with a verb. To ask nicely add please."
+   },
+   {
+    "h": "07f13f9d",
+    "he": [
+     "בכיתה",
+     "עיפרון",
+     "סרגל",
+     "מספריים",
+     "תיק",
+     "מחברת",
+     "מורה",
+     "עט"
+    ],
+    "t": "In class",
+    "s": [
+     "you write with it and can erase",
+     "you draw straight lines with it",
+     "you cut paper with them",
+     "you carry books in it",
+     "you write in it",
+     "the person who teaches",
+     "you write with it in ink"
+    ]
+   },
+   {
+    "h": "43245ccc",
+    "he": [
+     "הוראות",
+     "לפתוח",
+     "לסגור",
+     "לשבת",
+     "לעמוד",
+     "לקרוא",
+     "להסתכל",
+     "להיות בשקט"
+    ],
+    "t": "Instructions",
+    "s": [
+     "the opposite of close",
+     "the opposite of open",
+     "get on a chair",
+     "get on your feet",
+     "look at words and understand",
+     "use your eyes",
+     "do not talk"
+    ]
+   }
+  ],
+  "Days of the week": [
+   {
+    "h": "3699cf78",
+    "he": [
+     "שמות הימים נכתבים תמיד באות גדולה. לפני יום שמים on."
+    ],
+    "t": "The names of the days are always written with a capital letter. Before a day put on."
+   },
+   {
+    "h": "9ddaf46c",
+    "he": [
+     "ימי השבוע",
+     "יום ראשון",
+     "יום שני",
+     "יום שלישי",
+     "יום רביעי",
+     "יום חמישי",
+     "יום שישי",
+     "שבת"
+    ],
+    "t": "Days of the week",
+    "s": [
+     "the first day of the week",
+     "the second day",
+     "the third day",
+     "the fourth day",
+     "the fifth day",
+     "the sixth day",
+     "the seventh day"
+    ]
+   }
+  ],
+  "I am · have · like · can": [
+   {
+    "h": "7da0efef",
+    "he": [
+     "אחרי I בא am.",
+     "בקיצור כותבים ⁦I'm⁩."
+    ],
+    "t": "After I comes am.",
+    "n": "The short form is I'm."
+   },
+   {
+    "h": "35da90f0",
+    "he": [
+     "כדי לומר יש לי אומרים I have. אני אוהב: I like. אני יכול: I can."
+    ],
+    "t": "I have means it is mine. I like means it is nice to me. I can means I am able to."
+   },
+   {
+    "h": "ce309fb1",
+    "he": [
+     "רוצים לומר: אני יכול",
+     "אחרי can בא הפועל"
+    ],
+    "s": [
+     "We want to say: I am able to",
+     "After can comes the verb"
+    ]
+   },
+   {
+    "h": "793ec37b",
+    "he": [
+     "אחרי I לא אומרים is."
+    ],
+    "t": "After I we do not say is."
+   }
+  ],
+  "Do you like…?": [
+   {
+    "h": "0876aa76",
+    "he": [
+     "שואלים Do you like…? ועונים Yes, I do. או No, I don't."
+    ],
+    "t": "We ask Do you like…? and answer Yes, I do. or No, I don't."
+   },
+   {
+    "h": "7b7ed111",
+    "he": [
+     "אם אוהבים, עונים כך",
+     "אם לא אוהבים, עונים כך"
+    ],
+    "s": [
+     "If you like it, answer this",
+     "If you do not like it, answer this"
+    ]
+   },
+   {
+    "h": "12078771",
+    "he": [
+     "על שאלה עם Can עונים עם can."
+    ],
+    "t": "A question with Can is answered with can."
+   }
+  ],
+  "has · his · her": [
+   {
+    "h": "255944a7",
+    "he": [
+     "אחרי he או she אומרים has. אחרי I, you, we, they אומרים have."
+    ],
+    "t": "After he or she say has. After I, you, we, they say have."
+   },
+   {
+    "h": "391fb2f9",
+    "he": [
+     "המילה his פירושה שלו. המילה her פירושה שלה."
+    ],
+    "t": "The word his means it belongs to a boy. The word her means it belongs to a girl."
+   },
+   {
+    "h": "3a2e6435",
+    "he": [
+     "משלימים: ⁦Tom has a cat. ___ cat is big.⁩",
+     "המילה Tom היא שם של בן: he",
+     "שלו באנגלית: his"
+    ],
+    "t": "Complete: Tom has a cat. ___ cat is big.",
+    "s": [
+     "The word Tom is a boy's name: he",
+     "Belonging to him: his"
+    ]
+   },
+   {
+    "h": "0c8bf509",
+    "he": [
+     "אחרי he או she לא אומרים have."
+    ],
+    "t": "After he or she we do not say have."
+   }
+  ],
+  "There is · this · plurals": [
+   {
+    "h": "582c4051",
+    "he": [
+     "לדבר אחד אומרים There is. לכמה דברים אומרים There are.",
+     "⁦There are two cats.⁩"
+    ],
+    "t": "For one thing say There is. For several things say There are.",
+    "n": "There are two cats."
+   },
+   {
+    "h": "939e1f5e",
+    "he": [
+     "כשיש יותר מאחד, מוסיפים s למילה."
+    ],
+    "t": "For more than one, add s to the word."
+   },
+   {
+    "h": "4803032b",
+    "he": [
+     "מדברים על דבר אחד: bag",
+     "לדבר אחד מתאים is"
+    ],
+    "s": [
+     "It is about one thing: bag",
+     "For one thing we use is"
+    ]
+   },
+   {
+    "h": "16447bfa",
+    "he": [
+     "לפני כמה דברים אומרים are, ולא is."
+    ],
+    "t": "Before several things say are, not is."
+   }
+  ],
+  "Where? in · on · under · next to": [
+   {
+    "h": "c3a19252",
+    "he": [
+     "מילות מקום: in = בתוך, on = על, under = מתחת, next to = ליד."
+    ],
+    "t": "Place words: in = inside, on = on top, under = below, next to = beside."
+   },
+   {
+    "h": "968a3dd9",
+    "he": [
+     "איפה החתול? בתוך התיק",
+     "בתוך באנגלית: in"
+    ],
+    "s": [
+     "Where is the cat? Inside the bag",
+     "Inside in one word: in"
+    ]
+   },
+   {
+    "h": "97ad7cac",
+    "he": [
+     "המילה Where שואלת על מקום, ועונים במילת מקום."
+    ],
+    "t": "The word Where asks about a place, and the answer has a place word."
+   }
+  ],
+  "Question words": [
+   {
+    "h": "20014eaf",
+    "he": [
+     "מילות שאלה: What = מה, Who = מי, Where = איפה.",
+     "⁦How many⁩ = כמה, ⁦How old⁩ = בן כמה."
+    ],
+    "t": "Question words: What asks about a thing, Who about a person, Where about a place.",
+    "n": "How many asks for a number, How old for an age."
+   },
+   {
+    "h": "5bb3f1af",
+    "he": [
+     "קוראים את התשובה: On the bed",
+     "התשובה היא מקום, אז שואלים Where"
+    ],
+    "s": [
+     "Read the answer: On the bed",
+     "The answer is a place, so we ask Where"
+    ]
+   },
+   {
+    "h": "b0132534",
+    "he": [
+     "על אדם שואלים Who, ועל דבר שואלים What."
+    ],
+    "t": "About a person ask Who, and about a thing ask What."
+   }
+  ],
+  "Reading": [
+   {
+    "h": "068dc401",
+    "he": [
+     "קוראים קודם את השאלה, ורק אחר כך מחפשים את התשובה בקטע.",
+     "מילות שאלה: Who = מי, What = מה, When = מתי, How many = כמה."
+    ],
+    "t": "Read the question first, and only then look for the answer in the text.",
+    "n": "Question words: Who = a person, What = a thing, When = a time, How many = a number."
+   },
+   {
+    "h": "6224e2e6",
+    "he": [
+     "בקטע כתוב: ⁦Lia has a cat. Her name is Kiki.⁩",
+     "המילה What שואלת מה זה",
+     "מחפשים בקטע את השם Kiki"
+    ],
+    "t": "The text says: Lia has a cat. Her name is Kiki.",
+    "s": [
+     "The word What asks what it is",
+     "Look for the name Kiki in the text"
+    ]
+   },
+   {
+    "h": "707523d4",
+    "he": [
+     "התשובה נמצאת בקטע.",
+     "אם לא מבינים מילה, ממשיכים לקרוא. לפעמים המשפט הבא עוזר."
+    ],
+    "t": "The answer is in the text.",
+    "n": "If you do not know a word, keep reading. Sometimes the next sentence helps."
+   }
+  ]
+ }
 }

@@ -285,7 +285,8 @@ def _exp_iso(t):    # {…} → an isolate; in an English set a Hebrew sentence 
     v = re.sub(r"\{([^}]*)\}", lambda m: "\u2066" + m.group(1) + "\u2069", str(t or "")).strip()
     f = re.search(r"[A-Za-z\u0590-\u05FF]", re.sub(r"\u2066[^\u2069]*\u2069", "", v))
     return "\u200f" + v if SET["subject"] == "אנגלית" and f and f.group().isascii() and _EXP_HE.search(v) else v
-def _exp_len(t): return len(re.sub(r"[\u2066-\u2069\u200f]", "", t))
+def _exp_len(t): return len(re.sub(r"[\u2066-\u2069\u200f\u0591-\u05bd\u05bf-\u05c7]", "", t))     # niqqud takes no room on the card
+EXP_RAW_T, EXP_RAW_ST = 140, 70     # what the app keeps of a sentence / a step (cleanExplain), niqqud counted
 def explain_cards(raw, tag, err):
     out = []
     if not isinstance(raw, (list, tuple)) or not 2 <= len(raw) <= 4: err(f"{tag}: 2–4 cards"); return out
@@ -299,6 +300,7 @@ def explain_cards(raw, tag, err):
             v = _exp_iso(c.get(f))
             if v:
                 if _exp_len(v) > lim: err(f"{ct}: {f} has {_exp_len(v)} characters (≤ {lim})")
+                if len(v) > EXP_RAW_T: err(f"{ct}: {f} has {len(v)} characters with its niqqud (≤ {EXP_RAW_T})")
                 o[f] = v
         for f in ("m", "r", "ok", "bad"):
             v = str(c.get(f) or "").strip()
@@ -314,6 +316,7 @@ def explain_cards(raw, tag, err):
                 tx, mm = _exp_iso(x[0]), str(x[1] or "").strip()
                 if not tx: err(f"{ct}: a step has no text")
                 if _exp_len(tx) > EXP_ST: err(f"{ct}: step «{tx}» has {_exp_len(tx)} characters (≤ {EXP_ST})")
+                if len(tx) > EXP_RAW_ST: err(f"{ct}: step «{tx}» has {len(tx)} characters with its niqqud (≤ {EXP_RAW_ST})")
                 if _EXP_HE.search(mm): err(f"{ct}: step math «{mm}» – no Hebrew")
                 if len(mm) > EXP_M: err(f"{ct}: step math «{mm}» has {len(mm)} characters (≤ {EXP_M})")
                 st.append([tx, mm])

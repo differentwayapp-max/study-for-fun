@@ -1,6 +1,6 @@
 // הסברים – a topic's short lesson (set.explain; the owner's decisions, 11–12.12): opened only by a tap – the 📘 mark of a
 // station on the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by itself, never in "⭐ שלב מבחן".
-// Checks math7 (the first set with explanations): every topic × every card × he/en × 320 / 360 / 390 – nothing runs out of the
+// Checks math7 (the first set with explanations), sci7 and en7: every topic × every card × he/en × 320 / 360 / 390 – nothing runs out of the
 // sheet, no Hebrew left in English mode; the mark / the legend / the link only where there is an explanation; the game goes on
 // after the sheet; the phone's back closes it; a focused set shows its source's; a share code / an assignment carry them;
 // a copy an older app updated (the same version, no explanations) gets them back once; junk in set.explain never reaches the page.
@@ -42,9 +42,16 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     await p.evaluate(() => ovBack()); await p.waitForTimeout(350);
     if (await p.$('#xpSheet')) bad.push(`${tag}: the phone's back did not close the sheet`);
     // every topic, every card
-    const topics = await p.evaluate(() => S.topics);
+    // … of math7, and of the sets that came after it: sci7 (sentences only – no formulas), en7 (English big lines, word lists, Unseen tips)
+    const more = await p.evaluate(async () => { window.SETS = { math7: S }; const out = {};
+      for (const id of ['sci7', 'en7']) { const X = applyImport(await loadShare(id), kidById('k1')).set; SETS[id] = X; out[id] = [X.topics.length, X.topics.filter(t => (explainFor(X, t) || []).length >= 2).length, X.topics.filter(t => (explainFor(X, t) || []).some(c => c.k === 'words')).length]; }
+      return out; });
+    if (more.sci7[0] !== 18 || more.sci7[1] !== 18 || more.sci7[2]) bad.push(`${tag}: sci7 explanations ${more.sci7}`);
+    if (more.en7[0] !== 16 || more.en7[1] !== 16 || more.en7[2] !== 3) bad.push(`${tag}: en7 explanations ${more.en7}`);
+    for (const sid of ['math7', 'sci7', 'en7']) {
+    const topics = await p.evaluate(sid => SETS[sid].topics, sid);
     for (const t of topics) {
-      await p.evaluate(t => openExplain(S.id, t), t); await p.waitForTimeout(120);
+      await p.evaluate(([sid, t]) => openExplain(SETS[sid].id, t), [sid, t]); await p.waitForTimeout(120);
       const n = await p.evaluate(() => explainFor(XP.set, XP.topic).length);
       for (let i = 0; i < n; i++) {
         await p.waitForTimeout(lang === 'en' ? 260 : 80);
@@ -60,12 +67,13 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
         cards++;
         m.out.forEach(x => bad.push(`${tag} «${t}» card ${i + 1}: ${x}`));
         if (lang === 'en' && /[֐-׿]/.test(m.text.replace(/₪/g, ''))) bad.push(`${tag} «${t}» card ${i + 1}: Hebrew in English mode – ${m.text.match(/[֐-׿][^\n]*/)[0].slice(0, 40)}`);
-        if (lang === 'he' && !['הכלל', 'דוגמה פתורה', 'שימו לב'].includes(m.label)) bad.push(`${tag}: label ${m.label}`);
-        if (OUT && (w === 360 || /פילוג|שטח/.test(t))) await p.screenshot({ path: `${OUT}/${lang}-${w}-${topics.indexOf(t) + 1}-${i + 1}.png` });
+        if (lang === 'he' && !['הכלל', 'דוגמה פתורה', 'שימו לב', 'מילים'].includes(m.label)) bad.push(`${tag}: label ${m.label}`);
+        if (OUT && (w === 360 || /פילוג|שטח/.test(t) || (w === 320 && /^Words/.test(t)))) await p.screenshot({ path: `${OUT}/${sid === 'math7' ? '' : sid + '-'}${lang}-${w}-${topics.indexOf(t) + 1}-${i + 1}.png` });
         await p.click('#xpNext'); await p.waitForTimeout(60);
       }
       await p.waitForTimeout(300);
       if (await p.$('#xpSheet')) { bad.push(`${tag} «${t}»: the last card did not close the sheet`); await p.evaluate(() => closeExplain()); }
+    }
     }
     // a station with several topics (the review chapter): a list first, "הקודם" goes back to it
     const multi = await p.evaluate(() => { const C = getChapters(S), i = C.findIndex((c, k) => expTopics(S, k).length > 1); if (i < 0) return null;

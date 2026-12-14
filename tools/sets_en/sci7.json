@@ -5267,5 +5267,655 @@
    ],
    "x": "From the root up to the leaves"
   }
- ]
+ ],
+ "explain": {
+  "המודל החלקיקי": [
+   {
+    "h": "9724aef3",
+    "he": [
+     "כל חומר בנוי מחלקיקים זעירים שנעים כל הזמן, וביניהם יש ריק.",
+     "במוצק החלקיקים צמודים ומסודרים, בנוזל צמודים ומחליקים, בגז רחוקים זה מזה."
+    ],
+    "t": "All matter is made of tiny particles that are always moving, with empty space between them.",
+    "n": "In a solid they are packed in order, in a liquid they are close and slide, in a gas they are far apart."
+   },
+   {
+    "h": "a0c07bda",
+    "he": [
+     "למה אפשר למזוג מיץ, אבל אי אפשר למזוג קוביית עץ?",
+     "במיץ (נוזל) החלקיקים מחליקים זה על זה",
+     "לכן המיץ זורם ומקבל את צורת הכוס",
+     "בעץ (מוצק) כל חלקיק קבוע במקומו",
+     "לכן הקובייה שומרת על הצורה שלה"
+    ],
+    "t": "Why can you pour juice but not a wooden block?",
+    "s": [
+     "In juice (a liquid) the particles slide past each other",
+     "So the juice flows and takes the cup's shape",
+     "In wood (a solid) each particle stays in place",
+     "So the block keeps its shape"
+    ]
+   },
+   {
+    "h": "31f82221",
+    "he": [
+     "החלקיקים עצמם לא משתנים כשהחומר מתחמם, נמס או קופא.",
+     "משתנים רק המרחק ביניהם, הסידור שלהם והמהירות שלהם."
+    ],
+    "t": "The particles themselves do not change when matter heats up, melts or freezes.",
+    "n": "Only the distance between them, their order and their speed change."
+   }
+  ],
+  "חלקיקים בתנועה: התפשטות ופעפוע": [
+   {
+    "h": "671d751c",
+    "he": [
+     "כשמחממים חומר, החלקיקים נעים מהר יותר ומתרחקים, ולכן החומר מתפשט.",
+     "פעפוע: חלקיקים מתפזרים מעצמם ממקום שהם צפופים בו למקום שהם דלילים בו."
+    ],
+    "t": "When matter is heated, its particles move faster and spread apart, so the matter expands.",
+    "n": "Diffusion: particles spread by themselves from where they are crowded to where they are few."
+   },
+   {
+    "h": "ed0fefd1",
+    "he": [
+     "למה חוטי חשמל נראים רפויים יותר בקיץ?",
+     "בקיץ החוטים מתחממים",
+     "החלקיקים נעים מהר יותר ומתרחקים",
+     "החוט מתארך מעט, ולכן הוא רפוי יותר"
+    ],
+    "t": "Why do power lines hang lower in summer?",
+    "s": [
+     "In summer the wires heat up",
+     "The particles move faster and spread apart",
+     "The wire gets a little longer, so it hangs lower"
+    ]
+   },
+   {
+    "h": "b525afea",
+    "he": [
+     "כשחומר מתפשט, החלקיקים עצמם לא גדלים.",
+     "גדלים רק הרווחים ביניהם. מספר החלקיקים והמסה נשארים כמו שהיו."
+    ],
+    "t": "When matter expands, the particles themselves do not grow.",
+    "n": "Only the gaps between them grow. The number of particles and the mass stay the same."
+   }
+  ],
+  "שינוי פיזיקלי ושינוי כימי": [
+   {
+    "h": "f716c2f4",
+    "he": [
+     "בשינוי פיזיקלי החומר נשאר אותו חומר. בשינוי כימי נוצר חומר חדש.",
+     "שינוי פיזיקלי משנה צורה, גודל או מצב צבירה, ובדרך כלל קל להחזיר אותו."
+    ],
+    "t": "In a physical change the substance stays the same. In a chemical change a new substance forms.",
+    "n": "A physical change alters shape, size or state, and is usually easy to reverse."
+   },
+   {
+    "h": "277253d1",
+    "he": [
+     "ביצה מיטגנת במחבת. איזה שינוי זה?",
+     "שואלים: האם נוצר חומר חדש?",
+     "הביצה התקשתה ושינתה את הצבע שלה",
+     "אי אפשר להחזיר אותה לביצה נוזלית",
+     "נוצר חומר חדש, ולכן השינוי כימי"
+    ],
+    "t": "An egg is frying in a pan. What kind of change is it?",
+    "s": [
+     "Ask: did a new substance form?",
+     "The egg became hard and changed its colour",
+     "You cannot turn it back into a runny egg",
+     "A new substance formed, so it is chemical"
+    ]
+   },
+   {
+    "h": "dac1f86c",
+    "he": [
+     "שינוי במצב הצבירה הוא לא שינוי כימי.",
+     "שוקולד שנמס בשמש הוא עדיין שוקולד. זה שינוי פיזיקלי."
+    ],
+    "t": "A change of state is not a chemical change.",
+    "n": "Chocolate that melted in the sun is still chocolate. That is a physical change."
+   }
+  ],
+  "תגובה כימית ושימור מסה": [
+   {
+    "h": "3dc6cb27",
+    "he": [
+     "בתגובה כימית המגיבים הופכים לתוצרים, והמסה הכוללת נשארת שווה.",
+     "סימנים לתגובה כימית: בועות גז, שינוי צבע, חום, אור או ריח חדש."
+    ],
+    "t": "In a chemical reaction the reactants turn into products, and the total mass stays the same.",
+    "n": "Signs of a chemical reaction: gas bubbles, a colour change, heat, light or a new smell."
+   },
+   {
+    "h": "4888a55d",
+    "he": [
+     "⁦12⁩ גרם מגיבים בכלי סגור. כמה שוקלים התוצרים?",
+     "הכלי סגור, ושום חומר לא יוצא ממנו",
+     "לפי חוק שימור המסה, המסה לא משתנה",
+     "התוצרים שוקלים ⁦12⁩ גרם"
+    ],
+    "t": "{12} grams of reactants in a closed container. How much do the products weigh?",
+    "s": [
+     "The container is closed, so nothing leaves it",
+     "By conservation of mass, the mass does not change",
+     "The products weigh {12} grams"
+    ]
+   },
+   {
+    "h": "1c23563c",
+    "he": [
+     "בכלי פתוח נראה שהמסה קטנה, כי גז שנוצר יוצא אל האוויר.",
+     "המסה לא נעלמה. אם אוספים גם את הגז, המסה נשארת שווה."
+    ],
+    "t": "In an open container the mass seems to drop, because gas that formed escapes into the air.",
+    "n": "The mass did not vanish. If you collect the gas too, the mass stays the same."
+   }
+  ],
+  "תערובות ותמיסות": [
+   {
+    "h": "93976502",
+    "he": [
+     "בתערובת כמה חומרים מעורבבים, וכל חומר שומר על התכונות שלו.",
+     "תמיסה היא תערובת אחידה ושקופה: מומס שהתפזר בתוך ממס."
+    ],
+    "t": "In a mixture several substances are mixed, and each one keeps its own properties.",
+    "n": "A solution is an even, clear mixture: a solute spread through a solvent."
+   },
+   {
+    "h": "ada86619",
+    "he": [
+     "מי מלח עם אבנים קטנות. איך מפרידים את שלושתם?",
+     "מסננים: האבנים נשארות במסננת",
+     "המלח מומס, ולכן הוא עובר עם המים",
+     "מאדים את המים, והמלח נשאר בכלי"
+    ],
+    "t": "Salt water with small stones. How do you separate all three?",
+    "s": [
+     "Filter: the stones stay in the strainer",
+     "The salt is dissolved, so it passes with the water",
+     "Evaporate the water, and the salt stays behind"
+    ]
+   },
+   {
+    "h": "6a59649d",
+    "he": [
+     "חומר שהומס במים לא נעלם.",
+     "הוא מפוזר בין חלקיקי המים. מסת התמיסה שווה למסת המים ועוד מסת המומס."
+    ],
+    "t": "A substance dissolved in water has not disappeared.",
+    "n": "It is spread among the water particles. The solution's mass is the water's mass plus the solute's."
+   }
+  ],
+  "צורות אנרגיה": [
+   {
+    "h": "351d0979",
+    "he": [
+     "לאנרגיה יש צורות שונות: קינטית (תנועה), גובה, אלסטית, כימית, חום, אור, קול וחשמל.",
+     "אנרגיה קינטית גדלה עם המסה והמהירות. אנרגיית גובה גדלה עם הגובה והמסה."
+    ],
+    "t": "Energy has different forms: kinetic (motion), height, elastic, chemical, heat, light, sound and electrical.",
+    "n": "Kinetic energy grows with mass and speed. Height energy grows with height and mass."
+   },
+   {
+    "h": "cfb9c58e",
+    "he": [
+     "אילו אנרגיות יש לציפור שעפה גבוה?",
+     "היא נעה, ולכן יש לה אנרגיה קינטית",
+     "היא גבוה מעל האדמה: אנרגיית גובה",
+     "במזון שאכלה אגורה אנרגיה כימית"
+    ],
+    "t": "Which kinds of energy does a bird flying high have?",
+    "s": [
+     "It is moving, so it has kinetic energy",
+     "It is high above the ground: height energy",
+     "Chemical energy is stored in the food it ate"
+    ]
+   },
+   {
+    "h": "3137867e",
+    "he": [
+     "גם לגוף שלא זז יכולה להיות אנרגיה.",
+     "לסלע בראש צוק יש אנרגיית גובה, ולסוללה חדשה יש אנרגיה כימית."
+    ],
+    "t": "An object that is not moving can still have energy.",
+    "n": "A rock on top of a cliff has height energy, and a new battery has chemical energy."
+   }
+  ],
+  "המרות אנרגיה": [
+   {
+    "h": "16a99dc0",
+    "he": [
+     "אנרגיה לא נוצרת ולא נעלמת. היא רק עוברת מצורה לצורה.",
+     "בכל המרה חלק מהאנרגיה הופך לחום שמתפזר בסביבה."
+    ],
+    "t": "Energy is never created or destroyed. It only changes from one form to another.",
+    "n": "In every conversion some of the energy turns into heat that spreads into the surroundings."
+   },
+   {
+    "h": "8d33afb8",
+    "he": [
+     "מה שרשרת האנרגיה במאוורר?",
+     "המאוורר מקבל אנרגיה חשמלית",
+     "המנוע הופך אותה לאנרגיה קינטית",
+     "חלק קטן ממנה הופך לחום ולקול"
+    ],
+    "t": "What is the energy chain in a fan?",
+    "s": [
+     "The fan gets electrical energy",
+     "The motor turns it into kinetic energy",
+     "A small part turns into heat and sound"
+    ]
+   },
+   {
+    "h": "6a2b24f2",
+    "he": [
+     "אנרגיה ״מבוזבזת״ לא נעלמה.",
+     "היא הפכה לחום. סך כל האנרגיה לפני ההמרה ואחריה שווה."
+    ],
+    "t": "\"Wasted\" energy has not disappeared.",
+    "n": "It turned into heat. The total energy before and after the conversion is the same."
+   }
+  ],
+  "מקורות אנרגיה": [
+   {
+    "h": "a0fe9e4d",
+    "he": [
+     "מקור מתחדש לא נגמר: שמש, רוח ומים. מקור מתכלה נגמר: פחם, נפט וגז טבעי.",
+     "שריפת דלקים מזהמת את האוויר ופולטת פחמן דו-חמצני."
+    ],
+    "t": "A renewable source does not run out: sun, wind and water. A non-renewable one does: coal, oil and natural gas.",
+    "n": "Burning fuels pollutes the air and gives off carbon dioxide."
+   },
+   {
+    "h": "3539e082",
+    "he": [
+     "לוח סולארי או תחנת כוח פחמית: מה עדיף לסביבה?",
+     "השמש לא נגמרת: היא מקור מתחדש",
+     "לוח סולארי לא פולט גזים מזהמים",
+     "הפחם נגמר, והשריפה שלו מזהמת",
+     "לסביבה עדיף הלוח הסולארי"
+    ],
+    "t": "A solar panel or a coal power station: which is better for the environment?",
+    "s": [
+     "The sun does not run out: it is renewable",
+     "A solar panel gives off no polluting gases",
+     "Coal runs out, and burning it pollutes",
+     "The solar panel is better for the environment"
+    ]
+   },
+   {
+    "h": "104507c8",
+    "he": [
+     "גם למקורות מתחדשים יש חסרונות.",
+     "בלילה אין שמש, והרוח לא תמיד נושבת. לכן משלבים כמה מקורות."
+    ],
+    "t": "Renewable sources have drawbacks too.",
+    "n": "There is no sun at night, and the wind does not always blow. So several sources are combined."
+   }
+  ],
+  "מעבר חום ובידוד": [
+   {
+    "h": "2639c390",
+    "he": [
+     "חום עובר תמיד מהגוף החם אל הגוף הקר.",
+     "הולכה: במגע, בעיקר במוצקים. הסעה: בזרימה של נוזל או גז. קרינה: גם דרך ריק."
+    ],
+    "t": "Heat always moves from the hotter object to the colder one.",
+    "n": "Conduction: by contact, mostly in solids. Convection: in flowing liquid or gas. Radiation: also through space."
+   },
+   {
+    "h": "0973e113",
+    "he": [
+     "למה כף בישול עשויה עץ ולא מתכת?",
+     "מתכת מוליכה חום היטב",
+     "כף מתכת בסיר חם מתחממת כולה מהר",
+     "עץ הוא מבודד: כמעט לא מוליך חום",
+     "לכן כף העץ לא שורפת את היד"
+    ],
+    "t": "Why is a cooking spoon made of wood and not metal?",
+    "s": [
+     "Metal conducts heat well",
+     "A metal spoon in a hot pot quickly gets hot all over",
+     "Wood is an insulator: it hardly conducts heat",
+     "So the wooden spoon does not burn your hand"
+    ]
+   },
+   {
+    "h": "a0327de8",
+    "he": [
+     "שמיכה לא מייצרת חום.",
+     "היא מבודדת: מאטה את מעבר החום מהגוף החם אל האוויר הקר."
+    ],
+    "t": "A blanket does not make heat.",
+    "n": "It insulates: it slows the flow of heat from the warm body to the cold air."
+   }
+  ],
+  "חום וטמפרטורה": [
+   {
+    "h": "b737b1ea",
+    "he": [
+     "טמפרטורה מראה כמה מהר החלקיקים נעים. חום הוא אנרגיה שעוברת מגוף חם לגוף קר.",
+     "טמפרטורה מודדים במעלות צלזיוס. חום (אנרגיה) מודדים בג'אול."
+    ],
+    "t": "Temperature shows how fast the particles move. Heat is energy that moves from a hot object to a cold one.",
+    "n": "Temperature is measured in degrees Celsius. Heat (energy) is measured in joules."
+   },
+   {
+    "h": "c528cbb6",
+    "he": [
+     "כפית מרק וסיר מרק באותה טמפרטורה. במה יש יותר אנרגיית חום?",
+     "הטמפרטורה שווה: החלקיקים באותה מהירות",
+     "בסיר יש הרבה יותר חלקיקים",
+     "לכן בסיר יש יותר אנרגיית חום"
+    ],
+    "t": "A spoonful of soup and a pot of soup at the same temperature. Which has more heat energy?",
+    "s": [
+     "Same temperature: the particles move at the same speed",
+     "The pot holds many more particles",
+     "So the pot has more heat energy"
+    ]
+   },
+   {
+    "h": "815479c9",
+    "he": [
+     "חום וטמפרטורה הם לא אותו דבר.",
+     "מעבר החום נפסק כששני הגופים מגיעים לאותה טמפרטורה."
+    ],
+    "t": "Heat and temperature are not the same thing.",
+    "n": "Heat stops flowing when the two objects reach the same temperature."
+   }
+  ],
+  "מאפייני היצור החי": [
+   {
+    "h": "dab2c587",
+    "he": [
+     "יצור חי בנוי מתאים, ניזון, נושם, מפריש, גדל, מתרבה, נע ומגיב לגירויים.",
+     "רק מי שיש לו את כל המאפיינים יחד הוא יצור חי."
+    ],
+    "t": "A living thing is made of cells, feeds, breathes, excretes, grows, reproduces, moves and responds to stimuli.",
+    "n": "Only something with all of these features together is a living thing."
+   },
+   {
+    "h": "8bfb6dfb",
+    "he": [
+     "רובוט שואב אבק נע ומגיב למכשולים. האם הוא חי?",
+     "יש לו שני מאפיינים: תנועה ותגובה",
+     "הוא לא בנוי מתאים ולא גדל",
+     "הוא לא מתרבה ולא נושם",
+     "חסרים לו מאפיינים, ולכן הוא לא חי"
+    ],
+    "t": "A robot vacuum cleaner moves and reacts to obstacles. Is it alive?",
+    "s": [
+     "It has two features: movement and response",
+     "It is not made of cells and does not grow",
+     "It does not reproduce or breathe",
+     "Features are missing, so it is not alive"
+    ]
+   },
+   {
+    "h": "71e51ff3",
+    "he": [
+     "גם צמחים הם יצורים חיים, אף שלא רואים אותם זזים ממקומם.",
+     "הם נושמים, גדלים, מתרבים ומגיבים לאור."
+    ],
+    "t": "Plants are living things too, even though we do not see them move around.",
+    "n": "They breathe, grow, reproduce and respond to light."
+   }
+  ],
+  "התא והמיקרוסקופ": [
+   {
+    "h": "a342dc95",
+    "he": [
+     "התא הוא יחידת החיים הקטנה ביותר. בתאי צמחים ובעלי חיים יש קרום, ציטופלסמה וגרעין.",
+     "רק בתא צמח יש גם דופן תא, כלורופלסטים וחלולית גדולה."
+    ],
+    "t": "The cell is the smallest unit of life. Plant and animal cells have a membrane, cytoplasm and a nucleus.",
+    "n": "Only a plant cell also has a cell wall, chloroplasts and a large vacuole."
+   },
+   {
+    "h": "6a048fbd",
+    "he": [
+     "במיקרוסקופ: עינית ⁦×15⁩ ועדשה ⁦×10⁩. מה ההגדלה?",
+     "כופלים את הגדלת העינית בהגדלת העדשה",
+     "התא נראה גדול פי ⁦150⁩"
+    ],
+    "t": "In a microscope: eyepiece {×15} and lens {×10}. What is the magnification?",
+    "s": [
+     "Multiply the eyepiece by the lens",
+     "The cell looks {150} times bigger"
+    ]
+   },
+   {
+    "h": "05413934",
+    "he": [
+     "דופן התא וקרום התא הם לא אותו דבר.",
+     "קרום יש לכל תא. דופן קשיחה יש רק לתא צמח, מחוץ לקרום."
+    ],
+    "t": "The cell wall and the cell membrane are not the same thing.",
+    "n": "Every cell has a membrane. Only a plant cell has a stiff wall, outside the membrane."
+   }
+  ],
+  "רמות ארגון": [
+   {
+    "h": "0bc85267",
+    "he": [
+     "תאים דומים יוצרים רקמה, רקמות יוצרות איבר, ואיברים יוצרים מערכת.",
+     "כל המערכות יחד יוצרות את היצור השלם."
+    ],
+    "t": "Similar cells form a tissue, tissues form an organ, and organs form a system.",
+    "n": "All the systems together form the whole organism."
+   },
+   {
+    "h": "1f9f94c5",
+    "he": [
+     "מסדרים מהקטן לגדול: קיבה, תא שריר, מערכת העיכול, רקמת שריר.",
+     "תא שריר: היחידה הקטנה ביותר",
+     "רקמת שריר: הרבה תאי שריר יחד",
+     "הקיבה: איבר שבנוי מכמה רקמות",
+     "מערכת העיכול: כמה איברים שעובדים יחד"
+    ],
+    "t": "Order from small to large: stomach, muscle cell, digestive system, muscle tissue.",
+    "s": [
+     "Muscle cell: the smallest unit",
+     "Muscle tissue: many muscle cells together",
+     "The stomach: an organ made of several tissues",
+     "The digestive system: organs working together"
+    ]
+   },
+   {
+    "h": "6474aed5",
+    "he": [
+     "איבר בנוי מכמה סוגים של רקמות, לא מסוג אחד.",
+     "בלב, למשל, יש גם רקמת שריר וגם רקמת עצבים."
+    ],
+    "t": "An organ is made of several kinds of tissue, not just one.",
+    "n": "The heart, for example, has both muscle tissue and nerve tissue."
+   }
+  ],
+  "מערכת ההובלה באדם": [
+   {
+    "h": "c08f9e3e",
+    "he": [
+     "הלב מזרים דם בכלי הדם, והדם מוביל חמצן ומזון אל כל תאי הגוף.",
+     "עורקים מוציאים דם מהלב, ורידים מחזירים אליו, ובנימים החומרים עוברים אל התאים."
+    ],
+    "t": "The heart pumps blood through the blood vessels, and the blood carries oxygen and food to every cell.",
+    "n": "Arteries carry blood from the heart, veins bring it back, and in capillaries substances pass to the cells."
+   },
+   {
+    "h": "f5dd9ec2",
+    "he": [
+     "מה המסלול של הדם בגוף?",
+     "החדר הימני מזרים דם אל הריאות",
+     "בריאות הדם מקבל חמצן וחוזר אל הלב",
+     "החדר השמאלי מזרים אותו לכל הגוף",
+     "הדם חוזר אל הלב, דל בחמצן"
+    ],
+    "t": "What is the path of the blood in the body?",
+    "s": [
+     "The right ventricle pumps blood to the lungs",
+     "In the lungs it takes in oxygen and returns to the heart",
+     "The left ventricle pumps it to the whole body",
+     "The blood returns to the heart, low in oxygen"
+    ]
+   },
+   {
+    "h": "977a1e6f",
+    "he": [
+     "לא בכל עורק זורם דם עשיר בחמצן.",
+     "עורק מוביל דם מהלב. בעורק הריאה זורם דם דל בחמצן אל הריאות."
+    ],
+    "t": "Not every artery carries oxygen-rich blood.",
+    "n": "An artery carries blood away from the heart. The pulmonary artery carries oxygen-poor blood to the lungs."
+   }
+  ],
+  "מערכת הנשימה": [
+   {
+    "h": "9cbb66a8",
+    "he": [
+     "בריאות חמצן עובר מהאוויר אל הדם, ופחמן דו-חמצני עובר מהדם אל האוויר.",
+     "חילוף הגזים מתרחש בנאדיות: שקיקים זעירים עם דופן דקה, מוקפים נימים."
+    ],
+    "t": "In the lungs oxygen passes from the air into the blood, and carbon dioxide passes from the blood into the air.",
+    "n": "Gas exchange happens in the alveoli: tiny thin-walled sacs surrounded by capillaries."
+   },
+   {
+    "h": "0367cef0",
+    "he": [
+     "מה קורה בגוף בשאיפה ובנשיפה?",
+     "בשאיפה הסרעפת מתכווצת ויורדת",
+     "בית החזה מתרחב, ואוויר נכנס לריאות",
+     "בנשיפה הסרעפת עולה, והאוויר יוצא"
+    ],
+    "t": "What happens in the body when we breathe in and out?",
+    "s": [
+     "Breathing in, the diaphragm tightens and moves down",
+     "The chest widens, and air enters the lungs",
+     "Breathing out, the diaphragm rises and air leaves"
+    ]
+   },
+   {
+    "h": "74aeafee",
+    "he": [
+     "אנחנו לא נושפים רק פחמן דו-חמצני.",
+     "באוויר שנושפים יש עדיין חמצן, רק פחות מאשר באוויר ששואפים."
+    ],
+    "t": "We do not breathe out only carbon dioxide.",
+    "n": "The air we breathe out still has oxygen, just less than the air we breathe in."
+   }
+  ],
+  "הובלה בצמח": [
+   {
+    "h": "4079ac72",
+    "he": [
+     "בעצה עולים מים ומינרלים מהשורש אל העלים. בשיפה עובר סוכר מהעלים לכל הצמח.",
+     "דיות: אדי מים יוצאים מהעלים דרך הפיוניות, וכך נמשכים מים למעלה."
+    ],
+    "t": "Xylem carries water and minerals up from the root. Phloem carries sugar from the leaves to the whole plant.",
+    "n": "Transpiration: water vapour leaves the leaves through the stomata, and this pulls water up."
+   },
+   {
+    "h": "349603b2",
+    "he": [
+     "מה הדרך של טיפת מים בצמח?",
+     "שערות השורש קולטות אותה מהאדמה",
+     "היא עולה בצינורות העצה שבגבעול",
+     "היא מגיעה אל העלה",
+     "היא יוצאת כאדים דרך הפיוניות"
+    ],
+    "t": "What is the path of a drop of water in a plant?",
+    "s": [
+     "The root hairs take it in from the soil",
+     "It rises in the xylem tubes of the stem",
+     "It reaches the leaf",
+     "It leaves as vapour through the stomata"
+    ]
+   },
+   {
+    "h": "0f0d2685",
+    "he": [
+     "העצה והשיפה מובילות חומרים שונים.",
+     "עצה: מים ומינרלים, רק כלפי מעלה. שיפה: סוכר, לכל חלקי הצמח."
+    ],
+    "t": "The xylem and the phloem carry different things.",
+    "n": "Xylem: water and minerals, upwards only. Phloem: sugar, to every part of the plant."
+   }
+  ],
+  "פוטוסינתזה ונשימה תאית": [
+   {
+    "h": "a976b967",
+    "he": [
+     "בפוטוסינתזה הצמח מייצר סוכר וחמצן ממים ומפחמן דו-חמצני, בעזרת אור.",
+     "בנשימה תאית התא מפיק אנרגיה מסוכר ומחמצן, ונוצרים פחמן דו-חמצני ומים."
+    ],
+    "t": "In photosynthesis the plant makes sugar and oxygen from water and carbon dioxide, using light.",
+    "n": "In cellular respiration the cell gets energy from sugar and oxygen, and carbon dioxide and water form."
+   },
+   {
+    "h": "eae307e3",
+    "he": [
+     "איפה ומתי מתרחש כל תהליך?",
+     "פוטוסינתזה: רק בתאים עם כלורופלסטים",
+     "היא מתרחשת רק כשיש אור",
+     "נשימה תאית: במיטוכונדריות של כל תא חי",
+     "היא מתרחשת כל הזמן, ביום ובלילה"
+    ],
+    "t": "Where and when does each process happen?",
+    "s": [
+     "Photosynthesis: only in cells with chloroplasts",
+     "It happens only when there is light",
+     "Cellular respiration: in the mitochondria of every cell",
+     "It happens all the time, day and night"
+    ]
+   },
+   {
+    "h": "f750a7a9",
+    "he": [
+     "צמחים לא ״נושמים הפוך״ מאיתנו.",
+     "גם צמחים נושמים וצורכים חמצן. כשיש אור הם גם עושים פוטוסינתזה."
+    ],
+    "t": "Plants do not \"breathe the opposite way\" from us.",
+    "n": "Plants respire too and use oxygen. When there is light they also photosynthesise."
+   }
+  ],
+  "תיכון הנדסי ומערכות טכנולוגיות": [
+   {
+    "h": "1a20ef4e",
+    "he": [
+     "בתיכון הנדסי פותרים בעיה בשלבים: הגדרת הבעיה, איסוף מידע, תכנון, בניית דגם, הערכה ושיפור.",
+     "מערכת טכנולוגית: קלט נכנס, תהליך משנה אותו, ופלט יוצא. בקרה בודקת את התוצאה."
+    ],
+    "t": "Engineering design solves a problem in steps: define it, gather information, plan, build a model, test, fix.",
+    "n": "A technological system: input goes in, a process changes it, and output comes out. Control checks the result."
+   },
+   {
+    "h": "32299d06",
+    "he": [
+     "מצנם (טוסטר): מה הקלט, מה התהליך ומה הפלט?",
+     "קלט: פרוסת לחם ואנרגיה חשמלית",
+     "תהליך: גופי החימום מחממים את הלחם",
+     "פלט: פרוסה קלויה וחום",
+     "בקרה: הקוצב מפסיק את החימום בזמן"
+    ],
+    "t": "A toaster: what are the input, the process and the output?",
+    "s": [
+     "Input: a slice of bread and electrical energy",
+     "Process: the heating elements heat the bread",
+     "Output: a toasted slice and heat",
+     "Control: the timer stops the heating in time"
+    ]
+   },
+   {
+    "h": "ec94cdaf",
+    "he": [
+     "דגם שנכשל בבדיקה הוא לא סוף התהליך.",
+     "חוזרים אחורה, משפרים את התכנון ובודקים שוב, עד שהדגם עומד בדרישות."
+    ],
+    "t": "A model that fails its test is not the end of the process.",
+    "n": "Go back, improve the plan and test again, until the model meets the requirements."
+   }
+  ]
+ }
 }

@@ -66,11 +66,14 @@ In these games all questions of a **chapter** meet: each question shows only its
 - **Mark the core facts** of a set in `tools/core_facts.json` (set id → exact question texts, about 10–15% of the set, questions that make sense on their own): the app brings them back as 2–3 "🔁 שאלת חזרה" questions at the end of later stations, in another kind of game. If you reword a marked question, update its text there too (the build warns when a listed text is not found).
 
 ## 5b. Explanations (הסברים) – a short lesson per topic
-The kid opens it by a tap (the 📘 mark of a station, "להסבר המלא" after a mistake) to go over the material before / while practising. A set that has `EXPLAIN` must have one for **every** topic (the build refuses otherwise). Model: the end of `tools/sets/math7.py`.
+The kid opens it by a tap (the 📘 mark of a station, "להסבר המלא" after a mistake) to go over the material before / while practising. A set that has `EXPLAIN` must have one for **every** topic (the build refuses otherwise). Models: the end of `tools/sets/math7.py` (math), `sci7.py` (science – sentences only), `en7.py` (English – grammar, word lists, Unseen).
 - `EXPLAIN = {topic: [card, …]}` – **2–4 cards**, the first a `rule`, at least one `ex`:
   - `dict(k="rule", t="the rule in ONE sentence", m="3(x + 4)", n="a short note")` (+ `arc=[(from, to)…]` – arrows over `m`, by character; `shape=SHAPE(…)` with letter / number labels only);
   - `dict(k="ex", m="the exercise", s=[("what is done", "the math of this step"), …], r="the result")` – 2–4 steps; `t` = a short story / question when there is one;
-  - `dict(k="warn", t="the common mistake", m=…, ok="the right result", bad="the mistake")`.
+  - `dict(k="warn", t="the common mistake", m=…, ok="the right result", bad="the mistake")`;
+  - `dict(k="words", t="the group's name", s=[("the meaning", "word"), …])` – a word list of a vocabulary topic (English): 2–7 words a card, only words of the set's `WORD_LIST`; it stands for the example.
+- **Science and other subjects with no formulas:** sentences only – a rule is `t` + `n` (no `m`), an example is a question in `t` and the reasoning as steps with an empty math part `("…", "")`, a `warn` is `t` + `n`. Facts exact, never a simplification that teaches a mistake (heat ≠ temperature, mass ≠ weight).
+- **English sets:** the sentences in Hebrew, the big lines (`m`, `r`, `ok`, `bad`, a step's second part) in English; a grammar topic = rule + a new sentence solved in steps + the common mistake; Unseen = how to answer a text question (never a passage or a question of the set). In `tools/sets_en` the sentences are English (a word's meaning = a short English definition).
 - **Sentences** (`t`, `n`, a step's text): Hebrew, simple, ≤ 90 characters (a step ≤ 44); numbers and math inside them in `{…}`. **Math fields** (`m`, `r`, `ok`, `bad`, a step's math): math only, ≤ 26 characters, **no Hebrew** (a unit goes in the sentence) – they are shown the same in English.
 - Own words, the grade's level, the kinds of exercises the set's questions ask – nothing the questions do not practise. **An example is never a question of the set** (other numbers; the build checks the exact text – also avoid the same numbers in another wording).
 - One idea a card. The mistake of a `warn` card is the one kids really make in this topic (the set's distractors show them).

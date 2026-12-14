@@ -171,6 +171,30 @@ C.append(("Review", [AN, CO, VE], [
 ]))
 
 
+# ---------- הסברים: a short lesson per topic (Hebrew sentences, English big lines; a vocabulary topic: word lists) ----------
+def RULE(t, m=None, **kw): return dict(k="rule", t=t, m=m, **kw)
+def XM(m=None, s=(), r=None, **kw): return dict(k="ex", m=m, s=list(s), r=r, **kw)
+def WARN(t, m=None, ok=None, bad=None, **kw): return dict(k="warn", t=t, m=m, ok=ok, bad=bad, **kw)
+def WORDS(t, *pairs): return dict(k="words", t=t, s=list(pairs))
+EXPLAIN = {
+ AB: [RULE("באלף-בית האנגלי יש 26 אותיות. לכל אות יש צורה גדולה וצורה קטנה.", "A a · B b · C c"),
+      XM("K → ?", [("אומרים את האלף-בית עד האות K", "H · I · J · K"), ("האות שבאה אחריה", "L")], "L", t="איזו אות באה אחרי K?"),
+      WARN("יש אותיות קטנות שדומות זו לזו.", "b · d · p · q", n="מסתכלים טוב לאיזה צד פונה העיגול.")],
+ CO: [RULE("הצבע בא לפני הדבר שהוא מתאר.", "a blue car", n="המילה {orange} היא גם הצבע כתום וגם תפוז."),
+      WORDS("צבעים", ("אדום", "red"), ("ירוק", "green"), ("כחול", "blue"), ("שחור", "black"), ("אפור", "gray"), ("חום", "brown"), ("סגול", "purple"))],
+ AN: [RULE("לפני חיה אחת אומרים a. לפני מילה שמתחילה ב-a, e, i, o, u אומרים an.", "a tiger · an octopus"),
+      WORDS("חיות", ("אריה", "lion"), ("תנין", "alligator"), ("טיגריס", "tiger"), ("חיפושית", "ladybird"), ("קוף", "monkey"),
+            ("תמנון", "octopus"), ("ג'ירפה", "giraffe"))],
+ PR: [RULE("מילות מקום אומרות איפה משהו נמצא.", "in · on · under", n="{over} = מעל."),
+      WORDS("מילות מקום", ("בתוך", "in"), ("על", "on"), ("על גבי", "on top of"), ("מתחת", "under"), ("לפני", "in front of"), ("ליד", "next to"),
+            ("בין", "between"))],
+ VE: [RULE("פועל הוא מילה של פעולה: מה עושים.", "I sleep."),
+      WORDS("פעלים", ("לשתות", "drink"), ("לחתוך", "cut"), ("לקפוץ", "jump"), ("לרוץ", "run"), ("לאכול", "eat"), ("לשחות", "swim"),
+            ("לעוף", "fly"))],
+ ML: [RULE("כדי למצוא אות חסרה, אומרים את המילה לאט ומקשיבים לכל צליל.", "c_t → cat"),
+      XM("d_g", [("המילה היא כלב. אומרים אותה לאט", "d-o-g"), ("באמצע שומעים o", "o")], "dog", t="איזו אות חסרה במילה כלב?")],
+}
+
 # station type on the map
 KINDS = {"ABC: big & small A–M": "abc", "ABC: big & small N–Z": "abc", "ABC: order & first letter": "abc", "Missing letter": "abc", "Prepositions": "gram",
          "First letter A–D": "abc", "First letter E–L": "abc", "First letter M–O": "abc", "First letter P–U": "abc"}

@@ -4195,5 +4195,597 @@
    ],
    "x": "The product does what it is supposed to do"
   }
- ]
+ ],
+ "explain": {
+  "תכונות המתכות": [
+   {
+    "h": "96b42e4a",
+    "he": [
+     "למתכות יש תכונות משותפות: הן מבריקות, קשות וחזקות, ומוליכות חום וחשמל.",
+     "אפשר גם לרקע אותן ללוחות דקים ולמתוח אותן לחוטים."
+    ],
+    "t": "Metals share properties: they are shiny, hard and strong, and they conduct heat and electricity.",
+    "n": "They can also be beaten into thin sheets and pulled into wires."
+   },
+   {
+    "h": "354190cb",
+    "he": [
+     "ברזל שנמצא במגע עם מים ועם אוויר מחליד. החלודה מחלישה אותו.",
+     "כדי למנוע חלודה צובעים את הברזל, משמנים אותו או מצפים אותו."
+    ],
+    "t": "Iron that touches water and air rusts. The rust makes it weaker.",
+    "n": "To stop rust, iron is painted, oiled or coated."
+   },
+   {
+    "h": "9f3a8695",
+    "he": [
+     "איך בודקים אם חפץ עשוי ממתכת?",
+     "מסתכלים: האם הוא מבריק?",
+     "נוגעים: האם הוא קר למגע וקשה?",
+     "בודקים במעגל חשמלי: האם הנורה נדלקת?",
+     "אם כן, החפץ מוליך חשמל, וכנראה מתכת"
+    ],
+    "t": "How do we check if an object is made of metal?",
+    "s": [
+     "Look: is it shiny?",
+     "Touch: is it cold and hard?",
+     "Test it in an electric circuit: does the bulb light?",
+     "If so, it conducts electricity, so probably a metal"
+    ]
+   },
+   {
+    "h": "958deefd",
+    "he": [
+     "לא כל מתכת נמשכת למגנט.",
+     "ברזל נמשך למגנט. אלומיניום, נחושת וזהב אינם נמשכים."
+    ],
+    "t": "Not every metal is pulled by a magnet.",
+    "n": "Iron is pulled by a magnet. Aluminium, copper and gold are not."
+   }
+  ],
+  "בחירת חומרים ומיחזור": [
+   {
+    "h": "80e3c6ea",
+    "he": [
+     "בוחרים חומר למוצר לפי התכונות שלו ולפי מה שהמוצר צריך לעשות.",
+     "חוטי חשמל עשויים מנחושת כי היא מוליכה חשמל היטב. הציפוי מפלסטיק, כי הוא מבודד."
+    ],
+    "t": "A material is chosen for a product by its properties and by what the product has to do.",
+    "n": "Electric wires are made of copper, a good conductor. The coating is plastic, an insulator."
+   },
+   {
+    "h": "57cbd8c8",
+    "he": [
+     "ממה כדאי לעשות גוף של קומקום חשמלי?",
+     "המים שבתוך הקומקום רותחים",
+     "הגוף מבחוץ לא צריך להיות לוהט",
+     "מחפשים חומר שלא מוליך חום היטב",
+     "מתאים פלסטיק עמיד בחום"
+    ],
+    "t": "What should the body of an electric kettle be made of?",
+    "s": [
+     "The water inside the kettle boils",
+     "The outside should not be burning hot",
+     "We look for a material that conducts heat poorly",
+     "Heat-resistant plastic fits"
+    ]
+   },
+   {
+    "h": "3a8c22dd",
+    "he": [
+     "במיחזור הופכים פסולת לחומר גלם למוצרים חדשים.",
+     "כך חוסכים חומרי גלם ואנרגיה, ומקטינים את כמות האשפה."
+    ],
+    "t": "Recycling turns waste into raw material for new products.",
+    "n": "It saves raw materials and energy, and makes less rubbish."
+   },
+   {
+    "h": "97e69836",
+    "he": [
+     "מתכות לא מתכלות בטבע, אבל אפשר להתיך אותן ולהשתמש בהן שוב ושוב."
+    ],
+    "t": "Metals do not break down in nature, but they can be melted and used again and again."
+   }
+  ],
+  "רכיבי המזון": [
+   {
+    "h": "31139d97",
+    "he": [
+     "במזון יש רכיבים שונים: פחמימות, חלבונים, שומנים, ויטמינים, מינרלים ומים.",
+     "פחמימות ושומנים נותנים אנרגיה. חלבונים בונים את הגוף ומתקנים אותו."
+    ],
+    "t": "Food has different nutrients: carbohydrates, proteins, fats, vitamins, minerals and water.",
+    "n": "Carbohydrates and fats give energy. Proteins build the body and repair it."
+   },
+   {
+    "h": "501da8ff",
+    "he": [
+     "ויטמינים ומינרלים דרושים בכמות קטנה, והם שומרים על הבריאות.",
+     "המים מובילים חומרים בגוף ושומרים על החום שלו."
+    ],
+    "t": "Vitamins and minerals are needed in small amounts, and they keep us healthy.",
+    "n": "Water carries materials in the body and keeps its temperature steady."
+   },
+   {
+    "h": "517b5d00",
+    "he": [
+     "איך קוראים תווית מזון?",
+     "מוצאים את הטבלה של הערכים התזונתיים",
+     "בודקים לאיזו כמות היא מתייחסת: לרוב 100 גרם",
+     "קוראים כמה חלבון, פחמימות ושומן יש",
+     "משווים בין שני מוצרים לפי אותה כמות"
+    ],
+    "t": "How do we read a food label?",
+    "s": [
+     "Find the table of nutrition values",
+     "Check what amount it is for: usually 100 grams",
+     "Read how much protein, carbohydrate and fat there is",
+     "Compare two products by the same amount"
+    ]
+   },
+   {
+    "h": "f8362bb9",
+    "he": [
+     "אין מזון אחד שיש בו כל הרכיבים בכמות הנכונה.",
+     "לכן אוכלים מזונות מסוגים שונים."
+    ],
+    "t": "No single food has all the nutrients in the right amount.",
+    "n": "That is why we eat foods of different kinds."
+   }
+  ],
+  "תזונה נבונה": [
+   {
+    "h": "a436d054",
+    "he": [
+     "בתזונה מאוזנת אוכלים מגוון של מזונות, בכמות שמתאימה לגוף.",
+     "הרבה ירקות, פירות ודגנים מלאים. מעט ממתקים, חטיפים ומשקאות מתוקים."
+    ],
+    "t": "A balanced diet means eating a variety of foods, in an amount that fits the body.",
+    "n": "Plenty of vegetables, fruit and whole grains. Few sweets, snacks and sweet drinks."
+   },
+   {
+    "h": "fb240723",
+    "he": [
+     "הגוף מקבל אנרגיה מהמזון, ומוציא אותה בתנועה, בגדילה ובשמירה על חום הגוף.",
+     "כשאוכלים בערך כמו שמוציאים, המשקל נשאר יציב."
+    ],
+    "t": "The body gets energy from food, and uses it to move, to grow and to keep warm.",
+    "n": "When we eat about as much as we use, our weight stays steady."
+   },
+   {
+    "h": "a2d06b33",
+    "he": [
+     "איך בוחרים חטיף בריא יותר מבין שניים?",
+     "קוראים את התווית של כל אחד",
+     "משווים את כמות הסוכר ב-100 גרם",
+     "משווים גם את כמות השומן והמלח",
+     "בוחרים את זה שיש בו פחות מהם"
+    ],
+    "t": "How do we choose the healthier of two snacks?",
+    "s": [
+     "Read the label of each one",
+     "Compare the amount of sugar in 100 grams",
+     "Compare the fat and the salt too",
+     "Choose the one that has less of them"
+    ]
+   },
+   {
+    "h": "f2aba669",
+    "he": [
+     "משקה מתוק אינו תחליף למים.",
+     "יש בו הרבה סוכר. כשצמאים, הכי טוב לשתות מים."
+    ],
+    "t": "A sweet drink does not replace water.",
+    "n": "It has a lot of sugar. When you are thirsty, water is the best drink."
+   }
+  ],
+  "מערכת העיכול": [
+   {
+    "h": "427a63f4",
+    "he": [
+     "במערכת העיכול המזון מתפרק לחלקים קטנים מאוד, שיכולים לעבור אל הדם.",
+     "הדרך של המזון: פה, ושט, קיבה, מעי דק, מעי גס."
+    ],
+    "t": "In the digestive system food is broken into very small parts that can pass into the blood.",
+    "n": "The path of the food: mouth, oesophagus, stomach, small intestine, large intestine."
+   },
+   {
+    "h": "cbc37b5c",
+    "he": [
+     "מה קורה לפרוסת לחם שאוכלים?",
+     "בפה: השיניים טוחנות, והרוק מרכך",
+     "בוושט: הלחם נדחף אל הקיבה",
+     "בקיבה: מיצי העיכול מפרקים אותו לדייסה",
+     "במעי הדק: חומרי המזון עוברים אל הדם"
+    ],
+    "t": "What happens to a slice of bread that we eat?",
+    "s": [
+     "In the mouth: teeth grind it and saliva softens it",
+     "In the oesophagus: it is pushed to the stomach",
+     "In the stomach: digestive juices break it to a mush",
+     "In the small intestine: nutrients pass into the blood"
+    ]
+   },
+   {
+    "h": "55d46e3d",
+    "he": [
+     "במעי הגס נספגים מים, ומה שהגוף לא צריך יוצא החוצה.",
+     "הכבד והלבלב מוסיפים מיצים שעוזרים לפרק את המזון."
+    ],
+    "t": "In the large intestine water is absorbed, and what the body does not need goes out.",
+    "n": "The liver and the pancreas add juices that help to break down the food."
+   },
+   {
+    "h": "4c098a1c",
+    "he": [
+     "העיכול לא מתחיל בקיבה.",
+     "הוא מתחיל כבר בפה, ולכן חשוב ללעוס היטב."
+    ],
+    "t": "Digestion does not start in the stomach.",
+    "n": "It starts in the mouth, so it is important to chew well."
+   }
+  ],
+  "מערכת הנשימה": [
+   {
+    "h": "ba0da84b",
+    "he": [
+     "בנשימה הגוף מכניס חמצן ומוציא פחמן דו-חמצני.",
+     "הדרך של האוויר: אף או פה, קנה הנשימה, סימפונות, ריאות."
+    ],
+    "t": "In breathing the body takes in oxygen and gives out carbon dioxide.",
+    "n": "The path of the air: nose or mouth, windpipe, bronchi, lungs."
+   },
+   {
+    "h": "d219e036",
+    "he": [
+     "בריאות יש נאדיות קטנות מאוד. שם החמצן עובר אל הדם, ופחמן דו-חמצני יוצא ממנו.",
+     "הסרעפת היא שריר מתחת לריאות. כשהיא יורדת, אוויר נכנס."
+    ],
+    "t": "The lungs have tiny air sacs. There oxygen passes into the blood, and carbon dioxide leaves it.",
+    "n": "The diaphragm is a muscle under the lungs. When it moves down, air comes in."
+   },
+   {
+    "h": "c7919b14",
+    "he": [
+     "למה מתנשפים אחרי ריצה?",
+     "בריצה השרירים עובדים קשה",
+     "הם צריכים יותר חמצן",
+     "לכן נושמים מהר יותר ועמוק יותר",
+     "וגם הלב פועם מהר יותר"
+    ],
+    "t": "Why are we out of breath after a run?",
+    "s": [
+     "In a run the muscles work hard",
+     "They need more oxygen",
+     "So we breathe faster and deeper",
+     "And the heart beats faster too"
+    ]
+   },
+   {
+    "h": "c72650d1",
+    "he": [
+     "האוויר שנושפים איננו רק פחמן דו-חמצני.",
+     "יש בו עדיין חמצן, אבל פחות מאשר באוויר שנכנס."
+    ],
+    "t": "The air we breathe out is not only carbon dioxide.",
+    "n": "It still has oxygen, but less than the air that came in."
+   }
+  ],
+  "הלב ומחזור הדם": [
+   {
+    "h": "6a580174",
+    "he": [
+     "הלב הוא שריר שפועל כמו משאבה: הוא דוחף את הדם לכל הגוף, בלי הפסקה.",
+     "הדם מוביל חמצן וחומרי מזון אל התאים, ומפנה מהם פסולת."
+    ],
+    "t": "The heart is a muscle that works like a pump: it pushes blood to the whole body, without a break.",
+    "n": "The blood carries oxygen and nutrients to the cells, and takes waste away from them."
+   },
+   {
+    "h": "f3d8ec9a",
+    "he": [
+     "יש שלושה סוגים של כלי דם: עורקים, ורידים ונימים.",
+     "עורקים מובילים דם מהלב. ורידים מחזירים דם אל הלב. הנימים דקים מאוד."
+    ],
+    "t": "There are three kinds of blood vessels: arteries, veins and capillaries.",
+    "n": "Arteries carry blood from the heart. Veins bring blood back to the heart. Capillaries are very thin."
+   },
+   {
+    "h": "31686b89",
+    "he": [
+     "איך מודדים דופק?",
+     "מניחים שתי אצבעות על פרק כף היד",
+     "סופרים פעימות במשך דקה אחת",
+     "מודדים שוב אחרי קפיצות במקום",
+     "הדופק עולה, כי הגוף צריך יותר חמצן"
+    ],
+    "t": "How do we measure a pulse?",
+    "s": [
+     "Put two fingers on the wrist",
+     "Count the beats for one minute",
+     "Measure again after jumping on the spot",
+     "The pulse goes up: the body needs more oxygen"
+    ]
+   },
+   {
+    "h": "434adf09",
+    "he": [
+     "הדם לא נשפך לתוך הגוף: הוא זורם רק בתוך כלי הדם, במעגל סגור."
+    ],
+    "t": "Blood is not poured into the body: it flows only inside the blood vessels, in a closed loop."
+   }
+  ],
+  "הקרקע – הרכב וסוגים": [
+   {
+    "h": "75e59d9d",
+    "he": [
+     "בקרקע יש גרגרי סלע, רקבובית, מים, אוויר ויצורים חיים.",
+     "רקבובית היא שרידים של צמחים ובעלי חיים שהתפרקו. היא מזינה את הצמחים."
+    ],
+    "t": "Soil has grains of rock, humus, water, air and living things.",
+    "n": "Humus is the remains of plants and animals that broke down. It feeds the plants."
+   },
+   {
+    "h": "2ce4a214",
+    "he": [
+     "סוגי קרקע נבדלים בגודל הגרגרים: בחול הם גדולים, ובחרסית הם זעירים.",
+     "דרך חול המים עוברים מהר. חרסית מחזיקה מים, והם מחלחלים בה לאט."
+    ],
+    "t": "Kinds of soil differ in the size of their grains: in sand they are big, and in clay they are tiny.",
+    "n": "Water runs through sand quickly. Clay holds water, and it seeps through slowly."
+   },
+   {
+    "h": "dc1e72f1",
+    "he": [
+     "איך בודקים באיזו קרקע מים עוברים מהר?",
+     "שמים בכל משפך אותה כמות של קרקע",
+     "שופכים על כל אחת אותה כמות מים",
+     "מודדים כמה זמן עד שהמים יוצאים",
+     "זמן קצר פירושו שהמים עוברים מהר"
+    ],
+    "t": "How do we test which soil lets water through quickly?",
+    "s": [
+     "Put the same amount of soil in each funnel",
+     "Pour the same amount of water on each",
+     "Measure how long until the water comes out",
+     "A short time means the water passes quickly"
+    ]
+   },
+   {
+    "h": "741cfff0",
+    "he": [
+     "קרקע אינה חומר אחד, והיא לא נוצרת מהר.",
+     "סלעים מתפוררים לאט לאט, ונוספת להם רקבובית."
+    ],
+    "t": "Soil is not one material, and it does not form quickly.",
+    "n": "Rocks crumble little by little, and humus is added to them."
+   }
+  ],
+  "סלעים, סחיפה ושימור קרקע": [
+   {
+    "h": "fce34122",
+    "he": [
+     "יש שלושה סוגים של סלעים: סלעי יסוד, סלעי משקע וסלעים מותמרים.",
+     "סלע יסוד נוצר מחומר לוהט שהתקרר. סלע משקע נוצר משכבות ששקעו והתקשו."
+    ],
+    "t": "There are three kinds of rocks: igneous, sedimentary and metamorphic.",
+    "n": "Igneous rock forms from hot molten material that cooled. Sedimentary rock forms from layers that hardened."
+   },
+   {
+    "h": "22f2c5b7",
+    "he": [
+     "בליה היא התפוררות של סלעים. סחיפה היא הרחקה של קרקע בידי מים או רוח.",
+     "קרקע חשופה, בלי צמחים, נסחפת בקלות."
+    ],
+    "t": "Weathering is the crumbling of rocks. Erosion is the carrying away of soil by water or wind.",
+    "n": "Bare soil, with no plants, is washed away easily."
+   },
+   {
+    "h": "6c1cd8da",
+    "he": [
+     "איך שומרים על הקרקע במדרון?",
+     "נוטעים צמחים: השורשים מחזיקים את הקרקע",
+     "בונים טרסות, מדרגות שעוצרות את המים",
+     "מכסים את הקרקע בחיפוי, למשל בקש",
+     "המים זורמים לאט יותר, והקרקע נשארת"
+    ],
+    "t": "How do we protect the soil on a slope?",
+    "s": [
+     "Plant plants: the roots hold the soil",
+     "Build terraces, steps that stop the water",
+     "Cover the soil with mulch, such as straw",
+     "The water flows more slowly, and the soil stays"
+    ]
+   },
+   {
+    "h": "10fdbd9d",
+    "he": [
+     "סלע מותמר איננו סלע חדש לגמרי.",
+     "זה סלע ישן שהשתנה בחום ובלחץ גדולים בעומק האדמה. כך גיר הופך לשיש."
+    ],
+    "t": "A metamorphic rock is not a completely new rock.",
+    "n": "It is an old rock changed by great heat and pressure deep in the ground. That is how limestone becomes marble."
+   }
+  ],
+  "מערכת השמש": [
+   {
+    "h": "20c8ee31",
+    "he": [
+     "במרכז מערכת השמש נמצאת השמש, ושמונה כוכבי לכת מקיפים אותה.",
+     "לפי הסדר: כוכב חמה, נוגה, ארץ, מאדים, צדק, שבתאי, אורנוס, נפטון."
+    ],
+    "t": "The Sun is at the centre of the solar system, and eight planets go around it.",
+    "n": "In order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune."
+   },
+   {
+    "h": "1446c7f2",
+    "he": [
+     "השמש היא כוכב: כדור ענק של גז לוהט, שמפיץ אור וחום.",
+     "כוכבי הלכת אינם מאירים בעצמם. הם מחזירים את אור השמש."
+    ],
+    "t": "The Sun is a star: a huge ball of hot gas that gives out light and heat.",
+    "n": "The planets do not shine by themselves. They reflect the Sun's light."
+   },
+   {
+    "h": "3122c188",
+    "he": [
+     "למה שנה במאדים ארוכה משנה בארץ?",
+     "שנה היא הקפה אחת סביב השמש",
+     "מאדים רחוק מהשמש יותר מהארץ",
+     "המסלול שלו ארוך יותר, והוא נע לאט יותר",
+     "לכן הקפה אחת שלו נמשכת יותר זמן"
+    ],
+    "t": "Why is a year on Mars longer than a year on Earth?",
+    "s": [
+     "A year is one trip around the Sun",
+     "Mars is farther from the Sun than Earth",
+     "Its path is longer, and it moves more slowly",
+     "So one trip around takes it more time"
+    ]
+   },
+   {
+    "h": "fd31e12f",
+    "he": [
+     "ארבעת כוכבי הלכת הקרובים לשמש סלעיים וקטנים. ארבעת הרחוקים הם ענקי גז."
+    ],
+    "t": "The four planets near the Sun are rocky and small. The four far ones are gas giants."
+   }
+  ],
+  "הירח ומופעיו": [
+   {
+    "h": "fb850fe4",
+    "he": [
+     "הירח הוא לוויין טבעי שמקיף את כדור הארץ, בערך פעם בחודש.",
+     "הירח אינו מאיר בעצמו. הוא מחזיר את אור השמש."
+    ],
+    "t": "The Moon is a natural satellite that goes around the Earth, about once a month.",
+    "n": "The Moon does not shine by itself. It reflects the Sun's light."
+   },
+   {
+    "h": "f13e75fb",
+    "he": [
+     "מופעי הירח חוזרים בסדר קבוע: מולד, חרמש, חצי ירח, ירח מלא, וחוזר חלילה.",
+     "מהמולד עד הירח המלא החלק המואר שרואים גדל. אחר כך הוא קטן."
+    ],
+    "t": "The phases of the Moon repeat in a fixed order: new moon, crescent, half moon, full moon, and back again.",
+    "n": "From the new moon to the full moon the lit part we see grows. Then it shrinks."
+   },
+   {
+    "h": "db661286",
+    "he": [
+     "למה צורת הירח משתנה במשך החודש?",
+     "חצי מהירח תמיד מואר בידי השמש",
+     "הירח מקיף את הארץ ומשנה את מקומו",
+     "מהארץ רואים בכל פעם חלק אחר מהצד המואר",
+     "לכן הוא נראה פעם מלא ופעם כחרמש"
+    ],
+    "t": "Why does the shape of the Moon change during the month?",
+    "s": [
+     "Half of the Moon is always lit by the Sun",
+     "The Moon goes around the Earth and changes place",
+     "From Earth we see a different part of the lit side",
+     "So it looks full at one time and a crescent at another"
+    ]
+   },
+   {
+    "h": "d9a3b96f",
+    "he": [
+     "הירח עצמו לא מתכווץ ולא גדל.",
+     "רק החלק המואר שרואים מהארץ משתנה."
+    ],
+    "t": "The Moon itself does not shrink or grow.",
+    "n": "Only the lit part that we see from Earth changes."
+   }
+  ],
+  "יום ולילה, שנה ועונות": [
+   {
+    "h": "1f6560f8",
+    "he": [
+     "כדור הארץ מסתובב סביב עצמו פעם ביממה. בצד שפונה לשמש יום, ובצד השני לילה."
+    ],
+    "t": "The Earth spins around itself once a day. The side facing the Sun has day, and the other side has night."
+   },
+   {
+    "h": "e7d087d3",
+    "he": [
+     "כדור הארץ מקיף את השמש פעם בשנה. הציר שלו נטוי, ולכן יש עונות.",
+     "כשחצי הכדור שלנו נוטה אל השמש, אצלנו קיץ: הימים ארוכים והשמש גבוהה."
+    ],
+    "t": "The Earth goes around the Sun once a year. Its axis is tilted, and that is why there are seasons.",
+    "n": "When our half of the Earth tilts towards the Sun, we have summer: long days and a high Sun."
+   },
+   {
+    "h": "6110ecc6",
+    "he": [
+     "למה בקיץ חם יותר מבחורף?",
+     "בקיץ חצי הכדור שלנו נוטה אל השמש",
+     "קרני השמש פוגעות בנו בזווית ישרה יותר",
+     "היום ארוך, ולכן השמש מחממת יותר שעות",
+     "בחורף המצב הפוך"
+    ],
+    "t": "Why is summer hotter than winter?",
+    "s": [
+     "In summer our half of the Earth tilts to the Sun",
+     "The Sun's rays hit us more directly",
+     "The day is long, so the Sun heats for more hours",
+     "In winter it is the other way round"
+    ]
+   },
+   {
+    "h": "098dae70",
+    "he": [
+     "בקיץ כדור הארץ אינו קרוב יותר לשמש.",
+     "העונות נגרמות מהנטייה של הציר, ולא מהמרחק מהשמש."
+    ],
+    "t": "In summer the Earth is not closer to the Sun.",
+    "n": "The seasons come from the tilt of the axis, not from the distance to the Sun."
+   }
+  ],
+  "תכנון ובניית מוצר": [
+   {
+    "h": "546eb525",
+    "he": [
+     "מוצר מתכננים בשלבים: צורך, איסוף מידע, רעיונות, תכנון, בנייה, בדיקה ושיפור.",
+     "דרישות הן מה שהמוצר חייב לעשות, למשל להיות קל, חזק או זול."
+    ],
+    "t": "A product is designed in steps: need, finding information, ideas, planning, building, testing and improving.",
+    "n": "Requirements are what the product must do, such as being light, strong or cheap."
+   },
+   {
+    "h": "73f99d2c",
+    "he": [
+     "איך מתכננים קופסה שתשמור על קרח?",
+     "הצורך: שהקרח לא יימס מהר",
+     "אוספים מידע על חומרים מבודדים",
+     "מסרטטים, בוחרים חומרים ובונים דגם",
+     "בודקים כמה זמן עבר עד שהקרח נמס"
+    ],
+    "t": "How do we design a box that keeps ice frozen?",
+    "s": [
+     "The need: the ice should not melt quickly",
+     "Find information about insulating materials",
+     "Draw, choose materials and build a model",
+     "Test how long it took until the ice melted"
+    ]
+   },
+   {
+    "h": "5d19f52c",
+    "he": [
+     "בבדיקה משווים את המוצר לדרישות. אם הוא לא עומד בהן, משפרים ובודקים שוב.",
+     "בבדיקה הוגנת משנים רק דבר אחד בכל פעם."
+    ],
+    "t": "In a test we compare the product with the requirements. If it does not meet them, we improve and test again.",
+    "n": "In a fair test we change only one thing each time."
+   },
+   {
+    "h": "24e7c698",
+    "he": [
+     "דגם ראשון כמעט אף פעם לא מושלם.",
+     "כישלון בבדיקה הוא חלק מהתהליך: ממנו לומדים מה לשפר."
+    ],
+    "t": "A first model is almost never perfect.",
+    "n": "Failing a test is part of the process: it teaches us what to improve."
+   }
+  ]
+ }
 }

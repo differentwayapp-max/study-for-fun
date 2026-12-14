@@ -3109,5 +3109,346 @@
    ],
    "x": "A broom cleans the floor"
   }
- ]
+ ],
+ "explain": {
+  "מזג אוויר וטמפרטורה": [
+   {
+    "h": "70ea3115",
+    "he": [
+     "מזג האוויר משתנה מיום ליום: שמשי, מעונן, גשום, סוער או מושלג.",
+     "במדחום רואים כמה חם או קר בחוץ."
+    ],
+    "t": "The weather changes from day to day: sunny, cloudy, rainy, stormy or snowy.",
+    "n": "A thermometer shows how hot or cold it is outside."
+   },
+   {
+    "h": "3e6e16fa",
+    "he": [
+     "איך מתלבשים בבוקר?",
+     "מסתכלים מהחלון: מה יש בשמיים?",
+     "בודקים אם חם או קר בחוץ",
+     "בוחרים בגדים שמתאימים למזג האוויר"
+    ],
+    "t": "How do we get dressed in the morning?",
+    "s": [
+     "Look out of the window: what is in the sky?",
+     "Check if it is hot or cold outside",
+     "Choose clothes that fit the weather"
+    ]
+   }
+  ],
+  "אנרגיה: אור, חום וחשמל": [
+   {
+    "h": "75b1f636",
+    "he": [
+     "השמש נותנת לנו אור וחום.",
+     "גם אש ומנורה נותנות אור וחום."
+    ],
+    "t": "The sun gives us light and heat.",
+    "n": "Fire and a lamp give light and heat too."
+   },
+   {
+    "h": "a7c127c9",
+    "he": [
+     "הרבה מכשירים בבית עובדים בחשמל.",
+     "החשמל מגיע מהשקע שבקיר, או מסוללות."
+    ],
+    "t": "Many devices at home work on electricity.",
+    "n": "The electricity comes from the socket in the wall, or from batteries."
+   },
+   {
+    "h": "f2195958",
+    "he": [
+     "מה קורה לכביסה רטובה בשמש?",
+     "השמש מחממת את הבגדים",
+     "המים שבבגדים מתייבשים לאט לאט",
+     "אחרי כמה שעות הכביסה יבשה"
+    ],
+    "t": "What happens to wet washing in the sun?",
+    "s": [
+     "The sun warms the clothes",
+     "The water in the clothes dries up slowly",
+     "After a few hours the washing is dry"
+    ]
+   },
+   {
+    "h": "43f4a74f",
+    "he": [
+     "חשמל יכול להיות מסוכן.",
+     "לא נוגעים בשקע, ולא נוגעים במכשיר חשמלי בידיים רטובות."
+    ],
+    "t": "Electricity can be dangerous.",
+    "n": "We do not touch a socket, and do not touch an electric device with wet hands."
+   }
+  ],
+  "החושים": [
+   {
+    "h": "c88370a5",
+    "he": [
+     "יש לנו חמישה חושים: ראייה, שמיעה, ריח, טעם ומישוש.",
+     "רואים בעיניים. שומעים באוזניים. מריחים באף. טועמים בלשון. מרגישים בעור."
+    ],
+    "t": "We have five senses: sight, hearing, smell, taste and touch.",
+    "n": "We see with the eyes, hear with the ears, smell with the nose, taste with the tongue and feel with the skin."
+   },
+   {
+    "h": "1a51594e",
+    "he": [
+     "באילו חושים מכירים תפוז?",
+     "רואים שהוא כתום ועגול",
+     "מרגישים שהקליפה שלו מחוספסת",
+     "מריחים את הריח שלו",
+     "טועמים שהוא מתוק וקצת חמוץ"
+    ],
+    "t": "Which senses tell us about an orange?",
+    "s": [
+     "We see that it is orange and round",
+     "We feel that its peel is rough",
+     "We smell its smell",
+     "We taste that it is sweet and a bit sour"
+    ]
+   }
+  ],
+  "אורח חיים בריא": [
+   {
+    "h": "0f3b0b26",
+    "he": [
+     "כדי להיות בריאים אוכלים אוכל מגוון, שותים מים, זזים הרבה וישנים טוב."
+    ],
+    "t": "To be healthy we eat many kinds of food, drink water, move a lot and sleep well."
+   },
+   {
+    "h": "42006ddf",
+    "he": [
+     "איך רוחצים ידיים?",
+     "מרטיבים את הידיים במים",
+     "משפשפים בסבון, גם בין האצבעות",
+     "שוטפים היטב במים",
+     "מנגבים במגבת נקייה"
+    ],
+    "t": "How do we wash our hands?",
+    "s": [
+     "Wet your hands with water",
+     "Rub with soap, between the fingers too",
+     "Rinse well with water",
+     "Dry with a clean towel"
+    ]
+   },
+   {
+    "h": "b50c3dde",
+    "he": [
+     "ממתקים ושתייה מתוקה הם לא אוכל לכל יום.",
+     "אוכלים מהם רק מעט, ורק לפעמים."
+    ],
+    "t": "Sweets and sweet drinks are not food for every day.",
+    "n": "We have only a little of them, and only sometimes."
+   }
+  ],
+  "עונות השנה": [
+   {
+    "h": "890fbd9a",
+    "he": [
+     "בשנה יש ארבע עונות: סתיו, חורף, אביב וקיץ.",
+     "הן חוזרות בכל שנה באותו סדר."
+    ],
+    "t": "A year has four seasons: autumn, winter, spring and summer.",
+    "n": "They come back every year in the same order."
+   },
+   {
+    "h": "c58d72f7",
+    "he": [
+     "איך יודעים שהגיע האביב?",
+     "נעים בחוץ: לא קר ולא חם",
+     "הרבה פרחים פורחים",
+     "הציפורים בונות קינים",
+     "הימים נעשים ארוכים יותר"
+    ],
+    "t": "How do we know that spring has come?",
+    "s": [
+     "It is pleasant outside: not cold and not hot",
+     "Many flowers bloom",
+     "The birds build nests",
+     "The days get longer"
+    ]
+   }
+  ],
+  "יום ולילה ותופעות חוזרות": [
+   {
+    "h": "e00c24bb",
+    "he": [
+     "ביום השמש מאירה. בלילה חשוך, ורואים ירח וכוכבים.",
+     "יום ולילה יחד הם יממה."
+    ],
+    "t": "In the day the sun shines. At night it is dark, and we see the moon and stars.",
+    "n": "A day and a night together make one full day."
+   },
+   {
+    "h": "d03fa041",
+    "he": [
+     "יש דברים שחוזרים שוב ושוב, באותו סדר.",
+     "ימי השבוע, החודשים ועונות השנה."
+    ],
+    "t": "Some things come back again and again, in the same order.",
+    "n": "The days of the week, the months and the seasons."
+   },
+   {
+    "h": "dc32dc8c",
+    "he": [
+     "מה קורה ביממה אחת?",
+     "בבוקר השמש זורחת",
+     "בצהריים היא גבוהה בשמיים",
+     "בערב היא שוקעת",
+     "בלילה חשוך, ואנחנו ישנים"
+    ],
+    "t": "What happens in one day and night?",
+    "s": [
+     "In the morning the sun rises",
+     "At noon it is high in the sky",
+     "In the evening it sets",
+     "At night it is dark, and we sleep"
+    ]
+   }
+  ],
+  "צמחים": [
+   {
+    "h": "b582742e",
+    "he": [
+     "לצמח יש שורש, גבעול, עלים, פרחים ופירות.",
+     "השורש באדמה. הגבעול מחזיק את הצמח. בתוך הפרי יש זרעים."
+    ],
+    "t": "A plant has a root, a stem, leaves, flowers and fruit.",
+    "n": "The root is in the soil. The stem holds the plant up. Inside the fruit there are seeds."
+   },
+   {
+    "h": "a2f5cdf0",
+    "he": [
+     "איך מגדלים צמח?",
+     "שמים זרע באדמה",
+     "משקים במים",
+     "מעמידים במקום מואר",
+     "מחכים בסבלנות עד שהצמח נובט"
+    ],
+    "t": "How do we grow a plant?",
+    "s": [
+     "Put a seed in the soil",
+     "Water it",
+     "Stand it in a light place",
+     "Wait patiently until the plant sprouts"
+    ]
+   }
+  ],
+  "בעלי חיים": [
+   {
+    "h": "f574d140",
+    "he": [
+     "בעלי חיים שונים זה מזה בגוף, במזון ובמקום שבו הם חיים.",
+     "לציפורים יש נוצות וכנפיים. לדגים יש סנפירים. לחרקים יש 6 רגליים."
+    ],
+    "t": "Animals differ in their body, their food and the place where they live.",
+    "n": "Birds have feathers and wings. Fish have fins. Insects have 6 legs."
+   },
+   {
+    "h": "650cae4a",
+    "he": [
+     "מה יודעים על הסוס?",
+     "יש לו 4 רגליים, והגוף שלו מכוסה שיער",
+     "הוא אוכל עשב וחציר",
+     "הסוסה יולדת סייח, ולא מטילה ביצה"
+    ],
+    "t": "What do we know about the horse?",
+    "s": [
+     "It has 4 legs, and its body is covered with hair",
+     "It eats grass and hay",
+     "The mare gives birth to a foal, it does not lay an egg"
+    ]
+   }
+  ],
+  "חי ודומם": [
+   {
+    "h": "949e3145",
+    "he": [
+     "יצור חי נושם, אוכל, שותה וגדל. דומם לא עושה שום דבר מאלה.",
+     "בעלי חיים, צמחים ובני אדם הם יצורים חיים."
+    ],
+    "t": "A living thing breathes, eats, drinks and grows. A non-living thing does none of these.",
+    "n": "Animals, plants and people are living things."
+   },
+   {
+    "h": "76fc79b8",
+    "he": [
+     "האם בובה היא יצור חי?",
+     "היא לא נושמת",
+     "היא לא אוכלת ולא שותה",
+     "היא לא גדלה",
+     "לכן הבובה היא דומם"
+    ],
+    "t": "Is a doll a living thing?",
+    "s": [
+     "It does not breathe",
+     "It does not eat or drink",
+     "It does not grow",
+     "So the doll is a non-living thing"
+    ]
+   }
+  ],
+  "תכונות של חפצים: קשה ורך, שקוף ואטום": [
+   {
+    "h": "4fd7860d",
+    "he": [
+     "חפץ יכול להיות קשה או רך.",
+     "חפץ קשה לא משנה צורה כשלוחצים עליו. חפץ רך משנה צורה."
+    ],
+    "t": "An object can be hard or soft.",
+    "n": "A hard object does not change shape when pressed. A soft object changes shape."
+   },
+   {
+    "h": "b2fb54ad",
+    "he": [
+     "דרך חומר שקוף אפשר לראות. דרך חומר אטום אי אפשר לראות."
+    ],
+    "t": "We can see through a see-through material. We cannot see through one that is not."
+   },
+   {
+    "h": "5283e783",
+    "he": [
+     "איך בודקים אם חפץ שקוף?",
+     "מחזיקים אותו מול העיניים",
+     "מנסים לראות מה יש מאחוריו",
+     "אם רואים, החפץ שקוף"
+    ],
+    "t": "How do we check if an object is see-through?",
+    "s": [
+     "Hold it in front of your eyes",
+     "Try to see what is behind it",
+     "If you can see, the object is see-through"
+    ]
+   }
+  ],
+  "טכנולוגיה: מענה לצרכים": [
+   {
+    "h": "ee9ef411",
+    "he": [
+     "אנשים ממציאים דברים כדי לפתור בעיות ולהקל על החיים.",
+     "כל המצאה עונה על צורך."
+    ],
+    "t": "People invent things to solve problems and make life easier.",
+    "n": "Every invention meets a need."
+   },
+   {
+    "h": "f4c76c24",
+    "he": [
+     "בשביל מה יש לתיק רוכסן?",
+     "הצורך: שהדברים לא ייפלו מהתיק",
+     "צריך לסגור אותו מהר ובקלות",
+     "הרוכסן סוגר ופותח במשיכה אחת"
+    ],
+    "t": "What is the zip on a bag for?",
+    "s": [
+     "The need: things must not fall out of the bag",
+     "It has to close fast and easily",
+     "The zip closes and opens with one pull"
+    ]
+   }
+  ]
+ }
 }

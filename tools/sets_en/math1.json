@@ -5111,5 +5111,444 @@
    ],
    "x": "The short hand is on 3"
   }
- ]
+ ],
+ "explain": {
+  "מנייה עד 20": [
+   {
+    "h": "7acdb2d4",
+    "he": [
+     "סופרים כל דבר פעם אחת. המספר האחרון שאמרנו אומר כמה יש."
+    ],
+    "t": "Count each thing once. The last number we said tells how many there are."
+   },
+   {
+    "h": "9d4c1e1e",
+    "he": [
+     "איזה מספר חסר?",
+     "סופרים לפי הסדר",
+     "זה המספר שחסר"
+    ],
+    "t": "Which number is missing?",
+    "s": [
+     "Count in order",
+     "This is the missing number"
+    ]
+   }
+  ],
+  "מספרים עד 100": [
+   {
+    "h": "75cae33b",
+    "he": [
+     "במספר עם שתי ספרות, הספרה השמאלית היא העשרות והימנית היא האחדות.",
+     "כאן יש 3 עשרות ו-7 אחדות."
+    ],
+    "t": "In a number with two digits, the left digit is the tens and the right digit is the ones.",
+    "n": "Here there are 3 tens and 7 ones."
+   },
+   {
+    "h": "df9c8920",
+    "he": [
+     "איזה מספר הוא 6 עשרות ו-4 אחדות?",
+     "6 עשרות הן 60",
+     "מוסיפים 4 אחדות"
+    ],
+    "t": "Which number is 6 tens and 4 ones?",
+    "s": [
+     "6 tens are 60",
+     "Add 4 ones"
+    ]
+   }
+  ],
+  "מספרים סודרים": [
+   {
+    "h": "838280e5",
+    "he": [
+     "מספר סודר אומר מה המקום בתור: ראשון, שני, שלישי, רביעי, חמישי.",
+     "בודקים תמיד מאיזה צד מתחילים לספור."
+    ],
+    "t": "An ordinal number tells the place in line: first, second, third, fourth, fifth.",
+    "n": "Always check which side we start counting from."
+   },
+   {
+    "h": "da1bc5b0",
+    "he": [
+     "גל שישי בתור. כמה ילדים עומדים לפניו?",
+     "לפניו עומדים הראשון עד החמישי",
+     "סופרים אותם"
+    ],
+    "t": "Gal is sixth in line. How many children stand before him?",
+    "s": [
+     "The first to the fifth stand before him",
+     "Count them"
+    ]
+   }
+  ],
+  "זוגי ואי-זוגי": [
+   {
+    "h": "9587927e",
+    "he": [
+     "מספר זוגי אפשר לסדר בזוגות, ואף אחד לא נשאר לבד. במספר אי-זוגי נשאר אחד.",
+     "המספרים 1, 3, 5, 7, 9 הם אי-זוגיים."
+    ],
+    "t": "An even number can be put in pairs, and no one is left alone. In an odd number one is left.",
+    "n": "The numbers 1, 3, 5, 7, 9 are odd."
+   },
+   {
+    "h": "7838513e",
+    "he": [
+     "האם 7 זוגי או אי-זוגי?",
+     "נשאר אחד לבד, ולכן 7 הוא אי-זוגי.",
+     "מסדרים בזוגות",
+     "נשאר אחד בלי זוג"
+    ],
+    "t": "Is 7 even or odd?",
+    "n": "One is left alone, so 7 is odd.",
+    "s": [
+     "Put them in pairs",
+     "One is left without a pair"
+    ]
+   }
+  ],
+  "ישר המספרים": [
+   {
+    "h": "3f2e684f",
+    "he": [
+     "על ישר המספרים קופצים ימינה כדי להוסיף, ושמאלה כדי להוריד."
+    ],
+    "t": "On the number line we jump right to add, and left to take away."
+   },
+   {
+    "h": "8f4d8645",
+    "he": [
+     "מתחילים ב-8",
+     "קופצים 2 קפיצות שמאלה"
+    ],
+    "s": [
+     "Start at 8",
+     "Jump 2 jumps to the left"
+    ]
+   }
+  ],
+  "חיבור וחיסור עד 10": [
+   {
+    "h": "1ea328ce",
+    "he": [
+     "בחיבור מצרפים, ויש יותר. בחיסור מורידים, ויש פחות."
+    ],
+    "t": "In addition we join, and there is more. In subtraction we take away, and there is less."
+   },
+   {
+    "h": "f29a08fc",
+    "he": [
+     "מתחילים ב-8",
+     "סופרים 6 אחורה"
+    ],
+    "s": [
+     "Start at 8",
+     "Count 6 back"
+    ]
+   },
+   {
+    "h": "18d94427",
+    "he": [
+     "כשמוסיפים 0 או מורידים 0, המספר לא משתנה."
+    ],
+    "t": "When we add 0 or take away 0, the number does not change."
+   }
+  ],
+  "פירוקי 10": [
+   {
+    "h": "d9b4bf7d",
+    "he": [
+     "שני מספרים שיחד הם 10 נקראים פירוק של 10.",
+     "וגם ⁦5 + 5⁩."
+    ],
+    "t": "Two numbers that make 10 together are called a number bond of 10.",
+    "n": "And also 5 + 5."
+   },
+   {
+    "h": "5f772c74",
+    "he": [
+     "סופרים מ-8 עד 10",
+     "ספרנו 2 מספרים"
+    ],
+    "s": [
+     "Count from 8 to 10",
+     "We counted 2 numbers"
+    ]
+   }
+  ],
+  "חיבור וחיסור עד 20": [
+   {
+    "h": "95233595",
+    "he": [
+     "כשעוברים את 10, משלימים קודם ל-10 ואז מוסיפים את השאר."
+    ],
+    "t": "When we pass 10, first make 10 and then add the rest."
+   },
+   {
+    "h": "67d7cb2e",
+    "he": [
+     "משלימים את 9 ל-10",
+     "נשארו עוד 3 להוסיף"
+    ],
+    "s": [
+     "Make 9 up to 10",
+     "There are 3 more to add"
+    ]
+   },
+   {
+    "h": "a1efd0b8",
+    "he": [
+     "מורידים קודם 4, עד 10",
+     "מורידים עוד 2"
+    ],
+    "s": [
+     "First take away 4, down to 10",
+     "Take away 2 more"
+    ]
+   }
+  ],
+  "עשרות שלמות": [
+   {
+    "h": "365adfc6",
+    "he": [
+     "עשרות שלמות מחברים כמו מספרים קטנים.",
+     "כי 3 עשרות ועוד 2 עשרות הן 5 עשרות."
+    ],
+    "t": "Whole tens are added like small numbers.",
+    "n": "Because 3 tens and 2 more tens are 5 tens."
+   },
+   {
+    "h": "91b25703",
+    "he": [
+     "חושבים בעשרות",
+     "3 עשרות הן 30"
+    ],
+    "s": [
+     "Think in tens",
+     "3 tens are 30"
+    ]
+   }
+  ],
+  "בעיות מילוליות": [
+   {
+    "h": "5e752e76",
+    "he": [
+     "בבעיה מילולית קוראים, ומחליטים: לחבר או לחסר?",
+     "\"יחד\", \"עוד\" ו\"בסך הכול\" הם חיבור. \"נשארו\" ו\"כמה יותר\" הם חיסור."
+    ],
+    "t": "In a word problem we read, and decide: add or subtract?",
+    "n": "\"Together\", \"more\" and \"altogether\" mean addition. \"Left\" and \"how many more\" mean subtraction."
+   },
+   {
+    "h": "da708a51",
+    "he": [
+     "על הענף 5 נמלים. באו עוד 6. כמה עכשיו?",
+     "היו 5, ובאו עוד 6",
+     "באו עוד: זה חיבור"
+    ],
+    "t": "There are 5 ants on the branch. 6 more came. How many now?",
+    "s": [
+     "There were 5, and 6 more came",
+     "More came: that is addition"
+    ]
+   }
+  ],
+  "כפל וחילוק – היכרות": [
+   {
+    "h": "3e9a21f9",
+    "he": [
+     "כמה קבוצות שוות מחברים שוב ושוב.",
+     "אלה 2 קבוצות של 6."
+    ],
+    "t": "Several equal groups are added again and again.",
+    "n": "These are 2 groups of 6."
+   },
+   {
+    "h": "a97cbe5e",
+    "he": [
+     "מחלקים 6 בלונים ל-2 ילדים, שווה בשווה. כמה לכל אחד?",
+     "נותנים לכל ילד בלון אחד, שוב ושוב",
+     "כשהבלונים נגמרים, לכל ילד יש 3"
+    ],
+    "t": "We share 6 balloons between 2 children, equally. How many for each?",
+    "s": [
+     "Give each child one balloon, again and again",
+     "When the balloons run out, each child has 3"
+    ]
+   }
+  ],
+  "גדול, קטן ושווה": [
+   {
+    "h": "2ee2b0c8",
+    "he": [
+     "הצד הפתוח של הסימן פונה אל המספר הגדול.",
+     "כששני הצדדים שווים, כותבים =."
+    ],
+    "t": "The open side of the sign faces the bigger number.",
+    "n": "When the two sides are equal, we write =."
+   },
+   {
+    "h": "a4b53768",
+    "he": [
+     "משווים קודם את העשרות",
+     "במספר 32 יש יותר עשרות"
+    ],
+    "s": [
+     "Compare the tens first",
+     "The number 32 has more tens"
+    ]
+   }
+  ],
+  "דיאגרמת תמונות": [
+   {
+    "h": "d63c0117",
+    "he": [
+     "בדיאגרמת תמונות כל תמונה היא דבר אחד. סופרים את התמונות בכל שורה."
+    ],
+    "t": "In a picture chart every picture is one thing. Count the pictures in each row."
+   },
+   {
+    "h": "b5c0efcd",
+    "he": [
+     "בשורה אחת 7 כוכבים, ובשנייה 5. בכמה יש יותר?",
+     "סופרים בכל שורה",
+     "כמה יותר? מחסרים"
+    ],
+    "t": "One row has 7 stars, and the other has 5. How many more are there?",
+    "s": [
+     "Count in each row",
+     "How many more? Subtract"
+    ]
+   }
+  ],
+  "חצי": [
+   {
+    "h": "fb8d3f4c",
+    "he": [
+     "חצי הוא אחד משני חלקים שווים.",
+     "שני חצאים יחד הם שלם."
+    ],
+    "t": "A half is one of two equal parts.",
+    "n": "Two halves together make a whole."
+   },
+   {
+    "h": "6a1139df",
+    "he": [
+     "איך מחלקים כריך לשני חברים?",
+     "חותכים בדיוק באמצע",
+     "בודקים ששני החלקים שווים",
+     "כל חבר מקבל חצי"
+    ],
+    "t": "How do we share a sandwich between two friends?",
+    "s": [
+     "Cut exactly in the middle",
+     "Check that the two parts are equal",
+     "Each friend gets a half"
+    ]
+   },
+   {
+    "h": "b4ddc0bc",
+    "he": [
+     "אם החלקים לא שווים, זה לא חצי."
+    ],
+    "t": "If the parts are not equal, it is not a half."
+   }
+  ],
+  "צורות": [
+   {
+    "h": "7d133168",
+    "he": [
+     "לצורות יש צלעות ופינות. צלע היא קו ישר. פינה היא המקום שבו שתי צלעות נפגשות.",
+     "למשולש 3 צלעות. לריבוע ולמלבן 4 צלעות. לעיגול אין צלעות."
+    ],
+    "t": "Shapes have sides and corners. A side is a straight line. A corner is where two sides meet.",
+    "n": "A triangle has 3 sides. A square and a rectangle have 4 sides. A circle has no sides."
+   },
+   {
+    "h": "9949e89a",
+    "he": [
+     "מה ההבדל בין ריבוע למלבן?",
+     "לשניהם יש 4 צלעות ו-4 פינות",
+     "בריבוע כל הצלעות שוות",
+     "במלבן 2 צלעות ארוכות ו-2 קצרות"
+    ],
+    "t": "What is the difference between a square and a rectangle?",
+    "s": [
+     "Both have 4 sides and 4 corners",
+     "In a square all the sides are equal",
+     "A rectangle has 2 long sides and 2 short ones"
+    ]
+   }
+  ],
+  "הזזה ושיקוף": [
+   {
+    "h": "f441680c",
+    "he": [
+     "בשיקוף הצורה מתהפכת, כמו במראה. בהזזה היא רק עוברת למקום אחר."
+    ],
+    "t": "In a reflection the shape flips, as in a mirror. In a slide it only moves to another place."
+   },
+   {
+    "h": "4b0b2847",
+    "he": [
+     "מזיזים ציור של בית שמאלה. מה משתנה?",
+     "הבית עובר למקום אחר",
+     "הגג נשאר למעלה, והדלת למטה",
+     "הצורה והגודל לא משתנים"
+    ],
+    "t": "We slide a drawing of a house to the left. What changes?",
+    "s": [
+     "The house moves to another place",
+     "The roof stays on top, and the door below",
+     "The shape and the size do not change"
+    ]
+   }
+  ],
+  "מדידת אורך": [
+   {
+    "h": "a9575ac6",
+    "he": [
+     "אורך מודדים בסרגל, בסנטימטרים. מתחילים למדוד מה-0."
+    ],
+    "t": "Length is measured with a ruler, in centimetres. We start measuring from 0."
+   },
+   {
+    "h": "7558523c",
+    "he": [
+     "גיר מונח על הסרגל מ-5 עד 8. מה האורך שלו?",
+     "קצה אחד ליד 5, והשני ליד 8",
+     "סופרים את הרווחים"
+    ],
+    "t": "A chalk lies on the ruler from 5 to 8. How long is it?",
+    "s": [
+     "One end is at 5, and the other at 8",
+     "Count the gaps"
+    ]
+   }
+  ],
+  "שעון": [
+   {
+    "h": "3f5e6329",
+    "he": [
+     "המחוג הקצר מראה את השעה. בשעה שלמה המחוג הארוך על 12."
+    ],
+    "t": "The short hand shows the hour. At a full hour the long hand is on 12."
+   },
+   {
+    "h": "68e65f30",
+    "he": [
+     "השעה ⁦10:00⁩. מה תהיה השעה בעוד שעה?",
+     "בעוד שעה המחוג הקצר זז למספר הבא",
+     "המחוג הארוך חוזר ל-12"
+    ],
+    "t": "It is 10:00. What time will it be in an hour?",
+    "s": [
+     "In an hour the short hand moves to the next number",
+     "The long hand comes back to 12"
+    ]
+   }
+  ]
+ }
 }

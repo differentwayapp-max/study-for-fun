@@ -20,7 +20,7 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     await p.goto(APP, { waitUntil: 'load' }); await p.waitForTimeout(1800);
     await p.evaluate(() => { document.getElementById('fbLogin')?.remove(); document.getElementById('sffLoad')?.remove(); });
     const r = await p.evaluate(async () => {
-      const out = {}, pl = await loadShare('math7'), p5 = await loadShare('math5');
+      const out = {}, pl = await loadShare('math7'), p5 = await loadShare('en1');   // a listening set never has explanations
       kids.push({ id: 'k1', name: 'נועה', grade: 6, color: '#FF5C8A' });
       const S = applyImport(pl, kidById('k1')).set, N = applyImport(p5, kidById('k1')).set; window.S = S; window.N = N;
       out.topics = Object.keys(S.explain || {}).length; out.all = S.topics.every(t => (explainFor(S, t) || []).length >= 2);

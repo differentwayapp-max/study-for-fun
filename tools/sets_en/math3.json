@@ -5431,5 +5431,710 @@
    ],
    "x": "⁦60 − 20 = 40⁩"
   }
- ]
+ ],
+ "explain": {
+  "ערך המקום עד 10,000": [
+   {
+    "h": "80b96d7e",
+    "he": [
+     "לכל ספרה יש ערך לפי המקום שלה: אחדות, עשרות, מאות ואלפים.",
+     "כאן יש 3 אלפים, 5 מאות, 8 עשרות ו-2 אחדות."
+    ],
+    "t": "Every digit has a value by its place: ones, tens, hundreds and thousands.",
+    "n": "Here there are 3 thousands, 5 hundreds, 8 tens and 2 ones."
+   },
+   {
+    "h": "a9b708d7",
+    "he": [
+     "מה ערך הספרה 2 במספר?",
+     "הספרה 2 נמצאת במקום המאות",
+     "הערך שלה הוא 2 מאות"
+    ],
+    "t": "What is the value of the digit 2 in the number?",
+    "s": [
+     "The digit 2 is in the hundreds place",
+     "Its value is 2 hundreds"
+    ]
+   },
+   {
+    "h": "f2e187e5",
+    "he": [
+     "במקום שאין בו כלום כותבים 0."
+    ],
+    "t": "An empty place gets a 0."
+   }
+  ],
+  "השוואה וסדרות עד 10,000": [
+   {
+    "h": "fc8d698d",
+    "he": [
+     "משווים מספרים משמאל לימין: קודם אלפים, אחר כך מאות, עשרות ואחדות."
+    ],
+    "t": "Compare numbers from left to right: first thousands, then hundreds, tens and ones."
+   },
+   {
+    "h": "e5b354a5",
+    "he": [
+     "האלפים שווים, וגם המאות",
+     "משווים את העשרות"
+    ],
+    "s": [
+     "The thousands are equal, and so are the hundreds",
+     "Compare the tens"
+    ]
+   },
+   {
+    "h": "63525787",
+    "he": [
+     "מה המספר הבא בסדרה?",
+     "בודקים בכמה גדל כל מספר",
+     "מוסיפים 100 למספר האחרון"
+    ],
+    "t": "What is the next number in the pattern?",
+    "s": [
+     "Check how much each number grows by",
+     "Add 100 to the last number"
+    ]
+   },
+   {
+    "h": "057b67e4",
+    "he": [
+     "מספר עם יותר ספרות הוא תמיד הגדול יותר."
+    ],
+    "t": "A number with more digits is always the bigger one."
+   }
+  ],
+  "עיגול ואומדן": [
+   {
+    "h": "3b2bd931",
+    "he": [
+     "בעיגול לעשרות מסתכלים על ספרת האחדות. 5 ומעלה: למעלה. 4 ומטה: למטה.",
+     "וגם ⁦62 ≈ 60⁩."
+    ],
+    "t": "To round to tens look at the ones digit. 5 or more: round up. 4 or less: round down.",
+    "n": "And also {62 ≈ 60}."
+   },
+   {
+    "h": "55b1fcf7",
+    "he": [
+     "מעגלים למאות: מסתכלים על העשרות",
+     "8 הוא 5 ומעלה, אז מעגלים למעלה"
+    ],
+    "s": [
+     "Rounding to hundreds: look at the tens",
+     "8 is 5 or more, so round up"
+    ]
+   },
+   {
+    "h": "f3f0a424",
+    "he": [
+     "אומדן: מחשבים בערך, עם מספרים עגולים.",
+     "מעגלים כל מספר לעשרות",
+     "מחברים את המספרים העגולים"
+    ],
+    "t": "Estimating: we work out about how much, with round numbers.",
+    "s": [
+     "Round each number to tens",
+     "Add the round numbers"
+    ]
+   },
+   {
+    "h": "f2884cc9",
+    "he": [
+     "אומדן הוא תשובה קרובה, לא התשובה המדויקת."
+    ],
+    "t": "An estimate is a close answer, not the exact answer."
+   }
+  ],
+  "חיבור וחיסור במאונך": [
+   {
+    "h": "2dac13c0",
+    "he": [
+     "במאונך כותבים אחדות מתחת לאחדות ועשרות מתחת לעשרות, ומתחילים מהאחדות.",
+     "כשהסכום בטור הוא 10 או יותר, מעבירים 1 לטור הבא."
+    ],
+    "t": "In a column write ones under ones and tens under tens, and start from the ones.",
+    "n": "When a column adds up to 10 or more, carry 1 to the next column."
+   },
+   {
+    "h": "4bee7d06",
+    "he": [
+     "אחדות: ⁦7 + 8 = 15⁩. כותבים 5, מעבירים 1",
+     "עשרות: ⁦5 + 6 + 1 = 12⁩. כותבים 2",
+     "מאות: ⁦4 + 2 + 1 = 7⁩"
+    ],
+    "s": [
+     "Ones: {7 + 8 = 15}. Write 5, carry 1",
+     "Tens: {5 + 6 + 1 = 12}. Write 2",
+     "Hundreds: {4 + 2 + 1 = 7}"
+    ]
+   },
+   {
+    "h": "bad58c6a",
+    "he": [
+     "אחדות: ⁦3 − 1 = 2⁩",
+     "עשרות: פורטים מאה. ⁦14 − 7 = 7⁩",
+     "מאות: נשארו 4. ⁦4 − 2 = 2⁩"
+    ],
+    "s": [
+     "Ones: {3 − 1 = 2}",
+     "Tens: break up a hundred. {14 − 7 = 7}",
+     "Hundreds: 4 left. {4 − 2 = 2}"
+    ]
+   },
+   {
+    "h": "00142e49",
+    "he": [
+     "בודקים חיסור בעזרת חיבור."
+    ],
+    "t": "Check a subtraction by adding."
+   }
+  ],
+  "בעיות חיבור וחיסור": [
+   {
+    "h": "a6aa099d",
+    "he": [
+     "בבעיה מילולית קוראים, מחליטים איזו פעולה מתאימה, פותרים ובודקים.",
+     "\"יחד\" ו\"עוד\" מרמזות על חיבור. \"נשארו\" ו\"פחות\" מרמזות על חיסור."
+    ],
+    "t": "In a word problem read, decide which operation fits, solve and check.",
+    "n": "\"together\" and \"more\" hint at adding. \"left\" and \"fewer\" hint at subtracting."
+   },
+   {
+    "h": "9963e47f",
+    "he": [
+     "בחנות היו 420 בלונים. נמכרו 185. כמה נשארו?",
+     "מה נתון? כמה היו וכמה נמכרו",
+     "מה שואלים? כמה נשארו: חיסור",
+     "פותרים"
+    ],
+    "t": "The shop had 420 balloons. 185 were sold. How many are left?",
+    "s": [
+     "What is given? How many there were and how many sold",
+     "What is asked? How many are left: subtract",
+     "Solve"
+    ]
+   },
+   {
+    "h": "f996321c",
+    "he": [
+     "לטל 35 גולות. לגיל 10 יותר. כמה יש לשניהם יחד?",
+     "קודם מוצאים כמה יש לגיל",
+     "אחר כך מחברים את שניהם"
+    ],
+    "t": "Tal has 35 marbles. Gil has 10 more. How many do they have together?",
+    "s": [
+     "First find how many Gil has",
+     "Then add the two"
+    ]
+   },
+   {
+    "h": "f839a279",
+    "he": [
+     "יש בעיות עם שני שלבים. קוראים עד הסוף לפני שפותרים."
+    ],
+    "t": "Some problems have two steps. Read to the end before you solve."
+   }
+  ],
+  "לוח הכפל וחילוק": [
+   {
+    "h": "f228987f",
+    "he": [
+     "כפל הוא חיבור חוזר של אותו מספר.",
+     "אפשר להחליף את הסדר: ⁦4 × 3 = 3 × 4⁩."
+    ],
+    "t": "Multiplication is adding the same number again and again.",
+    "n": "You can swap the order: {4 × 3 = 3 × 4}."
+   },
+   {
+    "h": "9620d5e9",
+    "he": [
+     "חילוק הוא הפעולה ההפוכה לכפל.",
+     "לכן ⁦30 : 6 = 5⁩, וגם ⁦30 : 5 = 6⁩."
+    ],
+    "t": "Division is the opposite of multiplication.",
+    "n": "So {30 : 6 = 5}, and also {30 : 5 = 6}."
+   },
+   {
+    "h": "219c0fdf",
+    "he": [
+     "שואלים: כמה פעמים 9 נותן 54?",
+     "נזכרים בלוח הכפל"
+    ],
+    "s": [
+     "Ask: how many times 9 makes 54?",
+     "Remember the times table"
+    ]
+   },
+   {
+    "h": "388878f6",
+    "he": [
+     "כפל ב-0 נותן תמיד 0. כפל ב-1 לא משנה את המספר.",
+     "⁦9 × 1 = 9⁩"
+    ],
+    "t": "Multiplying by 0 always gives 0. Multiplying by 1 does not change the number.",
+    "n": "{9 × 1 = 9}"
+   }
+  ],
+  "כפל וחילוק בעשרות ובמאות": [
+   {
+    "h": "ff4207ff",
+    "he": [
+     "כשכופלים עשרות שלמות, כופלים את הספרות ומוסיפים את האפס.",
+     "כי ⁦4 × 2 = 8⁩, ו-4 עשרות כפול 2 הן 8 עשרות."
+    ],
+    "t": "To multiply whole tens, multiply the digits and add the zero.",
+    "n": "Because {4 × 2 = 8}, and 4 tens times 2 are 8 tens."
+   },
+   {
+    "h": "bddf1d8f",
+    "he": [
+     "כופלים בלי האפסים",
+     "מוסיפים שני אפסים"
+    ],
+    "s": [
+     "Multiply without the zeros",
+     "Add two zeros"
+    ]
+   },
+   {
+    "h": "bea16ed7",
+    "he": [
+     "מחלקים בלי האפס",
+     "מוסיפים את האפס"
+    ],
+    "s": [
+     "Divide without the zero",
+     "Add the zero"
+    ]
+   },
+   {
+    "h": "89b9c454",
+    "he": [
+     "לא שוכחים להחזיר את האפסים לתוצאה."
+    ],
+    "t": "Do not forget to put the zeros back in the result."
+   }
+  ],
+  "כפל דו-ספרתי בחד-ספרתי": [
+   {
+    "h": "a8a92541",
+    "he": [
+     "מפרקים את המספר הדו-ספרתי לעשרות ולאחדות, כופלים כל חלק ומחברים."
+    ],
+    "t": "Split the two-digit number into tens and ones, multiply each part and add."
+   },
+   {
+    "h": "56c819ff",
+    "he": [
+     "מפרקים את 36",
+     "כופלים את העשרות",
+     "כופלים את האחדות",
+     "מחברים"
+    ],
+    "s": [
+     "Split 36",
+     "Multiply the tens",
+     "Multiply the ones",
+     "Add"
+    ]
+   },
+   {
+    "h": "e14c8a86",
+    "he": [
+     "כופלים גם את העשרות וגם את האחדות."
+    ],
+    "t": "Multiply both the tens and the ones."
+   }
+  ],
+  "חילוק דו-ספרתי בחד-ספרתי": [
+   {
+    "h": "c5e8dd70",
+    "he": [
+     "מפרקים את המחולק לחלקים שקל לחלק, מחלקים כל חלק ומחברים."
+    ],
+    "t": "Split the number into parts that are easy to divide, divide each part and add."
+   },
+   {
+    "h": "b0cfd6d3",
+    "he": [
+     "מפרקים את 65",
+     "מחלקים כל חלק ב-5"
+    ],
+    "s": [
+     "Split 65",
+     "Divide each part by 5"
+    ]
+   },
+   {
+    "h": "f720f63b",
+    "he": [
+     "איך בודקים חילוק?",
+     "כופלים את התוצאה במחלק",
+     "אם מקבלים את המחולק, החילוק נכון"
+    ],
+    "t": "How do we check a division?",
+    "s": [
+     "Multiply the result by the divisor",
+     "If you get the first number, the division is right"
+    ]
+   },
+   {
+    "h": "add9ee83",
+    "he": [
+     "מפרקים לחלקים שמתחלקים בלי שארית."
+    ],
+    "t": "Split into parts that divide with no remainder."
+   }
+  ],
+  "פי כמה?": [
+   {
+    "h": "3e9b9ce3",
+    "he": [
+     "פי 3 פירושו 3 פעמים אותה כמות. כדי למצוא פי כמה גדול, מחלקים.",
+     "15 גדול פי 3 מ-5."
+    ],
+    "t": "3 times as many means 3 times the same amount. To find how many times bigger, divide.",
+    "n": "15 is 3 times as big as 5."
+   },
+   {
+    "h": "cd950917",
+    "he": [
+     "לנועה 18 מדבקות, ולאחיה 6. פי כמה יותר יש לנועה?",
+     "מחלקים את הגדול בקטן",
+     "בודקים בכפל"
+    ],
+    "t": "Noa has 18 stickers, and her brother has 6. How many times more does Noa have?",
+    "s": [
+     "Divide the bigger by the smaller",
+     "Check by multiplying"
+    ]
+   },
+   {
+    "h": "e3d6afd9",
+    "he": [
+     "חבל אחד באורך 9 מטרים. חבל שני ארוך פי 4. מה אורכו?",
+     "גדול פי 4: כופלים ב-4",
+     "בודקים בחילוק"
+    ],
+    "t": "One rope is 9 metres long. A second rope is 4 times as long. How long is it?",
+    "s": [
+     "4 times as long: multiply by 4",
+     "Check by dividing"
+    ]
+   },
+   {
+    "h": "36a814bb",
+    "he": [
+     "\"פי 3 יותר\" ו\"3 יותר\" אינם אותו דבר.",
+     "פי 3 מ-5 הם 15. אבל 3 יותר מ-5 הם רק 8."
+    ],
+    "t": "\"3 times as many\" and \"3 more\" are not the same thing.",
+    "n": "3 times 5 is 15. But 3 more than 5 is only 8."
+   }
+  ],
+  "חילוק עם שארית": [
+   {
+    "h": "0856e4a3",
+    "he": [
+     "כשאי אפשר לחלק בדיוק, נשארת שארית. השארית תמיד קטנה מהמחלק.",
+     "התוצאה היא 3, והשארית 2."
+    ],
+    "t": "When we cannot divide exactly, a remainder is left. The remainder is always smaller than the divisor.",
+    "n": "The result is 3, and the remainder is 2."
+   },
+   {
+    "h": "9f8a348d",
+    "he": [
+     "הכפולה הגדולה של 6 שלא עוברת את 23",
+     "מה שנשאר הוא השארית"
+    ],
+    "s": [
+     "The biggest multiple of 6 that does not pass 23",
+     "What is left is the remainder"
+    ]
+   },
+   {
+    "h": "7109c56d",
+    "he": [
+     "אם השארית גדולה מהמחלק, אפשר לחלק עוד."
+    ],
+    "t": "If the remainder is bigger than the divisor, we can divide more."
+   }
+  ],
+  "סדר פעולות וסוגריים": [
+   {
+    "h": "72c7fba8",
+    "he": [
+     "קודם פותרים את מה שבסוגריים. אחר כך כפל וחילוק, ובסוף חיבור וחיסור."
+    ],
+    "t": "First solve what is in brackets. Then multiplication and division, and last addition and subtraction."
+   },
+   {
+    "h": "8c50a254",
+    "he": [
+     "אין סוגריים. קודם הכפל",
+     "אחר כך החיסור"
+    ],
+    "s": [
+     "No brackets. Multiplication first",
+     "Then the subtraction"
+    ]
+   },
+   {
+    "h": "4459ccdf",
+    "he": [
+     "קודם הסוגריים",
+     "אחר כך הכפל"
+    ],
+    "s": [
+     "Brackets first",
+     "Then the multiplication"
+    ]
+   },
+   {
+    "h": "70e1a9d4",
+    "he": [
+     "לא פותרים פשוט משמאל לימין."
+    ],
+    "t": "Do not just solve from left to right."
+   }
+  ],
+  "שברים: חצי, שליש, רבע": [
+   {
+    "h": "900078ba",
+    "he": [
+     "כשמחלקים שלם ל-2 חלקים שווים, כל חלק הוא חצי. ל-3 חלקים: שליש. ל-4 חלקים: רבע."
+    ],
+    "t": "A whole cut into 2 equal parts gives halves. Into 3 parts: thirds. Into 4 parts: quarters."
+   },
+   {
+    "h": "f19ddf1b",
+    "he": [
+     "כמה הם שליש מ-24?",
+     "שליש: מחלקים ל-3 חלקים שווים",
+     "מחשבים"
+    ],
+    "t": "How much is a third of 24?",
+    "s": [
+     "A third: divide into 3 equal parts",
+     "Work it out"
+    ]
+   },
+   {
+    "h": "01e25d2a",
+    "he": [
+     "ככל שמחלקים ליותר חלקים, כל חלק קטן יותר.",
+     "רבע פיצה קטן מחצי פיצה."
+    ],
+    "t": "The more parts we cut, the smaller each part is.",
+    "n": "A quarter of a pizza is smaller than half a pizza."
+   }
+  ],
+  "זוויות, מאונכים ומקבילים": [
+   {
+    "h": "5d90b75f",
+    "he": [
+     "זווית ישרה היא כמו פינה של דף. זווית חדה קטנה ממנה, וזווית קהה גדולה ממנה."
+    ],
+    "t": "A right angle is like the corner of a page. An acute angle is smaller, and an obtuse angle is bigger."
+   },
+   {
+    "h": "d0b22275",
+    "he": [
+     "קווים מקבילים לא נפגשים אף פעם. קווים מאונכים נפגשים בזווית ישרה.",
+     "פסי רכבת הם מקבילים. הקו של הרצפה והקו של הקיר מאונכים."
+    ],
+    "t": "Parallel lines never meet. Perpendicular lines meet at a right angle.",
+    "n": "Train tracks are parallel. The line of the floor and the line of the wall are perpendicular."
+   },
+   {
+    "h": "c19c96db",
+    "he": [
+     "איך בודקים איזה סוג זווית זה?",
+     "מניחים פינה של דף על הזווית",
+     "הזווית צרה מהפינה: היא חדה",
+     "הזווית רחבה מהפינה: היא קהה"
+    ],
+    "t": "How do we check what kind of angle it is?",
+    "s": [
+     "Put the corner of a page on the angle",
+     "The angle is narrower than the corner: acute",
+     "The angle is wider than the corner: obtuse"
+    ]
+   },
+   {
+    "h": "010499b2",
+    "he": [
+     "גודל הזווית לא תלוי באורך הקווים שלה.",
+     "רק הפתח שבין שני הקווים קובע."
+    ],
+    "t": "The size of an angle does not depend on the length of its lines.",
+    "n": "Only the opening between the two lines counts."
+   }
+  ],
+  "משולשים ומרובעים": [
+   {
+    "h": "0a3d9d92",
+    "he": [
+     "למשולש 3 צלעות ו-3 קודקודים. למרובע 4 צלעות ו-4 קודקודים."
+    ],
+    "t": "A triangle has 3 sides and 3 corners. A quadrilateral has 4 sides and 4 corners."
+   },
+   {
+    "h": "7f1f6554",
+    "he": [
+     "במלבן 4 זוויות ישרות, וצלעות נגדיות שוות. בריבוע כל 4 הצלעות שוות.",
+     "ריבוע הוא מלבן מיוחד."
+    ],
+    "t": "A rectangle has 4 right angles, and its opposite sides are equal. In a square all 4 sides are equal.",
+    "n": "A square is a special rectangle."
+   },
+   {
+    "h": "2afb7c82",
+    "he": [
+     "צלעות המשולש: 4, 4 ו-7 ס״מ. איזה משולש זה?",
+     "שתי צלעות שוות, ולכן זה משולש שווה שוקיים.",
+     "משווים בין אורכי הצלעות",
+     "הצלע השלישית שונה"
+    ],
+    "t": "The sides of the triangle: 4, 4 and 7 cm. Which triangle is it?",
+    "n": "Two sides are equal, so it is an isosceles triangle.",
+    "s": [
+     "Compare the lengths of the sides",
+     "The third side is different"
+    ]
+   },
+   {
+    "h": "45b2e990",
+    "he": [
+     "אם כל הצלעות שוות, המשולש שווה צלעות. אם אין שוות, הוא שונה צלעות."
+    ],
+    "t": "If all the sides are equal, the triangle is equilateral. If none are equal, it is scalene."
+   }
+  ],
+  "יחידות אורך": [
+   {
+    "h": "910b8403",
+    "he": [
+     "במטר יש 100 ס״מ. בס״מ יש 10 מ״מ. בקילומטר יש 1,000 מטרים."
+    ],
+    "t": "A metre has 100 cm. A cm has 10 mm. A kilometre has 1,000 metres."
+   },
+   {
+    "h": "dded17d5",
+    "he": [
+     "כמה ס״מ יש ב-3 מטרים?",
+     "במטר אחד יש 100 ס״מ",
+     "כופלים ב-3"
+    ],
+    "t": "How many cm are there in 3 metres?",
+    "s": [
+     "One metre has 100 cm",
+     "Multiply by 3"
+    ]
+   },
+   {
+    "h": "dfb3b407",
+    "he": [
+     "כמה ס״מ הם 80 מ״מ?",
+     "בס״מ אחד יש 10 מ״מ",
+     "מחלקים ב-10"
+    ],
+    "t": "How many cm are 80 mm?",
+    "s": [
+     "One cm has 10 mm",
+     "Divide by 10"
+    ]
+   },
+   {
+    "h": "cb369826",
+    "he": [
+     "בוחרים יחידה שמתאימה לגודל.",
+     "עיפרון מודדים בס״מ, חדר במטרים, ומרחק בין ערים בקילומטרים."
+    ],
+    "t": "Choose a unit that fits the size.",
+    "n": "A pencil is measured in cm, a room in metres, and the distance between towns in kilometres."
+   }
+  ],
+  "משקל וליטרים": [
+   {
+    "h": "8692d876",
+    "he": [
+     "משקל מודדים בגרם ובקילוגרם. בקילוגרם יש 1,000 גרם.",
+     "נוזלים מודדים בליטרים."
+    ],
+    "t": "Weight is measured in grams and kilograms. A kilogram has 1,000 grams.",
+    "n": "Liquids are measured in litres."
+   },
+   {
+    "h": "406786fa",
+    "he": [
+     "כמה גרם הם 4 ק״ג?",
+     "בק״ג אחד יש 1,000 גרם",
+     "כופלים ב-4"
+    ],
+    "t": "How many grams are 4 kg?",
+    "s": [
+     "One kg has 1,000 grams",
+     "Multiply by 4"
+    ]
+   },
+   {
+    "h": "08ee86a0",
+    "he": [
+     "כמה גרם הם ק״ג אחד ועוד 300 גרם?",
+     "ק״ג אחד הוא 1,000 גרם",
+     "מוסיפים את 300 הגרם"
+    ],
+    "t": "How many grams are one kg and 300 grams more?",
+    "s": [
+     "One kg is 1,000 grams",
+     "Add the 300 grams"
+    ]
+   },
+   {
+    "h": "6a847cf0",
+    "he": [
+     "דבר גדול איננו תמיד כבד יותר.",
+     "כרית גדולה קלה מאבן קטנה."
+    ],
+    "t": "A big thing is not always heavier.",
+    "n": "A big pillow is lighter than a small stone."
+   }
+  ],
+  "זמן ולוח שנה": [
+   {
+    "h": "9d8dc274",
+    "he": [
+     "בשעה יש 60 דקות. ביממה יש 24 שעות. בשבוע יש 7 ימים. בשנה יש 12 חודשים."
+    ],
+    "t": "An hour has 60 minutes. A day has 24 hours. A week has 7 days. A year has 12 months."
+   },
+   {
+    "h": "88eb2c9e",
+    "he": [
+     "השעה ⁦9:45⁩. מה תהיה השעה בעוד 30 דקות?",
+     "עד ⁦10:00⁩ עוברות 15 דקות",
+     "נשארו עוד 15 דקות",
+     "מוסיפים אותן"
+    ],
+    "t": "It is {9:45}. What time will it be in 30 minutes?",
+    "s": [
+     "Until {10:00} 15 minutes pass",
+     "Another 15 minutes are left",
+     "Add them"
+    ]
+   },
+   {
+    "h": "0502350f",
+    "he": [
+     "אחרי ⁦12:00⁩ בצהריים ממשיכים לספור: ⁦13:00⁩, ⁦14:00⁩.",
+     "השעה ⁦16:00⁩ היא ⁦4:00⁩ אחר הצהריים."
+    ],
+    "t": "After {12:00} noon we keep counting: {13:00}, {14:00}.",
+    "n": "The time {16:00} is {4:00} in the afternoon."
+   }
+  ]
+ }
 }

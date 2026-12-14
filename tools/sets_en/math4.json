@@ -5413,5 +5413,745 @@
    ],
    "x": "1,000 ÷ 4 = 250, 250 × 3 = 750"
   }
- ]
+ ],
+ "explain": {
+  "מספרים גדולים וערך המקום": [
+   {
+    "h": "78d16504",
+    "he": [
+     "לכל ספרה במספר יש ערך לפי המקום שלה: אחדות, עשרות, מאות, אלפים, ועוד.",
+     "כאן 4 היא עשרות אלפים, 7 אלפים, 2 מאות, 0 עשרות ו-6 אחדות."
+    ],
+    "t": "Every digit in a number has a value by its place: ones, tens, hundreds, thousands, and so on.",
+    "n": "Here 4 is ten-thousands, 7 thousands, 2 hundreds, 0 tens and 6 ones."
+   },
+   {
+    "h": "70f13e32",
+    "he": [
+     "מה ערך הספרה 3 במספר?",
+     "הספרה 3 נמצאת במקום עשרות האלפים",
+     "הערך שלה הוא 3 עשרות אלפים"
+    ],
+    "t": "What is the value of the digit 3 in the number?",
+    "s": [
+     "The digit 3 is in the ten-thousands place",
+     "Its value is 3 ten-thousands"
+    ]
+   },
+   {
+    "h": "d2928aa5",
+    "he": [
+     "כותבים במספר: שני מיליון וארבעים אלף.",
+     "שני מיליון",
+     "ארבעים אלף",
+     "מחברים"
+    ],
+    "t": "Write in digits: two million and forty thousand.",
+    "s": [
+     "Two million",
+     "Forty thousand",
+     "Add them"
+    ]
+   },
+   {
+    "h": "362f1cf7",
+    "he": [
+     "במקום שאין בו כלום כותבים 0. בלי האפס המספר משתנה."
+    ],
+    "t": "An empty place gets a 0. Without the zero the number changes."
+   }
+  ],
+  "השוואה ועיגול מספרים": [
+   {
+    "h": "c789a383",
+    "he": [
+     "משווים מספרים משמאל לימין: הספרה הראשונה ששונה קובעת מי גדול.",
+     "אם באחד המספרים יש יותר ספרות, הוא הגדול."
+    ],
+    "t": "Compare numbers from left to right: the first digit that differs decides which is bigger.",
+    "n": "If one of the numbers has more digits, it is the bigger one."
+   },
+   {
+    "h": "dabadf0e",
+    "he": [
+     "בעיגול מסתכלים על הספרה שמימין למקום שמעגלים אליו.",
+     "5 ומעלה: מעגלים למעלה. 4 ומטה: מעגלים למטה. כאן עיגלנו למאות."
+    ],
+    "t": "To round, look at the digit to the right of the place you round to.",
+    "n": "5 or more: round up. 4 or less: round down. Here we rounded to hundreds."
+   },
+   {
+    "h": "cbb158e8",
+    "he": [
+     "מעגלים לאלפים.",
+     "מסתכלים על ספרת המאות",
+     "3 קטן מ-5, ולכן מעגלים למטה"
+    ],
+    "t": "Round to thousands.",
+    "s": [
+     "Look at the hundreds digit",
+     "3 is less than 5, so round down"
+    ]
+   },
+   {
+    "h": "3aa5a1c7",
+    "he": [
+     "בעיגול למאות, העשרות והאחדות הופכות ל-0."
+    ],
+    "t": "When rounding to hundreds, the tens and the ones become 0."
+   }
+  ],
+  "חיבור וחיסור במאונך": [
+   {
+    "h": "2dac13c0",
+    "he": [
+     "במאונך כותבים אחדות מתחת לאחדות ועשרות מתחת לעשרות, ומתחילים מהאחדות.",
+     "כשהסכום בטור הוא 10 או יותר, מעבירים 1 לטור הבא."
+    ],
+    "t": "In a column write ones under ones and tens under tens, and start from the ones.",
+    "n": "When a column adds up to 10 or more, carry 1 to the next column."
+   },
+   {
+    "h": "7e457326",
+    "he": [
+     "אחדות: ⁦8 + 6 = 14⁩. כותבים 4, מעבירים 1",
+     "עשרות: ⁦4 + 7 + 1 = 12⁩. כותבים 2",
+     "מאות: ⁦5 + 3 + 1 = 9⁩"
+    ],
+    "s": [
+     "Ones: {8 + 6 = 14}. Write 4, carry 1",
+     "Tens: {4 + 7 + 1 = 12}. Write 2",
+     "Hundreds: {5 + 3 + 1 = 9}"
+    ]
+   },
+   {
+    "h": "ef538b03",
+    "he": [
+     "אחדות: פורטים עשרת. ⁦12 − 7 = 5⁩",
+     "עשרות: נשארו 2, פורטים מאה. ⁦12 − 5 = 7⁩",
+     "מאות: נשארו 5. ⁦5 − 2 = 3⁩"
+    ],
+    "s": [
+     "Ones: break up a ten. {12 − 7 = 5}",
+     "Tens: 2 left, break up a hundred. {12 − 5 = 7}",
+     "Hundreds: 5 left. {5 − 2 = 3}"
+    ]
+   },
+   {
+    "h": "1ecdc2d1",
+    "he": [
+     "בודקים חיסור בעזרת חיבור: התוצאה ועוד מה שחיסרנו."
+    ],
+    "t": "Check a subtraction by adding: the result plus what was taken away."
+   }
+  ],
+  "כפל במאונך": [
+   {
+    "h": "a25d499f",
+    "he": [
+     "בכפל במאונך כופלים כל ספרה בנפרד, מתחילים מהאחדות, ומחברים."
+    ],
+    "t": "In column multiplication multiply each digit separately, starting from the ones, and add."
+   },
+   {
+    "h": "e823bf60",
+    "he": [
+     "אחדות: ⁦7 × 3 = 21⁩. כותבים 1, מעבירים 2",
+     "עשרות: ⁦4 × 3 = 12⁩, ועוד 2"
+    ],
+    "s": [
+     "Ones: {7 × 3 = 21}. Write 1, carry 2",
+     "Tens: {4 × 3 = 12}, plus 2"
+    ]
+   },
+   {
+    "h": "df6d9df4",
+    "he": [
+     "כופלים ב-4",
+     "כופלים ב-10",
+     "מחברים"
+    ],
+    "s": [
+     "Multiply by 4",
+     "Multiply by 10",
+     "Add"
+    ]
+   },
+   {
+    "h": "74387b60",
+    "he": [
+     "כשכופלים בעשרות שלמות, לא שוכחים את האפס."
+    ],
+    "t": "When multiplying by whole tens, do not forget the zero."
+   }
+  ],
+  "חילוק ארוך": [
+   {
+    "h": "74b04d8d",
+    "he": [
+     "בחילוק ארוך מתחילים מהספרה השמאלית: מחלקים, כופלים, מחסרים ומורידים ספרה."
+    ],
+    "t": "Long division starts from the left digit: divide, multiply, subtract and bring down a digit."
+   },
+   {
+    "h": "d40f6e23",
+    "he": [
+     "7 עשרות לחלק ל-3: 2 עשרות, ונשארה 1",
+     "מורידים את 8: יש 18 אחדות",
+     "מחלקים את האחדות"
+    ],
+    "s": [
+     "7 tens divided by 3: 2 tens, and 1 is left",
+     "Bring down the 8: there are 18 ones",
+     "Divide the ones"
+    ]
+   },
+   {
+    "h": "74933dd2",
+    "he": [
+     "התשובה היא 9, והשארית 2.",
+     "הכפולה הגדולה של 5 שלא עוברת את 47",
+     "מה שנשאר הוא השארית"
+    ],
+    "n": "The answer is 9, and the remainder is 2.",
+    "s": [
+     "The biggest multiple of 5 that does not pass 47",
+     "What is left is the remainder"
+    ]
+   },
+   {
+    "h": "cddec3b4",
+    "he": [
+     "השארית תמיד קטנה מהמחלק."
+    ],
+    "t": "The remainder is always smaller than the divisor."
+   }
+  ],
+  "כפל וחילוק ב-10, 100, 1,000": [
+   {
+    "h": "7793a703",
+    "he": [
+     "בכפל ב-10 מוסיפים אפס אחד בסוף המספר. ב-100 שני אפסים, וב-1,000 שלושה.",
+     "בחילוק מורידים אפסים: ⁦7,300 : 100 = 73⁩."
+    ],
+    "t": "To multiply by 10 add one zero at the end of the number. By 100 two zeros, and by 1,000 three.",
+    "n": "In division take zeros off: {7,300 : 100 = 73}."
+   },
+   {
+    "h": "5d69611e",
+    "he": [
+     "כופלים בלי האפסים",
+     "סופרים את האפסים בשני המספרים",
+     "מוסיפים אותם לתוצאה"
+    ],
+    "s": [
+     "Multiply without the zeros",
+     "Count the zeros in both numbers",
+     "Add them to the result"
+    ]
+   },
+   {
+    "h": "32006a4e",
+    "he": [
+     "כמה מטרים הם 7 ק״מ?",
+     "בקילומטר יש 1,000 מטרים",
+     "כופלים ב-1,000"
+    ],
+    "t": "How many metres are 7 km?",
+    "s": [
+     "A kilometre has 1,000 metres",
+     "Multiply by 1,000"
+    ]
+   },
+   {
+    "h": "1e0fa272",
+    "he": [
+     "בחילוק ב-10 מורידים רק אפס אחד."
+    ],
+    "t": "Dividing by 10 takes off only one zero."
+   }
+  ],
+  "סדר פעולות חשבון": [
+   {
+    "h": "72c7fba8",
+    "he": [
+     "קודם פותרים את מה שבסוגריים. אחר כך כפל וחילוק, ובסוף חיבור וחיסור."
+    ],
+    "t": "First solve what is in brackets. Then multiplication and division, and last addition and subtraction."
+   },
+   {
+    "h": "d070b739",
+    "he": [
+     "אין סוגריים. קודם החילוק",
+     "אחר כך החיסור"
+    ],
+    "s": [
+     "No brackets. Division first",
+     "Then the subtraction"
+    ]
+   },
+   {
+    "h": "4459ccdf",
+    "he": [
+     "קודם הסוגריים",
+     "אחר כך הכפל"
+    ],
+    "s": [
+     "Brackets first",
+     "Then the multiplication"
+    ]
+   },
+   {
+    "h": "70e1a9d4",
+    "he": [
+     "לא פותרים פשוט משמאל לימין."
+    ],
+    "t": "Do not just solve from left to right."
+   }
+  ],
+  "סימני התחלקות": [
+   {
+    "h": "a125d7dc",
+    "he": [
+     "מספר מתחלק ב-2 כשספרת האחדות זוגית, ב-5 כשהיא 0 או 5, וב-10 כשהיא 0."
+    ],
+    "t": "A number divides by 2 when its ones digit is even, by 5 when it is 0 or 5, and by 10 when it is 0."
+   },
+   {
+    "h": "e0982d93",
+    "he": [
+     "מספר מתחלק ב-3 כשסכום הספרות שלו מתחלק ב-3.",
+     "לכן 141 מתחלק ב-3."
+    ],
+    "t": "A number divides by 3 when the sum of its digits divides by 3.",
+    "n": "So 141 divides by 3."
+   },
+   {
+    "h": "2d832e63",
+    "he": [
+     "האם 234 מתחלק ב-3?",
+     "מחברים את הספרות",
+     "9 מתחלק ב-3"
+    ],
+    "t": "Does 234 divide by 3?",
+    "s": [
+     "Add the digits",
+     "9 divides by 3"
+    ]
+   },
+   {
+    "h": "f39581c4",
+    "he": [
+     "בסימן של 3 מסתכלים על סכום הספרות, לא על הספרה האחרונה.",
+     "13 נגמר ב-3, אבל סכום הספרות שלו 4, ולכן הוא לא מתחלק ב-3."
+    ],
+    "t": "For the rule of 3 look at the sum of the digits, not at the last digit.",
+    "n": "13 ends in 3, but the sum of its digits is 4, so it does not divide by 3."
+   }
+  ],
+  "שבר – חלק משלם ומכמות": [
+   {
+    "h": "1851e16a",
+    "he": [
+     "המכנה מראה לכמה חלקים שווים חילקו את השלם. המונה מראה כמה חלקים לקחו.",
+     "חילקו ל-5 חלקים שווים ולקחו 3."
+    ],
+    "t": "The denominator shows how many equal parts the whole was cut into. The numerator shows how many were taken.",
+    "n": "It was cut into 5 equal parts and 3 were taken."
+   },
+   {
+    "h": "719c7231",
+    "he": [
+     "מתוך 10 בלונים, 3 צהובים. איזה חלק מהבלונים צהוב?",
+     "המכנה: כמה בלונים יש בסך הכול",
+     "המונה: כמה מהם צהובים"
+    ],
+    "t": "Out of 10 balloons, 3 are yellow. What part of the balloons is yellow?",
+    "s": [
+     "The denominator: how many balloons in all",
+     "The numerator: how many of them are yellow"
+    ]
+   },
+   {
+    "h": "297bddc8",
+    "he": [
+     "כמה הם ⁦2/3⁩ מתוך 18?",
+     "מחלקים במכנה ומוצאים שליש אחד",
+     "כופלים במונה"
+    ],
+    "t": "How much is {2/3} of 18?",
+    "s": [
+     "Divide by the denominator to find one third",
+     "Multiply by the numerator"
+    ]
+   },
+   {
+    "h": "c46cade3",
+    "he": [
+     "החלקים חייבים להיות שווים בגודלם.",
+     "אם חתכו עוגה ל-4 חתיכות לא שוות, חתיכה אחת איננה רבע."
+    ],
+    "t": "The parts must be equal in size.",
+    "n": "If a cake is cut into 4 unequal pieces, one piece is not a quarter."
+   }
+  ],
+  "שברים שקולים והשוואה": [
+   {
+    "h": "a85252b4",
+    "he": [
+     "שברים שקולים שווים בגודלם, אף שהם נכתבים אחרת.",
+     "כופלים או מחלקים את המונה ואת המכנה באותו מספר."
+    ],
+    "t": "Equivalent fractions are equal in size, although they are written differently.",
+    "n": "Multiply or divide the numerator and the denominator by the same number."
+   },
+   {
+    "h": "865154f1",
+    "he": [
+     "במה כפלו את 3 כדי לקבל 12?",
+     "כופלים גם את המונה ב-4"
+    ],
+    "s": [
+     "What was 3 multiplied by to get 12?",
+     "Multiply the numerator by 4 too"
+    ]
+   },
+   {
+    "h": "35e68afd",
+    "he": [
+     "מכנים שווים: גדול השבר עם המונה הגדול. מונים שווים: גדול השבר עם המכנה הקטן.",
+     "⁦3/4 > 3/8⁩, כי רבעים גדולים משמיניות."
+    ],
+    "t": "Same denominators: the bigger numerator wins. Same numerators: the smaller denominator wins.",
+    "n": "{3/4 > 3/8}, because quarters are bigger than eighths."
+   },
+   {
+    "h": "9061fd46",
+    "he": [
+     "מכנה גדול יותר פירושו חלקים קטנים יותר."
+    ],
+    "t": "A bigger denominator means smaller parts."
+   }
+  ],
+  "חיבור וחיסור שברים ומספר מעורב": [
+   {
+    "h": "3993792c",
+    "he": [
+     "כשהמכנים שווים, מחברים או מחסרים רק את המונים. המכנה נשאר."
+    ],
+    "t": "When the denominators are equal, add or subtract only the numerators. The denominator stays."
+   },
+   {
+    "h": "e551accc",
+    "he": [
+     "המכנים שווים, והם נשארים",
+     "מחסרים את המונים"
+    ],
+    "s": [
+     "The denominators are equal, and they stay",
+     "Subtract the numerators"
+    ]
+   },
+   {
+    "h": "13a6ebb5",
+    "he": [
+     "מחברים את השלמים",
+     "מחברים את השברים"
+    ],
+    "s": [
+     "Add the wholes",
+     "Add the fractions"
+    ]
+   },
+   {
+    "h": "eb34f54c",
+    "he": [
+     "לא מחברים את המכנים."
+    ],
+    "t": "Do not add the denominators."
+   }
+  ],
+  "מלבן, ריבוע, אלכסונים וסימטריה": [
+   {
+    "h": "b8234195",
+    "he": [
+     "במלבן ארבע זוויות ישרות, והצלעות הנגדיות שוות. ריבוע הוא מלבן שכל צלעותיו שוות."
+    ],
+    "t": "A rectangle has four right angles and equal opposite sides. A square is a rectangle with all sides equal."
+   },
+   {
+    "h": "79980cba",
+    "he": [
+     "אלכסון מחבר שני קודקודים שאינם סמוכים. במלבן יש שני אלכסונים, והם שווים באורכם."
+    ],
+    "t": "A diagonal joins two corners that are not neighbours. A rectangle has two diagonals of equal length."
+   },
+   {
+    "h": "a1c68cc3",
+    "he": [
+     "כמה צירי סימטריה יש למלבן שאינו ריבוע?",
+     "מקפלים לאורך: שני החצאים מתכסים",
+     "מקפלים לרוחב: שני החצאים מתכסים",
+     "מקפלים על האלכסון: החצאים לא מתכסים"
+    ],
+    "t": "How many lines of symmetry does a rectangle that is not a square have?",
+    "s": [
+     "Fold it lengthwise: the two halves match",
+     "Fold it widthwise: the two halves match",
+     "Fold it on the diagonal: the halves do not match"
+    ]
+   },
+   {
+    "h": "37b73a3a",
+    "he": [
+     "לריבוע יש 4 צירי סימטריה. למלבן שאינו ריבוע יש רק 2.",
+     "ציר סימטריה מחלק את הצורה לשני חלקים שמתכסים בקיפול."
+    ],
+    "t": "A square has 4 lines of symmetry. A rectangle that is not a square has only 2.",
+    "n": "A line of symmetry cuts the shape into two parts that match when folded."
+   }
+  ],
+  "סוגי משולשים": [
+   {
+    "h": "9b5ce3e6",
+    "he": [
+     "לפי הצלעות יש משולש שווה צלעות, משולש שווה שוקיים ומשולש שונה צלעות.",
+     "בשווה צלעות כל הצלעות שוות. בשווה שוקיים שתיים שוות. בשונה צלעות אין שוות."
+    ],
+    "t": "By sides there are equilateral, isosceles and scalene triangles.",
+    "n": "Equilateral: all sides equal. Isosceles: two sides equal. Scalene: no equal sides."
+   },
+   {
+    "h": "2cc464e5",
+    "he": [
+     "לפי הזוויות יש משולש חד זווית, משולש ישר זווית ומשולש קהה זווית.",
+     "זווית חדה קטנה מ-⁦90°⁩. זווית ישרה היא ⁦90°⁩. זווית קהה גדולה מ-⁦90°⁩."
+    ],
+    "t": "By angles there are acute, right and obtuse triangles.",
+    "n": "An acute angle is less than {90°}. A right angle is {90°}. An obtuse angle is more than {90°}."
+   },
+   {
+    "h": "53050767",
+    "he": [
+     "צלעות המשולש: 6, 6 ו-9 ס״מ. מה סוגו לפי הצלעות?",
+     "שתי צלעות שוות, ולכן זה משולש שווה שוקיים.",
+     "משווים בין אורכי הצלעות",
+     "הצלע השלישית שונה"
+    ],
+    "t": "The sides of the triangle: 6, 6 and 9 cm. What kind is it by its sides?",
+    "n": "Two sides are equal, so it is an isosceles triangle.",
+    "s": [
+     "Compare the lengths of the sides",
+     "The third side is different"
+    ]
+   },
+   {
+    "h": "ac8e1bb4",
+    "he": [
+     "לכל משולש יש שני שמות: אחד לפי הצלעות ואחד לפי הזוויות.",
+     "למשל: משולש ישר זווית ושווה שוקיים."
+    ],
+    "t": "Every triangle has two names: one by its sides and one by its angles.",
+    "n": "For example: a right isosceles triangle."
+   }
+  ],
+  "תיבה ונפח": [
+   {
+    "h": "06983507",
+    "he": [
+     "לתיבה 6 פאות, 12 צלעות ו-8 קודקודים. כל הפאות שלה מלבנים.",
+     "קובייה היא תיבה שכל פאותיה ריבועים."
+    ],
+    "t": "A box has 6 faces, 12 edges and 8 corners. All its faces are rectangles.",
+    "n": "A cube is a box whose faces are all squares."
+   },
+   {
+    "h": "7a5b4f64",
+    "he": [
+     "נפח הוא כמה מקום הגוף תופס. נפח תיבה שווה לאורך כפול רוחב כפול גובה.",
+     "מודדים נפח בסמ״ק: כמה קוביות שצלען 1 ס״מ נכנסות בגוף."
+    ],
+    "t": "Volume is how much space a solid takes up. The volume of a box is length times width times height.",
+    "n": "Volume is measured in cm³: how many cubes with a 1 cm edge fit inside."
+   },
+   {
+    "h": "fe032cda",
+    "he": [
+     "תיבה: אורך 5 ס״מ, רוחב 2 ס״מ, גובה 3 ס״מ. מה הנפח?",
+     "הנפח הוא 30 סמ״ק.",
+     "קוביות בשכבה אחת",
+     "יש 3 שכבות"
+    ],
+    "t": "A box: length 5 cm, width 2 cm, height 3 cm. What is the volume?",
+    "n": "The volume is 30 cm³.",
+    "s": [
+     "Cubes in one layer",
+     "There are 3 layers"
+    ]
+   },
+   {
+    "h": "78c945ae",
+    "he": [
+     "אורך מודדים בס״מ, שטח בסמ״ר ונפח בסמ״ק."
+    ],
+    "t": "Length is measured in cm, area in cm² and volume in cm³."
+   }
+  ],
+  "פריסות של תיבה וקובייה": [
+   {
+    "h": "52e381cc",
+    "he": [
+     "פריסה היא הצורה השטוחה שמתקבלת כשפותחים גוף. כשמקפלים אותה, מקבלים שוב את הגוף.",
+     "בפריסה של תיבה יש 6 מלבנים. בפריסה של קובייה יש 6 ריבועים."
+    ],
+    "t": "A net is the flat shape you get when you open up a solid. Fold it, and you get the solid again.",
+    "n": "The net of a box has 6 rectangles. The net of a cube has 6 squares."
+   },
+   {
+    "h": "ebe10661",
+    "he": [
+     "פריסת קובייה שצלעה 3 ס״מ. מה שטח כל הפריסה?",
+     "השטח הוא 54 סמ״ר.",
+     "שטח של ריבוע אחד",
+     "בפריסה יש 6 ריבועים"
+    ],
+    "t": "The net of a cube with a 3 cm edge. What is the area of the whole net?",
+    "n": "The area is 54 cm².",
+    "s": [
+     "The area of one square",
+     "The net has 6 squares"
+    ]
+   },
+   {
+    "h": "859a70c3",
+    "he": [
+     "לא כל 6 ריבועים מחוברים הם פריסה של קובייה.",
+     "אם בקיפול שתי פאות נופלות זו על זו, לא מתקבלת קובייה."
+    ],
+    "t": "Not every 6 joined squares make the net of a cube.",
+    "n": "If two faces land on each other when folding, you do not get a cube."
+   }
+  ],
+  "היקף ושטח": [
+   {
+    "h": "c83a9559",
+    "he": [
+     "היקף הוא אורך הקו שמסביב לצורה: מחברים את כל הצלעות."
+    ],
+    "t": "Perimeter is the length of the line around a shape: add up all the sides."
+   },
+   {
+    "h": "ef374561",
+    "he": [
+     "שטח הוא גודל המשטח שבתוך הצורה. שטח מלבן שווה לאורך כפול רוחב.",
+     "היקף מודדים בס״מ, ושטח מודדים בסמ״ר."
+    ],
+    "t": "Area is the size of the surface inside a shape. The area of a rectangle is length times width.",
+    "n": "Perimeter is measured in cm, and area in cm²."
+   },
+   {
+    "h": "218c27fc",
+    "he": [
+     "מלבן 9 ס״מ על 2 ס״מ. מה ההיקף ומה השטח?",
+     "ההיקף 22 ס״מ, והשטח 18 סמ״ר.",
+     "היקף: מחברים את ארבע הצלעות",
+     "שטח: כופלים אורך ברוחב"
+    ],
+    "t": "A rectangle 9 cm by 2 cm. What are the perimeter and the area?",
+    "n": "The perimeter is 22 cm, and the area is 18 cm².",
+    "s": [
+     "Perimeter: add the four sides",
+     "Area: multiply length by width"
+    ]
+   },
+   {
+    "h": "bcf51b5c",
+    "he": [
+     "לשני מלבנים יכול להיות אותו שטח, אבל היקף שונה.",
+     "ההיקף של הראשון 16 ס״מ, ושל השני 14 ס״מ."
+    ],
+    "t": "Two rectangles can have the same area but a different perimeter.",
+    "n": "The perimeter of the first is 16 cm, and of the second 14 cm."
+   }
+  ],
+  "זמן ויחידות מידה": [
+   {
+    "h": "2337cddf",
+    "he": [
+     "בשעה יש 60 דקות, ובדקה 60 שניות. ביממה יש 24 שעות.",
+     "שעתיים ורבע הן 135 דקות."
+    ],
+    "t": "An hour has 60 minutes, and a minute has 60 seconds. A day has 24 hours.",
+    "n": "Two and a quarter hours are 135 minutes."
+   },
+   {
+    "h": "0679b61f",
+    "he": [
+     "בקילומטר 1,000 מטרים, במטר 100 ס״מ, בק״ג 1,000 גרם, ובליטר 1,000 מ״ל.",
+     "5 מטרים הם 500 ס״מ."
+    ],
+    "t": "A kilometre has 1,000 metres, a metre 100 cm, a kilogram 1,000 grams, and a litre 1,000 ml.",
+    "n": "5 metres are 500 cm."
+   },
+   {
+    "h": "fcc2182a",
+    "he": [
+     "כמה זמן עובר מ-⁦8:50⁩ עד ⁦10:05⁩?",
+     "עברו 75 דקות, כלומר שעה ורבע.",
+     "עד ⁦9:00⁩ עוברות 10 דקות",
+     "מ-⁦9:00⁩ עד ⁦10:05⁩ עוברות 65 דקות",
+     "מחברים"
+    ],
+    "t": "How much time passes from {8:50} to {10:05}?",
+    "n": "75 minutes passed, which is an hour and a quarter.",
+    "s": [
+     "Until {9:00} 10 minutes pass",
+     "From {9:00} to {10:05} 65 minutes pass",
+     "Add"
+    ]
+   },
+   {
+    "h": "99801a1c",
+    "he": [
+     "אחרי ⁦12:00⁩ בצהריים ממשיכים לספור: ⁦13:00⁩, ⁦14:00⁩.",
+     "השעה ⁦17:00⁩ היא ⁦5:00⁩ אחר הצהריים."
+    ],
+    "t": "After {12:00} noon we keep counting: {13:00}, {14:00}.",
+    "n": "The time {17:00} is {5:00} in the afternoon."
+   }
+  ],
+  "חקר נתונים: טבלאות ודיאגרמות": [
+   {
+    "h": "a21c5659",
+    "he": [
+     "בטבלה ובדיאגרמה קוראים קודם את הכותרת ואת מה שכתוב בצדדים.",
+     "בדיאגרמת עמודות, עמודה גבוהה יותר מראה כמות גדולה יותר."
+    ],
+    "t": "In a table or a chart, first read the title and what is written at the sides.",
+    "n": "In a bar chart, a taller bar shows a bigger amount."
+   },
+   {
+    "h": "1e565cbf",
+    "he": [
+     "12 ילדים בחרו כדורגל ו-7 בחרו שחייה. בכמה יותר בחרו כדורגל?",
+     "קוראים את שני המספרים מהדיאגרמה",
+     "מחסרים את הקטן מהגדול"
+    ],
+    "t": "12 children chose football and 7 chose swimming. How many more chose football?",
+    "s": [
+     "Read the two numbers from the chart",
+     "Subtract the smaller from the bigger"
+    ]
+   },
+   {
+    "h": "1a763f31",
+    "he": [
+     "בודקים את המקרא: לפעמים כל ציור שווה ליותר מ-1.",
+     "אם כל ציור שווה 5 ילדים, 4 ציורים הם 20 ילדים."
+    ],
+    "t": "Check the key: sometimes each picture stands for more than 1.",
+    "n": "If each picture stands for 5 children, 4 pictures are 20 children."
+   }
+  ]
+ }
 }

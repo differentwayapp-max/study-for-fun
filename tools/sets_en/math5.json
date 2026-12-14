@@ -5846,5 +5846,798 @@
    ],
    "x": "⁦28 ÷ 4 = 7⁩"
   }
- ]
+ ],
+ "explain": {
+  "צמצום, הרחבה ושברים שקולים": [
+   {
+    "h": "4847c707",
+    "he": [
+     "בצמצום מחלקים את המונה ואת המכנה באותו מספר. בהרחבה כופלים אותם באותו מספר.",
+     "השבר החדש שווה בגודלו לשבר הקודם. אלה שברים שקולים."
+    ],
+    "t": "To simplify, divide the numerator and denominator by the same number. To expand, multiply them by it.",
+    "n": "The new fraction is the same size as the old one. They are equivalent fractions."
+   },
+   {
+    "h": "4c2436bf",
+    "he": [
+     "מחפשים מספר שמחלק גם את 15 וגם את 25",
+     "מחלקים את המונה ואת המכנה ב-5"
+    ],
+    "s": [
+     "Find a number that divides both 15 and 25",
+     "Divide the numerator and the denominator by 5"
+    ]
+   },
+   {
+    "h": "8adc6dbb",
+    "he": [
+     "במה כפלו את המכנה 5 כדי לקבל 15?",
+     "כופלים גם את המונה ב-3"
+    ],
+    "s": [
+     "What was the denominator 5 multiplied by to get 15?",
+     "Multiply the numerator by 3 too"
+    ]
+   },
+   {
+    "h": "f2de1acb",
+    "he": [
+     "מה שעושים למונה, עושים גם למכנה. אחרת השבר משתנה."
+    ],
+    "t": "What you do to the numerator, do to the denominator too. Otherwise the fraction changes."
+   }
+  ],
+  "השוואת שברים": [
+   {
+    "h": "43beda8c",
+    "he": [
+     "מכנים שווים: גדול השבר עם המונה הגדול. מונים שווים: גדול השבר עם המכנה הקטן.",
+     "⁦2/5 > 2/7⁩, כי חמישיות גדולות משביעיות."
+    ],
+    "t": "Same denominators: the bigger numerator wins. Same numerators: the smaller denominator wins.",
+    "n": "{2/5 > 2/7}, because fifths are bigger than sevenths."
+   },
+   {
+    "h": "26df85f4",
+    "he": [
+     "מרחיבים למכנה משותף, 15",
+     "מרחיבים גם את השבר השני",
+     "משווים את המונים"
+    ],
+    "s": [
+     "Expand to a common denominator, 15",
+     "Expand the second fraction too",
+     "Compare the numerators"
+    ]
+   },
+   {
+    "h": "9061fd46",
+    "he": [
+     "מכנה גדול יותר פירושו חלקים קטנים יותר."
+    ],
+    "t": "A bigger denominator means smaller parts."
+   }
+  ],
+  "מספר מעורב ושבר גדול משלם": [
+   {
+    "h": "41cda3e3",
+    "he": [
+     "מספר מעורב בנוי משלמים ומשבר. שבר שהמונה שלו גדול מהמכנה גדול מ-1."
+    ],
+    "t": "A mixed number has wholes and a fraction. A fraction whose numerator is bigger than its denominator is over 1."
+   },
+   {
+    "h": "0004140a",
+    "he": [
+     "כמה פעמים 6 נכנס ב-19? 3 פעמים",
+     "מה שנשאר הוא המונה החדש"
+    ],
+    "s": [
+     "How many times does 6 go into 19? 3 times",
+     "What is left is the new numerator"
+    ]
+   },
+   {
+    "h": "59cc2105",
+    "he": [
+     "הופכים מספר מעורב לשבר.",
+     "כופלים את השלמים במכנה",
+     "מוסיפים את המונה"
+    ],
+    "t": "Turn a mixed number into a fraction.",
+    "s": [
+     "Multiply the wholes by the denominator",
+     "Add the numerator"
+    ]
+   },
+   {
+    "h": "6421fc62",
+    "he": [
+     "כשהופכים מספר מעורב לשבר, המכנה לא משתנה."
+    ],
+    "t": "When a mixed number becomes a fraction, the denominator does not change."
+   }
+  ],
+  "חיבור וחיסור שברים במכנים שונים": [
+   {
+    "h": "65f8abf5",
+    "he": [
+     "כדי לחבר או לחסר שברים עם מכנים שונים, מרחיבים אותם קודם למכנה משותף."
+    ],
+    "t": "To add or subtract fractions with different denominators, first expand them to a common denominator."
+   },
+   {
+    "h": "ac3e259f",
+    "he": [
+     "מכנה משותף ל-3 ול-5",
+     "מרחיבים את שני השברים",
+     "מחברים רק את המונים"
+    ],
+    "s": [
+     "A common denominator for 3 and 5",
+     "Expand both fractions",
+     "Add only the numerators"
+    ]
+   },
+   {
+    "h": "d032b67b",
+    "he": [
+     "מכנה משותף ל-4 ול-6",
+     "מרחיבים את שני השברים",
+     "מחסרים רק את המונים"
+    ],
+    "s": [
+     "A common denominator for 4 and 6",
+     "Expand both fractions",
+     "Subtract only the numerators"
+    ]
+   },
+   {
+    "h": "bc05d33e",
+    "he": [
+     "לא מחברים מונה עם מונה ומכנה עם מכנה."
+    ],
+    "t": "Do not add numerator to numerator and denominator to denominator."
+   }
+  ],
+  "כפל שבר במספר שלם וחלק מכמות": [
+   {
+    "h": "efeb4622",
+    "he": [
+     "כדי לכפול שבר במספר שלם, כופלים רק את המונה. המכנה נשאר."
+    ],
+    "t": "To multiply a fraction by a whole number, multiply only the numerator. The denominator stays."
+   },
+   {
+    "h": "2176f623",
+    "he": [
+     "כופלים את המונה",
+     "המכנה נשאר 4",
+     "הופכים למספר מעורב"
+    ],
+    "s": [
+     "Multiply the numerator",
+     "The denominator stays 4",
+     "Turn it into a mixed number"
+    ]
+   },
+   {
+    "h": "7caa5114",
+    "he": [
+     "חלק מכמות: כמה הם ⁦2/3⁩ מתוך 24?",
+     "מחלקים במכנה ומוצאים שליש אחד",
+     "כופלים במונה"
+    ],
+    "t": "A part of an amount: how much is {2/3} of 24?",
+    "s": [
+     "Divide by the denominator to find one third",
+     "Multiply by the numerator"
+    ]
+   },
+   {
+    "h": "8350046f",
+    "he": [
+     "חלק מכמות קטן מהכמות כולה."
+    ],
+    "t": "A part of an amount is smaller than the whole amount."
+   }
+  ],
+  "שבר עשרוני – ערך המקום": [
+   {
+    "h": "18db69ea",
+    "he": [
+     "אחרי הנקודה העשרונית באות עשיריות, אחריהן מאיות, ואחריהן אלפיות.",
+     "במספר הזה יש 4 שלמים, 3 עשיריות, 7 מאיות ו-5 אלפיות."
+    ],
+    "t": "After the decimal point come tenths, then hundredths, then thousandths.",
+    "n": "This number has 4 ones, 3 tenths, 7 hundredths and 5 thousandths."
+   },
+   {
+    "h": "5c472d6f",
+    "he": [
+     "מה ערך הספרה 8 במספר?",
+     "הספרה הראשונה אחרי הנקודה: עשיריות",
+     "הספרה השנייה אחרי הנקודה: מאיות"
+    ],
+    "t": "What is the value of the digit 8 in the number?",
+    "s": [
+     "The first digit after the point: tenths",
+     "The second digit after the point: hundredths"
+    ]
+   },
+   {
+    "h": "237af620",
+    "he": [
+     "אין עשיריות, ולכן כותבים שם 0",
+     "7 המאיות במקום השני אחרי הנקודה"
+    ],
+    "s": [
+     "There are no tenths, so we write 0 there",
+     "The 7 hundredths go in the second place after the point"
+    ]
+   },
+   {
+    "h": "0abc957e",
+    "he": [
+     "אפס באמצע המספר שומר על המקום, ואסור להשמיט אותו."
+    ],
+    "t": "A zero in the middle of a number keeps the place. Never drop it."
+   }
+  ],
+  "השוואה ועיגול של עשרוניים": [
+   {
+    "h": "6f3b6066",
+    "he": [
+     "משווים מספרים עשרוניים משמאל לימין: קודם שלמים, אחר כך עשיריות, אחר כך מאיות.",
+     "אפשר להוסיף אפס בסוף: ⁦3.5 = 3.50⁩."
+    ],
+    "t": "Compare decimals from left to right: first the ones, then the tenths, then the hundredths.",
+    "n": "You can add a zero at the end: {3.5 = 3.50}."
+   },
+   {
+    "h": "d43568fe",
+    "he": [
+     "השלמים שווים",
+     "משווים את העשיריות"
+    ],
+    "s": [
+     "The ones are equal",
+     "Compare the tenths"
+    ]
+   },
+   {
+    "h": "d248d8ca",
+    "he": [
+     "כשספרת המאיות היא 4 או פחות, מעגלים למטה.",
+     "מעגלים לעשיריות: מסתכלים על המאיות",
+     "7 הוא 5 או יותר, אז מעגלים למעלה"
+    ],
+    "n": "When the hundredths digit is 4 or less, round down.",
+    "s": [
+     "Rounding to tenths: look at the hundredths",
+     "7 is 5 or more, so round up"
+    ]
+   },
+   {
+    "h": "63b301b8",
+    "he": [
+     "מספר עם יותר ספרות אחרי הנקודה אינו בהכרח גדול יותר."
+    ],
+    "t": "A number with more digits after the point is not always bigger."
+   }
+  ],
+  "חיבור וחיסור עשרוניים": [
+   {
+    "h": "c5fd53e8",
+    "he": [
+     "בחיבור ובחיסור כותבים את המספרים זה מתחת לזה, נקודה מתחת לנקודה.",
+     "אפשר להשלים אפסים: ⁦3.4 = 3.40⁩."
+    ],
+    "t": "To add or subtract, write the numbers one under the other, point under point.",
+    "n": "You can fill in zeros: {3.4 = 3.40}."
+   },
+   {
+    "h": "46bc45ce",
+    "he": [
+     "משלימים אפס",
+     "מחברים כמו מספרים שלמים",
+     "שמים את הנקודה במקומה"
+    ],
+    "s": [
+     "Fill in a zero",
+     "Add like whole numbers",
+     "Put the point back in its place"
+    ]
+   },
+   {
+    "h": "9399a9f6",
+    "he": [
+     "כותבים את 5 עם נקודה",
+     "מחסרים כמו מספרים שלמים",
+     "שמים את הנקודה במקומה"
+    ],
+    "s": [
+     "Write 5 with a point",
+     "Subtract like whole numbers",
+     "Put the point back in its place"
+    ]
+   },
+   {
+    "h": "387be1aa",
+    "he": [
+     "מיישרים לפי הנקודה, ולא לפי הספרה האחרונה."
+    ],
+    "t": "Line up by the point, not by the last digit."
+   }
+  ],
+  "כפל וחילוק עשרוניים ב-10, 100, 1000": [
+   {
+    "h": "9f7ebffe",
+    "he": [
+     "בכפל ב-10 הנקודה זזה מקום אחד ימינה. בכפל ב-100 שני מקומות, וב-1,000 שלושה.",
+     "בחילוק הנקודה זזה שמאלה: ⁦34.7 : 10 = 3.47⁩."
+    ],
+    "t": "Multiplying by 10 moves the point one place right. By 100 two places, and by 1,000 three.",
+    "n": "In division the point moves left: {34.7 : 10 = 3.47}."
+   },
+   {
+    "h": "34ef4998",
+    "he": [
+     "ב-100 יש שני אפסים",
+     "הנקודה זזה שני מקומות ימינה"
+    ],
+    "s": [
+     "100 has two zeros",
+     "The point moves two places to the right"
+    ]
+   },
+   {
+    "h": "53a7ad63",
+    "he": [
+     "הנקודה של 73 נמצאת בסופו",
+     "היא זזה שני מקומות שמאלה"
+    ],
+    "s": [
+     "The point of 73 is at its end",
+     "It moves two places to the left"
+    ]
+   },
+   {
+    "h": "a0643d57",
+    "he": [
+     "כשנגמרות הספרות, משלימים אפסים."
+    ],
+    "t": "When the digits run out, fill in zeros."
+   }
+  ],
+  "שבר עשרוני ושבר פשוט": [
+   {
+    "h": "08bb0467",
+    "he": [
+     "ספרה אחת אחרי הנקודה היא עשיריות. שתי ספרות הן מאיות.",
+     "⁦0.07 = 7/100⁩"
+    ],
+    "t": "One digit after the point means tenths. Two digits mean hundredths.",
+    "n": "{0.07 = 7/100}"
+   },
+   {
+    "h": "34a2d6e7",
+    "he": [
+     "ספרה אחת אחרי הנקודה: עשיריות",
+     "מצמצמים ב-2"
+    ],
+    "s": [
+     "One digit after the point: tenths",
+     "Simplify by 2"
+    ]
+   },
+   {
+    "h": "1b5b616d",
+    "he": [
+     "מרחיבים למכנה 10",
+     "כותבים כשבר עשרוני"
+    ],
+    "s": [
+     "Expand to a denominator of 10",
+     "Write it as a decimal"
+    ]
+   },
+   {
+    "h": "c0c31224",
+    "he": [
+     "המכנה איננו הספרה שאחרי הנקודה. קודם מרחיבים ל-10 או ל-100."
+    ],
+    "t": "The denominator is not the digit after the point. First expand to 10 or to 100."
+   }
+  ],
+  "אחוזים – היכרות": [
+   {
+    "h": "40aeb8eb",
+    "he": [
+     "אחוז אחד הוא חלק אחד מתוך 100.",
+     "⁦50% = 1/2⁩, ⁦25% = 1/4⁩, ⁦10% = 1/10⁩"
+    ],
+    "t": "One percent is one part out of 100.",
+    "n": "{50% = 1/2}, {25% = 1/4}, {10% = 1/10}"
+   },
+   {
+    "h": "f5e50178",
+    "he": [
+     "כמה הם ⁦10%⁩ מתוך 240?",
+     "10% הם עשירית",
+     "מחלקים ב-10"
+    ],
+    "t": "How much is {10%} of 240?",
+    "s": [
+     "10% is a tenth",
+     "Divide by 10"
+    ]
+   },
+   {
+    "h": "2b1cdf19",
+    "he": [
+     "כמה הם ⁦25%⁩ מתוך 120?",
+     "25% הם רבע",
+     "מחלקים ב-4"
+    ],
+    "t": "How much is {25%} of 120?",
+    "s": [
+     "25% is a quarter",
+     "Divide by 4"
+    ]
+   },
+   {
+    "h": "7ee7189d",
+    "he": [
+     "השלם כולו הוא ⁦100%⁩.",
+     "אם ⁦30%⁩ מהחרוזים אדומים, ⁦70%⁩ מהם אינם אדומים."
+    ],
+    "t": "The whole is {100%}.",
+    "n": "If {30%} of the beads are red, {70%} of them are not red."
+   }
+  ],
+  "מחלקים, כפולות, ראשוניים ופריקים": [
+   {
+    "h": "59a6932a",
+    "he": [
+     "מחלק של מספר מחלק אותו בלי שארית. כפולה של מספר מתקבלת מכפל שלו במספר שלם.",
+     "4 הוא מחלק של 20, ו-20 הוא כפולה של 4."
+    ],
+    "t": "A factor of a number divides it with no remainder. A multiple of a number is that number times a whole number.",
+    "n": "4 is a factor of 20, and 20 is a multiple of 4."
+   },
+   {
+    "h": "44e4c2b8",
+    "he": [
+     "למספר ראשוני יש בדיוק שני מחלקים: 1 והוא עצמו. למספר פריק יש יותר.",
+     "המספר 1 אינו ראשוני ואינו פריק."
+    ],
+    "t": "A prime number has exactly two factors: 1 and itself. A composite number has more.",
+    "n": "The number 1 is neither prime nor composite."
+   },
+   {
+    "h": "825cba06",
+    "he": [
+     "מפרקים לגורמים ראשוניים.",
+     "מחלקים במספר ראשוני קטן",
+     "ממשיכים לפרק את 21",
+     "כל הגורמים ראשוניים"
+    ],
+    "t": "Break it into prime factors.",
+    "s": [
+     "Divide by a small prime number",
+     "Keep breaking up 21",
+     "All the factors are prime"
+    ]
+   },
+   {
+    "h": "90cafbb3",
+    "he": [
+     "לא כל מספר אי-זוגי הוא ראשוני.",
+     "9 הוא פריק, כי הוא מתחלק ב-3. ו-2 הוא ראשוני, אף שהוא זוגי."
+    ],
+    "t": "Not every odd number is prime.",
+    "n": "9 is composite, because it divides by 3. And 2 is prime, although it is even."
+   }
+  ],
+  "סימני התחלקות": [
+   {
+    "h": "a125d7dc",
+    "he": [
+     "מספר מתחלק ב-2 כשספרת האחדות זוגית, ב-5 כשהיא 0 או 5, וב-10 כשהיא 0."
+    ],
+    "t": "A number divides by 2 when its ones digit is even, by 5 when it is 0 or 5, and by 10 when it is 0."
+   },
+   {
+    "h": "f26b36f4",
+    "he": [
+     "מספר מתחלק ב-3 כשסכום הספרות שלו מתחלק ב-3, וב-9 כשסכום הספרות מתחלק ב-9.",
+     "לכן 522 מתחלק גם ב-3 וגם ב-9."
+    ],
+    "t": "A number divides by 3 when the sum of its digits divides by 3, and by 9 when that sum divides by 9.",
+    "n": "So 522 divides by both 3 and 9."
+   },
+   {
+    "h": "6231f5f9",
+    "he": [
+     "האם 528 מתחלק ב-6?",
+     "זוגי? כן, ספרת האחדות 8",
+     "סכום הספרות מתחלק ב-3?",
+     "מתחלק ב-2 וגם ב-3, ולכן גם ב-6"
+    ],
+    "t": "Does 528 divide by 6?",
+    "s": [
+     "Even? Yes, the ones digit is 8",
+     "Does the sum of the digits divide by 3?",
+     "It divides by 2 and by 3, so also by 6"
+    ]
+   },
+   {
+    "h": "f39581c4",
+    "he": [
+     "בסימן של 3 מסתכלים על סכום הספרות, לא על הספרה האחרונה.",
+     "13 נגמר ב-3, אבל סכום הספרות שלו 4, ולכן הוא לא מתחלק ב-3."
+    ],
+    "t": "For the rule of 3 look at the sum of the digits, not at the last digit.",
+    "n": "13 ends in 3, but the sum of its digits is 4, so it does not divide by 3."
+   }
+  ],
+  "מקבילית, מעוין, טרפז ודלתון": [
+   {
+    "h": "b2c36398",
+    "he": [
+     "במקבילית שני זוגות של צלעות מקבילות. הצלעות הנגדיות שוות זו לזו.",
+     "גם הזוויות הנגדיות שוות. שתי זוויות סמוכות משלימות יחד ל-⁦180°⁩."
+    ],
+    "t": "A parallelogram has two pairs of parallel sides. Opposite sides are equal.",
+    "n": "Opposite angles are equal too. Two neighbouring angles add up to {180°}."
+   },
+   {
+    "h": "26bf23cc",
+    "he": [
+     "בטרפז יש רק זוג אחד של צלעות מקבילות. בדלתון שני זוגות של צלעות סמוכות שוות.",
+     "הצלעות המקבילות בטרפז נקראות בסיסים."
+    ],
+    "t": "A trapezoid has only one pair of parallel sides. A kite has two pairs of equal neighbouring sides.",
+    "n": "The parallel sides of a trapezoid are called bases."
+   },
+   {
+    "h": "67f62321",
+    "he": [
+     "מה ההיקף של מקבילית שצלעותיה 7 ס״מ ו-4 ס״מ?",
+     "במקבילית צלעות נגדיות שוות",
+     "מחברים את כל הצלעות"
+    ],
+    "t": "What is the perimeter of a parallelogram with sides of 7 cm and 4 cm?",
+    "s": [
+     "In a parallelogram opposite sides are equal",
+     "Add up all the sides"
+    ]
+   },
+   {
+    "h": "cdc4b2ab",
+    "he": [
+     "מעוין הוא מקבילית שכל צלעותיה שוות. ריבוע הוא מעוין שכל זוויותיו ישרות.",
+     "לכן כל ריבוע הוא מעוין, אבל לא כל מעוין הוא ריבוע."
+    ],
+    "t": "A rhombus is a parallelogram with all sides equal. A square is a rhombus with all right angles.",
+    "n": "So every square is a rhombus, but not every rhombus is a square."
+   }
+  ],
+  "סוגי משולשים וסכום הזוויות": [
+   {
+    "h": "de9d7e73",
+    "he": [
+     "ממיינים משולשים לפי הצלעות: שווה צלעות, שווה שוקיים או שונה צלעות.",
+     "ולפי הזוויות: חד זווית, ישר זווית או קהה זווית."
+    ],
+    "t": "Triangles are sorted by sides: equilateral, isosceles or scalene.",
+    "n": "And by angles: acute, right or obtuse."
+   },
+   {
+    "h": "3c915055",
+    "he": [
+     "סכום הזוויות בכל משולש הוא ⁦180°⁩."
+    ],
+    "t": "The angles of every triangle add up to {180°}."
+   },
+   {
+    "h": "6a6310c8",
+    "he": [
+     "במשולש ישר זווית יש זווית של ⁦25°⁩. מה הזווית השלישית?",
+     "מחברים את שתי הזוויות הידועות",
+     "מחסרים את הסכום מ-⁦180°⁩"
+    ],
+    "t": "A right triangle has an angle of {25°}. What is the third angle?",
+    "s": [
+     "Add the two known angles",
+     "Subtract the sum from {180°}"
+    ]
+   },
+   {
+    "h": "a7cb9b12",
+    "he": [
+     "במשולש יכולה להיות רק זווית ישרה אחת, או רק זווית קהה אחת.",
+     "שתי זוויות ישרות כבר נותנות ⁦180°⁩, ולא נשאר מקום לזווית שלישית."
+    ],
+    "t": "A triangle can have only one right angle, or only one obtuse angle.",
+    "n": "Two right angles already make {180°}, leaving no room for a third angle."
+   }
+  ],
+  "גובה, שטח מלבן ומקבילית": [
+   {
+    "h": "0ebdeb5a",
+    "he": [
+     "שטח מלבן שווה לאורך כפול הרוחב.",
+     "מלבן שאורכו 8 ס״מ ורוחבו 3 ס״מ: השטח הוא 24 סמ״ר."
+    ],
+    "t": "The area of a rectangle is its length times its width.",
+    "n": "A rectangle 8 cm long and 3 cm wide: the area is 24 cm²."
+   },
+   {
+    "h": "2e962649",
+    "he": [
+     "גובה הוא קטע שיוצא מקודקוד ומאונך לבסיס.",
+     "שטח מקבילית שווה לבסיס כפול הגובה לאותו בסיס."
+    ],
+    "t": "A height is a segment from a vertex, perpendicular to the base.",
+    "n": "The area of a parallelogram is the base times the height to that base."
+   },
+   {
+    "h": "23f29e0f",
+    "he": [
+     "מקבילית: בסיס 12 ס״מ, צלע 7 ס״מ, גובה 5 ס״מ. מה השטח?",
+     "השטח הוא 60 סמ״ר. הצלע של 7 ס״מ לא נכנסת לחישוב.",
+     "בוחרים את הבסיס ואת הגובה שמאונך לו",
+     "כופלים בסיס בגובה"
+    ],
+    "t": "Parallelogram: base 12 cm, side 7 cm, height 5 cm. What is the area?",
+    "n": "The area is 60 cm². The side of 7 cm is not part of the calculation.",
+    "s": [
+     "Pick the base and the height perpendicular to it",
+     "Multiply the base by the height"
+    ]
+   },
+   {
+    "h": "04a1c656",
+    "he": [
+     "מקבילית: בסיס 10, צלע 6, גובה 4. כופלים את הבסיס בגובה, ולא בצלע."
+    ],
+    "t": "Parallelogram: base 10, side 6, height 4. Multiply the base by the height, not by the side."
+   }
+  ],
+  "שטח משולש וטרפז": [
+   {
+    "h": "4dab46b0",
+    "he": [
+     "שטח משולש שווה לבסיס כפול הגובה, חלקי 2.",
+     "משולש הוא חצי ממקבילית עם אותו בסיס ואותו גובה."
+    ],
+    "t": "The area of a triangle is the base times the height, divided by 2.",
+    "n": "A triangle is half of a parallelogram with the same base and height."
+   },
+   {
+    "h": "e084dffa",
+    "he": [
+     "משולש: בסיס 12 ס״מ, גובה 9 ס״מ. מה השטח?",
+     "השטח הוא 54 סמ״ר.",
+     "כופלים בסיס בגובה",
+     "מחלקים ב-2"
+    ],
+    "t": "Triangle: base 12 cm, height 9 cm. What is the area?",
+    "n": "The area is 54 cm².",
+    "s": [
+     "Multiply the base by the height",
+     "Divide by 2"
+    ]
+   },
+   {
+    "h": "61c8b75b",
+    "he": [
+     "שטח טרפז: מחברים את הבסיסים, כופלים בגובה ומחלקים ב-2.",
+     "בטרפז הזה הבסיסים 7 ו-11 ס״מ, והגובה 4 ס״מ.",
+     "מחברים את שני הבסיסים",
+     "כופלים בגובה",
+     "מחלקים ב-2"
+    ],
+    "t": "Area of a trapezoid: add the bases, multiply by the height and divide by 2.",
+    "n": "In this trapezoid the bases are 7 and 11 cm, and the height is 4 cm.",
+    "s": [
+     "Add the two bases",
+     "Multiply by the height",
+     "Divide by 2"
+    ]
+   },
+   {
+    "h": "6a315df5",
+    "he": [
+     "במשולש ובטרפז לא שוכחים לחלק ב-2."
+    ],
+    "t": "In a triangle and in a trapezoid, do not forget to divide by 2."
+   }
+  ],
+  "טבלאות וגרפים": [
+   {
+    "h": "2ea99753",
+    "he": [
+     "בטבלה ובגרף קוראים קודם את הכותרת ואת שמות הצירים או העמודות.",
+     "בגרף עמודות, גובה העמודה מראה את הכמות. בגרף קו רואים שינוי לאורך זמן."
+    ],
+    "t": "In a table or a graph, first read the title and the names of the axes or columns.",
+    "n": "In a bar graph the height of a bar shows the amount. A line graph shows change over time."
+   },
+   {
+    "h": "c5108b8a",
+    "he": [
+     "ביום ראשון נמכרו 14 כרטיסים, וביום שני 9. בכמה יותר ביום ראשון?",
+     "קוראים את שני הערכים מהגרף",
+     "מחסרים את הקטן מהגדול"
+    ],
+    "t": "On Sunday 14 tickets were sold, and on Monday 9. How many more on Sunday?",
+    "s": [
+     "Read the two values from the graph",
+     "Subtract the smaller from the bigger"
+    ]
+   },
+   {
+    "h": "b5c9c092",
+    "he": [
+     "מגמה היא הכיוון של השינוי: עולה, יורדת או יציבה.",
+     "המספרים הולכים וגדלים, ולכן המגמה עולה."
+    ],
+    "t": "A trend is the direction of the change: rising, falling or steady.",
+    "n": "The numbers keep growing, so the trend is rising."
+   },
+   {
+    "h": "2ccd2ed3",
+    "he": [
+     "בודקים את המקרא: לפעמים כל ציור שווה ליותר מ-1.",
+     "אם כל ציור שווה 2 ילדים, 3 ציורים הם 6 ילדים."
+    ],
+    "t": "Check the key: sometimes each picture stands for more than 1.",
+    "n": "If each picture stands for 2 children, 3 pictures are 6 children."
+   }
+  ],
+  "ממוצע": [
+   {
+    "h": "a7b272a9",
+    "he": [
+     "כדי למצוא ממוצע מחברים את כל המספרים, ומחלקים במספר המספרים."
+    ],
+    "t": "To find the average, add all the numbers and divide by how many numbers there are."
+   },
+   {
+    "h": "243f3a24",
+    "he": [
+     "מחברים את המספרים",
+     "יש 4 מספרים, ולכן מחלקים ב-4"
+    ],
+    "s": [
+     "Add the numbers",
+     "There are 4 numbers, so divide by 4"
+    ]
+   },
+   {
+    "h": "7be2f156",
+    "he": [
+     "הממוצע של 5 מספרים הוא 12. מה הסכום שלהם?",
+     "הסכום שווה לממוצע כפול מספר המספרים",
+     "בודקים בחילוק"
+    ],
+    "t": "The average of 5 numbers is 12. What is their sum?",
+    "s": [
+     "The sum is the average times how many numbers",
+     "Check by dividing"
+    ]
+   },
+   {
+    "h": "656b9dee",
+    "he": [
+     "גם 0 נספר כאחד המספרים."
+    ],
+    "t": "A 0 also counts as one of the numbers."
+   }
+  ]
+ }
 }

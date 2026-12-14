@@ -819,6 +819,7 @@ body:not(.cls) #tReport{display:none}body.cls #vStats>:not(#tReport){display:non
 .docview iframe{flex:1;width:100%;border:0;background:#fff}
 /* screens: in from the side the reading goes from (RTL: forward from the left) */
 .vin-f,.vin-b{position:relative;animation:vinF .22s cubic-bezier(.2,.8,.3,1)}.vin-b{animation-name:vinB}.vin-t{animation:vinT .18s ease-out}
+#xpBody.xpinL{animation:xpinL .18s ease-out}#xpBody.xpinR{animation:xpinR .18s ease-out}@keyframes xpinL{from{transform:translateX(-36px);opacity:.2}}@keyframes xpinR{from{transform:translateX(36px);opacity:.2}}
 @keyframes vinF{from{left:-28px;opacity:0}}@keyframes vinB{from{left:28px;opacity:0}}@keyframes vinT{from{opacity:.25}}
 html[dir=ltr] .vin-f{animation-name:vinB}html[dir=ltr] .vin-b{animation-name:vinF}
 /* skeletons: grey blocks the size of the content (nothing jumps when the data comes) */
@@ -5274,7 +5275,7 @@ function openExplain(ref, topic, ch){ const set=typeof ref==='string'?(getSet(re
   closeExplain(); XP={set, topics, topic:topics.length===1?topics[0]:null, i:0};
   const el=document.createElement('div'); el.id='xpSheet'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeExplain(); };
   el.innerHTML=`<div class="rsheet xps" role="dialog" aria-modal="true" aria-label="${esc(sffTx('הסבר'))}"><span class="rsgrip" aria-hidden="true"></span><div class="xph" id="xpHead"></div><div id="xpBody"></div><div class="xpf" id="xpFoot"></div></div>`;
-  document.body.appendChild(el); xpRender(); ovOpen('xp',()=>closeExplain(true)); }
+  document.body.appendChild(el); xpSwipe(el.querySelector('.rsheet')); xpRender(); ovOpen('xp',()=>closeExplain(true)); }
 function closeExplain(fromBack){ const el=$('xpSheet'); if(!el) return; xpQuiet(); XP=null; slideAway(el); el.remove(); if(!fromBack) ovDrop('xp'); }
 function xpQuiet(){ if(XP&&XP.say){ XP.say=false; try{ speechSynthesis.cancel(); }catch(e){} } }
 function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה','xe'],warn:['שימו לב','xw'],words:['מילים','xe xwd']}[c.k];
@@ -5296,6 +5297,17 @@ function xpRender(){ if(!XP||!$('xpSheet')) return; const X='<button class="xpx"
   const back=XP.i>0||XP.topics.length>1;
   $('xpFoot').innerHTML=`${back?'<button class="btn ghost" id="xpPrev" onclick="xpStep(-1)">הקודם</button>':''}<button class="btn ghost" id="xpSay" onclick="xpSay()" aria-label="הקראה">🔊</button><button class="btn xgo" id="xpNext" onclick="xpStep(1)">${XP.i+1<n?'הבא':'הבנתי ✓'}</button>`;
   xpArcDraw(c); const sh=document.querySelector('#xpSheet .rsheet'); if(sh) sh.scrollTop=0; }
+function xpSwipe(sh){ let s0=null;          // a swipe turns the card like a page (Hebrew: the finger to the right = the next card; English the other way); the buttons stay as they are
+  const L=o=>sh.addEventListener(o[0],o[1],{passive:true});  // passive, no Pointer Events – an old Chrome / Safari too
+  L(['touchstart',e=>{ const t=e.touches; s0=t.length===1?{x:t[0].clientX,y:t[0].clientY}:null; }]);
+  L(['touchcancel',()=>{ s0=null; }]);
+  L(['touchend',e=>{ const a=s0; s0=null; const t=e.changedTouches&&e.changedTouches[0]; if(!a||!t||!XP||XP.topic==null) return;   // never in "which topic?"
+    const dx=t.clientX-a.x, dy=t.clientY-a.y; if(Math.abs(dx)<XP_SWIPE||Math.abs(dx)<1.5*Math.abs(dy)) return;       // only a clear sideways move – scrolling a long card stays
+    const rtl=document.documentElement.dir!=='ltr', d=(dx>0)===rtl?1:-1, n=(explainFor(XP.set,XP.topic)||[]).length;
+    if(d>0?XP.i+1>=n:XP.i===0) return;                // the first / last card: nothing (the sheet closes only by "הבנתי ✓", ✕ or the phone's back)
+    xpStep(d); const b=$('xpBody'); if(!b||REDUCED()) return;
+    b.classList.remove('xpinL','xpinR'); void b.offsetWidth; b.classList.add(dx>0?'xpinL':'xpinR'); }]); }   // the new card comes from the side the finger came from
+const XP_SWIPE=40;
 function xpPick(i){ if(!XP) return; XP.topic=XP.topics[i]; XP.i=0; xpRender(); }
 function xpStep(d){ if(!XP) return; xpQuiet(); const n=(explainFor(XP.set,XP.topic)||[]).length;
   if(d>0&&XP.i+1>=n) return closeExplain();

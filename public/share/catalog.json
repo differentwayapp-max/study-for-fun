@@ -152,185 +152,6 @@
    ]
   },
   {
-   "id": "en7-nov26",
-   "ver": "6ab57a5af2",
-   "subject": "אנגלית",
-   "grade": 6,
-   "sname": "Present Simple · Weather",
-   "title": "Start of grade 7 review · Present Simple · Words",
-   "desc": "חזרה לתחילת כיתה ז': Present Simple (has, does, don't, שאלות, always / never), כ-110 מילים (מזג אוויר, טבע ומקומות, פעולות, תיאור) וקטע קריאה",
-   "desc_en": "Start of grade 7 review: Present Simple (has, does, don't, questions, always / never), about 110 words (weather, nature and places, actions, describing words) and a reading passage",
-   "tags": [
-    "Present Simple",
-    "has / does",
-    "always / never",
-    "Weather",
-    "Nature",
-    "Unseen"
-   ],
-   "questions": 178,
-   "chapters": 13,
-   "reading": 1,
-   "words": 112,
-   "samples": [
-    {
-     "q": "She ___ to the pool every Monday.",
-     "e": "👧🏊‍♀️",
-     "q_en": "She ___ to the pool every Monday."
-    },
-    {
-     "q": "What is falling?",
-     "e": "🌧️",
-     "q_en": "What is falling?"
-    },
-    {
-     "q": "She ___ like snow.",
-     "e": "👧❄️",
-     "q_en": "She ___ like snow."
-    }
-   ],
-   "status": "ready",
-   "name_en": "English – Present Simple + Words",
-   "sname_en": "Present Simple · Weather",
-   "title_en": "Present Simple · Weather & Nature",
-   "tags_en": [
-    "Present Simple",
-    "has / does",
-    "always / never",
-    "Weather",
-    "Nature",
-    "Unseen"
-   ]
-  },
-  {
-   "id": "math7-nov26",
-   "ver": "46efdbbe8e",
-   "subject": "מתמטיקה",
-   "grade": 6,
-   "sname": "צירים, מכוונים וזוויות",
-   "title": "מערכת צירים · מספרים מכוונים · זוויות",
-   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות",
-   "desc_en": "Coordinates, absolute value, signed numbers, angles",
-   "tags": [
-    "מערכת צירים",
-    "ציר המספרים",
-    "ערך מוחלט",
-    "שטח והיקף",
-    "סדר פעולות",
-    "זוויות",
-    "חוצה זווית"
-   ],
-   "questions": 124,
-   "chapters": 10,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "באיזה רביע הנקודה ⁦(3, 5)⁩?",
-     "e": "(3, 5)",
-     "q_en": "Which quadrant is the point (3, 5) in?"
-    },
-    {
-     "q": "איזה מהם הכי גדול?",
-     "e": "-2    -7-10    -15",
-     "q_en": "Which of these is the greatest?"
-    },
-    {
-     "q": "⁦|-5| = ?⁩",
-     "e": "|-5| = ?",
-     "q_en": "|-5| = ?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Math – Grade 7 – Algebra and Geometry",
-   "sname_en": "Axes, integers & angles",
-   "title_en": "The coordinate plane · Positive and negative numbers · Angles",
-   "tags_en": [
-    "The coordinate plane",
-    "The number line",
-    "Absolute value",
-    "Area and perimeter",
-    "Order of operations",
-    "Angles",
-    "Angle bisector"
-   ]
-  },
-  {
-   "id": "sci7-materials",
-   "ver": "44b0aae649",
-   "subject": "מדעים",
-   "grade": 6,
-   "sname": "חומר, נפח, מסה וצפיפות",
-   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
-   "desc": "חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
-   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
-   "tags": [
-    "חומר וגוף",
-    "נפח",
-    "חישוב נפח",
-    "משורה",
-    "מ״ל וליטר",
-    "מסה",
-    "מאזניים",
-    "גז",
-    "משקל",
-    "ניוטון",
-    "צפיפות",
-    "ציפה ושקיעה",
-    "מכשירי מדידה",
-    "המרות",
-    "מצבי צבירה",
-    "משתנים",
-    "תכנון ניסוי",
-    "גרפים וטבלאות"
-   ],
-   "questions": 305,
-   "chapters": 30,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
-     "e": "🌳💺",
-     "q_en": "A chair is made of wood. Which is the object here?"
-    },
-    {
-     "q": "הרכב, מקור ותכונות – כך מתארים…",
-     "e": "🔬",
-     "q_en": "Composition, source and properties – these describe…"
-    },
-    {
-     "q": "מה מהבאים מגדיר נפח?",
-     "e": "📦",
-     "q_en": "Which of these defines volume?"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Science – Grade 7 – Materials, volume and mass",
-   "sname_en": "Matter, volume & density",
-   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
-   "tags_en": [
-    "Materials and objects",
-    "Volume",
-    "Calculating volume",
-    "Graduated cylinder",
-    "mL and liters",
-    "Mass",
-    "Balances",
-    "Gas",
-    "Weight",
-    "Newtons",
-    "Density",
-    "Floating and sinking",
-    "Measuring instruments",
-    "Conversions",
-    "States of matter",
-    "Variables",
-    "Planning an experiment",
-    "Graphs and tables"
-   ]
-  },
-  {
    "id": "en3",
    "ver": "499ae062d6",
    "subject": "אנגלית",
@@ -1055,66 +876,6 @@
     "נושא ונשוא",
     "שם המספר",
     "לשון ציורית"
-   ]
-  },
-  {
-   "id": "heb7",
-   "ver": "c62daf93d7",
-   "subject": "עברית / לשון",
-   "grade": 6,
-   "sname": "עברית · כל השנה",
-   "title": "הבנת הנקרא · סיכום · טיעון · תחביר · פיסוק · שורשים ובניינים · משקלים · סמיכות · שם המספר · משלב",
-   "desc": "ארבעה קטעי קריאה (טיעון ומידע), סיכום וסיכום ממזג, כתיבת טיעון, חלקי המשפט, סוגי משפטים, מילות קישור, שורשים וגזרות, בניינים, משקלים, שם המספר, מילות יחס בנטייה, משלב לשון, פיסוק (מירכאות, ציטוט וקו מפריד) וסמיכות ונטיית השם",
-   "desc_en": "Four reading passages (argument and information), summary and merged summary, argument writing, parts of the sentence, sentence types, connectors, roots and verb groups, binyanim, noun patterns, number words, inflected prepositions, register, punctuation (quotation marks, quoting and the dash) and construct state with possessive endings",
-   "tags": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "חלקי המשפט",
-    "מחובר ומורכב",
-    "מילות קישור",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "סמיכות"
-   ],
-   "questions": 321,
-   "chapters": 31,
-   "reading": 4,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה משאירים מגוף הטקסט בסיכום?",
-     "e": "📄➡️"
-    },
-    {
-     "q": "במה שונה סיכום ממזג מסיכום רגיל?",
-     "e": "📝סיכום ממזג"
-    },
-    {
-     "q": "באיזה חלק בטקסט טיעוני מוצגות הסוגיה והעמדה?",
-     "e": "🗣️📄"
-    }
-   ],
-   "status": "ready",
-   "name_en": "Hebrew Language – Grade 7",
-   "sname_en": "Hebrew · Full year",
-   "title_en": "Reading comprehension · Summary · Argument · Syntax · Punctuation · Roots and binyanim · Noun patterns · Construct state · Number words · Register",
-   "tags_en": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "חלקי המשפט",
-    "מחובר ומורכב",
-    "מילות קישור",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "סמיכות"
    ]
   },
   {
@@ -2275,6 +2036,249 @@
     "Connectors",
     "Band II words",
     "Unseen"
+   ]
+  },
+  {
+   "id": "heb7",
+   "ver": "bb44c2d9e8",
+   "subject": "עברית / לשון",
+   "grade": 6,
+   "sname": "עברית · כל השנה",
+   "title": "הבנת הנקרא · סיכום · טיעון · תחביר · פיסוק · שורשים ובניינים · משקלים · סמיכות · שם המספר · משלב",
+   "desc": "ארבעה קטעי קריאה (טיעון ומידע), סיכום וסיכום ממזג, כתיבת טיעון, חלקי המשפט, סוגי משפטים, מילות קישור, שורשים וגזרות, בניינים, משקלים, שם המספר, מילות יחס בנטייה, משלב לשון, פיסוק (מירכאות, ציטוט וקו מפריד) וסמיכות ונטיית השם",
+   "desc_en": "Four reading passages (argument and information), summary and merged summary, argument writing, parts of the sentence, sentence types, connectors, roots and verb groups, binyanim, noun patterns, number words, inflected prepositions, register, punctuation (quotation marks, quoting and the dash) and construct state with possessive endings",
+   "tags": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "חלקי המשפט",
+    "מחובר ומורכב",
+    "מילות קישור",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "סמיכות"
+   ],
+   "questions": 321,
+   "chapters": 31,
+   "reading": 4,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה משאירים מגוף הטקסט בסיכום?",
+     "e": "📄➡️"
+    },
+    {
+     "q": "במה שונה סיכום ממזג מסיכום רגיל?",
+     "e": "📝סיכום ממזג"
+    },
+    {
+     "q": "באיזה חלק בטקסט טיעוני מוצגות הסוגיה והעמדה?",
+     "e": "🗣️📄"
+    }
+   ],
+   "status": "ready",
+   "explain": 15,
+   "name_en": "Hebrew Language – Grade 7",
+   "sname_en": "Hebrew · Full year",
+   "title_en": "Reading comprehension · Summary · Argument · Syntax · Punctuation · Roots and binyanim · Noun patterns · Construct state · Number words · Register",
+   "tags_en": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "חלקי המשפט",
+    "מחובר ומורכב",
+    "מילות קישור",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "סמיכות"
+   ]
+  },
+  {
+   "id": "sci7-materials",
+   "ver": "b3f82aeabd",
+   "subject": "מדעים",
+   "grade": 6,
+   "sname": "חומר, נפח, מסה וצפיפות",
+   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
+   "desc": "חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
+   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
+   "tags": [
+    "חומר וגוף",
+    "נפח",
+    "חישוב נפח",
+    "משורה",
+    "מ״ל וליטר",
+    "מסה",
+    "מאזניים",
+    "גז",
+    "משקל",
+    "ניוטון",
+    "צפיפות",
+    "ציפה ושקיעה",
+    "מכשירי מדידה",
+    "המרות",
+    "מצבי צבירה",
+    "משתנים",
+    "תכנון ניסוי",
+    "גרפים וטבלאות"
+   ],
+   "questions": 305,
+   "chapters": 30,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
+     "e": "🌳💺",
+     "q_en": "A chair is made of wood. Which is the object here?"
+    },
+    {
+     "q": "הרכב, מקור ותכונות – כך מתארים…",
+     "e": "🔬",
+     "q_en": "Composition, source and properties – these describe…"
+    },
+    {
+     "q": "מה מהבאים מגדיר נפח?",
+     "e": "📦",
+     "q_en": "Which of these defines volume?"
+    }
+   ],
+   "status": "ready",
+   "explain": 14,
+   "name_en": "Science – Grade 7 – Materials, volume and mass",
+   "sname_en": "Matter, volume & density",
+   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
+   "tags_en": [
+    "Materials and objects",
+    "Volume",
+    "Calculating volume",
+    "Graduated cylinder",
+    "mL and liters",
+    "Mass",
+    "Balances",
+    "Gas",
+    "Weight",
+    "Newtons",
+    "Density",
+    "Floating and sinking",
+    "Measuring instruments",
+    "Conversions",
+    "States of matter",
+    "Variables",
+    "Planning an experiment",
+    "Graphs and tables"
+   ]
+  },
+  {
+   "id": "en7-nov26",
+   "ver": "27aa5bc8fe",
+   "subject": "אנגלית",
+   "grade": 6,
+   "sname": "Present Simple · Weather",
+   "title": "Start of grade 7 review · Present Simple · Words",
+   "desc": "חזרה לתחילת כיתה ז': Present Simple (has, does, don't, שאלות, always / never), כ-110 מילים (מזג אוויר, טבע ומקומות, פעולות, תיאור) וקטע קריאה",
+   "desc_en": "Start of grade 7 review: Present Simple (has, does, don't, questions, always / never), about 110 words (weather, nature and places, actions, describing words) and a reading passage",
+   "tags": [
+    "Present Simple",
+    "has / does",
+    "always / never",
+    "Weather",
+    "Nature",
+    "Unseen"
+   ],
+   "questions": 178,
+   "chapters": 13,
+   "reading": 1,
+   "words": 112,
+   "samples": [
+    {
+     "q": "She ___ to the pool every Monday.",
+     "e": "👧🏊‍♀️",
+     "q_en": "She ___ to the pool every Monday."
+    },
+    {
+     "q": "What is falling?",
+     "e": "🌧️",
+     "q_en": "What is falling?"
+    },
+    {
+     "q": "She ___ like snow.",
+     "e": "👧❄️",
+     "q_en": "She ___ like snow."
+    }
+   ],
+   "status": "ready",
+   "explain": 7,
+   "name_en": "English – Present Simple + Words",
+   "sname_en": "Present Simple · Weather",
+   "title_en": "Present Simple · Weather & Nature",
+   "tags_en": [
+    "Present Simple",
+    "has / does",
+    "always / never",
+    "Weather",
+    "Nature",
+    "Unseen"
+   ]
+  },
+  {
+   "id": "math7-nov26",
+   "ver": "8383364d19",
+   "subject": "מתמטיקה",
+   "grade": 6,
+   "sname": "צירים, מכוונים וזוויות",
+   "title": "מערכת צירים · מספרים מכוונים · זוויות",
+   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות",
+   "desc_en": "Coordinates, absolute value, signed numbers, angles",
+   "tags": [
+    "מערכת צירים",
+    "ציר המספרים",
+    "ערך מוחלט",
+    "שטח והיקף",
+    "סדר פעולות",
+    "זוויות",
+    "חוצה זווית"
+   ],
+   "questions": 124,
+   "chapters": 10,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "באיזה רביע הנקודה ⁦(3, 5)⁩?",
+     "e": "(3, 5)",
+     "q_en": "Which quadrant is the point (3, 5) in?"
+    },
+    {
+     "q": "איזה מהם הכי גדול?",
+     "e": "-2    -7-10    -15",
+     "q_en": "Which of these is the greatest?"
+    },
+    {
+     "q": "⁦|-5| = ?⁩",
+     "e": "|-5| = ?",
+     "q_en": "|-5| = ?"
+    }
+   ],
+   "status": "ready",
+   "explain": 8,
+   "name_en": "Math – Grade 7 – Algebra and Geometry",
+   "sname_en": "Axes, integers & angles",
+   "title_en": "The coordinate plane · Positive and negative numbers · Angles",
+   "tags_en": [
+    "The coordinate plane",
+    "The number line",
+    "Absolute value",
+    "Area and perimeter",
+    "Order of operations",
+    "Angles",
+    "Angle bisector"
    ]
   }
  ]

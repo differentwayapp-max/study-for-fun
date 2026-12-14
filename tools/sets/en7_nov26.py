@@ -269,4 +269,58 @@ C.insert(_u, ("Present Simple: has, does, always…", [PS], [
  (PS, "My parents ___ in Haifa.", ["work", "works", "working", "to work"], 0, "parents = רבים ← בלי s", [("👫", 40, 58, 38), ("🏙️", 75, 50, 32)]),
  (PS, "She ___ English very well.", ["speaks", "speak", "speaking", "to speak"], 0, "she ← speaks", [("👧", 40, 55, 40), ("💬", 72, 35, 26)]),
 ]))
+# ---------- הסברים: a short lesson per topic (Hebrew sentences, English big lines; a vocabulary topic: word lists) ----------
+def RULE(t, m=None, **kw): return dict(k="rule", t=t, m=m, **kw)
+def XM(m=None, s=(), r=None, **kw): return dict(k="ex", m=m, s=list(s), r=r, **kw)
+def WARN(t, m=None, ok=None, bad=None, **kw): return dict(k="warn", t=t, m=m, ok=ok, bad=bad, **kw)
+def WORDS(t, *pairs): return dict(k="words", t=t, s=list(pairs))
+EXPLAIN = {
+ PS: [RULE("ב-Present Simple מדברים על הרגלים ועל עובדות. אחרי he, she, it מוסיפים לפועל s.", "I play.  He plays.",
+           n="מילות זמן: every day, always, usually, often, sometimes, never."),
+      RULE("איות: אחרי ch, sh, s, x, o מוסיפים es. עיצור ואחריו y הופך ל-ies.", "wash – washes",
+           n="{carry – carries}, אבל {play – plays}."),
+      XM("He ___ (not like) fish.", [("אחרי he השלילה היא doesn't", "doesn't"), ("אחרי doesn't הפועל בלי s", "like")],
+         "He doesn't like fish.", n="עם I, you, we, they אומרים don't."),
+      WARN("בשאלה ובשלילה ה-s עובר ל-does, והפועל נשאר בצורת הבסיס.", "Does he ___ ?", ok="Does he play?", bad="Does he plays?")],
+ WE: [RULE("מזג אוויר מתארים במשפט שמתחיל ב-It is, ואחריו מילת תיאור.", "It is cold today.",
+           n="אפשר גם עם פועל: {It rains a lot in winter.}"),
+      WORDS("מזג האוויר", ("גשם", "rain"), ("שלג", "snow"), ("רוח", "wind"), ("ענן", "cloud"), ("סערה", "storm"), ("קרח", "ice")),
+      WORDS("עוד מילים", ("מזג אוויר", "weather"), ("עונה", "season"), ("חום", "heat"), ("מעלות", "degrees"),
+            ("קפוא", "freezing"), ("רטוב", "wet"), ("נעים", "pleasant"))],
+ NP: [RULE("כיוונים במפה: north למעלה, south למטה, east מימין ו-west משמאל.", "north, south, east, west",
+           n="השמש זורחת ב-east ושוקעת ב-west."),
+      WORDS("טבע", ("הר", "mountain"), ("ים", "sea"), ("נהר", "river"), ("שדה", "field"), ("קרקע", "ground"), ("כדור הארץ", "planet Earth")),
+      WORDS("מקומות", ("עיר", "city"), ("עיר בירה", "capital"), ("בריכת שחייה", "swimming pool"), ("גג", "roof"),
+            ("מדרכה", "sidewalk"), ("חור", "hole")),
+      WORDS("איפה?", ("בחוץ, באוויר הפתוח", "outdoors"), ("בפנים, בתוך מבנה", "indoors"), ("מחוץ ל...", "outside"),
+            ("דרך, מצד לצד", "through"), ("מתחת", "below"))],
+ AW: [RULE("פועל הוא מילה של פעולה. יש פעלים של שתי מילים, ולומדים אותם כיחידה אחת.", "turn on · turn off",
+           n="{turn on} = להדליק, {turn off} = לכבות."),
+      WORDS("פעלים", ("להגיע", "arrive"), ("לעזוב", "leave"), ("להישאר", "stay"), ("ליפול", "fall"), ("לבדוק", "check"),
+            ("לפתור", "solve"), ("להרוס", "destroy")),
+      WORDS("פעלים של שתי מילים", ("ללבוש", "put on"), ("להוריד בגד", "take off"), ("להתעורר", "wake up"), ("לשכב", "lie down"),
+            ("לעלות על אוטובוס", "get on"), ("לבלות עם חברים", "hang out")),
+      WORDS("ביטויים", ("מתחשק לי", "feel like"), ("לתכנן תוכניות", "make plans"), ("להחזיק בשיא", "hold a record"),
+            ("זה תלוי ב...", "it depends on"), ("לא יכול לחכות", "can't wait"))],
+ DW: [RULE("מילת תיאור (שם תואר) באה לפני שם העצם, או אחרי am, is, are.", "a heavy bag", n="{The bag is heavy.}"),
+      WORDS("מילות תיאור", ("מסוכן", "dangerous"), ("מפורסם", "famous"), ("כבד", "heavy"), ("מוזר", "strange"),
+            ("מיוחד", "special"), ("קיצוני", "extreme"), ("נמוך", "low")),
+      WORDS("איך מרגישים ואיך נראים", ("מודאג", "worried"), ("מופתע", "surprised"), ("מתולתל", "curly"), ("דביק", "sticky"),
+            ("חמים ונעים", "warm"), ("חופשי", "free")),
+      WORDS("מילים שימושיות", ("לדוגמה", "for example"), ("כנראה", "probably"), ("בוודאי", "certainly"),
+            ("למרבה המזל", "luckily"), ("באמת", "really"), ("כמה, אחדים", "several"))],
+ EW: [RULE("שם עצם הוא שם של דבר, של אדם או של רעיון. לפני שם עצם אחד בא a או an.", "a scarf · an ice cream"),
+      WORDS("גוף ובגדים", ("אצבע", "finger"), ("עצם", "bone"), ("סנטר", "chin"), ("עור", "skin"), ("גב", "back"),
+            ("צעיף", "scarf"), ("מעיל", "coat")),
+      WORDS("אנשים ודברים", ("חקלאי", "farmer"), ("מלח, יורד ים", "sailor"), ("מאוורר", "fan"), ("גל", "wave"), ("צל", "shade"),
+            ("זיעה", "sweat"), ("כיסוי, כריכה", "cover")),
+      WORDS("רעיונות", ("בעיה", "problem"), ("פתרון", "solution"), ("עצה", "advice"), ("תקווה", "hope"), ("חופשה", "vacation"))],
+ UN: [RULE("קוראים קודם את השאלה, ורק אחר כך מחפשים את התשובה בקטע.",
+           n="מילות שאלה: Who = מי, Where = איפה, When = מתי, What = מה, How = איך."),
+      XM("How does Dan go to school?", [("מילת המפתח בשאלה", "school"), ("מוצאים אותה בקטע וקוראים את המשפט", "walks to school"),
+                                          ("הפועל אומר איך הוא מגיע", "walks")], "He walks.",
+         t="בקטע כתוב: {Dan walks to school every day.}"),
+      WARN("התשובה נמצאת בקטע, לא בידע כללי.", n="אם לא מבינים מילה, ממשיכים לקרוא. לפעמים המשפט הבא מסביר אותה.")],
+}
+
 OLD_CODES = ["en7-nov26-9eaa62", "en7-nov26-333b7b", "en7-nov26-1adab8"]

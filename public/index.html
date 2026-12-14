@@ -1023,7 +1023,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .cardcount{text-align:center;font-family:var(--display);font-weight:700;font-size:1.15em;margin-top:8px}
 #sureDlg{z-index:90}
 .suredlg{text-align:center;max-width:320px;width:100%}.surestrong{display:inline-block;margin-top:8px;color:var(--ink)}.suredlg h3{margin:6px 0 4px;font-family:var(--display);font-size:1.25em}.suredlg p{margin:0 0 14px}
-.sureico{font-size:44px;line-height:1}.sureinp{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:1.15em;text-align:center}.surebtns{display:flex;gap:10px;justify-content:center}.surebtns .btn{flex:1;justify-content:center}
+.sureico{font-size:44px;line-height:1}.sureinp{width:100%;box-sizing:border-box;margin:4px 0 14px;font-size:1.15em;text-align:center}.surebtns{display:flex;gap:10px;justify-content:center}.surealt{display:block;width:100%;margin:-4px 0 14px;justify-content:center}.surealt.hidden{display:none}.surebtns .btn{flex:1;justify-content:center}
 .btn.danger{background:#FF5C5C;color:#fff}
 .dlgwrap{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:60}
 .dlgwrap>*{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
@@ -1663,6 +1663,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   </div>
   <div id="sureDlg" class="hidden dlgwrap" role="dialog" aria-modal="true" onclick="if(event.target===this)sureAns(false)">
     <div class="card dlgsm suredlg"><div class="sureico" id="sureIco">🚪</div><h3 id="sureT"></h3><p class="hint" id="sureP" style="white-space:pre-line"></p><input id="sureIn" class="hidden sureinp" autocomplete="off">
+      <button class="btn ghost small surealt hidden" id="sureAlt" onclick="sureAns('sff:alt')"></button>
       <div class="surebtns"><button class="btn ghost" id="sureNo" onclick="sureAns(false)">ביטול</button><button class="btn" id="sureYes" onclick="sureAns(true)"></button></div></div>
   </div>
   <div id="invDlg" class="hidden dlgwrap">
@@ -6511,9 +6512,9 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
 const canExamDate=s=>!!s&&!s.demo&&!s.ass&&canManage();
 async function editExamDate(set){ set=set||curSet; if(!canExamDate(set)) return;
   const cur=set.examDate&&daysLeft(set.examDate)>=0?set.examDate:'';
-  const v=await askSure({ico:'🏁', title:'תאריך המבחן', text:cur?'אפשר להזיז את התאריך, או למחוק אותו – תרגול בלי מבחן':'מתי המבחן? הפרקים במפה יתחלקו עד אליו',
-    input:{type:'date', value:cur, min:isoDay(0), dir:'ltr'}, yes:'שמירה', no:'ביטול'});
-  if(v==null) return; const nv=String(v).trim();
+  const v=await askSure({ico:'🏁', title:'תאריך המבחן', text:cur?'אפשר להזיז את התאריך, או לוותר עליו':'מתי המבחן? הפרקים במפה יתחלקו עד אליו',
+    input:{type:'date', value:cur, min:isoDay(0), dir:'ltr'}, yes:'שמירה', no:'ביטול', alt:set.examDate?'🚫 בלי מבחן':''});
+  if(v==null) return; const nv=v===SURE_ALT?'':String(v).trim();
   if(nv&&!/^\d{4}-\d{2}-\d{2}$/.test(nv)) return;
   if(nv&&daysLeft(nv)<0){ toast('התאריך כבר עבר'); return; }
   if(nv===(set.examDate||'')) return;
@@ -7073,20 +7074,21 @@ async function removeMember(muid,btn){
 }
 let SURE_RES=null;
 // the app's own question window (never the browser's alert / confirm / prompt): yes / no → true / false; with `input`
-// ({type, mode, value, ph}) it asks for a text – the text on "yes", null on "no" / back; with no:'' it is a message (OK only)
-let SURE_IN=false;
-function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null,strong=''}){ const T=x=>window.sffT?sffT(x):x;
+// ({type, mode, value, ph}) it asks for a text – the text on "yes", null on "no" / back; with no:'' it is a message (OK only);
+// alt: a third, full-width button right under the input, above the two (e.g. "בלי מבחן") – it answers SURE_ALT
+let SURE_IN=false; const SURE_ALT='sff:alt';
+function askSure({ico='❓',title,text='',yes='אישור',no='ביטול',danger=false,input=null,strong='',alt=''}){ const T=x=>window.sffT?sffT(x):x;
   if(SURE_RES) sureAns(false);
   /* text: one line or several (each line translated on its own); strong: one bold line after it (what to type, …) */
   $('sureIco').textContent=ico; $('sureT').textContent=T(title); $('sureP').textContent=String(text).split('\n').map(T).join('\n'); $('sureP').classList.toggle('hidden',!text&&!strong);
   if(strong){ const b=document.createElement('b'); b.className='surestrong'; b.textContent=T(strong); if(text) $('sureP').appendChild(document.createTextNode('\n')); $('sureP').appendChild(b); }
-  $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger);
+  $('sureYes').textContent=T(yes); $('sureNo').textContent=T(no); $('sureNo').classList.toggle('hidden',!no); $('sureYes').classList.toggle('danger',danger); $('sureAlt').textContent=alt?T(alt):''; $('sureAlt').classList.toggle('hidden',!alt);
   const inp=$('sureIn'); SURE_IN=!!input; inp.classList.toggle('hidden',!input);
   if(input){ inp.type=input.type||'text'; inp.setAttribute('inputmode',input.mode||'text'); inp.value=input.value||''; inp.placeholder=input.ph?T(input.ph):''; inp.dir=input.dir||'auto'; inp.maxLength=input.max||524288;
     inp.min=input.min||''; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); sureAns(true); } }; }
   $('sureDlg').classList.remove('hidden'); setTimeout(()=>(input?inp:no?$('sureNo'):$('sureYes')).focus(),30);
   return new Promise(r=>{ SURE_RES=r; }); }
-function sureAns(v){ $('sureDlg').classList.add('hidden'); const r=SURE_RES; SURE_RES=null; const val=SURE_IN?(v?$('sureIn').value:null):v; SURE_IN=false; if(r) r(val); }
+function sureAns(v){ $('sureDlg').classList.add('hidden'); const r=SURE_RES; SURE_RES=null; const val=v===SURE_ALT?SURE_ALT:SURE_IN?(v?$('sureIn').value:null):v; SURE_IN=false; if(r) r(val); }
 window.askSure=askSure;   /* (sayMsg is global too: the sign-in code calls W.sayMsg) */
 // a short message in the app's window (in place of alert)
 function sayMsg(title,text='',ico='⚠️'){ return askSure({ico,title,text,yes:'הבנתי',no:''}); }

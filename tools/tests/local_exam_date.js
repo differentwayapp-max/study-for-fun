@@ -34,10 +34,17 @@ const APP = process.env.APP || 'http://localhost:8765/', OUT = process.env.OUT |
     r.move = await pick(await iso(3));
     r.goal3 = await p.evaluate(() => defGoalCh(roundsTotal(curSet), curSet.examDate).goal);
     r.plan = await p.evaluate(() => roadPlan(curSet).dl);
-    if (OUT) { await p.evaluate(() => openMore()); await wait(100); await p.click('#rExam'); await wait(200); await p.screenshot({ path: `${OUT}/exam_date_${lang}.png` }); await p.click('#sureNo'); await wait(100); }
+    if (OUT) { await p.evaluate(() => openMore()); await wait(100); await p.click('#rExam'); await wait(100); await wait(200); await p.screenshot({ path: `${OUT}/exam_date_${lang}.png` }); await p.click('#sureNo'); await wait(100); }
     r.past = await pick(await iso(-2));
     r.cancel = await pick(await iso(20), false);
     r.del = await pick('');
+    // "🚫 בלי מבחן": only with a date; one tap leaves no test
+    r.noAltWithout = await p.evaluate(async () => { openMore(); $('rExam').click(); await new Promise(r => setTimeout(r, 150)); const h = $('sureAlt').classList.contains('hidden'); sureAns(false); return h; });
+    await p.evaluate(() => { curSet.examDate = isoDay(6); });
+    r.alt = await p.evaluate(async () => { openMore(); $('rExam').click(); await new Promise(r => setTimeout(r, 150));
+      const shown = !$('sureAlt').classList.contains('hidden'), label = $('sureAlt').textContent; $('sureAlt').click(); await new Promise(r => setTimeout(r, 250));
+      return { shown, label, exam: curSet.examDate, goal: curSet.dailyGoal, closed: $('sureDlg').classList.contains('hidden') }; });
+    r.altGone = await p.evaluate(() => { askSure({ title: 'x' }); const h = $('sureAlt').classList.contains('hidden'); sureAns(false); return h; });
     // a set whose test passed: a new date brings it back
     r.revive = await p.evaluate(() => { curSet.examDate = isoDay(-1); return setDone(curSet); });
     r.revived = await pick(await iso(5));
@@ -51,6 +58,8 @@ const APP = process.env.APP || 'http://localhost:8765/', OUT = process.env.OUT |
       && r.move.dlg.value === r.set.exam && r.move.exam !== r.set.exam && r.move.goal === r.goal3 && r.plan === 3
       && r.past.exam === r.move.exam && r.cancel.exam === r.move.exam
       && r.del.exam === '' && r.del.goal === 2
+      && r.noAltWithout && r.alt.shown && r.alt.exam === '' && r.alt.goal === 2 && r.alt.closed && r.altGone
+      && (lang === 'he' ? r.alt.label === '🚫 בלי מבחן' : r.alt.label === '🚫 No test')
       && r.revive === 'exam' && r.revived.exam && r.reviveDone !== 'exam'
       && r.hidden.every(Boolean)
       && (lang === 'he' ? /מבחן ב-/.test(r.set.sub) && r.set.dlg.title === 'תאריך המבחן'

@@ -4,7 +4,8 @@
 //  1. scan → who asked → yes → the kid's phone enters; the server wrote the device (v: 2), the phone can save its progress
 //  2. a typed code; a wrong code, a used code, an expired code, something that is not a barcode
 //  3. the barcode read by the phone's own camera (/?pair=…) on the parent's phone: "whose phone?" → yes
-//  4. at most 4 phones a kid; disconnecting one – the others go on; the disconnected phone shows the barcode again
+//  4. at most 4 phones a kid: the 5th (another kind) sees the kid's phones and disconnects one, then "מחברים שוב"; the others go on;
+//     the disconnected phone shows the barcode again (a phone of the same kind takes the oldest one's place: e2e_pair_replace.js)
 //  5. who may not: a stranger, a tutor, a helper, a kid's phone; the phone cannot write `devices` or read codes; the limits
 //  6. no camera → the code is typed
 //  7. the backup connection (a phone where the app's main script cannot run) connects the same way
@@ -108,7 +109,8 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
   await typeIt(c2); await yes(P);
   ok(await entered(K2, 'k2'), 'approved: the second phone enters as יואב');
   // expired
-  const K3 = await kidPhone('kid3'), c3 = await codeOf(K3), U3 = await phoneUid(K3);
+  const WIN = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';   // a kind none of נועה's phones is (else it takes the place of the oldest of its kind – §4)
+  const K3 = await kidPhone('kid3', { ua: WIN }), c3 = await codeOf(K3), U3 = await phoneUid(K3);
   const cd = await get(`pairCodes/${sha(c3)}`); await put(`pairCodes/${sha(c3)}`, { ...cd, exp: Date.now() - 1000 });
   ok(/לא נכון או שפג תוקפו/.test(await typeIt(c3)), 'a code past its 5 minutes: refused'); await yes(P);
 
@@ -143,17 +145,23 @@ const asPhone = (who, method, path, body) => fetch(`${DOCS}/${path}`, { method, 
   const c3b = await codeOf(K3);
   ok(c3b && c3b !== c3 && await K3.evaluate(() => !document.getElementById('fbKid')), 'a phone on its way opens straight on the barcode, with a new code');
   await typeIt(c3b); await yes(P);
-  ok(/כבר מחוברים 4 טלפונים/.test(await sure(P)), 'a fifth phone is refused: "already 4 phones – disconnect one"'); await yes(P);
+  // a fifth phone of another kind (14.12): refused – the kid's phones are shown right there, each with "ניתוק", the older of two of one kind "לנתק את הישן"
+  await P.waitForFunction(() => !document.getElementById('pairFull').classList.contains('hidden') && document.querySelectorAll('#pfList .pphone').length === 4, null, { timeout: 10000 }).catch(() => {});
+  const pf = await P.evaluate(() => ({ t: document.getElementById('pfTitle').textContent, n: document.querySelectorAll('#pfList .pphone').length, old: document.querySelectorAll('#pfList .pphone.pstale').length,
+    oldBtn: [...document.querySelectorAll('#pfList .pphone.pstale button')].every(x => /לנתק את הישן/.test(x.textContent)), again: document.getElementById('pfAgain').disabled }));
+  ok(/כבר מחוברים 4 טלפונים/.test(pf.t) && pf.n === 4 && pf.old >= 1 && pf.oldBtn && pf.again, 'a fifth phone is refused: "already 4 phones" with the 4 phones, the old one marked, "מחברים שוב" off until one goes – ' + JSON.stringify(pf));
+  await shot(P, 'too_many_he');
   ok(!(await get(`families/${FAM}/devices/${U3}`)), 'and not connected');
-  await P.evaluate(() => { [...document.querySelectorAll('#klPhones .pphone')].find(x => x.dataset.uid === 'fakePhoneAAAAAAAAAAAAAAAAAAA1').querySelector('button').click(); });
+  await P.evaluate(() => { [...document.querySelectorAll('#pfList .pphone')].find(x => x.dataset.uid === 'fakePhoneAAAAAAAAAAAAAAAAAAA1').querySelector('button').click(); });
   ok(/לנתק את הטלפון הזה מנועה/.test(await sure(P)), '"disconnect this phone from נועה?"'); await yes(P);
-  await P.waitForFunction(() => document.querySelectorAll('#klPhones .pphone').length === 3, null, { timeout: 8000 }).catch(() => {});
+  await P.waitForFunction(() => document.querySelectorAll('#pfList .pphone').length === 3 && !document.getElementById('pfAgain').disabled, null, { timeout: 8000 }).catch(() => {});
+  ok(await P.evaluate(() => document.querySelectorAll('#pfList .pphone').length === 3 && !document.getElementById('pfAgain').disabled), 'the list shows 3, "מחברים שוב" is on');
   ok(!(await get(`families/${FAM}/devices/fakePhoneAAAAAAAAAAAAAAAAAAA1`)) && !!(await get(`families/${FAM}/devices/${U1}`)), 'that phone is gone, the others stay');
   await K1.evaluate(() => pushProgress('k1')); await K1.waitForTimeout(800);
   ok(await K1.evaluate(() => !window.__sffPairing && LOCK === 'k1' && !document.querySelector('.clouderr:not(.hidden)')), 'the first phone goes on working');
-  const c3c = await codeOf(K3);
-  await typeIt(c3c); ok(/לחבר את הטלפון הזה לנועה/.test(await sure(P)), 'now there is room: the third phone can be connected'); await yes(P);
-  ok(await entered(K3, 'k1'), 'and it enters');
+  await P.click('#pfAgain');
+  ok(await entered(K3, 'k1'), '"מחברים שוב": the same code connects the third phone, and it enters');
+  ok(await P.evaluate(() => document.getElementById('pairFull').classList.contains('hidden')), 'the window closed');
   // disconnect a real phone: it shows the barcode again and reads nothing
   await P.waitForFunction(u => [...document.querySelectorAll('#klPhones .pphone')].some(x => x.dataset.uid === u), U4, { timeout: 8000 }).catch(() => {});
   await P.evaluate(u => { [...document.querySelectorAll('#klPhones .pphone')].find(x => x.dataset.uid === u).querySelector('button').click(); }, U4);

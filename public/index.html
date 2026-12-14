@@ -1714,6 +1714,15 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       <div id="klPhones"></div>
     </div>
   </div>
+  <!-- too many phones (14.12): the kid's phones, each with "ניתוק" – then the same code once more -->
+  <div id="pairFull" class="hidden" role="dialog" aria-modal="true" style="position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:61" onclick="if(event.target===this)pairFullClose()">
+    <div class="card herocard pairdlg" style="max-width:420px;width:100%;margin:0">
+      <div class="dlghead"><b id="pfTitle"></b><button class="btn ghost small" onclick="pairFullClose()" aria-label="סגירה">✕</button></div>
+      <div class="hint" id="pfText">מנתקים טלפון אחד מהרשימה – כנראה הישן – ואז מחברים שוב.</div>
+      <div id="pfList"></div>
+      <button class="btn" id="pfAgain" style="width:100%;justify-content:center;margin-top:10px" disabled onclick="pairFullAgain()">מחברים שוב</button>
+    </div>
+  </div>
 
   <!-- PARENT: building -->
   <section id="vBuild" class="hidden">
@@ -8533,31 +8542,50 @@ async function openKidLink(id){ const k=kidById(id); if(!k||needNet()) return;
   $('klPhones').innerHTML=''; D.classList.remove('hidden'); pairPhones(); }
 function closeKidLink(){ $('linkDlg').classList.add('hidden'); scanClose(); }
 // the kid's connected phones (label, date) – each can be disconnected
-async function pairPhones(){ const id=$('linkDlg').dataset.kid, F=window.__sffFamily, box=$('klPhones'); if(!F||!F.pair||!box) return;
-  let all=[]; try{ all=await F.pair.phones(); }catch(e){ return; }
-  if($('linkDlg').dataset.kid!==id) return;
+async function pairPhones(){ const id=$('linkDlg').dataset.kid, box=$('klPhones'); if(!box) return; const all=await phonesOf(); if(!all||$('linkDlg').dataset.kid!==id) return;
+  box.innerHTML=phonesHtml(id, all); }
+async function phonesOf(){ const F=window.__sffFamily; if(!F||!F.pair) return null; try{ return await F.pair.phones(); }catch(e){ return null; } }
+function phonesHtml(id, all){
   const mine=all.filter(p=>p.kid===id&&!p.old).sort((a,b)=>a.at-b.at);
   const stale=p=>!!p.ua&&mine.some(q=>q!==p&&q.ua===p.ua&&q.at>p.at);   // the same kind of phone connected again later (12.12): most likely this one was forgotten
-  box.innerHTML=`<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone${stale(p)?' pstale':''}" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small>${stale(p)?`<small class="pstalew">כנראה אותו טלפון, שחובר שוב אחר כך – אפשר לנתק את הישן</small>`:''}</div>
-      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}')">${stale(p)?'לנתק את הישן':'ניתוק'}</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
-async function pairCut(uid){ const k=kidById($('linkDlg').dataset.kid); if(!k) return;
+  return `<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone${stale(p)?' pstale':''}" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small>${stale(p)?`<small class="pstalew">כנראה אותו טלפון, שחובר שוב אחר כך – אפשר לנתק את הישן</small>`:''}</div>
+      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}','${esc(id)}')">${stale(p)?'לנתק את הישן':'ניתוק'}</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
+async function pairCut(uid, kid){ const k=kidById(kid||$('linkDlg').dataset.kid); if(!k) return;
   if(!(await askSure({ico:'📱',title:EN()?`Disconnect this phone from ${k.name}?`:`לנתק את הטלפון הזה מ${k.name}?`,text:'הטלפון יפסיק לראות את התרגולים. ההתקדמות נשמרת, ואפשר לחבר אותו שוב.',yes:'ניתוק',no:'ביטול',danger:true}))) return;
-  try{ await window.__sffFamily.pair.unpair(uid); toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }
-  pairPhones(); }
+  let ok=false; try{ await window.__sffFamily.pair.unpair(uid); ok=true; toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }
+  if(ok&&PAIR_FULL) PAIR_FULL.cut=true;
+  pairPhones(); pairFullList(); }
+/* too many phones (14.12): the kid's phones right there, each with "ניתוק" (the older of two of one kind: "לנתק את הישן"); after one is
+   disconnected, "מחברים שוב" sends the same code again (still good for its 5 minutes; else the code's own message). A group's parent
+   (the request's key – no list of phones) gets the message as before. */
+let PAIR_FULL=null;
+function pairFullOpen(code, name, via, after){ PAIR_FULL={code, name, via, after, cut:false};
+  $('pfTitle').textContent=EN()?`${name} already has ${MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${MAX_PHONES} טלפונים`;
+  $('pfList').innerHTML=''; $('pfAgain').disabled=true; $('pairFull').classList.remove('hidden'); ovOpen('pfull',()=>pairFullClose(true)); pairFullList(); }
+async function pairFullList(){ const P=PAIR_FULL; if(!P) return; const all=await phonesOf(); if(!all||PAIR_FULL!==P) return;
+  $('pfList').innerHTML=phonesHtml(P.via.kid, all); $('pfAgain').disabled=!P.cut; }
+function pairFullClose(fromBack){ if(!PAIR_FULL) return; PAIR_FULL=null; $('pairFull').classList.add('hidden'); if(!fromBack) ovDrop('pfull'); }
+async function pairFullAgain(){ const P=PAIR_FULL; if(!P) return; $('pfAgain').disabled=true;
+  pairFullClose(); await pairDone(P.code, P.name, P.via, P.after); }
 /* the scan → who asked → yes. `via` = how the server is asked: the family's adult (the kid by id), or – on a group parent's
    status page – the request's key (its own student). */
 const PAIR_ERR={code_bad:['הקוד לא נכון או שפג תוקפו','בודקים את הקוד שעל הטלפון של הילד/ה – הוא מתחלף כל כמה דקות.'],too_many:['יותר מדי ניסיונות','מנסים שוב בעוד כמה דקות.'],
   not_allowed:['אי אפשר לחבר מכאן','רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון.'],no_kid:['הילד/ה לא נמצא/ת','פותחים שוב את הכרטיס ומנסים שוב.'],no_consent:['אין הסכמה פעילה','אי אפשר לחבר טלפון בלי הסכמת הורה.']};
 async function pairFlow(text, name, via, after){
   const code=pairCodeOf(text); if(!code){ sayMsg('זה לא ברקוד של חיבור טלפון','סורקים את הברקוד שמופיע בטלפון של הילד/ה אחרי "אני ילד/ה" – או מקלידים את 8 התווים שמתחתיו.','📷'); return false; }
-  const fail=e=>{ const c=e&&e.code; if(c==='too_many_phones') return sayMsg(EN()?`${name} already has ${e.max||MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${e.max||MAX_PHONES} טלפונים`,'מנתקים טלפון אחד מהרשימה, ואז מחברים את החדש.','📱');
-    const m=PAIR_ERR[c]; return m?sayMsg(m[0],m[1],'📱'):sayMsg('לא הצלחנו לחבר','בודקים שיש אינטרנט ומנסים שוב.','📱'); };
-  let who; try{ who=await via.look(code); }catch(e){ await fail(e); return false; }
+  let who; try{ who=await via.look(code); }catch(e){ await pairFail(e, code, name, via, after); return false; }
   const ago=who.ago<90?(EN()?'just now':'ממש עכשיו'):(EN()?`${Math.round(who.ago/60)} minutes ago`:`לפני ${Math.round(who.ago/60)} דקות`);
   if(!(await askSure({ico:'📱',title:EN()?`Connect this phone to ${name}?`:`לחבר את הטלפון הזה ל${name}?`,text:`${who.ua||(EN()?'A phone':'טלפון')} · ${EN()?'asked to connect':'ביקש להתחבר'} ${ago}`,yes:'לחבר',no:'ביטול'}))) return false;
-  try{ await via.approve(code); }catch(e){ await fail(e); return false; }
-  toast('✓ '+(EN()?`The phone is connected to ${esc(name)}`:`הטלפון חובר ל${esc(name)}`)); if(after) after(); return true; }
-const pairVia=kid=>({look:c=>window.__sffFamily.pair.look(kid,c), approve:c=>window.__sffFamily.pair.approve(kid,c)});
+  return pairDone(code, name, via, after); }
+function pairFail(e, code, name, via, after){ const c=e&&e.code;
+  if(c==='too_many_phones'){ if(via.kid) return pairFullOpen(code, name, via, after);
+    return sayMsg(EN()?`${name} already has ${e.max||MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${e.max||MAX_PHONES} טלפונים`,'מנתקים טלפון אחד מהרשימה, ואז מחברים את החדש.','📱'); }
+  const m=PAIR_ERR[c]; return m?sayMsg(m[0],m[1],'📱'):sayMsg('לא הצלחנו לחבר','בודקים שיש אינטרנט ומנסים שוב.','📱'); }
+// yes → connected; the server may have put it in the place of the same kind's old connection (a phone that lost its storage) – said calmly
+async function pairDone(code, name, via, after){ let r; try{ r=await via.approve(code); }catch(e){ await pairFail(e, code, name, via, after); return false; }
+  const rep=r&&r.replaced?`<br><small>${esc(window.sffT?sffT('החיבור הישן של הטלפון הזה הוחלף'):'החיבור הישן של הטלפון הזה הוחלף')}</small>`:'';
+  toast('✓ '+(EN()?`The phone is connected to ${esc(name)}`:`הטלפון חובר ל${esc(name)}`)+rep); if(after) after(); return true; }
+const pairVia=kid=>({kid, look:c=>window.__sffFamily.pair.look(kid,c), approve:c=>window.__sffFamily.pair.approve(kid,c)});
 let PAIR_CTX=null;        // a group parent's status page: its own student, through the request's key (set there; a family: the open kid's window)
 function pairCtx(){ if(PAIR_CTX) return PAIR_CTX; const k=kidById($('linkDlg').dataset.kid); return k?{name:k.name, via:pairVia(k.id), after:pairPhones}:null; }
 async function pairType(msg){ const C=pairCtx(); if(!C) return;

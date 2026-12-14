@@ -26,13 +26,17 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
       out.none = !N.explain && !explainFor(N, N.topics[0]) && !expTopics(N, 0).length;
       openRoad(N.id); out.noMarks = !document.querySelector('#rdMap .stx') && !document.querySelector('.rdexp');
       openRoad(S.id); const C = getChapters(S);
-      out.marks = document.querySelectorAll('#rdMap .stx').length; out.chapters = C.length; out.legend = !!document.querySelector('.rdexp');
+      out.marks = document.querySelectorAll('#rdMap .stx').length; out.chapters = C.length;
+      // the mark only where the material is new (the owner, 14.12): the first station of each topic – not its second chapter, not the review
+      const first = new Set(); out.newAt = C.filter((c, i) => { const nw = [...new Set(c.qs.map(q => q.topic))].filter(t => !first.has(t)); c.qs.forEach(q => first.add(q.topic)); return nw.length; }).length;
+      out.marked = C.map((c, i) => expTopics(S, i).length ? 1 : 0); out.second = C.findIndex((c, i) => i > 0 && c.qs[0].topic === C[i - 1].qs[0].topic && new Set(c.qs.map(q => q.topic)).size === 1); out.legend = !!document.querySelector('.rdexp');
       out.auto = !document.getElementById('xpSheet');                                  // never by itself
       return out;
     });
     if (r.topics !== 16 || !r.all) bad.push(`${tag}: math7 explanations ${r.topics}/16, all=${r.all}`);
     if (!r.none || !r.noMarks) bad.push(`${tag}: a set with no explanations shows a mark / a legend`);
-    if (r.marks !== r.chapters || !r.legend) bad.push(`${tag}: marks ${r.marks} of ${r.chapters} stations, legend ${r.legend}`);
+    if (r.marks !== r.newAt || r.marks !== 16 || r.marks >= r.chapters || !r.legend) bad.push(`${tag}: marks ${r.marks}, stations with new material ${r.newAt} of ${r.chapters}, legend ${r.legend}`);
+    if (r.second < 0 || r.marked[r.second] || !r.marked[r.second - 1] || r.marked[r.chapters - 1]) bad.push(`${tag}: a mark on a topic's second chapter / the review ${JSON.stringify(r.marked)}`);
     if (!r.auto) bad.push(`${tag}: the sheet opened by itself`);
     if (OUT) await p.screenshot({ path: `${OUT}/map-${lang}-${w}.png` });
     // a tap on the mark: the sheet, and no game
@@ -77,10 +81,11 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     }
     }
     // a station with several topics (the review chapter): a list first, "הקודם" goes back to it
-    const multi = await p.evaluate(() => { const C = getChapters(S), i = C.findIndex((c, k) => expTopics(S, k).length > 1); if (i < 0) return null;
+    const multi = await p.evaluate(() => { window.M2 = JSON.parse(JSON.stringify(window.S)); M2.id = 'multi2'; { const c0 = M2.questions.filter(q => q.ch === 0), t2 = M2.questions.find(q => q.ch === 2).topic; c0.slice(0, Math.ceil(c0.length / 2)).forEach(q => { q.topic = t2; }); sets.push(M2); }
+      const S = M2, C = getChapters(S), i = C.findIndex((c, k) => expTopics(S, k).length > 1); if (i < 0) return null;
       openExplain(S.id, null, i); const list = document.querySelectorAll('#xpBody .xplist .btn').length; xpPick(1); const card = !!document.querySelector('#xpBody .xpc'); xpStep(-1);
       const back = document.querySelectorAll('#xpBody .xplist .btn').length; closeExplain(); return { n: expTopics(S, i).length, list, card, back }; });
-    if (multi && (multi.list !== multi.n || !multi.card || multi.back !== multi.n)) bad.push(`${tag}: the topics list ${JSON.stringify(multi)}`);
+    if (!multi || multi.n !== 2 || multi.list !== multi.n || !multi.card || multi.back !== multi.n) bad.push(`${tag}: the topics list ${JSON.stringify(multi)}`);
     // in a game: the link only after a wrong answer, the game goes on after the sheet; never in the test level
     const g = await p.evaluate(async () => { const out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
       startGame(S, null, 'choice', 6); const q0 = curQ(); out.before = !document.getElementById('gExplain');
@@ -143,9 +148,10 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
       await sw(fwd * 50, 60); out.diag = st(); await sw(0, 160); out.vert = st();  // mostly up / down – a scroll
       while (XP.i + 1 < n) xpStep(1); await sw(fwd * 80); out.last = st(); out.lastN = n;   // the last card: nothing, never closes
       closeExplain();
-      const C = getChapters(S), mi = C.findIndex((c, k) => expTopics(S, k).length > 1);
-      if (mi >= 0) { openExplain(S.id, null, mi); await wait(30); await sw(fwd * 80); await sw(-fwd * 80);
-        out.list = XP && XP.topic == null && document.querySelectorAll('#xpBody .xplist .btn').length === expTopics(S, mi).length; closeExplain(); } else out.list = 'no multi';
+      const M2 = JSON.parse(JSON.stringify(S)); M2.id = 'multi2'; { const c0 = M2.questions.filter(q => q.ch === 0), t2 = M2.questions.find(q => q.ch === 2).topic; c0.slice(0, Math.ceil(c0.length / 2)).forEach(q => { q.topic = t2; }); sets.push(M2); }   // a station with two new topics
+      const C = getChapters(M2), mi = C.findIndex((c, k) => expTopics(M2, k).length > 1);
+      if (mi >= 0) { openExplain(M2.id, null, mi); await wait(30); await sw(fwd * 80); await sw(-fwd * 80);
+        out.list = XP && XP.topic == null && document.querySelectorAll('#xpBody .xplist .btn').length === expTopics(M2, mi).length; closeExplain(); } else out.list = 'no multi';
       return out; }, lang === 'he' ? 1 : -1);
     const ok = (c, m) => { if (!c) bad.push(`${tag}: ${m} ${JSON.stringify(r)}`); };
     ok(r.firstBack.i === 0 && r.firstBack.open, 'back on the first card changed something');

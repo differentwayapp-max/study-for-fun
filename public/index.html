@@ -5266,9 +5266,11 @@ function expSrc(s){ if(!s||isListen(s)) return null; if(expClean(s.explain)) ret
 // a topic's cards, in the app's language (the Hebrew topic is the key in both)
 function explainFor(set, topic){ const s=expSrc(set); if(!s||topic==null) return null; const he=expClean(s.explain)[topic]; if(!he) return null;
   const en=EN()&&s.en&&typeof s.en==='object'?expClean(s.en.explain):null; return (en&&en[topic])||he; }
-// the topics of a station that have an explanation (a review of everything has no mark)
-function expTopics(set, ch){ if(!expSrc(set)||!(ch>=0)) return []; const c=getChapters(set)[ch]; if(!c) return [];
-  return [...new Set(c.qs.map(q=>q.topic))].filter(t=>explainFor(set,t)); }
+// the topics a station's 📘 mark explains: only material that is NEW at this station (the owner, 14.12) – a topic an earlier
+// station already has is not offered again on the map (the second chapter of a topic, the review); "להסבר המלא" and "מה אני יודע" still open it
+function expTopics(set, ch){ if(!expSrc(set)||!(ch>=0)) return []; const C=getChapters(set), c=C[ch]; if(!c) return [];
+  const seen=new Set(); for(let k=0;k<ch;k++) C[k].qs.forEach(q=>seen.add(q.topic));
+  return [...new Set(c.qs.map(q=>q.topic))].filter(t=>!seen.has(t)&&explainFor(set,t)); }
 let XP=null;
 function openExplain(ref, topic, ch){ const set=typeof ref==='string'?(getSet(ref)||(typeof G!=='undefined'&&G&&G.set&&G.set.id===ref?G.set:null)):ref; if(!set) return;
   const topics=(topic!=null?[topic]:expTopics(set,ch)).filter(t=>explainFor(set,t)); if(!topics.length) return;

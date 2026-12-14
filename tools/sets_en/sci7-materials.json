@@ -4722,5 +4722,602 @@
     "4": "30"
    }
   }
- ]
+ ],
+ "explain": {
+  "חומר וגוף": [
+   {
+    "h": "d2d6e0ef",
+    "he": [
+     "גוף הוא חפץ שאפשר לזהות, וחומר הוא מה שהגוף עשוי ממנו.",
+     "כפית היא גוף, והמתכת שממנה היא עשויה היא חומר."
+    ],
+    "t": "An object is a thing we can identify, and a material is what the object is made of.",
+    "n": "A teaspoon is an object, and the metal it is made of is a material."
+   },
+   {
+    "h": "bcfcf975",
+    "he": [
+     "בקבוק פלסטיק: מה הגוף ומה החומר?",
+     "שואלים: מה החפץ? הבקבוק",
+     "הבקבוק הוא הגוף",
+     "שואלים: ממה הוא עשוי? מפלסטיק",
+     "הפלסטיק הוא החומר"
+    ],
+    "t": "A plastic bottle: what is the object and what is the material?",
+    "s": [
+     "Ask: what is the thing? The bottle",
+     "The bottle is the object",
+     "Ask: what is it made of? Plastic",
+     "The plastic is the material"
+    ]
+   },
+   {
+    "h": "bde33154",
+    "he": [
+     "גוף מתארים לפי צורה, נפח ומסה. חומר מתארים לפי הרכב, מקור ותכונות.",
+     "תכונות פיזיקליות של חומר: צבע, קשיות, שקיפות, מוליכות חום."
+    ],
+    "t": "An object is described by shape, volume and mass. A material by composition, source and properties.",
+    "n": "Physical properties of a material: colour, hardness, transparency, heat conduction."
+   },
+   {
+    "h": "286ad96d",
+    "he": [
+     "מאותו חומר אפשר לעשות גופים שונים, ואותו גוף אפשר לעשות מחומרים שונים.",
+     "כוס יכולה להיות מזכוכית, מפלסטיק או ממתכת."
+    ],
+    "t": "Different objects can be made of one material, and one object can be made of different materials.",
+    "n": "A cup can be made of glass, plastic or metal."
+   }
+  ],
+  "נפח – הגדרה": [
+   {
+    "h": "f8b2f3c1",
+    "he": [
+     "נפח הוא גודל המקום שגוף או חומר תופס במרחב.",
+     "לכל חומר יש נפח: למוצק, לנוזל וגם לגז."
+    ],
+    "t": "Volume is the amount of space that an object or a material takes up.",
+    "n": "Every material has volume: a solid, a liquid and a gas too."
+   },
+   {
+    "h": "cdf28f94",
+    "he": [
+     "מוזגים מיץ מכוס רחבה לכוס צרה וגבוהה. האם הנפח השתנה?",
+     "כמות המיץ נשארה אותה כמות",
+     "רק הצורה השתנה: המיץ מגיע גבוה יותר",
+     "הנפח נשאר בדיוק כמו שהיה"
+    ],
+    "t": "Juice is poured from a wide glass into a tall narrow one. Did the volume change?",
+    "s": [
+     "The amount of juice stayed the same",
+     "Only the shape changed: the juice reaches higher",
+     "The volume stayed exactly as it was"
+    ]
+   },
+   {
+    "h": "c5738e54",
+    "he": [
+     "נפח איננו מסה ואיננו משקל: הוא אומר רק כמה מקום הגוף תופס.",
+     "כרית גדולה תופסת הרבה מקום, אף על פי שהיא קלה."
+    ],
+    "t": "Volume is not mass and not weight: it only says how much space the object takes up.",
+    "n": "A big pillow takes up a lot of space, although it is light."
+   }
+  ],
+  "חישוב נפח תיבה וקובייה": [
+   {
+    "h": "0d893996",
+    "he": [
+     "נפח של תיבה שווה לאורך כפול רוחב כפול גובה. בקובייה כל הצלעות שוות.",
+     "יחידות נפח: סנטימטר מעוקב (סמ״ק) ומטר מעוקב (מ״ק)."
+    ],
+    "t": "The volume of a box equals length times width times height. In a cube all the sides are equal.",
+    "n": "Units of volume: cubic centimetre (cm³) and cubic metre (m³)."
+   },
+   {
+    "h": "b6b2b6da",
+    "he": [
+     "תיבה שאורכה 5 ס״מ, רוחבה 2 ס״מ וגובהה 4 ס״מ. מה נפחה?",
+     "כופלים אורך ברוחב",
+     "כופלים את התוצאה בגובה",
+     "הנפח: 40 סמ״ק"
+    ],
+    "t": "A box 5 cm long, 2 cm wide and 4 cm high. What is its volume?",
+    "s": [
+     "Multiply length by width",
+     "Multiply the result by the height",
+     "The volume: 40 cm³"
+    ]
+   },
+   {
+    "h": "cec2fde4",
+    "he": [
+     "נפח תיבה 60 סמ״ק, אורכה 5 ס״מ ורוחבה 3 ס״מ. מה גובהה?",
+     "כופלים אורך ברוחב",
+     "מחלקים את הנפח בתוצאה",
+     "הגובה: 4 ס״מ"
+    ],
+    "t": "A box's volume is 60 cm³, its length 5 cm and its width 3 cm. What is its height?",
+    "s": [
+     "Multiply length by width",
+     "Divide the volume by the result",
+     "The height: 4 cm"
+    ]
+   },
+   {
+    "h": "3ceb8d43",
+    "he": [
+     "יחידת נפח היא מעוקבת: סמ״ק, ולא ס״מ או סמ״ר.",
+     "ס״מ מודד אורך, סמ״ר מודד שטח, סמ״ק מודד נפח."
+    ],
+    "t": "A unit of volume is cubic: cm³, not cm or cm².",
+    "n": "cm measures length, cm² measures area, cm³ measures volume."
+   }
+  ],
+  "מדידת נפח נוזל": [
+   {
+    "h": "1558f0c8",
+    "he": [
+     "נפח של נוזל מודדים במשורה: כלי שיש עליו קווים מסומנים, והם נקראים שנתות.",
+     "קוראים את הגובה כשהעיניים בגובה פני הנוזל."
+    ],
+    "t": "A liquid's volume is measured in a measuring cylinder: a vessel with marked lines called graduations.",
+    "n": "Read the height with your eyes level with the liquid's surface."
+   },
+   {
+    "h": "1630dc45",
+    "he": [
+     "יחידות נפח של נוזל: בליטר אחד יש 1000 מיליליטר (מ״ל).",
+     "מ״ל אחד שווה בדיוק לסמ״ק אחד."
+    ],
+    "t": "Units of liquid volume: one litre has 1000 millilitres (mL).",
+    "n": "One mL is exactly one cm³."
+   },
+   {
+    "h": "2de8be39",
+    "he": [
+     "כמה ליטר הם 750 מ״ל?",
+     "בליטר יש 1000 מ״ל",
+     "מחלקים ב-1000",
+     "התשובה: 0.75 ליטר"
+    ],
+    "t": "How many litres are 750 mL?",
+    "s": [
+     "A litre has 1000 mL",
+     "Divide by 1000",
+     "The answer: 0.75 litre"
+    ]
+   },
+   {
+    "h": "1b08441d",
+    "he": [
+     "לפני שקוראים משורה, בודקים כמה מ״ל יש בין שתי שנתות סמוכות.",
+     "לא בכל משורה כל קו שווה מ״ל אחד."
+    ],
+    "t": "Before reading a measuring cylinder, check how many mL there are between two neighbouring lines.",
+    "n": "Not in every cylinder is each line one mL."
+   }
+  ],
+  "נפח גוף בצורה לא גאומטרית": [
+   {
+    "h": "09244d79",
+    "he": [
+     "נפח של גוף בלי צורה גאומטרית מודדים במים: הגוף דוחק מים, והמפלס עולה.",
+     "נפח הגוף שווה לנפח המים שעלו. מ״ל אחד הוא סמ״ק אחד."
+    ],
+    "t": "The volume of an object with no geometric shape is measured in water: it pushes water, and the level rises.",
+    "n": "The object's volume equals the volume of water that rose. One mL is one cm³."
+   },
+   {
+    "h": "a34653be",
+    "he": [
+     "במשורה 40 מ״ל מים. עם מפתח בפנים: 46 מ״ל. מה נפח המפתח?",
+     "מחסרים: אחרי פחות לפני",
+     "המפתח דחק 6 מ״ל מים",
+     "נפח המפתח: 6 סמ״ק"
+    ],
+    "t": "A cylinder holds 40 mL of water. With a key inside: 46 mL. What is the key's volume?",
+    "s": [
+     "Subtract: after minus before",
+     "The key pushed 6 mL of water",
+     "The key's volume: 6 cm³"
+    ]
+   },
+   {
+    "h": "985d410d",
+    "he": [
+     "הגוף צריך להיות כולו בתוך המים, אחרת מודדים רק חלק מהנפח שלו.",
+     "ונפח הגוף הוא ההפרש בין שתי הקריאות, לא הקריאה השנייה."
+    ],
+    "t": "The object must be all under the water, otherwise only part of its volume is measured.",
+    "n": "And the object's volume is the difference between the two readings, not the second reading."
+   }
+  ],
+  "מסה": [
+   {
+    "h": "c66a0b71",
+    "he": [
+     "מסה היא כמות החומר שבגוף. מודדים אותה במאזניים, בגרם או בקילוגרם.",
+     "בק״ג יש 1000 גרם, ובטון יש 1000 ק״ג."
+    ],
+    "t": "Mass is the amount of matter in an object. It is measured on scales, in grams or kilograms.",
+    "n": "A kg has 1000 grams, and a ton has 1000 kg."
+   },
+   {
+    "h": "a32c2fd0",
+    "he": [
+     "כמה ק״ג הם 3200 גרם?",
+     "בק״ג יש 1000 גרם",
+     "מחלקים ב-1000",
+     "התשובה: 3.2 ק״ג"
+    ],
+    "t": "How many kg are 3200 grams?",
+    "s": [
+     "A kg has 1000 grams",
+     "Divide by 1000",
+     "The answer: 3.2 kg"
+    ]
+   },
+   {
+    "h": "a7b51c6b",
+    "he": [
+     "מאזני כפות מאוזנים: 4 כדורים זהים מול 200 גרם. מה מסת כדור?",
+     "מאוזן: המסה בשני הצדדים שווה",
+     "מחלקים במספר הכדורים",
+     "מסת כל כדור: 50 גרם"
+    ],
+    "t": "A balance is level: 4 identical balls against 200 grams. What is the mass of one ball?",
+    "s": [
+     "Level: the mass on both sides is equal",
+     "Divide by the number of balls",
+     "Each ball's mass: 50 grams"
+    ]
+   },
+   {
+    "h": "d42dd39c",
+    "he": [
+     "המסה של גוף לא משתנה כשמשנים את הצורה שלו או מעבירים אותו למקום אחר."
+    ],
+    "t": "An object's mass does not change when its shape is changed or when it is moved to another place."
+   }
+  ],
+  "גז": [
+   {
+    "h": "08749582",
+    "he": [
+     "גז הוא חומר: יש לו מסה ויש לו נפח, גם כשלא רואים אותו.",
+     "גז מתפשט וממלא את כל הכלי, ולכן נפחו שווה לנפח הכלי."
+    ],
+    "t": "A gas is matter: it has mass and it has volume, even when we cannot see it.",
+    "n": "A gas spreads and fills the whole container, so its volume equals the container's volume."
+   },
+   {
+    "h": "42000527",
+    "he": [
+     "איך מראים שלאוויר יש מסה?",
+     "שוקלים כדור ריק מאוויר",
+     "מנפחים את הכדור ושוקלים שוב",
+     "הכדור המנופח כבד יותר",
+     "ההפרש הוא מסת האוויר שנוסף"
+    ],
+    "t": "How can we show that air has mass?",
+    "s": [
+     "Weigh a ball with no air in it",
+     "Pump up the ball and weigh it again",
+     "The pumped-up ball is heavier",
+     "The difference is the mass of the added air"
+    ]
+   },
+   {
+    "h": "8c65482d",
+    "he": [
+     "גז אפשר לדחוס, כי החלקיקים שלו רחוקים זה מזה.",
+     "לכן באותו נפח יכולות להיות כמויות שונות של גז, ומסות שונות."
+    ],
+    "t": "A gas can be compressed, because its particles are far from one another.",
+    "n": "So the same volume can hold different amounts of gas, with different masses."
+   }
+  ],
+  "משקל": [
+   {
+    "h": "98ccc0cd",
+    "he": [
+     "משקל הוא הכוח שבו כדור הארץ מושך את הגוף. מודדים אותו במד כוח, ביחידות ניוטון.",
+     "מסה היא כמות החומר, ומודדים אותה במאזניים בק״ג."
+    ],
+    "t": "Weight is the force with which the Earth pulls an object. It is measured with a force meter, in newtons.",
+    "n": "Mass is the amount of matter, measured on scales in kg."
+   },
+   {
+    "h": "f883eff0",
+    "he": [
+     "המסה נשארת קבועה בכל מקום. המשקל משתנה לפי כוח המשיכה במקום.",
+     "בירח כוח המשיכה חלש יותר, ולכן המשקל שם קטן יותר."
+    ],
+    "t": "Mass stays the same everywhere. Weight changes with the pull of gravity in each place.",
+    "n": "On the Moon gravity is weaker, so weight is smaller there."
+   },
+   {
+    "h": "48df1630",
+    "he": [
+     "מה קורה לאבן שמעבירים מכדור הארץ לירח?",
+     "כמות החומר באבן לא השתנתה",
+     "לכן המסה נשארת זהה",
+     "הירח מושך חלש יותר מכדור הארץ",
+     "לכן המשקל של האבן קטן"
+    ],
+    "t": "What happens to a stone taken from the Earth to the Moon?",
+    "s": [
+     "The amount of matter in the stone did not change",
+     "So its mass stays the same",
+     "The Moon pulls more weakly than the Earth",
+     "So the stone's weight gets smaller"
+    ]
+   },
+   {
+    "h": "b1820db0",
+    "he": [
+     "ביום־יום אומרים \"אני שוקל 40 ק״ג\", אבל ק״ג היא יחידה של מסה.",
+     "משקל מודדים בניוטון."
+    ],
+    "t": "In everyday talk people say \"I weigh 40 kg\", but kg is a unit of mass.",
+    "n": "Weight is measured in newtons."
+   }
+  ],
+  "צפיפות, ציפה ושקיעה": [
+   {
+    "h": "11dadac4",
+    "he": [
+     "צפיפות אומרת כמה מסה יש בכל יחידת נפח: מסה חלקי נפח.",
+     "היחידה: גרם לסמ״ק. צפיפות המים היא גרם אחד לסמ״ק."
+    ],
+    "t": "Density says how much mass there is in each unit of volume: mass divided by volume.",
+    "n": "The unit: grams per cm³. The density of water is one gram per cm³."
+   },
+   {
+    "h": "49da661a",
+    "he": [
+     "מסת גוף 80 גרם ונפחו 20 סמ״ק. מה הצפיפות שלו?",
+     "מחלקים מסה בנפח",
+     "הצפיפות: 4 גרם לסמ״ק",
+     "זה יותר מצפיפות המים, ולכן הגוף ישקע"
+    ],
+    "t": "An object's mass is 80 grams and its volume is 20 cm³. What is its density?",
+    "s": [
+     "Divide the mass by the volume",
+     "The density: 4 grams per cm³",
+     "More than the density of water, so it will sink"
+    ]
+   },
+   {
+    "h": "e7806c28",
+    "he": [
+     "גוף צף כשהצפיפות שלו קטנה מצפיפות הנוזל, ושוקע כשהיא גדולה ממנה.",
+     "בנוזלים שלא מתערבבים, הצפוף ביותר יורד למטה."
+    ],
+    "t": "An object floats when its density is smaller than the liquid's, and sinks when it is bigger.",
+    "n": "In liquids that do not mix, the densest one goes to the bottom."
+   },
+   {
+    "h": "2bd47fe1",
+    "he": [
+     "לא הגודל ולא המסה קובעים אם גוף יצוף, אלא הצפיפות.",
+     "בול עץ גדול וכבד צף, ומסמר קטן שוקע."
+    ],
+    "t": "Neither size nor mass decides whether an object floats, but density.",
+    "n": "A big heavy log floats, and a small nail sinks."
+   }
+  ],
+  "מכשירי מדידה, יחידות והמרות": [
+   {
+    "h": "d6e5f3b9",
+    "he": [
+     "לכל גודל יש מכשיר ויחידה: אורך בסרגל (מטר), מסה במאזניים (ק״ג), נפח במשורה (ליטר).",
+     "משקל במד כוח (ניוטון), זמן בשעון עצר (שניות), טמפרטורה במדחום."
+    ],
+    "t": "Each quantity has a tool and a unit: length, a ruler (metre); mass, scales (kg); volume, a cylinder (litre).",
+    "n": "Weight with a force meter (newton), time with a stopwatch (seconds), temperature with a thermometer."
+   },
+   {
+    "h": "3a66c19e",
+    "he": [
+     "כמה ס״מ הם 2.4 מטר?",
+     "במטר יש 100 ס״מ",
+     "מיחידה גדולה לקטנה: כופלים",
+     "התשובה: 240 ס״מ"
+    ],
+    "t": "How many cm are 2.4 metres?",
+    "s": [
+     "A metre has 100 cm",
+     "From a big unit to a small one: multiply",
+     "The answer: 240 cm"
+    ]
+   },
+   {
+    "h": "bdad9ff9",
+    "he": [
+     "כמה ק״ג הם 700 גרם?",
+     "בק״ג יש 1000 גרם",
+     "מיחידה קטנה לגדולה: מחלקים",
+     "התשובה: 0.7 ק״ג"
+    ],
+    "t": "How many kg are 700 grams?",
+    "s": [
+     "A kg has 1000 grams",
+     "From a small unit to a big one: divide",
+     "The answer: 0.7 kg"
+    ]
+   },
+   {
+    "h": "ed53530e",
+    "he": [
+     "בוחרים יחידה שמתאימה לגודל: מ״מ לדבר קטן מאוד, ק״מ למרחק גדול.",
+     "בס״מ יש 10 מ״מ, בק״מ יש 1000 מטר, ובדקה יש 60 שניות."
+    ],
+    "t": "Choose a unit that fits the size: mm for something very small, km for a long distance.",
+    "n": "A cm has 10 mm, a km has 1000 metres, and a minute has 60 seconds."
+   }
+  ],
+  "מצבי צבירה ותכונותיהם": [
+   {
+    "h": "db915e76",
+    "he": [
+     "למוצק צורה ונפח קבועים. לנוזל נפח קבוע וצורת הכלי. לגז אין צורה קבועה ואין נפח קבוע."
+    ],
+    "t": "A solid has a fixed shape and volume. A liquid has a fixed volume and its container's shape. A gas: neither."
+   },
+   {
+    "h": "d0d37549",
+    "he": [
+     "מעברים: התכה (מוצק לנוזל), קיפאון (נוזל למוצק), אידוי (נוזל לגז), עיבוי (גז לנוזל).",
+     "מתחת לנקודת ההתכה החומר מוצק, ומעל נקודת הרתיחה הוא גז."
+    ],
+    "t": "Melting: solid to liquid. Freezing: liquid to solid. Evaporation: liquid to gas. Condensation: gas to liquid.",
+    "n": "Below its melting point a material is solid, and above its boiling point it is a gas."
+   },
+   {
+    "h": "e7c609f3",
+    "he": [
+     "חומר נמס ב-⁦80°C⁩ ורותח ב-⁦218°C⁩. מה מצבו ב-⁦100°C⁩?",
+     "זה מעל נקודת ההתכה: כבר לא מוצק",
+     "זה מתחת לנקודת הרתיחה: עוד לא גז",
+     "בין שתי הנקודות החומר נוזל"
+    ],
+    "t": "A material melts at {80°C} and boils at {218°C}. What is its state at {100°C}?",
+    "s": [
+     "Above the melting point: no longer solid",
+     "Below the boiling point: not yet a gas",
+     "Between the two points the material is liquid"
+    ]
+   },
+   {
+    "h": "ad3ec523",
+    "he": [
+     "קיפאון איננו רק של מים, ולא חייב להיות קר.",
+     "גם שוקולד חם שמתקשה וגם ברזל מותך שמתמצק עוברים קיפאון."
+    ],
+    "t": "Freezing is not only for water, and it does not have to be cold.",
+    "n": "Hot chocolate that hardens and melted iron that sets are freezing too."
+   }
+  ],
+  "שאלת חקר ומשתנים": [
+   {
+    "h": "25b089db",
+    "he": [
+     "שאלת חקר שואלת איך גורם אחד משפיע על גורם אחר, שאפשר למדוד.",
+     "המשתנה הבלתי תלוי: מה שמשנים. המשתנה התלוי: מה שמודדים."
+    ],
+    "t": "A research question asks how one factor affects another factor that can be measured.",
+    "n": "The independent variable: what we change. The dependent variable: what we measure."
+   },
+   {
+    "h": "ee28f33c",
+    "he": [
+     "\"איך משפיעה טמפרטורת המים על זמן ההמסה של סוכר?\"",
+     "מה משנים? את טמפרטורת המים",
+     "זה המשתנה הבלתי תלוי",
+     "מה מודדים? את זמן ההמסה",
+     "זה המשתנה התלוי"
+    ],
+    "t": "\"How does the water's temperature affect the time sugar takes to dissolve?\"",
+    "s": [
+     "What is changed? The water's temperature",
+     "That is the independent variable",
+     "What is measured? The dissolving time",
+     "That is the dependent variable"
+    ]
+   },
+   {
+    "h": "3bb633a9",
+    "he": [
+     "בכל ניסוי משנים רק גורם אחד. כל שאר הגורמים נשארים קבועים.",
+     "אם משנים שני גורמים יחד, אי אפשר לדעת מי מהם גרם לתוצאה."
+    ],
+    "t": "In each experiment only one factor is changed. All the other factors stay the same.",
+    "n": "If two factors change together, we cannot know which of them caused the result."
+   }
+  ],
+  "תכנון ניסוי": [
+   {
+    "h": "7f56379d",
+    "he": [
+     "ניסוי מתכננים בשלבים: שאלת חקר, השערה, מהלך הניסוי, תוצאות ומסקנה.",
+     "השערה היא תשובה משוערת ומנומקת, שכותבים לפני הניסוי."
+    ],
+    "t": "An experiment is planned in steps: research question, hypothesis, procedure, results and conclusion.",
+    "n": "A hypothesis is a reasoned guess at the answer, written before the experiment."
+   },
+   {
+    "h": "c139d874",
+    "he": [
+     "רוצים לבדוק אם מלח מאט את קיפאון המים. איך מתכננים?",
+     "שתי כוסות זהות, עם אותה כמות מים",
+     "רק לאחת מהן מוסיפים מלח",
+     "הכוס בלי המלח היא קבוצת הביקורת",
+     "מודדים בשתיהן את הזמן עד הקיפאון"
+    ],
+    "t": "We want to check whether salt slows the freezing of water. How do we plan it?",
+    "s": [
+     "Two identical cups, with the same amount of water",
+     "Add salt to only one of them",
+     "The cup without salt is the control group",
+     "In both, measure the time until freezing"
+    ]
+   },
+   {
+    "h": "7e6b788e",
+    "he": [
+     "תוצאה היא מה שמדדנו. מסקנה היא מה שלמדנו מהתוצאות על שאלת החקר.",
+     "ההשערה יכולה להתברר כלא נכונה, וזה בסדר."
+    ],
+    "t": "A result is what we measured. A conclusion is what the results taught us about the research question.",
+    "n": "The hypothesis may turn out to be wrong, and that is fine."
+   }
+  ],
+  "קריאת גרפים וטבלאות": [
+   {
+    "h": "0ecc94da",
+    "he": [
+     "בגרף, הציר האופקי מראה את מה ששינינו (לרוב זמן), והציר האנכי את מה שמדדנו.",
+     "קוראים קודם את הכותרת, את שמות הצירים ואת היחידות."
+    ],
+    "t": "In a graph, the horizontal axis shows what we changed (usually time), and the vertical axis what we measured.",
+    "n": "First read the title, the names of the axes and the units."
+   },
+   {
+    "h": "66c75bc8",
+    "he": [
+     "איך קוראים ערך מגרף?",
+     "מוצאים את הערך על הציר האופקי",
+     "עולים ממנו ישר למעלה, עד הקו",
+     "פונים הצידה, אל הציר האנכי",
+     "קוראים שם את המספר, עם היחידה"
+    ],
+    "t": "How do we read a value from a graph?",
+    "s": [
+     "Find the value on the horizontal axis",
+     "Go straight up from it, to the line",
+     "Turn sideways, to the vertical axis",
+     "Read the number there, with its unit"
+    ]
+   },
+   {
+    "h": "07bcc4da",
+    "he": [
+     "מגמה: קו שעולה מראה עלייה, קו שיורד מראה ירידה, וקו אופקי מראה שאין שינוי.",
+     "בטבלה מחפשים את החוקיות, כדי לשער מה יהיה הערך הבא."
+    ],
+    "t": "Trend: a rising line shows an increase, a falling line a decrease, and a flat line shows no change.",
+    "n": "In a table, look for the pattern, to predict the next value."
+   },
+   {
+    "h": "4077fbec",
+    "he": [
+     "בזמן התכה או רתיחה הטמפרטורה נשארת קבועה, ולכן הקו בגרף אופקי."
+    ],
+    "t": "During melting or boiling the temperature stays the same, so the line in the graph is flat."
+   }
+  ]
+ }
 }

@@ -4917,5 +4917,615 @@
    ],
    "x": "solar = מהשמש"
   }
- ]
+ ],
+ "explain": {
+  "Past Simple: regular verbs": [
+   {
+    "h": "695106c3",
+    "he": [
+     "לפועל רגיל בעבר (Past Simple) מוסיפים ed.",
+     "מילות זמן של עבר: yesterday, last week, two days ago."
+    ],
+    "t": "A regular verb in the Past Simple gets ed.",
+    "n": "Past time words: yesterday, last week, two days ago."
+   },
+   {
+    "h": "1a2c0d9d",
+    "he": [
+     "הפועל talk הוא פועל רגיל",
+     "מוסיפים לו ed"
+    ],
+    "s": [
+     "talk is a regular verb",
+     "Add ed to it"
+    ]
+   },
+   {
+    "h": "959aa62f",
+    "he": [
+     "שימו לב לאיות: פועל שנגמר ב-y אחרי עיצור מקבל ied.",
+     "פועל שנגמר ב-e מקבל רק d: ⁦live → lived⁩."
+    ],
+    "t": "Mind the spelling: a verb ending in y after a consonant gets ied.",
+    "n": "A verb ending in e gets only d: {live → lived}."
+   }
+  ],
+  "Past Simple: irregular verbs": [
+   {
+    "h": "1fe216fd",
+    "he": [
+     "לפועל לא רגיל יש צורת עבר מיוחדת, בלי ed. צריך לזכור אותה.",
+     "עוד דוגמאות: ⁦come → came⁩, ⁦give → gave⁩, ⁦run → ran⁩."
+    ],
+    "t": "An irregular verb has its own past form, without ed. You have to remember it.",
+    "n": "More examples: {come → came}, {give → gave}, {run → ran}."
+   },
+   {
+    "h": "cff45000",
+    "he": [
+     "‏drink הוא פועל לא רגיל",
+     "צורת העבר שלו"
+    ],
+    "s": [
+     "drink is an irregular verb",
+     "Its past form"
+    ]
+   },
+   {
+    "h": "48759d74",
+    "he": [
+     "לפועל לא רגיל לא מוסיפים ed."
+    ],
+    "t": "An irregular verb does not get ed."
+   }
+  ],
+  "Past Simple: negatives & questions": [
+   {
+    "h": "b34fa6d6",
+    "he": [
+     "בשלילה ובשאלה בעבר משתמשים ב-did, והפועל חוזר לצורת הבסיס.",
+     "שלילה: ⁦I didn't go.⁩ שאלה: ⁦Did you go?⁩"
+    ],
+    "t": "In past negatives and questions we use did, and the verb goes back to its base form.",
+    "n": "Negative: {I didn't go.} Question: {Did you go?}"
+   },
+   {
+    "h": "ac14bf8e",
+    "he": [
+     "הופכים את המשפט לשלילה:",
+     "מוסיפים didn't אחרי הנושא",
+     "הפועל חוזר לצורת הבסיס"
+    ],
+    "t": "Make the sentence negative:",
+    "s": [
+     "Add didn't after the subject",
+     "The verb goes back to its base form"
+    ]
+   },
+   {
+    "h": "a9f60a8a",
+    "he": [
+     "אחרי did או didn't הפועל לא בצורת עבר.",
+     "עם was או were לא צריך did: ⁦Was he at home?⁩"
+    ],
+    "t": "After did or didn't the verb is not in the past form.",
+    "n": "With was or were you don't need did: {Was he at home?}"
+   }
+  ],
+  "Past Progressive · when / while": [
+   {
+    "h": "06a7a33f",
+    "he": [
+     "‏Past Progressive מתאר פעולה שנמשכה בעבר: was או were, ואחריו פועל עם ing.",
+     "אחרי I, he, she, it בא was. אחרי you, we, they בא were."
+    ],
+    "t": "The Past Progressive describes an action that went on in the past: was or were, then a verb with ing.",
+    "n": "After I, he, she, it comes was. After you, we, they comes were."
+   },
+   {
+    "h": "4a5f4209",
+    "he": [
+     "האכילה נמשכה: Past Progressive",
+     "הוא בא: פעולה קצרה, Past Simple"
+    ],
+    "s": [
+     "The eating went on: Past Progressive",
+     "He came: a short action, Past Simple"
+    ]
+   },
+   {
+    "h": "dfcf4199",
+    "he": [
+     "לא שוכחים את was או were לפני הפועל עם ing.",
+     "אחרי while בא בדרך כלל הפועל שנמשך. אחרי when באה הפעולה הקצרה."
+    ],
+    "t": "Don't forget was or were before the verb with ing.",
+    "n": "After while usually comes the action that went on. After when comes the short action."
+   }
+  ],
+  "Future: will / going to": [
+   {
+    "h": "9d4cc92f",
+    "he": [
+     "‏will ואחריו פועל בסיס: החלטה של הרגע, הבטחה או ניחוש על העתיד.",
+     "‏be going to: תוכנית שכבר הוחלטה, או משהו שרואים שעומד לקרות."
+    ],
+    "t": "will and then a base verb: a decision made now, a promise or a guess about the future.",
+    "n": "be going to: a plan already decided, or something you can see is about to happen."
+   },
+   {
+    "h": "1262790c",
+    "he": [
+     "התוכנית כבר נקבעה ליום שישי:",
+     "זו תוכנית שהוחלטה מראש",
+     "אחרי we בא are"
+    ],
+    "t": "The plan is already set for Friday:",
+    "s": [
+     "This is a plan decided in advance",
+     "After we comes are"
+    ]
+   },
+   {
+    "h": "dd0530b6",
+    "he": [
+     "אחרי will הפועל תמיד בצורת הבסיס, בלי s ובלי to.",
+     "will not = won't"
+    ],
+    "t": "After will the verb is always in its base form, without s and without to.",
+    "n": "will not = won't"
+   }
+  ],
+  "Comparatives & superlatives": [
+   {
+    "h": "e9747da8",
+    "he": [
+     "משווים שני דברים: תואר קצר מקבל er, ואחריו בא than. לפני תואר ארוך בא more.",
+     "הכי מכולם: the ועוד est לתואר קצר, או the most לפני תואר ארוך."
+    ],
+    "t": "Comparing two things: a short adjective gets er, followed by than. A long adjective has more before it.",
+    "n": "The most of all: the and est for a short adjective, or the most before a long one."
+   },
+   {
+    "h": "489c7454",
+    "he": [
+     "‏old הוא תואר קצר: מוסיפים er",
+     "אחרי ההשוואה בא than"
+    ],
+    "s": [
+     "old is a short adjective: add er",
+     "After the comparison comes than"
+    ]
+   },
+   {
+    "h": "443a30c5",
+    "he": [
+     "לא משתמשים ב-more וב-er יחד.",
+     "תואר קצר שנגמר ב-y: ⁦easy → easier⁩."
+    ],
+    "t": "Don't use more and er together.",
+    "n": "A short adjective ending in y: {easy → easier}."
+   }
+  ],
+  "as … as · not as … as": [
+   {
+    "h": "4a093810",
+    "he": [
+     "‏as, תואר, ושוב as: שני הדברים שווים. התואר נשאר בצורת הבסיס.",
+     "‏not as … as: הראשון פחות מהשני."
+    ],
+    "t": "as, an adjective, and as again: the two things are equal. The adjective stays in its base form.",
+    "n": "not as … as: the first is less than the second."
+   },
+   {
+    "h": "08a75ec5",
+    "he": [
+     "שני הכובעים עולים אותו מחיר:",
+     "המחיר שווה: משתמשים ב-as … as",
+     "התואר בצורת הבסיס"
+    ],
+    "t": "Both hats cost the same:",
+    "s": [
+     "Same price: use as … as",
+     "The adjective in its base form"
+    ]
+   },
+   {
+    "h": "3a1c0f2d",
+    "he": [
+     "בין as ל-as התואר לא מקבל er.",
+     "⁦A cat isn't as strong as a lion.⁩ האריה חזק יותר."
+    ],
+    "t": "Between as and as the adjective does not get er.",
+    "n": "{A cat isn't as strong as a lion.} The lion is stronger."
+   }
+  ],
+  "Adverbs: quickly · well": [
+   {
+    "h": "2b2dcf74",
+    "he": [
+     "תואר הפועל מתאר איך עושים פעולה. לרוב מוסיפים ly לתואר.",
+     "תואר שנגמר ב-y מקבל ily: ⁦noisy → noisily⁩."
+    ],
+    "t": "An adverb describes how an action is done. Usually you add ly to the adjective.",
+    "n": "An adjective ending in y gets ily: {noisy → noisily}."
+   },
+   {
+    "h": "6a29320f",
+    "he": [
+     "המילה מתארת את הפועל writes",
+     "מוסיפים ly לתואר"
+    ],
+    "s": [
+     "The word describes the verb writes",
+     "Add ly to the adjective"
+    ]
+   },
+   {
+    "h": "54848552",
+    "he": [
+     "אחרי פועל של פעולה בא תואר הפועל, לא תואר רגיל. התואר good הופך ל-well."
+    ],
+    "t": "After an action verb comes an adverb, not an adjective. The adjective good becomes well."
+   }
+  ],
+  "too · enough": [
+   {
+    "h": "d48322c4",
+    "he": [
+     "‏too בא לפני התואר: יותר מדי. enough בא אחרי התואר: מספיק.",
+     "לפני שם עצם enough בא ראשון: ⁦enough time⁩."
+    ],
+    "t": "too comes before the adjective: more than is good. enough comes after the adjective: as much as needed.",
+    "n": "Before a noun, enough comes first: {enough time}."
+   },
+   {
+    "h": "6a92e35f",
+    "he": [
+     "הארגז כבד, ודן לא מצליח להרים אותו:",
+     "התואר המתאים: חזק",
+     "‏enough בא אחרי התואר"
+    ],
+    "t": "The box is heavy, and Dan can't lift it:",
+    "s": [
+     "The right adjective: strong",
+     "enough comes after the adjective"
+    ]
+   },
+   {
+    "h": "65bd3e1f",
+    "he": [
+     "‏enough בא אחרי התואר, לא לפניו.",
+     "‏too אומר שיש בעיה: יותר מדי. very אומר רק: מאוד."
+    ],
+    "t": "enough comes after the adjective, not before it.",
+    "n": "too means there is a problem: more than is good. very only means: a lot."
+   }
+  ],
+  "Modals: can · must · should · have to": [
+   {
+    "h": "df03d184",
+    "he": [
+     "אחרי can, could, should או must בא פועל בסיס, בלי to ובלי s.",
+     "‏can = יכול. should = כדאי. must = חייב. mustn't = אסור."
+    ],
+    "t": "After can, could, should or must comes a base verb, without to and without s.",
+    "n": "can = able to. should = a good idea. must = have to. mustn't = not allowed."
+   },
+   {
+    "h": "7c2a1669",
+    "he": [
+     "עצה לחבר שכואב לו הראש:",
+     "נותנים עצה: משתמשים ב-should",
+     "אחריו בא פועל בסיס"
+    ],
+    "t": "Advice for a friend with a headache:",
+    "s": [
+     "Giving advice: use should",
+     "A base verb comes after it"
+    ]
+   },
+   {
+    "h": "f9bf9b8d",
+    "he": [
+     "‏mustn't ו-don't have to הם לא אותו דבר.",
+     "‏mustn't: אסור. don't have to: לא חייבים, אבל מותר."
+    ],
+    "t": "mustn't and don't have to are not the same.",
+    "n": "mustn't: not allowed. don't have to: not necessary, but allowed."
+   }
+  ],
+  "Quantifiers: much · many · some · any": [
+   {
+    "h": "2b7f6603",
+    "he": [
+     "‏many בא לפני מה שאפשר לספור. much בא לפני מה שאי אפשר לספור.",
+     "‏a few: כמה, למה שסופרים. a little: קצת, למה שלא סופרים."
+    ],
+    "t": "many comes before things you can count. much comes before things you can't count.",
+    "n": "a few: some, for things you count. a little: some, for things you don't count."
+   },
+   {
+    "h": "9d9597ac",
+    "he": [
+     "את המילה juice אי אפשר לספור",
+     "לכן בוחרים much"
+    ],
+    "s": [
+     "You can't count the word juice",
+     "So we choose much"
+    ]
+   },
+   {
+    "h": "c50d0fed",
+    "he": [
+     "‏some בא במשפט חיובי. any בא בשלילה ובשאלה.",
+     "‏a lot of מתאים גם למה שסופרים וגם למה שלא סופרים."
+    ],
+    "t": "some comes in a positive sentence. any comes in negatives and questions.",
+    "n": "a lot of fits both things you count and things you don't count."
+   }
+  ],
+  "Connectors": [
+   {
+    "h": "f40abf1e",
+    "he": [
+     "מילות קישור מחברות רעיונות: and מוסיף, but מנגיד, because נותן סיבה, so נותן תוצאה.",
+     "‏although: למרות ש. however: עם זאת, והוא פותח משפט חדש."
+    ],
+    "t": "Connectors join ideas: and adds, but shows a contrast, because gives a reason, so gives a result.",
+    "n": "although: in spite of the fact that. however: but, and it starts a new sentence."
+   },
+   {
+    "h": "be58c7c7",
+    "he": [
+     "איחרתי: זו הסיבה",
+     "רצתי: זו התוצאה, ולכן so"
+    ],
+    "s": [
+     "I was late: this is the reason",
+     "I ran: this is the result, so we use so"
+    ]
+   },
+   {
+    "h": "8b51b5c1",
+    "he": [
+     "‏because בא לפני הסיבה. so בא לפני התוצאה."
+    ],
+    "t": "because comes before the reason. so comes before the result."
+   }
+  ],
+  "Words: feelings & jobs": [
+   {
+    "h": "7c70691a",
+    "he": [
+     "מילות רגש באות אחרי am, is, are או feel. מקצוע בא אחרי a או an."
+    ],
+    "t": "Feeling words come after am, is, are or feel. A job comes after a or an."
+   },
+   {
+    "h": "0a27b99f",
+    "he": [
+     "רגשות",
+     "גאה",
+     "לחוץ, מתוח",
+     "בודד",
+     "נבוך",
+     "מקנא"
+    ],
+    "t": "Feelings",
+    "s": [
+     "pleased with what you did",
+     "worried before something",
+     "sad because you are alone",
+     "feeling shy after a mistake",
+     "wanting what someone else has"
+    ]
+   },
+   {
+    "h": "169d9835",
+    "he": [
+     "עוד רגשות",
+     "אסיר תודה",
+     "מאוכזב",
+     "בטוח בעצמו",
+     "רגוע",
+     "נרגש"
+    ],
+    "t": "More feelings",
+    "s": [
+     "wanting to say thank you",
+     "sad because something wasn't as good as you hoped",
+     "sure of yourself",
+     "quiet and relaxed",
+     "very happy about something coming"
+    ]
+   },
+   {
+    "h": "7eb48c45",
+    "he": [
+     "מקצועות",
+     "מהנדס",
+     "אח או אחות בבית חולים",
+     "עיתונאי",
+     "מכונאי",
+     "כבאי",
+     "עורך דין",
+     "אדריכל"
+    ],
+    "t": "Jobs",
+    "s": [
+     "plans and builds machines or bridges",
+     "takes care of sick people in a hospital",
+     "writes news stories",
+     "repairs cars and engines",
+     "puts out fires",
+     "knows the law and helps in court",
+     "designs buildings"
+    ]
+   }
+  ],
+  "Words: travel & technology": [
+   {
+    "h": "1b42c990",
+    "he": [
+     "כדי לזכור מילה חדשה, אומרים אותה בקול ומחברים לה משפט קצר."
+    ],
+    "t": "To remember a new word, say it aloud and put it in a short sentence."
+   },
+   {
+    "h": "f551afb4",
+    "he": [
+     "נסיעות",
+     "דרכון",
+     "מזוודות, מטען",
+     "נוסע",
+     "בחוץ לארץ",
+     "מסע, נסיעה ארוכה",
+     "טיסה",
+     "יעד"
+    ],
+    "t": "Travel",
+    "s": [
+     "a document for entering another country",
+     "your bags and suitcases",
+     "a person travelling on a bus or plane",
+     "in or to another country",
+     "a long trip",
+     "a trip by plane",
+     "the place you are going to"
+    ]
+   },
+   {
+    "h": "1775dbee",
+    "he": [
+     "עוד מילים של נסיעות",
+     "מזכרת",
+     "עיכוב",
+     "תייר",
+     "לנחות"
+    ],
+    "t": "More travel words",
+    "s": [
+     "something you buy to remember a trip",
+     "when something is late",
+     "a person visiting a place for fun",
+     "to come down to the ground"
+    ]
+   },
+   {
+    "h": "e343fddb",
+    "he": [
+     "טכנולוגיה",
+     "סיסמה",
+     "מקלדת",
+     "סוללה",
+     "להוריד קובץ",
+     "להעלות קובץ",
+     "מכשיר",
+     "להטעין"
+    ],
+    "t": "Technology",
+    "s": [
+     "a secret word for logging in",
+     "the part with keys for typing",
+     "it gives a phone its power",
+     "to copy a file from the internet",
+     "to send a file to the internet",
+     "a machine such as a phone or tablet",
+     "to fill a battery with power"
+    ]
+   }
+  ],
+  "Words: the environment": [
+   {
+    "h": "da9bd0f2",
+    "he": [
+     "הרבה ממילות הסביבה הן פעלים: מה עושים כדי לשמור על כדור הארץ."
+    ],
+    "t": "Many environment words are verbs: what we do to look after the Earth."
+   },
+   {
+    "h": "7550ba25",
+    "he": [
+     "הסביבה",
+     "סביבה",
+     "זיהום",
+     "כוכב לכת",
+     "אקלים",
+     "יער",
+     "חמצן",
+     "אשפה, זבל"
+    ],
+    "t": "The environment",
+    "s": [
+     "the world around us",
+     "dirty air, water or land",
+     "a world such as Earth or Mars",
+     "the usual weather of a place",
+     "a large area of trees",
+     "the gas we need to breathe",
+     "things we throw away"
+    ]
+   },
+   {
+    "h": "60125555",
+    "he": [
+     "שומרים על הסביבה",
+     "למחזר",
+     "להגן על",
+     "להפחית",
+     "להשתמש שוב",
+     "בזבוז, פסולת",
+     "סולארי, של השמש",
+     "בסכנת הכחדה"
+    ],
+    "t": "Looking after the environment",
+    "s": [
+     "to make something new from used things",
+     "to keep safe",
+     "to make less",
+     "to use again",
+     "using more than you need; rubbish",
+     "of the sun",
+     "in danger of disappearing"
+    ]
+   }
+  ],
+  "Unseen": [
+   {
+    "h": "b0fae605",
+    "he": [
+     "קוראים קודם את השאלה, ורק אחר כך מחפשים את התשובה בקטע.",
+     "מילות שאלה: Who = מי, Where = איפה, When = מתי, Why = למה."
+    ],
+    "t": "Read the question first, and only then look for the answer in the text.",
+    "n": "Question words: Who = a person, Where = a place, When = a time, Why = a reason."
+   },
+   {
+    "h": "50ca8e6c",
+    "he": [
+     "בקטע כתוב: ⁦Tom was late because of the rain.⁩",
+     "מילת המפתח בשאלה",
+     "מוצאים אותה בקטע וקוראים את המשפט",
+     "אחרי because באה הסיבה"
+    ],
+    "t": "The text says: {Tom was late because of the rain.}",
+    "s": [
+     "The key word in the question",
+     "Find it in the text and read the sentence",
+     "The reason comes after because"
+    ]
+   },
+   {
+    "h": "fd76edfb",
+    "he": [
+     "התשובה נמצאת בקטע, לא בידע כללי.",
+     "אם לא מבינים מילה, ממשיכים לקרוא. לפעמים המשפט הבא מסביר אותה."
+    ],
+    "t": "The answer is in the text, not in what you already know.",
+    "n": "If you don't understand a word, keep reading. Sometimes the next sentence explains it."
+   }
+  ]
+ }
 }

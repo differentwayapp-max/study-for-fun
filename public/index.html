@@ -1163,6 +1163,7 @@ html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .xpsteps li>i{flex:none;width:28px;height:28px;border-radius:50%;border:var(--line);background:#FFD98F;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.85em;box-sizing:border-box}
 .xpsteps li>span{flex:1 1 130px;min-width:0;unicode-bidi:plaintext}
 .xpsteps li>b{font-family:var(--display);white-space:nowrap;margin-inline-start:auto}
+.xwd .xpsteps li>i{width:10px;height:10px;font-size:0}
 .xpok,.xpbad{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:10px 14px;font-weight:700}
 .xpok{background:#BDF0DC;border:var(--line)}
 .xpbad{border:2px dashed #B3204F;color:#B3204F}
@@ -4812,7 +4813,7 @@ const WORLD_NUDGE=(()=>{ const o=[]; for(let dx=-40;dx<=40;dx+=4) for(let dy=-10
 function worldPrune(){ const svg=document.querySelector('#rdMap svg.wmap'); if(!svg||$('vRoad').classList.contains('hidden')) return;
   const bb=el=>{ try{ const b=el.getBBox(); return b.width||b.height?b:null; }catch(e){ return null; } };
   const keep=[...svg.querySelectorAll(':scope>.st,:scope>.goal,:scope>text,:scope>foreignObject')].map(bb).filter(Boolean);
-  const hit=(b,dx,dy)=>b.x+dx<0||b.x+dx+b.width>390||keep.some(k=>b.x+dx<k.x+k.width&&k.x<b.x+dx+b.width&&b.y+dy<k.y+k.height&&k.y<b.y+dy+b.height);
+  const M=1, hit=(b,dx,dy)=>b.x+dx<0||b.x+dx+b.width>390||keep.some(k=>b.x+dx<k.x+k.width+M&&k.x-M<b.x+dx+b.width&&b.y+dy<k.y+k.height+M&&k.y-M<b.y+dy+b.height);   // M: a label's width moves about a pixel when its font arrives after the map is drawn
   svg.querySelectorAll('.att').forEach(a=>{ let b=bb(a); if(!b) return;   // covered: the nearest free spot aside / up / down, then a little smaller, else not drawn
     let mv=WORLD_NUDGE.find(([dx,dy])=>!hit(b,dx,dy));
     if(!mv&&!a.dataset.small){ a.dataset.small='1'; a.querySelectorAll('[font-size]').forEach(e=>e.setAttribute('font-size',(+e.getAttribute('font-size')*.78).toFixed(1)));
@@ -4976,13 +4977,13 @@ function startStation(setId, ch){ const set=getSet(setId); if(!set) return; star
    set.explain = {topic: [card…]} (a catalog set: EXPLAIN in its set file, checked by build_set.py; English: set.en.explain).
    Opened ONLY by a tap – the 📘 mark on a station of the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by
    itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
-const EXP_K=['rule','ex','warn'], EXP_C=new WeakMap();
+const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
 const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
   Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
     const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};
       [['t',140],['n',140],['m',30],['r',30],['ok',30],['bad',30]].forEach(([f,n])=>{ const v=expStr(c[f],n); if(v) o[f]=v; });
-      if(Array.isArray(c.s)){ const st=c.s.slice(0,4).map(p=>Array.isArray(p)?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
+      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(p=>Array.isArray(p)?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
       if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(p=>Array.isArray(p)?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
       const sh=c.shape?cleanShape(c.shape):null; if(sh) o.shape=sh;
       if(o.bad&&!o.ok) delete o.bad;
@@ -5006,7 +5007,7 @@ function openExplain(ref, topic, ch){ const set=typeof ref==='string'?(getSet(re
   document.body.appendChild(el); xpSwipe(el.querySelector('.rsheet')); xpRender(); ovOpen('xp',()=>closeExplain(true)); }
 function closeExplain(fromBack){ const el=$('xpSheet'); if(!el) return; xpQuiet(); XP=null; slideAway(el); el.remove(); if(!fromBack) ovDrop('xp'); }
 function xpQuiet(){ if(XP&&XP.say){ XP.say=false; try{ speechSynthesis.cancel(); }catch(e){} } }
-function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה','xe'],warn:['שימו לב','xw']}[c.k];
+function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה','xe'],warn:['שימו לב','xw'],words:['מילים','xe xwd']}[c.k];
   const M=(v,cls)=>`<div class="xpm ${cls}" dir="ltr" translate="no">${esc(v)}</div>`;
   return `<div class="xpc ${K[1]}"><span class="xpk">${K[0]}</span>
     ${c.t?`<p class="xpt" dir="auto" translate="no">${esc(c.t)}</p>`:''}
@@ -5051,7 +5052,7 @@ function xpArcDraw(c){ const box=document.querySelector('#xpBody .xparc'); if(!b
 // "🔊": the card's sentences read aloud (the math lines are on the screen – a phone's voice reads them badly)
 function xpSay(){ if(!XP||XP.topic==null) return; if(XP.say) return xpQuiet(); if(mutedNote()) return;
   const c=(explainFor(XP.set,XP.topic)||[])[XP.i]; if(!c) return;
-  const t=[c.t, ...(c.s||[]).map(p=>p[0]), c.n].filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
+  const t=(c.k==='words'?(c.s||[]).map(p=>p[1]):[c.t, ...(c.s||[]).map(p=>p[0]), c.n]).filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
   try{ rdStop(); const u=new SpeechSynthesisUtterance(t); u.lang=/[֐-׿]/.test(t)?'he-IL':'en-US'; u.rate=.9; u.voice=bestVoice(u.lang);
     const me=XP; me.say=true; u.onend=u.onerror=()=>{ me.say=false; }; sayU(u); }catch(e){} }
 // the 📘 mark of a station on the map (inside the station's <g>, so a world's attractions keep away from it)

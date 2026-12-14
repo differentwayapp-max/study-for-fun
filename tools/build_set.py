@@ -274,19 +274,24 @@ except Exception as _ex: warns.append(f"duplicate check skipped: {_ex}")
 #   dict(k="rule", t="the rule in one sentence", m="3(x + 4)", arc=[(0, 2), (0, 6)], n="a short note", shape=SHAPE(…))
 #   dict(k="ex",   m="3(x + 4) = ?", s=[("what is done", "3 · x = 3x"), …], r="3(x + 4) = 3x + 12", t=…, n=…)
 #   dict(k="warn", t="the common mistake", m="-(x - 6) = ?", ok="-x + 6", bad="-x - 6", n=…)
+#   dict(k="words", t=…, s=[("the meaning", "word"), …])   – a word list (a vocabulary topic): 2–7 words a card, stands for the example
+# A subject with no formulas (science) writes sentences only: a rule of t + n, an example whose steps have no math part ("").
 # t / n / a step's text are sentences (Hebrew; numbers and math inside them in {…}); m / r / ok / bad / a step's math are math
 # only – no Hebrew, so they are the same in every language (a unit goes in the sentence). arc = arrows drawn over m, from one
 # character of it to another. A shape's labels: numbers / letters only. English: tools/sets_en "explain" (the sentences only).
 EXP_T, EXP_N, EXP_M, EXP_ST = 90, 90, 26, 44
 _EXP_HE = re.compile(r"[\u0590-\u05FF]")
-def _exp_iso(t): return re.sub(r"\{([^}]*)\}", lambda m: "\u2066" + m.group(1) + "\u2069", str(t or "")).strip()
-def _exp_len(t): return len(re.sub(r"[\u2066-\u2069]", "", t))
+def _exp_iso(t):    # {…} → an isolate; in an English set a Hebrew sentence that opens with an English word ("too בא לפני התואר") gets a right-to-left mark, so the card draws it from the right
+    v = re.sub(r"\{([^}]*)\}", lambda m: "\u2066" + m.group(1) + "\u2069", str(t or "")).strip()
+    f = re.search(r"[A-Za-z\u0590-\u05FF]", re.sub(r"\u2066[^\u2069]*\u2069", "", v))
+    return "\u200f" + v if SET["subject"] == "אנגלית" and f and f.group().isascii() and _EXP_HE.search(v) else v
+def _exp_len(t): return len(re.sub(r"[\u2066-\u2069\u200f]", "", t))
 def explain_cards(raw, tag, err):
     out = []
     if not isinstance(raw, (list, tuple)) or not 2 <= len(raw) <= 4: err(f"{tag}: 2–4 cards"); return out
     for i, c in enumerate(raw):
         ct = f"{tag} card {i+1}"
-        if not isinstance(c, dict) or c.get("k") not in ("rule", "ex", "warn"): err(f"{ct}: k must be rule / ex / warn"); continue
+        if not isinstance(c, dict) or c.get("k") not in ("rule", "ex", "warn", "words"): err(f"{ct}: k must be rule / ex / warn / words"); continue
         bad_keys = set(c) - {"k", "t", "n", "m", "s", "r", "ok", "bad", "arc", "shape"}
         if bad_keys: err(f"{ct}: unknown field {sorted(bad_keys)}")
         o = {"k": c["k"]}
@@ -312,7 +317,7 @@ def explain_cards(raw, tag, err):
                 if _EXP_HE.search(mm): err(f"{ct}: step math «{mm}» – no Hebrew")
                 if len(mm) > EXP_M: err(f"{ct}: step math «{mm}» has {len(mm)} characters (≤ {EXP_M})")
                 st.append([tx, mm])
-            if not 2 <= len(st) <= 4: err(f"{ct}: 2–4 steps")
+            if not 2 <= len(st) <= (7 if c["k"] == "words" else 4): err(f"{ct}: 2–4 steps (a word list: 2–7 words)")
             o["s"] = st
         if c.get("arc"):
             arc = [[int(a), int(b)] for a, b in c["arc"]]
@@ -325,11 +330,12 @@ def explain_cards(raw, tag, err):
             else: o["shape"] = sh
         if c["k"] in ("rule", "warn") and "t" not in o: err(f"{ct}: no sentence (t)")
         if c["k"] == "ex" and "s" not in o: err(f"{ct}: an example needs steps (s)")
+        if c["k"] == "words" and ("s" not in o or any(not x[1] for x in o["s"]) or set(o) - {"k", "t", "n", "s"}): err(f"{ct}: a word list is s=[(meaning, word), …] (+ t / n)")
         if ("ok" in o) != ("bad" in o): err(f"{ct}: ok and bad come together")
         if c["k"] != "warn" and "ok" in o: err(f"{ct}: ok / bad belong to a warn card")
         out.append(o)
     if out and out[0]["k"] != "rule": err(f"{tag}: the first card is the rule")
-    if not any(o["k"] == "ex" for o in out): err(f"{tag}: no worked example (ex)")
+    if not any(o["k"] in ("ex", "words") for o in out): err(f"{tag}: no worked example (ex)")
     return out
 def exp_texts(c): return [c.get("t", ""), c.get("n", "")] + [x[0] for x in c.get("s", [])]     # what a translation is made from
 def exp_hash(c): return __import__("hashlib").sha1(json.dumps(exp_texts(c), ensure_ascii=False).encode()).hexdigest()[:8]

@@ -51,9 +51,12 @@ const NESTED = () => { window.nestedIn = (x, p = '') => { const out = []; (funct
 
   console.log('4. a copy kept in the old form');
   await P.evaluate(() => { const old = x => JSON.parse(JSON.stringify(x), (k, v) => (k === 's' || k === 'arc') && Array.isArray(v) ? v.map(p => k === 's' ? [p.a, p.b || ''] : [p.a, p.b]) : v);
-    const all = JSON.parse(localStorage.getItem('sff_sets')), s = all.find(x => x.src === 'math7'); s.id = 'old1'; s.explain = old(s.explain); s.en = { ...s.en, explain: old(s.en.explain) }; s.updated = Date.now();
-    window.__old = nestedIn(s).length; localStorage.setItem('sff_sets', JSON.stringify(all)); store.load(); });
-  const O = await P.evaluate(shown => { const s = sets.find(x => x.id === 'old1'); return { was: window.__old, now: s ? nestedIn(s).length : -1, same: !!s && JSON.stringify(Object.keys(s.explain).map(t => [t, explainFor(s, t).map(xpCard)])) === shown }; }, pShown);
+    const all = JSON.parse(localStorage.getItem('sff_sets')), s = all.find(x => x.src === 'math7'); s.id = 'old1'; s.explain = old(s.explain); s.en = { ...s.en, explain: old(s.en.explain) }; s.updated = Date.now(); delete s.cloud;
+    sessionStorage.old = nestedIn(s).length; localStorage.setItem('sff_sets', JSON.stringify(all)); });
+  // the app really opened again with it (the cleaning runs while the page starts: a constant defined later stopped the whole app)
+  await P.reload({ waitUntil: 'load' }); await P.waitForFunction(() => { try { return typeof focusN === 'function' && window.SFF_ROLE && window.__sffFamily; } catch (e) { return false; } }, null, { timeout: 40000 }).catch(() => {});
+  ok(await P.evaluate(() => { try { return typeof focusN === 'function' && sets.length > 0; } catch (e) { return false; } }), 'the app opens again with a kept set that has explanations');
+  const O = await P.evaluate(shown => { const s = sets.find(x => x.id === 'old1'); return { was: +sessionStorage.old, now: s ? nestedIn(s).length : -1, same: !!s && JSON.stringify(Object.keys(s.explain).map(t => [t, explainFor(s, t).map(xpCard)])) === shown }; }, pShown);
   ok(O.was > 0 && O.now === 0 && O.same, `put right at the load: ${O.was} lists inside lists → ${O.now}, the same cards ${O.same}`);
   await P.evaluate(() => store.save());
   ok(!!(await fromCloud('old1', s => s.explain && s.en && s.en.explain)), 'and saved to the cloud, the English too');

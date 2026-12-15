@@ -2883,6 +2883,12 @@ let sets = [];
 // test-level questions (lvl 2, the test window's stage 3) live in set.qs2, never in set.questions: every regular game, the review,
 // the review questions, focused practice, match / memory, "עברתי", the map and the readiness meter read set.questions only.
 // A set that arrives with them mixed in (an old copy, another phone) is split here – the regular list is the set as before them.
+// (here, not beside openExplain: store.load() below cleans a kept set's explanations while the page is still starting)
+const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
+// A step and an arrow are kept as {a, b}, never as [a, b]: Firestore refuses a list inside a list, and the whole set was then never
+// saved to the cloud (15.12). The share files still hold pairs – cleanExplain reads both and gives only {a, b}.
+const expPair=p=>Array.isArray(p)?p:p&&typeof p==='object'?[p.a,p.b]:null;
+const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function splitLvl(s){ if(!s||!Array.isArray(s.questions)||!s.questions.some(q=>q&&q.lvl===2)) return s;
   s.qs2=[...(Array.isArray(s.qs2)?s.qs2:[]),...s.questions.filter(q=>q&&q.lvl===2)]; s.questions=s.questions.filter(q=>!q||q.lvl!==2); return s; }
 let curSet = null;
@@ -4978,11 +4984,6 @@ function startStation(setId, ch){ const set=getSet(setId); if(!set) return; star
    set.explain = {topic: [card…]} (a catalog set: EXPLAIN in its set file, checked by build_set.py; English: set.en.explain).
    Opened ONLY by a tap – the 📘 mark on a station of the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by
    itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
-const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
-// A step and an arrow are kept as {a, b}, never as [a, b]: Firestore refuses a list inside a list, and the whole set was then never
-// saved to the cloud (15.12). The share files still hold pairs – cleanExplain reads both and gives only {a, b}.
-const expPair=p=>Array.isArray(p)?p:p&&typeof p==='object'?[p.a,p.b]:null;
-const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
   Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
     const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};

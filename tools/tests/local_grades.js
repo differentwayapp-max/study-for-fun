@@ -26,6 +26,19 @@ const { chromium } = require('playwright');
   ok(A.ix === '7,0,5,0,0', `gradeIx: 11→7, -3→0, "5"→5, bad→0 (${A.ix})`);
   ok(A.form === "כיתה ח'", `the kid's form shows "${A.form}"`);
   ok(A.kf === 8 && A.fg === 8, `kfGrade ${A.kf}, fGrade ${A.fg} options (8 = א'–ח')`);
+  // the add-a-kid card (11.12, an iPhone: "אין אפשרויות"): a drawing held back behind a finger on the cards comes 750 ms later –
+  // its grade list is full again and what was typed stays; while a field of the card is in use the cards are not redrawn under it
+  const K = await p.evaluate(async () => {
+    resetKidForm && resetKidForm(); go('kids'); await new Promise(r => setTimeout(r, 300));
+    $('kfName').value = 'רון'; $('kfGrade').value = '4';
+    CAR_BUSY.kidCar = Date.now(); KF.color = KID_COLORS.find(c => c !== KF.color); renderKids();
+    await new Promise(r => setTimeout(r, 1000));
+    const out = { n: $('kfGrade').options.length, name: $('kfName').value, g: $('kfGrade').value };
+    const el = $('kfGrade'); el.focus(); KF.color = KID_COLORS.find(c => c !== KF.color); renderKids(); await new Promise(r => setTimeout(r, 900));
+    out.kept = $('kfGrade') === el && el.options.length === 8; el.blur(); await new Promise(r => setTimeout(r, 900));
+    out.after = $('kfGrade').options.length; out.g2 = $('kfGrade').value; out.redrawn = $('kfGrade') !== el; return out; });
+  ok(K.n === 8 && K.name === 'רון' && K.g === '4', 'a held-back drawing of the cards: the grade list full, the name and grade kept ' + JSON.stringify(K));
+  ok(K.kept && K.redrawn && K.after === 8 && K.g2 === '4', 'the grade list in use is not redrawn under the finger; after it, the cards are drawn, still full');
   // the add dialog (a grade-11 payload → ח') and the catalog
   const B = await p.evaluate(async () => {
     const out = {}; await openAddDialog('sci8'); out.ad = $('adGrade').options.length;

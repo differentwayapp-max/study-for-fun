@@ -732,31 +732,47 @@ exports.pairApprove = onCall({ region: 'europe-west1', invoker: 'public', maxIns
       who.cls ? tx.get(db.doc(`${fref.path}/consents/${kid}`)) : null, tx.get(db.collection(`${fref.path}/devices`).where('kid', '==', kid))]);
     if (!((kidsDoc.exists && kidsDoc.data().list) || []).some(k => k && k.id === kid)) throw new HttpsError('failed-precondition', 'no_kid', { reason: 'no_kid' });
     if (who.cls && !(consent.exists && consent.data().status === 'digital')) throw new HttpsError('failed-precondition', 'no_consent', { reason: 'no_consent' });
-    const mine = phones.docs.filter(x => x.data().v === 2 && x.id !== phone);
-    if (mine.length >= MAX_PHONES) throw new HttpsError('resource-exhausted', 'too_many_phones', { reason: 'too_many_phones', max: MAX_PHONES });
+    let mine = phones.docs.filter(x => x.data().v === 2 && x.id !== phone), replaced = null;
+    if (mine.length >= MAX_PHONES) {
+      // 14.12: a kid's phone that lost its storage comes back with a new sign-in – its old connection still counted. A phone of the
+      // same kind (the same ua) takes the place of the oldest one of that kind – one each time, never without a new connection
+      // (two real phones of one kind may be there); none of that kind → too many phones, as before
+      const ua0 = c.data().ua || '', same = ua0 ? mine.filter(x => (x.data().ua || '') === ua0).sort((a, b) => (a.data().at || 0) - (b.data().at || 0)) : [];
+      if (!same.length) throw new HttpsError('resource-exhausted', 'too_many_phones', { reason: 'too_many_phones', max: MAX_PHONES });
+      replaced = same[0].id; tx.delete(same[0].ref); mine = mine.filter(x => x.id !== replaced);
+    }
     const old = w.exists ? w.data() : {};
     if (old.ok && old.fam && old.fam !== famId && /^[A-Za-z0-9_-]{6,128}$/.test(old.fam)) tx.delete(db.doc(`families/${old.fam}/devices/${phone}`));   // the phone leaves the family before
     tx.set(dref, { kid, at: now, ua: c.data().ua || '', by: who.by, v: 2 });
     tx.delete(cref);
     tx.set(wref, { ok: true, fam: famId, kid, at: now });
-    return { ua: c.data().ua || '', phones: mine.length + 1 };
+    // the same kind of phone connected again within 3 days (12.12: a kid's iPhone browser forgot its connection) – counted, never named
+    const ua = c.data().ua || '', twin = ua ? mine.filter(x => (x.data().ua || '') === ua && now - (x.data().at || 0) < 3 * 864e5).map(x => x.data().at || 0) : [];
+    return { ua, phones: mine.length + 1, again: twin.length ? Math.round((now - Math.max(...twin)) / 36e5) : null, replaced };
   });
+  const gone = out.replaced; delete out.replaced;
+  if (gone) { await phoneGone(famId, gone); out.replaced = 1;
+    await serverLog({ fn: 'pairApprove', kind: 'info', code: 'replaced', msg: `a kid phone took the place of the same kind's old connection (${out.ua || '?'})${who.cls ? ' · group' : ''}` }); }
+  if (out.again !== null) await serverLog({ fn: 'pairApprove', kind: 'info', code: 'again', msg: `חיבור חוזר של אותו סוג טלפון אחרי ${out.again} שעות (${out.ua})` });
   await serverLog({ fn: 'pairApprove', kind: 'info', code: 'paired', msg: `a kid phone was connected (${out.ua || '?'}) – ${out.phones} of ${MAX_PHONES}${who.cls ? ' · group' : ''}` });
   return { ok: true, ...out, max: MAX_PHONES };
 });
+// a phone whose device doc of this family was deleted: its pairing record (when it is this family's) and its sign-in account –
+// only an anonymous one that is in no other family (a phone that moved keeps working there). unpairDevice / pairApprove (replaced)
+async function phoneGone(famId, phone) {
+  const w = await db.doc(`pairWait/${phone}`).get();
+  if (w.exists && (!w.data().ok || w.data().fam === famId)) await w.ref.delete();
+  try { const { getAuth } = require('firebase-admin/auth'); const u = await getAuth().getUser(phone);
+    const moved = w.exists && w.data().ok && w.data().fam !== famId;
+    if (!u.providerData.length && !moved) await getAuth().deleteUser(phone); } catch (_) {}
+}
 // one phone is disconnected: its device doc, its pairing record and its anonymous sign-in account
 exports.unpairDevice = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function unpairDevice(request) {
   const who = await pairWho(request), phone = (request.data || {}).uid;
   if (typeof phone !== 'string' || !/^[A-Za-z0-9_-]{6,128}$/.test(phone)) throw new HttpsError('invalid-argument', 'Missing phone.');
   const dref = db.doc(`families/${who.famId}/devices/${phone}`), d = await dref.get();
   if (!d.exists || (who.cls && d.data().kid !== who.kid)) throw new HttpsError('not-found', 'not_found', { reason: 'not_found' });
-  await dref.delete();
-  const w = await db.doc(`pairWait/${phone}`).get();
-  if (w.exists && (!w.data().ok || w.data().fam === who.famId)) await w.ref.delete();
-  // the phone's account goes only when it is an anonymous one that is in no other family (a phone that moved keeps working there)
-  try { const { getAuth } = require('firebase-admin/auth'); const u = await getAuth().getUser(phone);
-    const moved = w.exists && w.data().ok && w.data().fam !== who.famId;
-    if (!u.providerData.length && !moved) await getAuth().deleteUser(phone); } catch (_) {}
+  await dref.delete(); await phoneGone(who.famId, phone);
   await serverLog({ fn: 'unpairDevice', kind: 'info', code: 'unpaired', msg: `a kid phone was disconnected (${d.data().ua || (d.data().v === 2 ? '?' : 'joined by the old link')})${who.cls ? ' · group' : ''}` });
   return { ok: true };
 });
@@ -1118,9 +1134,15 @@ function fakeAnswer(step, d) {
     return { title: '', set_name: d.chapter && d.chapter.i === 0 ? String(topics[0] || '').slice(0, 24) : '', questions: out }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     const sc = (ctx.scope || []).length ? ' · בחומר' : '';
-    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
+    const fr = ctx.subject && !/^(אנגלית|מתמטיקה|עברית \/ לשון|מדעים|היסטוריה|אחר)$/.test(ctx.subject) ? ' · מקצוע: ' + ctx.subject : '';   // "אחר": the named subject reached the AI
+
+    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc + fr; out.push(x); }
     // set_name (chapter 1): a topic of the set – or, with a "!badname" topic, a real place that is not in it (the code drops it)
     const ch0 = d.chapter && d.chapter.i === 0 && !d.nameIt, bn = topics.some(t => /!badname/.test(t));
+    // a part of one topic (11.12): part 1 and 4 get a name, part 2 none, part 3 part 1's name again (both → "· חלק K"); the parts mark the explanation
+    const pt = d.chapter && d.chapter.part, pn = pt ? ({ 1: ' – מה עושים', 3: ' – מה עושים', 4: ' – כלי עבודה' })[pt.k] : '';
+    if (pt) out.forEach(x => { x.question += ` (חלק ${pt.k} מתוך ${pt.m})`; });
+    if (pt) return { title: pn ? String((d.chapter.topics || [])[0] || '') + pn : '', set_name: ch0 ? String(topics[0] || '').slice(0, 24) : '', questions: out };
     return { title: d.nameIt ? 'מדפי העבודה' : '', set_name: ch0 ? (bn ? 'ירושלים והגליל' : String(topics[0] || '').slice(0, 24)) : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
@@ -1293,7 +1315,7 @@ function cleanInput(x) {
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
   return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, sname: str(x.sname, 40, 'sname').replace(/[<>]/g, ''), gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
-    subject: str(x.subject, 60, 'subject', true),
+    subject: str(x.subject, 60, 'subject', true), other: core.otherName(str(x.other, 60, 'other')),   // "אחר": the subject the parent named
     topics, perRound: int(x.perRound, 5, 20, 'perRound'), kidId, chapters, text: str(x.text, 8000, 'text'), link: str(x.link, 300, 'link'),
     pages: str(x.pages, 200, 'pages'), examDate, dailyGoal: int(x.dailyGoal, 1, 10, 'dailyGoal'),
     // a focused build (reinf): the source set's own questions of the weak topics – the only words / facts it may ask about

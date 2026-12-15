@@ -39,6 +39,7 @@ function fake(log) {
   ok(gens.slice(0, 2).every(g => g.d.words && g.d.words.length === 3 && g.d.dir === 'from' && g.d.wlang === 'ערבית' && !g.d.fill), 'each chapter sends its own words, the direction and the language');
   const fills = gens.slice(2);
   ok(fills.length === 2 && fills.every(g => g.d.fill === true && g.d.words.length === 1) && fills[0].d.words[0].w === 'كِتَاب*' && fills[1].d.words[0].w === 'طَالِب*', 'the fill asks only the words with no question yet, in their chapter');
+  ok(gens.every(g => !g.d.chapter.part) && set.chapters.map(c => c.title).join('|') === 'אוצר מילים · חלק 1|אוצר מילים · חלק 2', `word chapters of one topic are never "part K of M" (no focus of the AI's own) and keep their titles: ${set.chapters.map(c => c.title).join(' | ')}`);
   const all = words.every(x => core.wordHits(set.questions, x) >= 2);
   ok(all, 'every word has at least 2 questions in the set');
   ok(!set.questions.some(q => /מבחוץ/.test(q.question)), 'a word not in the list is dropped (matOnly)');

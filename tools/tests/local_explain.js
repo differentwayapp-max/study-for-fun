@@ -52,8 +52,12 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     // … and every other catalog set that has explanations (IDS=a,b → only those; they are walked at 320 – the three above at every size)
     const REST = (process.env.IDS ? process.env.IDS.split(',') : await p.evaluate(async () => (await (await fetch('/share/catalog.json')).json()).sets.filter(s => s.explain).map(s => s.id))).filter(id => !['math7', 'sci7', 'en7'].includes(id));
     const more = await p.evaluate(async REST => { window.SETS = { math7: S }; const out = {};
-      for (const id of ['sci7', 'en7', ...REST]) { const X = applyImport(await loadShare(id), kidById('k1')).set; SETS[id] = X; out[id] = [X.topics.length, X.topics.filter(t => (explainFor(X, t) || []).length >= 2).length, X.topics.filter(t => (explainFor(X, t) || []).some(c => c.k === 'words')).length]; }
+      for (const id of ['sci7', 'en7', ...REST]) { const X = applyImport(await loadShare(id), kidById('k1')).set; SETS[id] = X; out[id] = [X.topics.length, X.topics.filter(t => (explainFor(X, t) || []).length >= 2).length, X.topics.filter(t => (explainFor(X, t) || []).some(c => c.k === 'words')).length];
+        // the cloud copy (pushSets → setOut): Firestore refuses an array inside an array – the set never reached the kid's phone (15.12)
+        const C = setOut(X), nest = (v, a) => Array.isArray(v) ? (a || v.some(x => nest(x, true))) : (v && typeof v === 'object' ? Object.values(v).some(x => nest(x, false)) : false), same = (a, b) => JSON.stringify(cleanExplain(a)) === JSON.stringify(cleanExplain(b));
+        if (nest(C, false) || !same(C.explain, X.explain) || (X.en && X.en.explain && !same(C.en.explain, X.en.explain)) || C === X && X.explain) (out.cloud = out.cloud || []).push(id); }
       return out; }, REST);
+    if (more.cloud) bad.push(`${tag}: the cloud copy of ${more.cloud.join(', ')} has an array inside an array or lost explanations`);
     for (const id of REST) if (!more[id][0] || more[id][1] !== more[id][0]) bad.push(`${tag}: ${id} explanations ${more[id]}`);
     if (more.sci7[0] !== 18 || more.sci7[1] !== 18 || more.sci7[2]) bad.push(`${tag}: sci7 explanations ${more.sci7}`);
     if (more.en7[0] !== 16 || more.en7[1] !== 16 || more.en7[2] !== 3) bad.push(`${tag}: en7 explanations ${more.en7}`);

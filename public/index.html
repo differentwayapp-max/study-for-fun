@@ -5286,12 +5286,20 @@ function startStation(setId, ch){ const set=getSet(setId); if(!set) return; star
    itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
 const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
 const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
+// Firestore keeps no array inside an array (15.12: every set with explanations failed its cloud write – the kid's phone and the other
+// adults never got it): a card's steps (s) and arcs (arc) go to the cloud as {a, b} pairs (setOut in pushSets); cleanExplain reads both
+const expPair=p=>Array.isArray(p)?p:(p&&typeof p==='object'&&'a' in p?[p.a,p.b]:null);
+const expPairOut=p=>Array.isArray(p)?{a:p[0],b:p[1]}:p;
+function expOut(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return x; const o={};
+  Object.keys(x).forEach(t=>{ o[t]=Array.isArray(x[t])?x[t].map(c=>c&&typeof c==='object'&&!Array.isArray(c)?{...c,...(Array.isArray(c.s)?{s:c.s.map(expPairOut)}:{}),...(Array.isArray(c.arc)?{arc:c.arc.map(expPairOut)}:{})}:c):x[t]; });
+  return o; }
+function setOut(b){ if(!b||(!b.explain&&!(b.en&&b.en.explain))) return b; const o={...b}; if(o.explain) o.explain=expOut(o.explain); if(o.en&&o.en.explain) o.en={...o.en, explain:expOut(o.en.explain)}; return o; }
 function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
   Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
     const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};
       [['t',140],['n',140],['m',30],['r',30],['ok',30],['bad',30]].forEach(([f,n])=>{ const v=expStr(c[f],n); if(v) o[f]=v; });
-      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(p=>Array.isArray(p)?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
-      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(p=>Array.isArray(p)?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
+      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(expPair).map(p=>p?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
+      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(expPair).map(p=>p?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
       const sh=c.shape?cleanShape(c.shape):null; if(sh) o.shape=sh;
       if(o.bad&&!o.ok) delete o.bad;
       return o.t||o.m||o.s?o:null; }).filter(Boolean);
@@ -7497,7 +7505,7 @@ function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   /
 let pushT=null;
 function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTimeout(()=>{
   sets.concat(canManage()?BIN:[]).forEach(s=>{ const {order,pos,cloud,...body}=s; const j=JSON.stringify(body); if(sent['s:'+s.id]===j) return; sent['s:'+s.id]=j;
-    qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:body}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
+    qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:setOut(body)}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
   Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)&&!BIN.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });
 },now?0:600); }
 // the world alone: an adult's phone writes only profile.world (a merge – never the kid's history, name or picture from this phone's copy);

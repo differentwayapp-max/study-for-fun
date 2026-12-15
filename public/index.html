@@ -1157,11 +1157,13 @@ html[dir=rtl] .exchips.more{-webkit-mask-image:linear-gradient(to right,transpar
 .exchips button.on{border-color:#2F6BFF;background:#EAF0FF;font-weight:700}
 .exmean{font-size:.9em;line-height:1.45;color:var(--ink2)}.exmean:empty{display:none}
 .exmean.short{color:#7A4100;background:#FFF2DE;border-radius:14px;padding:10px 12px}
-.exwarn{display:block;font-weight:600}
+.exwarn{display:block;font-weight:600}.exgoal{display:block;font-size:.88em;color:var(--ink2);margin-top:2px}
 .exacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .exacts button{border:2px solid #E7B26A;background:#fff;color:#7A4100;border-radius:999px;padding:5px 12px;font:inherit;font-size:.9em;cursor:pointer;min-height:40px}
 .exsheet .exname{margin-top:-8px}.exsheet .exsave{width:100%;justify-content:center;min-height:52px}.exsheet .exsave:disabled{opacity:.45;cursor:default}
-.exline{display:block;font-size:.85em;margin-top:1px}.rdl3 .exshort{color:inherit;font-weight:inherit}.exnone{align-self:center;min-height:44px;font-size:.92em;color:var(--ink2)}
+.exline{display:block;font-size:.85em;margin-top:1px}.rdl3 .exshort{color:inherit;font-weight:inherit}.dl.wr .dli>span{white-space:normal}
+@media (max-width:359px){.dl.wr{font-size:.9em}}
+.exnone{align-self:center;min-height:44px;font-size:.92em;color:var(--ink2)}
 .exshort{color:#B35C00;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline dotted;text-underline-offset:3px}
 .rsrows{display:flex;flex-direction:column}.rsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7}.rsrow:last-child{border-bottom:0}
 .rsrow>div{flex:1;min-width:0;display:flex;flex-direction:column}.rsrow small{font-size:.8em;color:var(--ink2)}.rsico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -3277,15 +3279,20 @@ function editDef(id){ const i=$(id); i.classList.toggle('hidden'); if(!i.classLi
 ['fRound','fGoal','fCount'].forEach(id=>document.addEventListener('input',e=>{ if(e.target.id===id){ W.edited[id]=true; wizSummary(); } }));
 function chCount(i,d){ const ch=W.chapters[i]; ch.count=Math.max(5,Math.min(20,ch.count+d)); W.chEdited[i]=true; wizSummary(); }
 function defGoalCh(n, exam){
-  if(!exam) return {goal:2, why:'אין תאריך מבחן', days:0, covers:n};
+  if(!exam) return {goal:2, why:'אין תאריך מבחן'};
   const dl=daysLeft(exam);
-  if(dl<=1) return {goal:Math.min(6,n+1), why:`כל ${n} הפרקים + חזרה`, days:0, covers:n};
+  if(dl<=1) return {goal:Math.min(6,n+1), why:`כל ${n} הפרקים + חזרה`};
   const cover=dl-1, goal=Math.max(1,Math.min(5,Math.ceil(n/cover)));
-  return {goal, why:`${n} פרקים עד ${fmtDate(new Date(new Date(exam).getTime()-864e5).toISOString().slice(0,10))} + חזרה ביום שלפני`, ...examCover(n,exam,goal)};
+  return {goal, why:`${n} פרקים עד ${fmtDate(new Date(new Date(exam).getTime()-864e5).toISOString().slice(0,10))} + חזרה ביום שלפני`};
 }
-// the truth about a test date: the practice days before it (the day before is the review) and how many of n chapters a pace of
-// `goal` a day covers by then – one calculation for the date window, the forms and the cards (the 5-a-day cap is defGoalCh's)
-function examCover(n, exam, goal){ const dl=daysLeft(exam), days=dl>=2?dl-1:0; return {dl, days, covers:dl>=2?Math.min(n,goal*days):n}; }
+// what it takes to finish everything before a test in `dl` days: the practice days (the day before is the review) and the chapters
+// a day – ONE calculation for the kid's map (roadPlan), the date window, the forms and the cards. The trophy's daily goal
+// (defGoalCh, at most 5 a day) is a different number: it never limits the kid.
+const examDays=dl=>Math.max(1,dl-1), examPerDay=(n,dl)=>Math.ceil(n/examDays(dl));
+// the chapters a day from now on, as the map plans them: `today` = passed today, a part of today's share; today's share done →
+// the rest over the days after today
+function examNeed(left, exam, today=0){ const dl=daysLeft(exam), days=examDays(dl), per=examPerDay(left+today,dl);
+  return {dl, days, need:left&&today>=per?Math.ceil(left/Math.max(1,days-1)):per}; }
 function wizSummary(){
   const k=kidById(W.kidId)||(isClassMode()?{id:null,name:'',grade:+((window.SFF_CLASS||{}).grade)||0}:null), topics=$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean), exam=$('fExam').value;
   $('fName').value=k.name; $('fGrade').value=k.grade; $('fSubject').value=W.subject;
@@ -3300,7 +3307,7 @@ function wizSummary(){
     <span class="stepper"><button onclick="chCount(${i},-1)" aria-label="פחות">−</button><b>${ch.count}</b><button onclick="chCount(${i},1)" aria-label="יותר">+</button></span></div>`).join('');
   if(!W.edited.fGoal) $('fGoal').value=g.goal;
   $('dRoundVal').textContent=round; $('dRoundWhy').textContent='';
-  $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why;
+  $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why; examFieldRefresh('fExam');
   $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
   $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}${W.subject==='אחר'&&otherName(W.other)?` · <bdi dir="auto" translate="no">${esc(otherName(W.other))}</bdi>`:''}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
@@ -3689,7 +3696,7 @@ function renderReview(set){
   const [c,ico]=subjStyle(set.subject), dark=['#F2A63B','#24C78E','#B9A7FF'].includes(c);
   $('rIco').style.background=c; $('rIco').style.color=dark?'#1B2A4A':'#fff'; $('rIco').textContent=ico;
   $('rTitle').innerHTML=setNameHtml(set);
-  $('rSub').innerHTML=dotsHtml([nameHasSubj(set)?'':esc(subjOf(set)), `כיתה ${GRADES[set.grade]}`, ...setWhenParts(set), `🏆 ${todayGoal(set)} ביום`, examShortHtml(set)]);
+  $('rSub').innerHTML=dotsHtml([nameHasSubj(set)?'':esc(subjOf(set)), `כיתה ${GRADES[set.grade]}`, ...setWhenParts(set), ...examCardParts(set)]);
   const C=getChapters(set), dn=chaptersDone(set);
   $('rStats').innerHTML=`<span>📚 ${C.length} פרקים</span><span>❓ ${set.questions.length} שאלות</span><span>⭐ ${dn.size} עברו</span>`;
   { const kn=(kidOfSet(set)||{}).name; $('rPlay').textContent = kn ? `▶ לשחק עם ${kn}` : '▶ לשחק'; }
@@ -4397,9 +4404,9 @@ function renderKids(){
       return `<button class="prow ${x.reinf?'focus':''} ${why?'fin':''}" onclick="curSet=getSet('${x.id}');renderReview(curSet);show('vReview')"><span class="subjico" style="background:${c};color:${dark?'#1B2A4A':'#fff'}">${ico}${x.reinf?'<i class="tgt" aria-hidden="true">🎯</i>':''}</span>
         ${(()=>{ const S=!why&&!x.reinf&&x.examDate&&daysLeft(x.examDate)>=0?rdState(x):null, dl=S&&daysLeft(x.examDate);
           if(S) anyReady=true;
-          // the pace does not reach the chapters left: the honest "10 מתוך 39 עד המבחן" takes the place of the word (it is "כדאי להאיץ" then) – no extra line
-          const xs=S?examShortHtml(x,true):'', sub=`<span class="hint rdl2 swhen">${dotsHtml([...setWhenParts(x), nameHasSubj(x)?'':esc(base)], true)}</span>`;
-          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}">${dotsHtml([xs||S.word, S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'])}</b>`:sub;
+          // a high pace: "כדי להספיק: 20 ביום" takes the place of the word (it is "כדאי להאיץ" then) – no extra line
+          const xs=S?examNeedHtml(x,true):'', sub=`<span class="hint rdl2 swhen">${dotsHtml([...setWhenParts(x), nameHasSubj(x)?'':esc(base)], true)}</span>`;
+          const lines=S?`${sub}<b class="rdl3" style="color:${S.st.t}">${dotsHtml([xs||S.word, S.E&&S.E.today.length?`היום ${chRange(S.E.today)}`:'היעד של היום הושג'], false, xs?'wr':'')}</b>`:sub;
           const v=S?S.R.pct/100:setProgress(x), clr=S?S.st.bar:why?'#B9C0D4':'#1B2A4A';
           return `<span class="prmid"><span class="t">${setNameHtml(x)}${x.compete?' 🏅':''}</span>${lines}${S?'':why?`<span class="hint">${DONE_LBL[why]}</span>`:daysStrip(x)}</span>
         <span class="prring">${ringSvg(v,clr,'#EAF0FF',52,6)}<span><b>${Math.round(v*100)}%</b><small>${S?'מוכנות':'התקדמות'}</small></span></span></button>`; })()}`; };
@@ -4624,25 +4631,28 @@ function chName(c){ let t=String(c.title||'').replace(/^📖\s*/,'').replace(PG_
 // the map's short label: chapters that start alike ("מקצועות · חלק 2", "מקצועות – מה עושים" – 11.12) show what tells them apart
 function chNameOn(c, all){ const n=chName(c), m=n.match(/^(.+?)\s+[–·-]\s+(.+)$/); if(!m) return n;
   return (all||[]).some(x=>x!==n&&x.startsWith(m[1]+' '))?m[2]:n; }
+// the chapters already passed → the day of the first pass (0 = today, -1 = yesterday…)
+function passedDays(set, N, dn){ const t0=new Date().setHours(0,0,0,0), dayOf=t=>Math.round((new Date(t).setHours(0,0,0,0)-t0)/864e5), first={}, day={};
+  history.filter(h=>h.setId===set.id&&!h.retry&&h.ch!=null&&h.ch>=0&&passedRound(h)).forEach(h=>{ if(!first[h.ch]||h.at<first[h.ch]) first[h.ch]=h.at; });
+  for(let i=0;i<N;i++) if(dn.has(i)) day[i]=Math.min(0,first[i]?dayOf(first[i]):0);
+  return day; }
 function roadPlan(set){
   const C=getChapters(set), N=C.length, dn=chaptersDone(set), DAY=864e5, t0=new Date().setHours(0,0,0,0);
   const dayOf=t=>Math.round((new Date(t).setHours(0,0,0,0)-t0)/DAY);
-  const first={}; history.filter(h=>h.setId===set.id&&!h.retry&&h.ch!=null&&h.ch>=0&&passedRound(h)).forEach(h=>{ if(!first[h.ch]||h.at<first[h.ch]) first[h.ch]=h.at; });
-  const day={};                                   // chapter → day offset (0 = today)
-  for(let i=0;i<N;i++) if(dn.has(i)) day[i]=Math.min(0,first[i]?dayOf(first[i]):0);
+  const day=passedDays(set,N,dn);                 // chapter → day offset (0 = today)
   const rest=[...Array(N).keys()].filter(i=>!dn.has(i)), doneToday=Object.values(day).filter(d=>d===0).length;
   const dl=set.examDate?daysLeft(set.examDate):null, goal=set.dailyGoal||2;
   let D, revDay, flagDay=null, perDay;
-  if(dl!=null && dl>=1){ D=Math.max(1,dl-1); revDay=dl>=2?dl-1:0; flagDay=dl; }
+  if(dl!=null && dl>=1){ D=examDays(dl); revDay=dl>=2?dl-1:0; flagDay=dl; }
   else if(dl===0){ D=1; revDay=0; flagDay=0; }
   else { D=Math.max(1,Math.ceil(rest.length/goal)); revDay=null; }
-  perDay=Math.ceil((rest.length+doneToday)/D);
+  perDay=dl!=null&&dl>=0?examPerDay(rest.length+doneToday,dl):Math.ceil((rest.length+doneToday)/D);
   const todayLeft=dl!=null&&dl>=0?Math.max(0,perDay-doneToday):Math.max(0,goal-doneToday);
   let k=0; rest.slice(0,todayLeft).forEach(i=>{ day[i]=0; k++; });
   let left=rest.slice(k);
   for(let d=1; left.length; d++){ const span=dl!=null&&dl>=1?Math.max(1,D-d):1; const q=dl!=null&&dl>=1?Math.ceil(left.length/span):goal; left.splice(0,q).forEach(i=>day[i]=d); }
   if(revDay==null) revDay=Math.max(0,...Object.values(day))+(rest.length?0:0);
-  const behind = dl!=null && dl>=1 && Math.ceil((rest.length+doneToday)/D)>goal;
+  const behind = dl!=null && dl>=1 && perDay>goal;
   const ahead = dl!=null && dl>=1 && doneToday>perDay;
   return {C,N,dn,day,revDay,flagDay,dl,perDay,behind,ahead,dayOf,t0,DAY};
 }
@@ -6583,19 +6593,22 @@ async function renameSet(set){ set=set||curSet; if(!set||!canManage()) return;
   if(nv===setName(set)) return;
   if(nv){ set.sname=nv; set.snameP=true; } else { delete set.sname; delete set.snameP; }
   set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set); toast('✓ השם נשמר'); }
-// "מתי המבחן?" (⋯ עוד → תאריך המבחן, or the orange "N מתוך M" on a card): set, move or remove the test's date of a set that
+// "מתי המבחן?" (⋯ עוד → תאריך המבחן, or the orange "כדי להספיק: N ביום" on a card): set, move or remove the test's date of a set that
 // already exists. A sheet from the bottom (the phone's back closes it, a tap outside closes without saving): the set's name,
 // the date field (examField), one "שמירה" (off until something changed) and, when it has a date, "אין מבחן לתרגול הזה".
 // The map's plan, the daily goal, the readiness meter and the parent's card follow; a set whose test passed comes back with a
 // new date. Not a demo, not a teacher's assignment (its date is the teacher's), adults only.
 const canExamDate=s=>!!s&&!s.demo&&!s.ass&&canManage();
 // the chapters still to pass (a passed one is not counted again)
-function examLeft(set){ const N=roundsTotal(set), dn=[...chaptersDone(set)].filter(i=>i>=0&&i<N).length; return {total:N, done:dn, left:Math.max(0,N-dn)}; }
-// the card's honest line: the set's own pace does not reach every chapter left before the test → {covers, left}
-function examShort(set){ if(!set||!set.examDate||set.demo) return null; const dl=daysLeft(set.examDate); if(dl<2) return null;
-  const {left}=examLeft(set); if(!left) return null; const c=examCover(left,set.examDate,set.dailyGoal||2); return c.covers<left?{covers:c.covers,left}:null; }
-function examShortHtml(set, inButton){ const x=canExamDate(set)&&examShort(set); if(!x) return '';
-  const t=`${x.covers} מתוך ${x.left} עד המבחן`, go=`openExamSheet('${esc(set.id)}')`;
+function examLeft(set){ const N=roundsTotal(set), D=chaptersDone(set), dn=[...D].filter(i=>i>=0&&i<N).length;
+  return {total:N, done:dn, left:Math.max(0,N-dn), today:Object.values(passedDays(set,N,D)).filter(d=>d===0).length}; }
+// a high pace: finishing everything takes more chapters a day than the trophy's goal → that number (the same as on the kid's map), else 0
+function examHigh(set){ if(!set||!set.examDate||set.demo||daysLeft(set.examDate)<2) return 0;
+  const L=examLeft(set), n=L.left?examNeed(L.left,set.examDate,L.today).need:0; return n>(set.dailyGoal||2)?n:0; }
+// the set's card: "🏆 3 ביום"; a high pace → two numbers, each with its name: "כדי להספיק: 20 ביום · 🏆 גביע: 5 ביום"
+function examCardParts(set){ const h=examNeedHtml(set), g=todayGoal(set); return h?[h,`🏆 גביע: ${g} ביום`]:[`🏆 ${g} ביום`]; }
+function examNeedHtml(set, inButton){ const n=canExamDate(set)&&examHigh(set); if(!n) return '';
+  const t=`כדי להספיק: ${n} ביום`, go=`openExamSheet('${esc(set.id)}')`;
   return inButton?`<span class="exshort" role="button" tabindex="0" onclick="event.stopPropagation();${go}" onkeydown="if(event.key==='Enter'){event.stopPropagation();${go}}">${t}</span>`
     :`<button class="exshort" onclick="${go}">${t}</button>`; }
 let EXS=null;
@@ -6609,7 +6622,7 @@ function openExamSheet(s){ const set=typeof s==='string'?getSet(s):(s||curSet); 
     <button class="btn big exsave" id="exSave" onclick="saveExamSheet()" disabled>שמירה</button>
     ${set.examDate?'<button class="linkbtn exnone" id="exNone" onclick="saveExamSheet(\'\')">אין מבחן לתרגול הזה</button>':''}</div>`;
   document.body.appendChild(el);
-  $('exIn').value=cur; examFieldInit('exIn',{left:()=>examLeft(set), onChange:exSheetSync}); examFieldRefresh('exIn'); exSheetSync();
+  $('exIn').value=cur; examFieldInit('exIn',{left:()=>examLeft(set), goal:v=>v===cur?set.dailyGoal||2:0, onChange:exSheetSync}); examFieldRefresh('exIn'); exSheetSync();
   ovOpen('exam',()=>closeExamSheet(true)); }
 function exSheetSync(){ const b=$('exSave'); if(!b||!EXS) return; const v=$('exIn').value; b.disabled=v===EXS.cur||(!!v&&daysLeft(v)<0); }
 function closeExamSheet(fromBack){ const el=$('exSheet'); if(!el) return; slideAway(el); el.remove(); delete EXF.exIn; if(!fromBack) ovDrop('exam'); }
@@ -6621,13 +6634,13 @@ function saveExamSheet(force){ if(!EXS) return; const set=EXS.set, nv=String(for
   set.updated=Date.now(); store.save(); rerender(); if(set===curSet&&!$('vReview').classList.contains('hidden')) renderReview(set);
   toast(nv?`✓ המבחן ב-${fmtDate(nv)}`:'✓ בלי תאריך מבחן'); }
 const editExamDate=s=>openExamSheet(s);
-setTimeout(()=>{ examFieldInit('fExam',{left:()=>W&&W.chapters&&W.chapters.length?{total:W.chapters.length,done:0,left:W.chapters.length}:null}); examFieldRefresh('fExam');
+setTimeout(()=>{ examFieldInit('fExam',{left:()=>W&&W.chapters&&W.chapters.length?{total:W.chapters.length,done:0,left:W.chapters.length}:null, goal:()=>W&&W.edited&&W.edited.fGoal?Math.max(1,Math.min(10,+$('fGoal').value||2)):0}); examFieldRefresh('fExam');
   examFieldInit('adExam',{left:()=>{ if(!ADD||!ADD.p) return null; const n=(ADD.p.chapters||[]).length||Math.ceil(ADD.p.qs.length/(ADD.p.perRound||10)); return {total:n,done:0,left:n}; }}); examFieldRefresh('adExam'); },0);
 window.openExamSheet=openExamSheet; window.editExamDate=editExamDate;
 
 // the test-date field (the date sheet, the wizard's fExam, the catalog's adExam): the date in the APP's language ("יום חמישי,
 // 17.12" / "Thursday, Dec 17" – never the browser's 12/17/2026), how far it is, quick picks, and what the date means for the
-// chapters left (a pace that does not reach them all – in orange, never red – with "מבחן מאוחר יותר" / "להסתפק בזה").
+// chapters left (more a day than the trophy's goal – in orange, never red – with "מבחן מאוחר יותר" / "להשאיר כך").
 // The real <input type=date> lies see-through over the date button (old Chrome / Safari have no showPicker), 16px, min = today.
 const EXF={};
 const EX_EN_D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], EX_EN_M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -6649,23 +6662,26 @@ function examFieldRefresh(id){ const inp=$(id), box=$('exf_'+id), F=EXF[id]; if(
   const cb=box.querySelector('.exchips'), fit=()=>{ const end=Math.abs(cb.scrollLeft)+cb.clientWidth>=cb.scrollWidth-4; cb.classList.toggle('more',!end); };
   if(!cb._exs){ cb._exs=1; cb.addEventListener('scroll',fit,{passive:true}); }
   requestAnimationFrame(()=>{ const on=cb.querySelector('.on'); if(on){ const a=on.getBoundingClientRect(), c=cb.getBoundingClientRect(); if(a.left<c.left||a.right>c.right) cb.scrollLeft+=a.left<c.left?a.left-c.left-8:a.right-c.right+8; } fit(); });
-  const L=F&&F.left?F.left():null, m=box.querySelector('.exmean'), M=v&&L&&L.total?examMeaning(L,v):null;
-  m.className='exmean'+(M&&M.short&&!(F&&F.ok)?' short':''); m.innerHTML=M?examMeanHtml(id,M,F&&F.ok):'';
+  const L=F&&F.left?F.left():null, m=box.querySelector('.exmean'), M=v&&L&&L.total?examMeaning(L,v,F.goal):null;
+  m.className='exmean'+(M&&M.high&&!(F&&F.ok)?' short':''); m.innerHTML=M?examMeanHtml(id,M,F&&F.ok):'';
   if(F&&F.onChange) F.onChange(); }
 function examPick(id,n){ const inp=$(id); if(!inp) return; inp.value=isoDay(n); inp.dispatchEvent(new Event('input',{bubbles:true})); }
 function examOther(id){ const inp=$(id); if(!inp) return; try{ if(inp.showPicker){ inp.showPicker(); return; } }catch(e){} inp.focus(); try{ inp.click(); }catch(e){} }
-// what a date means for {total, done, left} chapters: the days to practise, the chapters a day (defGoalCh – the same as saved), whether all fit
-function examMeaning(L, v){ const dl=daysLeft(v); if(dl<0) return null; if(dl<=1) return {soon:dl};
-  if(!L.left) return {allDone:true}; const g=defGoalCh(L.left,v), short=g.covers<L.left;
-  let later=null; if(short){ const d=Math.ceil(L.left/5)+1; if(d<=60) later=isoDay(d); }
-  return {left:L.left, done:L.done, days:g.days, goal:g.goal, covers:g.covers, short, later}; }
+// what a date means for {total, done, left, today} chapters: the days to practise and the chapters a day that finish everything
+// (examNeed – the map's number); `high` = more than the trophy's goal: `own(date)` when the goal is already known (the saved
+// date's, the parent's own in the form), else defGoalCh – what saving sets; `later` = the first date with no high pace (≤ 60 days)
+function examMeaning(L, v, own){ const dl=daysLeft(v); if(dl<0) return null; if(dl<=1) return {soon:dl};
+  if(!L.left) return {allDone:true}; const goalAt=d=>(own&&own(d))||defGoalCh(L.left,d).goal, needAt=d=>examNeed(L.left,d,L.today);
+  const {days,need}=needAt(v), goal=goalAt(v), high=need>goal;
+  let later=null; for(let n=dl+1; high&&!later&&n<=60; n++){ const d=isoDay(n); if(needAt(d).need<=goalAt(d)) later=d; }
+  return {left:L.left, done:L.done, days, need, goal, high, later}; }
 function examMeanHtml(id, M, ok){
   if(M.soon!=null) return M.soon===1?'המבחן מחר – חזרה על מה שכבר תורגל':'המבחן היום – חזרה על מה שכבר תורגל';
   if(M.allDone) return 'כל הפרקים עברו – חזרה עד המבחן';
-  const ch=M.left===1?(M.done?'נשאר פרק אחד':'פרק אחד'):(M.done?`נשארו ${M.left} פרקים`:`${M.left} פרקים`), day=M.goal===1?'פרק ביום':`${M.goal} פרקים ביום`;
-  if(!M.short||ok) return `${ch} · ${M.days===1?'יום אחד':`${M.days} ימים`} · ${day}, וחזרה ביום שלפני המבחן`;
-  return `<span class="exwarn">בקצב של ${M.goal} פרקים ביום יספיקו ${M.covers} מתוך ${M.left} עד המבחן.</span><span class="exacts">`
-    +(M.later?`<button type="button" onclick="examLater('${id}','${M.later}')">מבחן מאוחר יותר</button>`:'')+`<button type="button" onclick="examOk('${id}')">להסתפק בזה</button></span>`; }
+  const ch=M.left===1?(M.done?'נשאר פרק אחד':'פרק אחד'):(M.done?`נשארו ${M.left} פרקים`:`${M.left} פרקים`), day=M.need===1?'פרק ביום':`${M.need} פרקים ביום`;
+  if(!M.high||ok) return `${ch} · ${M.days===1?'יום אחד':`${M.days} ימים`} · ${day}, וחזרה ביום שלפני המבחן`;
+  return `<span class="exwarn">כדי להספיק הכול עד המבחן: ${M.need} פרקים ביום.</span><small class="exgoal">${M.goal===1?'הגביע היומי נשאר על פרק אחד.':`הגביע היומי נשאר על ${M.goal} פרקים.`}</small><span class="exacts">`
+    +(M.later?`<button type="button" onclick="examLater('${id}','${M.later}')">מבחן מאוחר יותר</button>`:'')+`<button type="button" onclick="examOk('${id}')">להשאיר כך</button></span>`; }
 function examLater(id, d){ const inp=$(id); if(!inp) return; inp.value=d; inp.dispatchEvent(new Event('input',{bubbles:true})); }
 function examOk(id){ if(EXF[id]) EXF[id].ok=true; const F=EXF[id], inp=$(id); if(!F||!inp) return; examFieldRefresh(id); }
 Object.assign(window,{examPick,examOther,examLater,examOk,saveExamSheet,closeExamSheet});

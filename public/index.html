@@ -390,14 +390,16 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 .mlead{color:#5B6585}
 .mpic{font-size:24px;line-height:1;flex:none;margin-top:3px}
 .mtags{display:flex;flex-wrap:wrap;gap:6px}.mtag{border:1.5px solid #1B2A4A;background:#F4F7FC;border-radius:8px;padding:3px 9px;font-size:14px;font-weight:700;unicode-bidi:isolate}
-.mblank{display:inline-block;min-width:96px;height:1.25em;vertical-align:-4px;border-bottom:3px dashed #A9B5CF;border-radius:6px 6px 0 0}
-.mqa.sel .mblank{background:#EAF0FF;border-bottom:3px solid #2F6BFF}
+/* the answer's place: ONE clear empty box (12.12 – a dashed line read as "_ _ _ _", several letters / places), a light "?" inside */
+.mblank{display:inline-flex;align-items:center;justify-content:center;min-width:80px;height:1.6em;box-sizing:border-box;vertical-align:middle;border:2px solid #B7C2DA;border-radius:10px;background:#fff;margin:0 2px;line-height:1}
+.mblank::before{content:'?';color:#C3CCDF;font-weight:700;font-size:.9em}
+.mqa.sel .mblank{background:#EAF0FF;border-color:#2F6BFF}.mqa.sel .mblank::before{color:#9DB3EC}
 .mblank.no{animation:mno .4s}.mgot{display:inline-flex;align-items:center;gap:6px;background:#24C78E;color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;white-space:nowrap;line-height:1.5}
-@keyframes mno{0%,100%{background:transparent}30%,70%{background:#FFD9DB;border-bottom-color:#E5484D}}
+@keyframes mno{30%,70%{background:#FFD9DB;border-color:#E5484D}}
 .mgot.pop,.mBslot.pop{animation:mpop .45s}@keyframes mpop{0%{box-shadow:0 0 0 0 rgba(36,199,142,.55)}100%{box-shadow:0 0 0 12px rgba(36,199,142,0)}}
 .mrows.mB{padding:6px 18px 0}
 .mpills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:none}
-.mpill{width:84px;height:30px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border:2px dashed #A9B5CF;border-radius:99px;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;padding:0 6px}
+.mpill{width:84px;height:30px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border:2px solid #C9D3E6;border-radius:99px;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;padding:0 6px}
 .mpill.now{border-color:#2F6BFF}.mpill.ok{background:#24C78E;color:#fff;border:0}
 .mBwrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .mBcard{background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 6px 20px rgba(27,42,74,.08);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -405,8 +407,9 @@ th{color:var(--ink2);font-weight:400;font-size:.88em}
 .mBpic{font-size:44px;line-height:1}
 .mBcard .scene.mBscene,body.ingame .mBcard .scene.mBscene{width:100%;max-width:440px;max-height:none;min-height:150px;margin:0 auto;flex:none}
 .mBtx{font-size:21px;font-weight:700;line-height:1.45;overflow-wrap:break-word;unicode-bidi:plaintext}
-.mgapB{display:inline-block;min-width:1.6em;border-bottom:3px solid #2F6BFF;color:#2F6BFF;margin:0 4px}
-.mBslot{width:170px;height:48px;box-sizing:border-box;border-radius:14px;background:#EAF0FF;border:2.5px dashed #2F6BFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#0E2E22;flex:none}
+.mgapB{display:inline-block;min-width:1.6em;box-sizing:border-box;border:2px solid #2F6BFF;border-radius:8px;background:#EAF0FF;color:#9DB3EC;margin:0 4px;padding:0 6px;line-height:1.3;text-align:center}
+.mBslot{width:170px;height:48px;box-sizing:border-box;border-radius:14px;background:#EAF0FF;border:2.5px solid #2F6BFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#0E2E22;flex:none}
+.mBslot:empty::before{content:'?';color:#9DB3EC;font-size:20px}
 .mBslot.no{animation:mnoB .4s}@keyframes mnoB{30%,70%{background:#FFD9DB;border-color:#E5484D}}
 .mBslot.got{background:#24C78E;border:0;color:#fff}
 .mBof{text-align:center;font-size:13px;color:#5B6585;margin-top:12px}
@@ -989,6 +992,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
 .subjtile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 14px;border:var(--line);border-radius:22px;background:#fff;box-shadow:0 4px 0 var(--ink);cursor:pointer;font:inherit;color:var(--ink);min-height:150px;justify-content:center}
 .subjtile .subjico{width:58px;height:58px;border-radius:16px;font-size:1.5em}.subjtile b{font-family:var(--display);font-size:1.15em}
+.subjtile.other{grid-column:1/-1;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:12px;padding:14px 12px}.subjtile.other .subjico{width:44px;height:44px;font-size:1.2em}.subjtile.other .hint{flex-basis:100%;text-align:center}
 .subjtile.off{background:#FBFAFF;box-shadow:none;border-style:dashed}.subjtile:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
 .subjtile:focus-visible,.pick:focus-within{outline:3px solid #2F6BFF;outline-offset:2px}
 .catback{margin:8px 2px 2px;font-size:1em}
@@ -1309,6 +1313,7 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .scene span{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap}
 .ltr{unicode-bidi:isolate;direction:ltr}
 .scene span.tx.he{font-family:inherit;line-height:1.25;padding-top:0}
+.scene span.tx.he.hl{font-family:'SFF Letters',var(--display),sans-serif}
 .scene span.tx{font-family:var(--display);font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:.3em;padding:.08em .35em .12em;box-shadow:0 .08em 0 var(--ink)}
 .scene.shp{background:#fff}
 .scene svg.shape{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
@@ -1358,6 +1363,7 @@ button.chrow{width:100%;background:#fff;text-align:start;cursor:pointer;font:inh
 .stopics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.stqs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .stq{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:8px 12px;border:2px solid #E3E1F2;border-radius:12px;background:#fff;font:inherit;cursor:pointer}.stq.sel{border-color:var(--ink)}
 .ftopline{margin:6px 0 2px;font-weight:700}
+.hl{font-family:'SFF Letters',var(--display),sans-serif}
 .toast{position:fixed;bottom:calc(var(--nh,0px) + 12px);left:50%;transform:translateX(-50%);z-index:95;background:var(--mint);border:var(--line);border-radius:18px;padding:12px 18px;font-family:var(--display);font-weight:700;box-shadow:0 4px 0 var(--ink);cursor:pointer;animation:rise .3s}
 
 /* avatars */
@@ -1501,7 +1507,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 
       <!-- hidden model fields used by the builder -->
       <input type="hidden" id="fName"><select id="fGrade" class="hidden"></select>
-      <select id="fSubject" class="hidden"><option>אנגלית</option><option>מתמטיקה</option><option>עברית / לשון</option><option>מדעים</option><option>היסטוריה</option><option>אחר</option></select>
+      <select id="fSubject" class="hidden"><option>אנגלית</option><option>מתמטיקה</option><option>עברית / לשון</option><option>מדעים</option><option>אחר</option></select>
 
       <div class="wstep" data-step="1">
         <h2>למי ובאיזה מקצוע?</h2>
@@ -1516,6 +1522,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
         </div>
         <label>מקצוע</label>
         <div class="chipsel" id="wSubj"></div>
+        <div id="wOther" class="hidden"><label for="fOther">איזה מקצוע?</label><input id="fOther" maxlength="30" autocomplete="off" placeholder="למשל: ספרדית, פיזיקה, תכנות" oninput="W.other=this.value" style="max-width:320px"></div>
         <div class="readycard hidden" id="wReady" role="region" aria-live="polite"></div>
         <label for="fExam">🏁 תאריך המבחן</label>
         <div class="exf" id="exf_fExam"><label class="exdate"><span class="exdt"><b class="exday"></b><small class="exsub"></small></span><input id="fExam" type="date" class="exin" aria-label="תאריך המבחן"></label><div class="exchips"></div><div class="exmean" aria-live="polite"></div></div>
@@ -1727,6 +1734,15 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
       </div>
       <div class="hint" id="klMsg" style="margin-top:6px"></div>
       <div id="klPhones"></div>
+    </div>
+  </div>
+  <!-- too many phones (14.12): the kid's phones, each with "ניתוק" – then the same code once more -->
+  <div id="pairFull" class="hidden" role="dialog" aria-modal="true" style="position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(27,42,74,.45);display:grid;place-items:center;padding:16px;z-index:61" onclick="if(event.target===this)pairFullClose()">
+    <div class="card herocard pairdlg" style="max-width:420px;width:100%;margin:0">
+      <div class="dlghead"><b id="pfTitle"></b><button class="btn ghost small" onclick="pairFullClose()" aria-label="סגירה">✕</button></div>
+      <div class="hint" id="pfText">מנתקים טלפון אחד מהרשימה – כנראה הישן – ואז מחברים שוב.</div>
+      <div id="pfList"></div>
+      <button class="btn" id="pfAgain" style="width:100%;justify-content:center;margin-top:10px" disabled onclick="pairFullAgain()">מחברים שוב</button>
     </div>
   </div>
 
@@ -2443,7 +2459,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
       const r = F.doc(fdb, P + path);
       return { id: r.id, path,
         get: async () => wrapDoc(await F.getDoc(r)),
-        set: d => F.setDoc(r, clean(d)),
+        set: (d, o) => o ? F.setDoc(r, clean(d), o) : F.setDoc(r, clean(d)),   // o = {merge:true} (pushWorld – an adult's phone writes only profile.world; without it the whole document was replaced, 12.12)
         update: d => F.updateDoc(r, clean(d)),
         delete: () => F.deleteDoc(r),
         onSnapshot: (next, error) => F.onSnapshot(r, s => next(wrapDoc(s)), e => errOut(e)(error)) };
@@ -2644,9 +2660,14 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
             : cred ? await signInWithCredential(getAuth(), cred)
             : await signInWithPopup(getAuth(), which === 'apple' ? appleProvider(A) : new GoogleAuthProvider());
           el.remove(); resolve(r.user);
-        } catch (e) { if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) return;   // closed the sheet (Apple's sheet: AuthorizationError 1001) – nothing to say
-          el.querySelector('#fbErr').textContent = '⚠️ ' + (e.code || e.message); }
+        } catch (e) { const err = el.querySelector('#fbErr');
+          if (/cancel|error 1001|popup-closed/i.test(String(e && (e.code || e.message)))) {   // closed Apple's / Google's sheet or the popup (Apple: AuthorizationError 1001): a calm line, the card back to normal (12.12)
+            ['#fbGo', '#fbTeach', '#fbKid'].forEach(x => el.querySelector(x).classList.remove('on')); try { LS.removeItem('sff_want'); } catch (x) {}
+            const m = TEACH ? "ההתחברות בוטלה – לוחצים שוב על 'כניסה עם Google' כדי להמשיך" : "ההתחברות בוטלה – לוחצים שוב על 'אני הורה' כדי להמשיך";
+            err.classList.add('fbcancel'); err.textContent = W.sffT ? W.sffT(m) : m; return; }
+          err.classList.remove('fbcancel'); err.textContent = '⚠️ ' + (e.code || e.message); }
       };
+      el.addEventListener('click', () => { const err = el.querySelector('#fbErr'); if (err.classList.contains('fbcancel')) { err.classList.remove('fbcancel'); err.textContent = ''; } }, true);   // the cancel line goes at the next tap
     });
   }
 })();
@@ -2658,6 +2679,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   #appUpd .aubox{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:340px}
   #appUpd .auic{font-size:54px;line-height:1} #appUpd h2{margin:0;font-family:var(--display)} #appUpd p{margin:0 0 6px;color:var(--mut,#5b6478)}
   #appUpd .btn{justify-content:center;min-width:180px;text-decoration:none}
+  #fbLogin .fbcancel{color:var(--ink2,#5b6478);font-weight:600}
   #fbLogin .fbbox{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
   #fbLogin img{width:min(70vw,300px)}
   #fbLogin .fbq{margin:0;font-family:var(--display)}
@@ -2762,7 +2784,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   #fbLogin.pairscr .pairqr svg{width:100%;height:100%;display:block}
   #fbLogin.pairscr .paircode{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(26px,9vw,38px);letter-spacing:.12em;color:var(--ink);direction:ltr;-webkit-user-select:text;user-select:text}
   #fbLogin.pairscr .pairnote{max-width:min(92vw,400px);text-align:start;background:#FFF6E3;border-color:var(--sun)}
-  #fbLogin.pairscr .pairhow{max-width:min(88vw,340px)} #fbLogin.pairscr .pairios{max-width:min(88vw,340px);background:#EEF4FF;border-radius:12px;padding:8px 12px}
+  #fbLogin.pairscr .pairhow{max-width:min(88vw,340px)} #fbLogin.pairscr .pairios{max-width:min(88vw,340px);background:#EEF4FF;border-radius:12px;padding:8px 12px} #fbLogin.pairscr .pairkeep{max-width:min(88vw,340px);font-size:.9em;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center} #fbLogin.pairscr .pairkeep .btn{margin-top:4px}
   #fbLogin.pairscr .pairbtns{display:flex;flex-direction:column;gap:10px;width:min(100%,300px)} #fbLogin.pairscr .pairbtns .btn{justify-content:center;text-decoration:none}
   @media (max-height:640px){ #fbLogin.pairscr img{display:none} #fbLogin.pairscr .pairqr{width:min(50vw,180px);height:min(50vw,180px)} }
   /* the parent's "connect a phone" window and the scanner */
@@ -2770,7 +2792,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
   .pstep{display:flex;gap:10px;align-items:flex-start;text-align:start;margin-top:12px} .pstep>i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:.9em}
   .pstep>div{display:flex;flex-direction:column;gap:3px;min-width:0} .pstep span{color:var(--ink2);font-size:.9em} .pstep .btn{align-self:flex-start;margin-top:6px;text-decoration:none}
   .pphones{margin-top:14px;border-top:1.5px solid #EAF0FF;padding-top:10px;text-align:start} .pphones>b{font-size:.92em}
-  .pphone{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F4FA} .pphone:last-child{border-bottom:0} .pphone>div{flex:1;min-width:0;display:flex;flex-direction:column} .pphone small{color:var(--ink2);font-size:.82em}
+  .pphone{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F4FA} .pphone:last-child{border-bottom:0} .pphone>div{flex:1;min-width:0;display:flex;flex-direction:column} .pphone small{color:var(--ink2);font-size:.82em} .pphone small.pstalew{color:#B54708}
   #scanSheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#0B1226;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + var(--sat,0px)) 16px calc(16px + var(--sab,0px));box-sizing:border-box;color:#fff;text-align:center}
   #scanSheet .scanbox{position:relative;width:min(84vw,360px);height:min(84vw,360px);border-radius:22px;overflow:hidden;background:#000}
   #scanSheet video{width:100%;height:100%;object-fit:cover;display:block} #scanSheet .scanframe{position:absolute;top:14%;right:14%;bottom:14%;left:14%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.28);pointer-events:none}
@@ -2888,10 +2910,10 @@ function todayGoal(s){ const g=s.dailyGoal||2; return s.examDate&&daysLeft(s.exa
 
 /* ---------- wizard ---------- */
 let W={step:1,kidId:null,subject:null,edited:{}};
-const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','היסטוריה','אחר'];
+const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדעים','אחר'];   // history and any other subject: "אחר" + its name (11.12, the owner)
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){ if(needNet()) return;
-  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,edited:{},chapters:null,chKey:'',chEdited:{},scan:null};
+  W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,other:'',edited:{},chapters:null,chKey:'',chEdited:{},scan:null}; $('fOther').value='';
   ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value=''); examFieldRefresh('fExam');
   images=[]; renderThumbs(); ['srcLink','srcText','wKidQuick'].forEach(id=>$(id).classList.add('hidden'));
   document.querySelectorAll('.defin').forEach(i=>i.classList.add('hidden'));
@@ -2908,7 +2930,9 @@ function wizRender(){
   $('wKidsLbl').textContent=window.sffT?sffT(isClassMode()?'קבוצה':'ילד/ה'):(isClassMode()?'קבוצה':'ילד/ה');
   if(isClassMode()) $('wKids').innerHTML=`<button class="on" type="button">🏫 ${esc((window.SFF_CLASS||{}).name||'הקבוצה')}</button>`; else $('wKids').innerHTML=kids.map(k=>`<button class="${W.kidId===k.id?'on':''}" onclick="W.kidId='${k.id}';wizRender()"><span class="dotc" style="background:${k.color}"></span>${esc(k.name)} · ${GRADES[k.grade]}</button>`).join('')+`<button class="add" onclick="$('wKidQuick').classList.toggle('hidden');$('qkName').focus()">＋ ילד/ה חדש/ה</button>`;
   /* a group: only the group's own subject (chosen already); the chips: a picture, and the subject's short name */
-  const gS=isClassMode()&&(window.SFF_CLASS||{}).subject, subjList=gS&&SUBJECTS.includes(gS)&&gS!=='אחר'?[gS]:SUBJECTS; if(subjList.length===1) W.subject=subjList[0];
+  const gS=isClassMode()&&(window.SFF_CLASS||{}).subject, gO=gS&&!SUBJECTS.includes(gS)?otherName(gS):'', subjList=gO?['אחר']:gS&&SUBJECTS.includes(gS)&&gS!=='אחר'?[gS]:SUBJECTS; if(subjList.length===1) W.subject=subjList[0];
+  if(gO&&!W.other) W.other=gO;   // a group of another subject (history…): "אחר" named after it
+  $('wOther').classList.toggle('hidden',W.subject!=='אחר'); if($('fOther').value!==(W.other||'')) $('fOther').value=W.other||'';   // "אחר": the parent names the subject (11.12)
   $('wSubj').innerHTML=subjList.map(x=>`<button class="${W.subject===x?'on':''}" onclick='W.subject=${JSON.stringify(x)};wizRender()'><span aria-hidden="true">${SUBJ_CHIP[x]||'⭐'}</span> ${esc(SUBJ_LBL[x]||x)}</button>`).join('');
   document.querySelectorAll('.srccard')[2].classList.toggle('on',!$('srcLink').classList.contains('hidden'));
   document.querySelectorAll('.srccard')[3].classList.toggle('on',!$('srcText').classList.contains('hidden'));
@@ -3196,6 +3220,7 @@ function wizGo(d){
   if(d>0){
     if(W.step===1 && !W.kidId && !isClassMode()) return wizErr('בחרו לאיזה ילד התרגול (או הוסיפו ילד חדש).');
     if(W.step===1 && !W.subject) return wizErr('בחרו מקצוע.');
+    if(W.step===1 && W.subject==='אחר' && !otherName(W.other)) return wizErr('כתבו איזה מקצוע (למשל: ספרדית).');
     if(W.step===3) return wizToSummary();
   }
   W.step=Math.max(1,Math.min(4,W.step+d)); wizRender(); window.scrollTo(0,0);
@@ -3206,7 +3231,7 @@ function wizGo(d){
    wrote topics sees what the pages have beyond them ("+ add"). */
 const wizTopics=()=>$('fTopics').value.split('\n').map(x=>x.trim()).filter(Boolean);
 const wizHasMat=()=>(canImages&&images.length>0)||!!$('fText').value.trim();
-const wizScanKey=()=>[W.subject,(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
+const wizScanKey=()=>[W.subject,otherName(W.other),(kidById(W.kidId)||{}).grade,$('fText').value.trim(),...(canImages?images.map(i=>i.url):[])].join('|');
 const wizScanOk=()=>!!(W.scan&&W.scan.key===wizScanKey());
 async function wizToSummary(){ if(needNet()) return;
   const has=wizHasMat(), auto=W.scan&&W.scan.auto&&[W.scan.detected.join('\n'),W.scan.list].includes($('fTopics').value.trim());   // still just what an earlier scan filled in
@@ -3215,7 +3240,7 @@ async function wizToSummary(){ if(needNet()) return;
     const own=auto?[]:wizTopics(), k=kidById(W.kidId)||{grade:+((window.SFF_CLASS||{}).grade)||0}, btn=$('wNext'), was=btn.textContent;
     btn.disabled=true; btn.textContent='🔎 קוראים את הדפים…'; $('wBack').disabled=true;
     try{
-      const r=await ask('scan',{ctx:aiCtx(k.grade,W.subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
+      const r=await ask('scan',{ctx:aiCtx(k.grade,aiSubj(W.subject,W.other),own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
       const det=[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS);
       W.scan={key:wizScanKey(),detected:det,styles:String((r&&r.styles)||'').slice(0,400),difficulty:String((r&&r.difficulty)||'').slice(0,200),scope:cleanScope(r&&r.scope),files:canImages?images.length:0,auto:!own.length};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
@@ -3278,7 +3303,7 @@ function wizSummary(){
   $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why;
   $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
-  $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
+  $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}${W.subject==='אחר'&&otherName(W.other)?` · <bdi dir="auto" translate="no">${esc(otherName(W.other))}</bdi>`:''}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
 }
 
 /* ---------- AI ---------- */
@@ -3509,6 +3534,7 @@ function stepClock(){ if(stepT) return; stepT=setInterval(()=>{ const run=[...do
 // a message while an intro screen is open waits for it to close (it would cover the intro's text or buttons)
 var TOAST_Q=[];
 function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push([html,onclick]); return; }
+  document.querySelectorAll('body>.toast').forEach(o=>o.remove());   // a new message takes the old one's place – never two on top of each other (TestFlight 7.12)
   const t=document.createElement('div'); t.className='toast'; t.innerHTML=html; t._cb=onclick; t.onclick=()=>{t.remove(); onclick&&onclick();}; document.body.appendChild(t); toastLift(t); setTimeout(()=>t.isConnected&&toastLift(t),350);   // again once a new screen has settled
   setTimeout(()=>t.remove(), /✓/.test(String(html))?4000:9000); return t; }   // a confirmation: 4 s; anything else: 9 s
 // never over a button pinned at the bottom (the focus button in מעקב, the wizard's "המשך", the catalog's add button, the teacher's ＋, a kid card's "+ תרגול")
@@ -3562,7 +3588,7 @@ async function build(){ if(needNet()) return;
   if(!sample){ toast('🛠️ בניית תרגול חדש עם AI תיפתח בקרוב'); return; }
   const gi=+$('fGrade').value, subject=$('fSubject').value, topics=$('fTopics').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const perRound=Math.max(5,Math.min(20,+$('fRound').value||defRound(gi,subject)));
-  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
+  const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, ...(subject==='אחר'&&otherName(W.other)?{other:otherName(W.other)}:{}), topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
     chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
     examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
@@ -3715,13 +3741,15 @@ function editImgs(files){ const all=[...files], big=all.find(f=>f.type==='applic
   $('moreDlg').classList.remove('hidden'); }
 async function sheetToNewChapter(){ const set=curSet; if(!set||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } EDIT_BUSY=true;
   workShow(`✨ קוראים את ${EDIT_IMGS.length} הקבצים ובונים פרק חדש…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const C=getChapters(set), ci=C.length; if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+  try{ const C=getChapters(set), ci=C.length; if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const r=await aiQuestions(set, ci, '', [], 8, true), name=r.title||'מדפי העבודה';
-    set.chapters.push({title:name,topics:[name],count:r.qs.length}); set.topics=[...new Set([...(set.topics||[]),name])];
+    set.chapters.push({title:name,topics:[name],count:r.qs.length}); chUniq(set); set.topics=[...new Set([...(set.topics||[]),name])];
     set.questions=set.questions.concat(r.qs.map(q=>({...q,topic:name}))); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set);
     workDone(`נוסף הפרק "${name}" עם ${r.qs.length} שאלות מדפי העבודה`); }
   catch(e){ logFail('edit:sheets', e, set.subject); workDone('לא הצלחנו לקרוא את הדפים. נסו צילום חד יותר, או נסו שוב מאוחר יותר.', true); }
   EDIT_IMGS=[]; EDIT_BUSY=false; }
+// a chapter added by the parent never makes two chapters with one name (11.12)
+function chUniq(set){ if(!Array.isArray(set.chapters)) return; const u=uniqTitles(set.chapters.map(c=>c.title)); set.chapters.forEach((c,i)=>{ if(c.title) c.title=u[i]; }); }
 function busyNote(){ toast('⏳ עדיין כותבים את השאלות הקודמות – זה לוקח 2–5 דקות. אפשר להמשיך באפליקציה.'); }
 function toggleEdit(on){ if(!curSet) return; EDIT_ON[curSet.id]=on; renderReview(curSet); if(on) toast('✏️ פותחים פרק כדי לערוך'); }
 function markEdited(set){ set.edited=true; set.updated=Date.now(); store.save(); }   // catalog updates no longer overwrite it
@@ -3747,7 +3775,7 @@ async function aiQuestions(set, ci, title, topics, n, nameIt){
 let EDIT_BUSY=false; const PDF_MAX=6*1024*1024;
 async function moreQs(ci){ const set=curSet, C=getChapters(set), c=C[ci]; if(!set||!c||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
   EDIT_BUSY=true; workShow(EDIT_IMGS.length?`✨ קוראים את ${EDIT_IMGS.length} הדפים וכותבים 6 שאלות…`:'✨ כותבים 6 שאלות חדשות…','2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
-  try{ const add=await aiQuestions(set, ci, String(c.title).replace(PG_RE,''), c.topics&&c.topics.length?c.topics:set.topics, 6);
+  try{ const add=await aiQuestions(set, ci, String(c.raw??c.title).replace(PG_RE,''), c.topics&&c.topics.length?c.topics:set.topics, 6);
     set.questions=set.questions.concat(add); if(set.chapters&&set.chapters[ci]) set.chapters[ci].count=(set.chapters[ci].count||0)+add.length;
     REV_OPEN[set.id]=ci; markEdited(set); renderReview(set); workDone(`נוספו ${add.length} שאלות לפרק${EDIT_IMGS.length?' מדפי העבודה':''}`); }
   catch(e){ logFail('edit:more', e, set.subject); workDone('לא הצלחנו להוסיף שאלות. נסו שוב מאוחר יותר.', true); }
@@ -3756,9 +3784,9 @@ async function moreQs(ci){ const set=curSet, C=getChapters(set), c=C[ci]; if(!se
 async function addChapter(){ const set=curSet, name=($('newChName')?.value||'').trim(); if(!set||!name||EDIT_BUSY){ if(EDIT_BUSY) busyNote(); return; } if(!sample){ toast('🛠️ בקרוב'); return; }
   EDIT_BUSY=true; workShow(`✨ בונים פרק חדש: ${name}…`,'2–5 דקות – אפשר להמשיך באפליקציה'); $('workBox')?.scrollIntoView({block:'center',behavior:'smooth'});
   try{ const C=getChapters(set), ci=C.length;
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+    if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const add=await aiQuestions(set, ci, name, [name], 8);
-    set.chapters.push({title:name,topics:[name],count:add.length}); set.topics=[...new Set([...(set.topics||[]),name])];
+    set.chapters.push({title:name,topics:[name],count:add.length}); chUniq(set); set.topics=[...new Set([...(set.topics||[]),name])];
     set.questions=set.questions.concat(add); markEdited(set); REV_OPEN[set.id]=ci; renderReview(set); workDone(`נוסף הפרק "${name}" עם ${add.length} שאלות`); }
   catch(e){ logFail('edit:chapter', e, set.subject); workDone('לא הצלחנו לבנות את הפרק. נסו שוב מאוחר יותר.', true); }
   EDIT_BUSY=false;
@@ -3786,7 +3814,7 @@ async function fixPictures(){
 function delQ(i){ curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,...(s.other?{other:otherName(s.other)}:{}),topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,group:s.group||s.id,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
@@ -3826,7 +3854,7 @@ function applyImport(p, ik){
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
   if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:Date.now()});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',...(p.subject==='אחר'&&otherName(p.other)?{other:otherName(p.other)}:{}),topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,group:p.group||'',compete:false,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -3929,7 +3957,9 @@ function renderCatalog(){
     $('catList').innerHTML=`<h2 class="catgh">כיתה ${GRADES[g]} <span class="hint">בוחרים מקצוע</span></h2><div class="subjgrid">`
      +CAT_SUBJ.map(s=>{ const mine=here.filter(x=>x.subject===s), noProg=s==='אנגלית'&&g<2;
        const nT=mine.reduce((a,x)=>a+((x.tags||[]).length||0),0);
-       return `<button class="subjtile ${mine.length?'':'off'}" onclick="CAT.subj=${esc(JSON.stringify(s))};renderCatalog();scrollTo(0,0)">${ico(s)}<b>${esc(s)}</b><span class="hint">${mine.length?`✓ ${mine.length===1?'תרגול מוכן':mine.length+' תרגולים מוכנים'}`:noProg?'לא נלמד כמקצוע':'בקרוב'}</span></button>`; }).join('')+`</div>`
+       return `<button class="subjtile ${mine.length?'':'off'}" onclick="CAT.subj=${esc(JSON.stringify(s))};renderCatalog();scrollTo(0,0)">${ico(s)}<b>${esc(s)}</b><span class="hint">${mine.length?`✓ ${mine.length===1?'תרגול מוכן':mine.length+' תרגולים מוכנים'}`:noProg?'לא נלמד כמקצוע':'בקרוב'}</span></button>`; }).join('')
+     /* "אחר" (11.12, the owner): any other subject the parent names – built by the parent only (AI), no ready sets */
+     +(sample&&!isClassMode()?`<button class="subjtile other" id="catOther" onclick="buildInSubject('אחר')">${ico('אחר')}<b>אחר</b><span class="hint">ספרדית, פיזיקה… · בנייה עצמית</span></button>`:'')+`</div>`
      +`<div class="aibox">${sample?`<button class="btn" onclick="openWizard(${k?`'${k.id}'`:'null'})">✨ בנייה מהחומר שלכם</button>`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`;
     return;
   }
@@ -4042,9 +4072,9 @@ async function addSuggested(){
   const set=curSet, btn=$('addSug'); if(!set||!set.suggestions||!set.suggestions.length) return; btn.disabled=true; btn.textContent='בונה ובודק…';
   try{
     const C=getChapters(set), ci=C.length, sug=set.suggestions.slice(0,10), title=sug.join(' + ').slice(0,60);
-    if(!set.chapters) set.chapters=C.map(c=>({title:c.title,topics:c.topics,count:c.qs.length}));
+    if(!set.chapters) set.chapters=C.map(c=>({title:c.raw??c.title,topics:c.topics,count:c.qs.length}));
     const add=await aiQuestions({...set, topics:[...new Set([...(set.topics||[]),...sug])]}, ci, title, sug, Math.min(20,sug.length*2));
-    set.chapters.push({title, topics:sug, count:add.length});
+    set.chapters.push({title, topics:sug, count:add.length}); chUniq(set);
     set.topics=[...new Set([...set.topics,...sug])]; set.suggestions=[];
     set.questions=set.questions.concat(add);
     set.qa.checked+=add.length; set.qa.passed+=add.length;
@@ -4149,7 +4179,7 @@ const ART={
  match:`<svg viewBox="0 0 120 84"><g stroke="#1B2A4A" stroke-width="3"><rect x="4" y="6" width="34" height="18" rx="6" fill="#fff"/><rect x="4" y="33" width="34" height="18" rx="6" fill="#fff"/><rect x="4" y="60" width="34" height="18" rx="6" fill="#fff"/><rect x="82" y="6" width="34" height="18" rx="6" fill="#FFF6D6"/><rect x="82" y="33" width="34" height="18" rx="6" fill="#FFF6D6"/><rect x="82" y="60" width="34" height="18" rx="6" fill="#FFF6D6"/></g><path d="M38 15 C60 15 60 69 82 69" stroke="#2F6BFF" stroke-width="4" fill="none"/><path d="M38 42 C60 42 60 15 82 15" stroke="#24C78E" stroke-width="4" fill="none"/><path d="M38 69 C60 69 60 42 82 42" stroke="#FF5C8A" stroke-width="4" fill="none"/></svg>`,
  riddle:`<svg viewBox="0 0 120 84"><g stroke="#1B2A4A" stroke-width="3" font-family="Fredoka" font-weight="700" font-size="20" text-anchor="middle"><rect x="6" y="44" width="30" height="30" rx="7" fill="#F2A63B"/><rect x="45" y="44" width="30" height="30" rx="7" fill="#BFE6FF"/><rect x="84" y="44" width="30" height="30" rx="7" fill="#FFD6E2"/></g><g font-family="Fredoka" font-weight="700" font-size="19" text-anchor="middle" fill="#1B2A4A"><text x="21" y="66">C</text><text x="60" y="66">A</text><text x="99" y="66">T</text></g><circle cx="60" cy="20" r="16" fill="#B9A7FF" stroke="#1B2A4A" stroke-width="3"/><text x="60" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#1B2A4A">?</text></svg>`
 };
-const SUBJ={ 'אנגלית':['#2F6BFF','Ab'], 'מתמטיקה':['#F2A63B','+−'], 'עברית / לשון':['#FF5C8A','אב'], 'מדעים':['#24C78E','🔬'], 'היסטוריה':['#B9A7FF','🏛️'], 'תנ"ך':['#F2A63B','📜'] };
+const SUBJ={ 'אנגלית':['#2F6BFF','Ab'], 'מתמטיקה':['#F2A63B','+−'], 'עברית / לשון':['#FF5C8A','אב'], 'מדעים':['#24C78E','🔬'], 'היסטוריה':['#B9A7FF','🏛️'], 'תנ"ך':['#F2A63B','📜'], 'אחר':['#B9A7FF','⭐'] };
 const subjStyle=s=>SUBJ[s]||SUBJ[String(s||'').replace(/^🎯\s*/,'')]||['#2F6BFF','★'];
 
 /* ---------- kid home ---------- */
@@ -4170,7 +4200,10 @@ function defChapters(topics, round){
 function getChapters(s){
   const QS=(Array.isArray(s.questions)?s.questions:[]).filter(q=>!q||q.lvl!==2);   // a broken set (no questions) never stops the screen; never a test-level question (set.qs2)
   if(Array.isArray(s.chapters) && s.chapters.length && QS.some(q=>q.ch!=null))
-    return s.chapters.map((c,i)=>({...c, ...(EN()&&c.title?{title:lbl(c.title,s), he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:enKeep(s,QS.filter(q=>q.ch===i))})).filter(c=>c.qs.length);
+  { /* chapters with one name (an AI set of one topic in 4 chapters – 11.12) are SHOWN "<name> · חלק N" / "· Part N" – the set and
+       its history (kept by chapter number) never change */
+    const shown=uniqTitles(s.chapters.map(c=>c&&c.title?(EN()?lbl(c.title,s).replace(/ · חלק (\d+)/,' · Part $1'):c.title):''), EN()?'Part':'חלק');
+    return s.chapters.map((c,i)=>({...c, raw:c.title, ...(c.title?{title:shown[i]}:{}), ...(EN()&&c.title?{he:c.title}:{}), ...(c.text&&EN()&&s.en&&s.en.texts&&s.en.texts[i]?{text:s.en.texts[i]}:{}), qs:enKeep(s,QS.filter(q=>q.ch===i))})).filter(c=>c.qs.length); }
   const per=s.perRound||10, qs=QS, n=Math.max(1,Math.ceil(qs.length/per)), out=[];
   for(let i=0;i<n;i++){ const part=enKeep(s,qs.slice(i*per,(i+1)*per)); out.push({title:[...new Set(part.map(q=>q.topic))].join(' + '),topics:[...new Set(part.map(q=>q.topic))],count:part.length,qs:part}); }
   return out;
@@ -4209,17 +4242,22 @@ const CAR_POS={};   // the card each carousel was on, kept while its screen is h
 // gliding) threw it back to the first card, so a tap meant for the 2nd kid opened the 1st kid's practice. So: a redraw with
 // nothing new is skipped, and a redraw during a swipe waits until the carousel is still.
 const CAR_BUSY={}, CAR_PEND={};
+/* what a card's own fields need after it is drawn (the add-a-kid card: its grade list, its name; 11.12 – an iPhone showed "אין אפשרויות":
+   a drawing held back behind a touch came 750 ms later and put an empty grade list and an empty name in place) – run on EVERY drawing */
+const CAR_HOOK={};
+const carFieldIn=el=>{ const a=document.activeElement; return !!(a&&el.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
 function renderCar(id, slides, labels){
   const el0=$(id), sig=slides.join('\u0001')+'\u0002'+(labels||[]).join('\u0001');
   if(el0.dataset.sig===sig && el0.children.length===slides.length && CAR_WANT[id]==null){ clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id]; return; }   /* already on the screen: an older one waiting is dropped */
-  if(CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700) && el0.children.length){
+  if(((CAR_BUSY[id] && (CAR_BUSY[id]===Infinity || Date.now()-CAR_BUSY[id]<700)) || carFieldIn(el0)) && el0.children.length){   // a finger on it, or a field in use (typing / the grade list open): later
     CAR_PEND[id]=[slides,labels]; clearTimeout(CAR_PEND[id+'t']); CAR_PEND[id+'t']=setTimeout(()=>{ const a=CAR_PEND[id]; delete CAR_PEND[id]; CAR_BUSY[id]=0; if(a) renderCar(id,a[0],a[1]); },750); return; }
   /* drawn now: a render still waiting from before is older – never let it come back over this one (a kid's phone showed its
      practice, then "searching…" again for a second, then the practice – the owner's report 30.11: "strange jumps") */
   clearTimeout(CAR_PEND[id+'t']); delete CAR_PEND[id];
   el0.dataset.sig=sig;
   el0.ontouchstart=()=>{ CAR_BUSY[id]=Infinity; }; el0.ontouchend=el0.ontouchcancel=()=>{ CAR_BUSY[id]=Date.now(); };
-  const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0); delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
+  const el=$(id), keep=CAR_WANT[id]!=null?CAR_WANT[id]:(CAR_POS[id]||0), hk=CAR_HOOK[id], before=hk&&hk.before?hk.before():null; delete CAR_WANT[id]; el.innerHTML=slides.map(h=>`<div class="slide">${h}</div>`).join('');
+  if(hk&&hk.after) try{ hk.after(before); }catch(e){}
   el.classList.toggle('single',slides.length<2);
   const dots=$(id+'Dots');   // name tabs (who / which subject) – tap to jump; the arrows and swiping move one card
   dots.innerHTML=slides.map((_,i)=>labels&&labels[i]!=null?`<button class="cartab ${i?'':'on'}" onclick="carGo('${id}',${i})">${labels[i]}</button>`:`<i class="${i?'':'on'}" onclick="carGo('${id}',${i})"></i>`).join('');
@@ -4387,16 +4425,17 @@ function renderKids(){
       ${KF.id?`<div class="center"><button class="btn ${resetArm===KF.id?'sun':'ghost'} small" onclick="resetKid('${KF.id}')">${resetArm===KF.id?'↺ לאפס את כל ההתקדמות?':'↺ איפוס התקדמות'}</button></div>`:''}
       <div class="hint center" id="kfMsg"></div>
       ${!kids.length&&!KF.id&&window.SFF_SOLO&&!isClassMode()?`<p class="hint center kfpartner" id="kfPartner">בן/בת הזוג כבר משתמשים באפליקציה? בקשו מהם הזמנה במקום לפתוח משפחה חדשה.<br><small>📍 ☰ ← 👨‍👩‍👧 המשפחה והמבוגרים ← ＋ הזמנת מבוגר</small></p>`:''}</div>`);
-  const prevName=$('kfName')?.value, prevGrade=$('kfGrade')?.value;
   requestAnimationFrame(fitCar);
+  CAR_HOOK.kidCar=KID_FORM;   // filled on every drawing of the card – also one held back behind a touch
   renderCar('kidCar',slides,[...visibleKids().map(k=>esc(kidName?kidName(k):k.name)),...(canManage()?['➕ ילד/ה']:[])]);
   $('qaAll').classList.add('hidden');   // the picture/answer pass runs per practice set (on its screen), not as a bulk button here
-  if(!$('kfName')) return;                       // helpers / tutors have no "add a kid" card
-  gradeOptions($('kfGrade'));
-  $('kfName').value = KF.id ? kidById(KF.id).name : (prevName||'');
-  $('kfGrade').value = KF.id ? kidById(KF.id).grade : (prevGrade??0);
-  $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join('');
 }
+const KID_FORM={ before:()=>({n:$('kfName')?.value, g:$('kfGrade')?.value}),
+  after(prev){ if(!$('kfName')) return;          // helpers / tutors have no "add a kid" card
+    const k=KF.id&&kidById(KF.id); gradeOptions($('kfGrade'));
+    $('kfName').value = k ? k.name : ((prev&&prev.n)||''); if(typeof nameLeft==='function') nameLeft($('kfName'));
+    $('kfGrade').value = k ? gradeIx(k.grade) : ((prev&&prev.g)||0);
+    $('kfColors').innerHTML=KID_COLORS.map(c=>`<button class="sw ${KF.color===c?'on':''}" style="background:${c}" aria-label="צבע" onclick="KF.color='${c}';keepForm();renderKids();carGo('kidCar',kids.length)"></button>`).join(''); } };
 function keepForm(){}
 // the kid's settings (the parent's edit form): the road map's world – the same picker as the map's "🎨 העולם שלי"
 function kfWorldRow(id){ const w=WORLDS[cleanWorld((kidById(id)||{}).world)];
@@ -4582,6 +4621,9 @@ function chType(set,c){
 }
 const PG_RE=/\s*·\s*((?:עמ'|pp\.)[^·]*)$/; function chPages(c){ const m=String(c.title||'').match(PG_RE); return m?m[1].trim():''; }   // book pages in the title: "Topic · עמ' 5–20"
 function chName(c){ let t=String(c.title||'').replace(/^📖\s*/,'').replace(PG_RE,''); if(t.includes(':')) t=t.split(':').slice(1).join(':').trim(); return t.length>22?t.slice(0,21)+'…':t; }
+// the map's short label: chapters that start alike ("מקצועות · חלק 2", "מקצועות – מה עושים" – 11.12) show what tells them apart
+function chNameOn(c, all){ const n=chName(c), m=n.match(/^(.+?)\s+[–·-]\s+(.+)$/); if(!m) return n;
+  return (all||[]).some(x=>x!==n&&x.startsWith(m[1]+' '))?m[2]:n; }
 function roadPlan(set){
   const C=getChapters(set), N=C.length, dn=chaptersDone(set), DAY=864e5, t0=new Date().setHours(0,0,0,0);
   const dayOf=t=>Math.round((new Date(t).setHours(0,0,0,0)-t0)/DAY);
@@ -4824,7 +4866,7 @@ function renderRoad(){
       ${!isRev&&done&&lv2.has(it.i)?`<g class="st2" role="button" aria-label="${esc(sffTx('שלב מבחן'))}" onclick="event.stopPropagation();startLvl2('${set.id}',${it.i})"><circle cx="${x-r+2}" cy="${y+r-6}" r="16" fill="${p2.has(it.i)?'#FFD166':'#fff'}" stroke="#1B2A4A" stroke-width="2.5" ${p2.has(it.i)?'':'stroke-dasharray="5 3"'}/><text x="${x-r+2}" y="${y+r}" font-size="16" text-anchor="middle" ${p2.has(it.i)?'':'opacity=".6"'}>⭐</text></g>`:''}
       ${!isRev&&it.i===goalAfter?`<circle cx="${x-r+4}" cy="${y-r+6}" r="14" fill="${goalDone?'#FFD166':'#FFFBEF'}" stroke="#1B2A4A" stroke-width="2"/><text x="${x-r+4}" y="${y-r+12}" font-size="15" text-anchor="middle">🏆</text>`:''}</g>
       <text x="${x}" y="${y+r+18}" font-size="11" text-anchor="middle" fill="${WD?WD.lab:'#3c4a6b'}"${WD?' opacity=".85"':''}${!isRev&&chPages(it.c)?` direction="rtl" style="direction:rtl;unicode-bidi:embed${WD?`;paint-order:stroke;stroke:${WD.bg[0]};stroke-width:4px;stroke-linejoin:round`:''}"`:lab}>${isRev?esc(T.l):(it.i+1)+' · '+(chPages(it.c)?esc(chPages(it.c).replace(/(\d[\d–-]*)/,'\u2066$1\u2069')):esc(T.l))}</text>
-      <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chName(it.c)))}</text>`;
+      <text x="${x}" y="${y+r+33}" font-size="12" text-anchor="middle" font-weight="600" fill="${WD?WD.lab:'#1B2A4A'}"${lab}>${esc((s=>s.length>12?s.slice(0,11)+'…':s)(isRev?(window.sffT?sffT('חזרה על הכול'):'חזרה על הכול'):chNameOn(it.c, getChapters(set).map(chName))))}</text>`;
     if(now) svg+=`<foreignObject x="${x-20}" y="${y-r-44}" width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml">${me?avatarHtml(me,38):'🧒'}</div></foreignObject>`;
   });
   $('rdMap').style.background=WD?WD.bg[1]:''; $('rdMap').classList.toggle('wdark',!!(WD&&WD.dark));
@@ -5087,7 +5129,7 @@ function showSheet(ok, text){
   $('gSheet').className='sheet show '+(ok?'good':'bad');
   $('gSheet').innerHTML=`<div class="verdict"><div class="face">${mascot(ok?'happy':'sad', ok?'#24C78E':'#FF5C8A')}</div><div>${esc(text)}</div></div>
     <div class="row2">
-      <button class="btn ghost small" onclick="$('gExpl').classList.toggle('show')" aria-label="הסבר">💡 למה?</button>
+      ${ok?`<button class="btn ghost small" id="gWhy" onclick="$('gExpl').classList.toggle('show')" aria-label="הסבר">💡 למה?</button>`:''}${''/* a wrong answer: the reason is open already (TestFlight 7.12) – no button that only closes it */}
       <button class="btn ghost small" onclick="openReport(G.set, G.set.questions.indexOf(curQ()))" aria-label="דיווח על טעות">🚩</button>
       <button class="btn" onclick="nextQ()">${G.i+1<G.qs.length?'הבא ‹':'סיום 🏁'}</button>
     </div>
@@ -5111,7 +5153,7 @@ function pastView(j){
   $('gSheet').className='sheet';
   $('gCount').textContent=`↩ ${j+1} / ${G.qs.length}`;
   const opts = G.mode==='choice'
-    ? `<div class="opts">${q.options.map((o,k)=>`<button class="opt ${k===q.answer?'right':k===r.pick?'wrong':'dim'}" dir="auto" disabled><span class="key">${optKey(q,k)}</span>${esc(o)}</button>`).join('')}</div>`
+    ? `<div class="opts">${q.options.map((o,k)=>`<button class="opt ${k===q.answer?'right':k===r.pick?'wrong':'dim'}" dir="auto" disabled><span class="key">${optKey(q,k)}</span>${hlE(o)}</button>`).join('')}</div>`
     : `<div class="center" style="margin:6px 0 14px"><span class="pill ${r.ok?'ok':'bad'}" dir="ltr" style="font-size:1.3em;padding:6px 16px">${esc(q.options[q.answer])}</span></div>`;
   $('gPlay').innerHTML=`<div class="pastbar">${r.ok?'✓':'✗'} שאלה ${j+1}</div>
     ${txt?`<details class="passage"><summary>📖 קטע קריאה</summary><div class="ptext" dir="auto">${txt.split(/\n\s*\n/).map(par=>`<p>${esc(par.trim())}</p>`).join('')}</div></details>`:picOf(q)}
@@ -5184,14 +5226,20 @@ function shapeSvg(sh){ const L=sh.l||{}, o=[], t=[], has=k=>L[k]!=null&&String(L
       TX('v'+i,ch,x,y); }); }
   const caps=['area','per','n1','n2'].filter(has); if(caps.length>1){ T(caps[0],52,93); T(caps[1],148,93); } else if(caps.length) T(caps[0],100,93);
   return `<svg class="shape" data-k="${esc(sh.k)}" direction="ltr" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" focusable="false">${o.join('')}${t.join('')}</svg>`; }
-function sceneHtml(sc, cls=''){ const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
+// a Hebrew letter alone (or two, with niqqud): drawn in a font whose final letters have long, clear tails (TestFlight 7.12 –
+// in the app's fonts ך looked like ר and ן like ו). Only such a text – an option, a match answer, a memory card, a spelling tile,
+// a picture's text card; everything else keeps its font.
+const HL_RE=/^\s*(?:[\u05D0-\u05EA\uFB1D-\uFB4F][\u0591-\u05C7]*){1,2}\s*$/;
+const hlTxt=s=>HL_RE.test(String(s==null?'':s));
+const hlE=s=>hlTxt(s)?`<span class="hl">${esc(s)}</span>`:esc(s);
+const SC_FIX=new WeakMap();   // a picture whose text cards cover each other (an AI's, a set built before sceneFix, a focused copy of it) is drawn laid out again
+const scFix=sc=>{ if(!Array.isArray(sc)) return sc; if(!SC_FIX.has(sc)) SC_FIX.set(sc,sceneFix(sc)); return SC_FIX.get(sc); };
+function sceneHtml(sc, cls=''){ sc=scFix(sc); if(!sc) return ''; const shp=sceneShape(sc); if(shp) return `<div class="scene shp ${cls}" aria-hidden="true" translate="no">${shapeSvg(shp)}</div>`;
   return `<div class="scene ${cls}" aria-hidden="true" translate="no"><i class="ground"></i>${sceneItems(sc).map(it=>{ const tx=!PIC_CH.test(it.e);
-  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
+  const he=tx&&/[\u0590-\u05FF]/.test(it.e); return `<span class="${tx?'tx':''}${he?' he':''}${he&&hlTxt(it.e)?' hl':''}" dir="${he?'rtl':tx?'ltr':'auto'}" data-cs="${it.s}"${tx?` data-cw="${(92/txEm(it)).toFixed(2)}"`:''} style="left:${tx?txX(it):it.x}%;top:${it.y}%;font-size:${tx?txSize(it):it.s+'cqh'}">${esc(it.e)}</span>`; }).join('')}</div>`; }
 // a text card is one line (nowrap): never wider than the frame – its size is the smaller of the asked height and what fits
 // the width (about .62em a character + the card's padding and border), and it is moved in from an edge so it stays whole
-const txEm=it=>[...String(it.e)].length*.62+.9;
-const txSize=it=>`min(${it.s}cqh,${(92/txEm(it)).toFixed(2)}cqw)`;
-const txX=it=>{ const half=Math.min(46,it.s*.625*txEm(it)/2); return +Math.min(Math.max(it.x,4+half),96-half).toFixed(1); };
+// txEm / txSize / txX: build-core.js (one measure with sceneFix)
 function picOf(q, cls){ q=qv(q); if(Array.isArray(q.scene)&&q.scene.length) return sceneHtml(q.scene, cls); return q.emoji?`<div class="pic" aria-hidden="true">${esc(q.emoji)}</div>`:''; }
 
 /* --- 1. multiple choice with a quest path --- */
@@ -5208,7 +5256,7 @@ function choiceRender(){
   const txt=passageOf(G.set,q), L=isListen(G.set);
   const top=L?`<button class="lsnbtn" onclick="speakQ()" aria-label="${esc(sffTx('השמעה'))}">🔊</button><div class="lsword hidden" id="lsWord" dir="ltr" translate="no">${esc(q.question)}</div><div class="lsnote">👂 ${esc(sffTx('לחצו על מה ששמעתם'))}</div>`:txt?passageHtml(txt):picOf(q);
   $('gPlay').innerHTML=`${top}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}${L?'':`<div class="qbox ${q.scene&&!txt?'short':''}" dir="auto">${esc(q.question)}</div>`}
-    <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):esc(o)}</button>`).join('')}</div>
+    <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):hlE(o)}</button>`).join('')}</div>
     <div class="helpers">${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`:''}<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button></div>`;
   if(track(G.set.grade).young||L) speakQ();
 }
@@ -5238,7 +5286,7 @@ function memStart(){
     const face = c.side==='q' && isListen(G.set) ? `<div class="f qside lsn"><span class="em">🔊</span></div>`
       : c.side==='a' && isListen(G.set) ? (a=>`<div class="f aside lsa">${picHtml(a)}</div>`)(String(q.options[q.answer]))
       : c.side==='q' ? `<div class="f qside" dir="auto">${q.scene?sceneHtml(q.scene,'mini'):(q.emoji?`<div class="em" style="font-size:3em">${esc(q.emoji)}</div>`:'')}${(cueTxt(q))?`<span style="font-size:.85em">${esc(q.question)}</span>`:''}</div>`
-                              : (a=>`<div class="f aside" dir="auto" style="font-size:${a.length>12?'.85em':a.length>8?'1em':a.length>6?'1.12em':'1.3em'}">${esc(a)}</div>`)(String(q.options[q.answer]));
+                              : (a=>`<div class="f aside" dir="auto" style="font-size:${a.length>12?'.85em':a.length>8?'1em':a.length>6?'1.12em':'1.3em'}">${hlE(a)}</div>`)(String(q.options[q.answer]));
     return `<button class="mcard" id="mc${i}" onclick="memFlip(${i})" aria-label="קלף ${i+1}"><div class="in"><div class="b"><span>?</span></div>${face}</div></button>`}).join('')}</div>`;
 }
 function memHud(){ if(!G||!G.mem) return; $('gCount').innerHTML=`🃏 ${G.mparts[G.mround][0]+G.mem.found}/${G.qs.length}<span class="mv"> · 👆 ${Number(G.moves)||0}</span>`; }
@@ -5384,7 +5432,7 @@ function matchCardA(q0,i){ const q=qv(q0), L=isListen(G.set), pic=dataPic(q)?[]:
   if(L) return `<button class="mqa lsn" id="mq${i}" onclick="matchSel(${i});listenSay(${esc(JSON.stringify(q.question))})" aria-label="${esc(sffTx('השמעה'))}"><span class="mqt"><span class="em">🔊</span> ${mBlank(i)}</span></button>`;
   return `<button class="mqa" id="mq${i}" onclick="matchSel(${i})" aria-label="${esc(q.question)}">${mTags(q)}<span class="mqrow"><span class="mqt">${matchSentence(q,i)}</span>${pic.length?`<span class="mpic" aria-hidden="true" translate="no">${pic.slice(0,8).map(esc).join('')}</span>`:''}</span></button>`; }
 function mTrayCell(t, cls=''){ const L=isListen(G.set), a=t.a, id=t.d!=null?'md'+t.d:'ma'+t.qi, arg=t.d!=null?`'d${t.d}'`:t.qi;
-  return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}${cls}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):esc(a)}</span></button>`; }
+  return t.empty?'<span class="mtans used" aria-hidden="true"></span>':`<button class="mtans${L?' lsa':''}${cls}" id="${id}" dir="auto" onclick="matchTo(${arg})" aria-label="${esc(sffTx('תשובה:')+' '+a)}"><span class="mtl">${L?picHtml(a):hlE(a)}</span></button>`; }
 function matchTrayHtml(){ return `<div class="mtray" id="mtray"><div class="mtgrid">${G.m.tray.map(t=>mTrayCell(t)).join('')}</div></div>`; }
 // after a right answer, while questions are open the tray keeps 4 answers (the owner's decision, 6.12): a used place gets a new
 // distractor for the open questions, and a distractor that no open question shares its shape with is swapped for one that does –
@@ -5437,13 +5485,16 @@ function matchRound(){
   const words=!L&&slice.every(q0=>{ const q=qv(q0), a=String(q.options[q.answer]); return q.question.length<=24&&((EN_SAY(q.question)&&/[֐-׿]/.test(a))||(EN_SAY(a)&&/[֐-׿]/.test(q.question)&&!/[?_]/.test(q.question))); });
   // layout A first; if it does not fit (measured), the whole round is layout B
   /* the instruction: bold, in one line (17px, down to 14px on a narrow phone) – measured before the layout is chosen */
-  $('gTop').innerHTML=`<div class="mhowto" id="mhow">👆 ${esc(sffTx(L?'לוחצים על הרמקול, ואז על התמונה המתאימה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'))}</div>`;
+  $('gTop').innerHTML=`<div class="mhowto" id="mhow">👆 ${esc(sffTx(L?'לוחצים על הרמקול ואז על התמונה':words?'בוחרים מילה, ואז את התרגום שלה':'בוחרים שאלה, ואז את התשובה שלה'))}</div>`;
   { const h=$('mhow'); let f=17; h.style.fontSize=f+'px'; while(f>14&&h.scrollWidth>h.clientWidth+1){ f-=1; h.style.fontSize=f+'px'; } }
   $('gPlay').innerHTML=`<div class="mrows mA" id="mrows">${slice.map((q,i)=>matchCardA(q,i)).join('')}</div>${matchTrayHtml()}`; hasmSync();
   matchTrayFit();
-  if(!L&&!(R0.short&&matchFitsA())){ G.m.lay='B'; $('gTop').innerHTML=''; matchRenderB(); }
+  const gr=parseInt(G.set&&G.set.grade,10), young=Number.isFinite(gr)&&gr<=1;   // grades 1–2 (12.12, the owner): always B – one question in the middle
+  if(young||!L&&!(R0.short&&matchFitsA())){ G.m.lay='B'; if(!L) $('gTop').innerHTML=''; matchRenderB(); }   // (a listening set keeps its "tap the speaker…" line)
   else matchSel(0);   // A: the first question is chosen already – a tap on an answer works at once (B has its question in the middle)
-  if(L&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
+  if(L&&G.m.lay==='B'){ const M=G.m, w=()=>{ M.sayOn=true; if(G&&G.m===M) listenSay(qv(M.slice[M.cur]).question); };   // B: the word in the middle is said by itself (the kid does not read)
+    if(G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה', w); else w(); }
+  else if(L&&G.round===0) sayHeOnce('לחצו על הרמקול, ואז על התמונה המתאימה');
 }
 // layout B: one question in the middle, pills above for the round's questions, "שאלה N מתוך M" under it; never scrolls –
 // a question that does not fit at 21px goes down to 17px
@@ -5460,7 +5511,8 @@ function matchRenderB(){ const M=G.m, n=M.slice.length, i=M.cur, q=qv(M.slice[i]
   const sc=R.querySelector('.scene.mBscene'); if(sc){ let w=sc.clientWidth;   // the picture: as big as the card allows, never under 150px high
     while(R.scrollHeight>R.clientHeight+2&&w*.625>150){ w-=10; sc.style.width=w+'px'; } }
   if(R.scrollHeight>R.clientHeight+2) R.classList.add('tight');
-  if(sc&&R.scrollHeight>R.clientHeight+2) R.classList.add('xtight'); }   // a data picture on a small phone: the least space around it (the pills above already say which question)   // still over at 17px (a tiny screen): less space around it – never a scroll
+  if(sc&&R.scrollHeight>R.clientHeight+2) R.classList.add('xtight');
+  if(isListen(G.set)&&M.sayOn) listenSay(q.question); }   // a data picture on a small phone: the least space around it (the pills above already say which question)   // still over at 17px (a tiny screen): less space around it – never a scroll
 window.addEventListener('resize',()=>{ if(G&&G.mode==='match'&&$('mrows')){ matchFit(); matchTrayFit(); } });
 function matchSel(i){ const M=G.m; if(!M||M.done[i]) return; if(M.lay==='B'){ if(M.cur!==i){ M.cur=i; matchRenderB(); } return; }   /* B: the question in the middle (the screen never asks – the code may) */
   document.querySelectorAll('#mrows .mqa').forEach(b=>b.classList.remove('sel')); $('mq'+i)?.classList.add('sel'); M.sel=i; }
@@ -5524,8 +5576,8 @@ function riddleDraw(state){
   const R=G.r;
   const gp=$('gPlay'), cs=getComputedStyle(gp), W=Math.min(gp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4, 560), n=Math.max(R.chars.length,1);
   const sz=Math.max(34,Math.min(60,Math.floor(W/n)-7)); $('gPlay').style.setProperty('--sz',sz+'px');
-  $('rSlots').innerHTML=`<div class="slots ${R.heb?'rtl':''} ${state||''}">${R.slots.map((c,i)=>R.chars[i]===' '?'<span class="slot sp"></span>':`<button class="slot ${c&&c.hint?'hint':''}" onclick="riddleBack(${i})">${c?esc(c.c):''}</button>`).join('')}</div>`;
-  $('rTiles').innerHTML=`<div class="tiles">${R.tiles.map((t,k)=>`<button class="tile ${t.used?'used':''}" onclick="riddleTap(${k})">${esc(t.c)}</button>`).join('')}</div>`;
+  $('rSlots').innerHTML=`<div class="slots ${R.heb?'rtl':''} ${state||''}">${R.slots.map((c,i)=>R.chars[i]===' '?'<span class="slot sp"></span>':`<button class="slot ${c&&c.hint?'hint':''}" onclick="riddleBack(${i})">${c?hlE(c.c):''}</button>`).join('')}</div>`;
+  $('rTiles').innerHTML=`<div class="tiles">${R.tiles.map((t,k)=>`<button class="tile ${t.used?'used':''}" onclick="riddleTap(${k})">${hlE(t.c)}</button>`).join('')}</div>`;
 }
 function riddleTap(k){ const R=G.r; if(R.done) return; const i=R.slots.findIndex(s=>s===null); if(i<0) return;
   R.tiles[k].used=true; R.slots[i]={c:R.tiles[k].c,k}; riddleDraw(); riddleCheck(); }
@@ -6632,6 +6684,7 @@ function buildReinforce(subject, topics, grade, kid, fromId){
   if(!sample){ toast('🛠️ בניית תרגול חדש עם AI תיפתח בקרוב'); return; }
   const k=kids.find(x=>x.name===kid);
   openWizard(k?k.id:null); W.reinf=fromId||null; W.subject=SUBJECTS.includes(String(subject).replace(/^🎯\s*/,''))?String(subject).replace(/^🎯\s*/,''):'אחר';
+  { const src=fromId&&getSet(fromId); W.other=W.subject==='אחר'?otherName(src&&src.other||(SUBJECTS.includes(String(subject).replace(/^🎯\s*/,''))?'':String(subject).replace(/^🎯\s*/,''))):''; }
   $('fTopics').value=topics.join('\n'); W.step=k?2:1; wizRender();
   const e=$('formErr'); e.className='notice'; e.style.background='var(--okbg)'; e.textContent='מילאנו את הנושאים לחיזוק. אפשר גם לצרף תמונה של שאלות לדוגמה ולהמשיך.';
 }
@@ -6768,8 +6821,13 @@ function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=se
 // the kid's own phone sends its whole progress as before (kid-rest.js has no merge)
 function pushWorld(k){ if(!DB||!k) return; if(window.SFF_KID_DEVICE) return pushProgress(k.id);
   qwrite('p:'+k.id,()=>DB.collection('progress').doc(k.id).set({profile:{world:cleanWorld(k.world)}},{merge:true})); }
+// the kid's games in the cloud: every set of the kid's, the bin's too (12.12: a set in the bin lost its games in the cloud at the next push –
+// restored on another phone, its history was gone). A set deleted for good is not sent (its progress goes with it); one past BIN_DAYS is
+// deleted in the cloud by the server (cleanBin). A phone that does not hold the bin (a kid's / an invited adult's) keeps its sets' ids: BIN_IDS.
+let BIN_IDS=(()=>{ try{ const a=JSON.parse(lsGet('sff_binids')||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]; }catch(e){ return []; } })();
 function pushProgress(kidId){ if(!DB||!kidId) return; const k=kidById(kidId); if(!k) return;
-  const mine=new Set(sets.filter(s=>kidOfSet(s)===k).map(s=>s.id));
+  const mine=new Set([...sets,...BIN.filter(s=>!binGone(s))].filter(s=>kidOfSet(s)===k).map(s=>s.id));
+  BIN_IDS.forEach(id=>{ if(!BIN.some(s=>s.id===id)) history.some(h=>h.setId===id&&h.kidId===k.id)&&mine.add(id); });
   const body={history:history.filter(h=>mine.has(h.setId)).slice(0,300), profile:{nick:k.nick||null, avatar:k.avatar||null, world:cleanWorld(k.world), rst:REM_ST.includes(k.rst)?k.rst:null}};
   const mem=memOut(kidId); if(mem&&Object.keys(mem.s).length) body.mem=mem;
   qwrite('p:'+kidId,()=>DB.collection('progress').doc(kidId).set(body)); }
@@ -6934,7 +6992,8 @@ async function cloudInit(){
       if(fresh){ const keep=s=>ids.has(s.id) || (!s.cloud && Date.now()-(s.created||0)<3600e3); sets=sets.filter(keep); BIN=BIN.filter(keep); }
       remote.forEach(r=>{ splitLvl(r); setGrade(r); binTake(r); });
       pushSets(); }
-    else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[]; }   // a kid's phone: a set in the bin is not there
+    else { const old=sets; sets=remote.filter(r=>!r.binAt).map(r=>{ splitLvl(r); setGrade(r); const l=old.find(s=>s.id===r.id); return l?{...r,order:l.order,pos:l.pos}:r; }); BIN=[];   // a kid's phone: a set in the bin is not there
+      BIN_IDS=remote.filter(r=>r.binAt&&!binGone(r)).map(r=>r.id); lsSet('sff_binids',BIN_IDS.length?JSON.stringify(BIN_IDS):null); }   // …but its games stay in the kid's progress (pushProgress)
     storeSaveLocal(); rerender(); binLive(); kidResend();
   },e=>{ const m=e&&e.message; (window.SFF_KID_DEVICE&&deniedErr(e))?kidPhoneGone(m):showCloudErr(m); });
   DB.collection('progress').onSnapshot(q=>progDocs(q.docs),()=>{});
@@ -8498,6 +8557,7 @@ function sffKidStart(mode){ window.SFF_KID_DEVICE=true; if(mode==='pair'){ windo
 // an adult connected this phone to a kid. What the phone kept from before stays only when it is the same kid of the same family
 // (an old-way phone's games that were never sent – sent now, kidResend); anyone else's goes, with a clean start.
 function sffKidPaired(fam,kid){
+  const fresh=lsGet('sff_paired')!=='1'||lsGet('sff_lock')!==kid;   // just connected (not a start of a phone connected before)
   const had=!!((lsGet('sff_fam')||lsGet('sff_data_fam'))&&(lsGet('sff_history')||lsGet('sff_kids')||lsGet('sff_sets'))), same=lsGet('sff_fam')===fam&&lsGet('sff_lock')===kid, drop=had&&!same;
   if(drop) window.sffDropData();
   lsSet('sff_fam',fam); lsSet('sff_lock',kid); lsSet('sff_paired','1'); lsSet('sff_data_fam',fam); ['sff_pairing','sff_upd_at','sff_unlock'].forEach(k=>lsSet(k,null));
@@ -8506,6 +8566,7 @@ function sffKidPaired(fam,kid){
   if(drop){ location.reload(); return 'reload'; }
   window.SFF_KID_DEVICE=true; window.SFF_KID_MODE='paired'; window.SFF_KID_UPD=false; LOCK=kid; activeKid=kid; document.documentElement.classList.remove('booting');
   try{ applyLock(); go('kid'); }catch(e){}
+  if(fresh) kidPersist(kid);
   return 'ok'; }
 // the server says this phone is no longer connected (an adult disconnected it): nothing of the kid stays, the barcode screen
 function sffKidUnpaired(){ document.documentElement.classList.add('booting'); kids=[]; sets=[]; history=[]; window.sffDropData(); LOCK=null; activeKid=null; lsSet('sff_pairing','cut'); window.SFF_KID_MODE='pair'; window.__sffWasCut=true;
@@ -8513,13 +8574,22 @@ function sffKidUnpaired(){ document.documentElement.classList.add('booting'); ki
 // games this phone has and the family does not (a phone connected again to the same kid): sent once the family's data is here
 function kidResend(){ if(!window.SFF_KID_DEVICE||!DB||!LOCK||lsGet('sff_resend')!=='1'||!window.__setsGot||!window.__progGot||!kidById(LOCK)) return;
   lsSet('sff_resend',null); pushProgress(LOCK); }
+// a browser inside another app on Android (12.12) – its storage may go: the barcode screen says to open it in Chrome (only explains)
+const kidInAppUA=ua=>/; wv\)|\bwv\b|WhatsApp|FBAN|FBAV|FB_IAB|Instagram/.test(String(ua||''));
+// a kid's phone in a browser (not the app) asks the browser to keep its storage (12.12: an iPhone's browser forgot the connection
+// after ~12 hours) – once, right after it was connected; the answer goes to the family's error log (no name)
+function kidPersist(kid){ const N=navigator, ua=N.userAgent||'', html=document.documentElement;
+  if(window.SFF_PACKED||html.classList.contains('nativeapp')||html.classList.contains('twa')||!N.storage||!N.storage.persist) return;
+  const ios=isIosUA(), home=!!N.standalone||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  setTimeout(()=>{ N.storage.persist().then(ok=>logFail('kidstore',{code:ok?'persisted':'not-persisted',message:`persist ${ok?'granted':'refused'} · ${ios?'ios':/Android/i.test(ua)?'android':'web'} · ${home?'home':'browser'}${kidInAppUA(ua)?' · in-app':''}`},'','kid')).catch(()=>{}); },2500); }
 function sffPairUI(o){
   const W=window, T=x=>W.sffT?sffT(x):x, ua=navigator.userAgent||''; W.__sffPairing=true;
   document.getElementById('fbLogin')?.remove();
   const el=document.createElement('div'); el.id='fbLogin'; el.className='pairscr';
   const upd=!!W.SFF_KID_UPD, cut=!!W.__sffWasCut, twa=document.documentElement.classList.contains('twa'), native=document.documentElement.classList.contains('nativeapp');
   const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), alone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const gate=upd&&(/Android/i.test(ua)||(ios&&IOS_STORE))&&!twa&&!native&&!alone;        // a browser on Android (an iPhone once its app is in the store): the store first
+  const gate=upd&&(/Android/i.test(ua)||(ios&&IOS_STORE))&&!twa&&!native&&!alone;
+  const inApp=!ios&&/Android/i.test(ua)&&!twa&&!native&&kidInAppUA(ua);   // Android: a browser inside another app (WhatsApp / Facebook / Instagram) may lose what it keeps        // a browser on Android (an iPhone once its app is in the store): the store first
   const logo=$('logoFull')?.src||'';
   let timer=null, exp=0, closed=false, asking=false;
   const ask=async()=>{ if(closed||asking) return; asking=true; try{ await o.ask(); }finally{ asking=false; } };
@@ -8532,7 +8602,9 @@ function sffPairUI(o){
       <div class="hint">או מקלידים את הקוד:</div>
       <div class="paircode" id="pairCode" translate="no" dir="ltr">· · · ·</div>
       <div class="hint" id="pairLeft"></div><div class="hint" id="pairErr"></div>
-      ${ios&&!alone&&!native&&!IOS_STORE?`<div class="hint pairios" id="pairIos">באייפון: מורידים את האפליקציה מהחנות, פותחים אותה ובוחרים "אני ילד/ה" – ושם מראים להורה את הברקוד.</div>`:''}
+      ${ios&&!alone&&!native?`<div class="notice pairkeep" id="pairIos">${IOS_STORE?`<b>כדי שהחיבור יישמר: מורידים את האפליקציה מהחנות</b><div>פותחים אותה, בוחרים "אני ילד/ה" ומראים להורה את הברקוד.</div><a class="btn small" href="${IOS_STORE}" target="_blank" rel="noopener noreferrer">לחנות</a>`
+        :`<b>כדי שהחיבור יישמר: פותחים בספארי ומוסיפים למסך הבית</b><div>שיתוף ← הוספה למסך הבית, ואז פותחים מהסמל ומתחברים משם.</div>`}</div>`
+        :inApp?`<div class="notice pairkeep" id="pairWv"><b>כדי שהחיבור יישמר: פותחים את הקישור בכרום</b><div>בדפדפן שבתוך וואטסאפ / פייסבוק החיבור עלול להימחק.</div></div>`:''}
       <button class="linkbtn" id="pairAdult" type="button">👩 אני הורה – לכניסה של הורים</button>
       <div><button class="btn ghost small langbtn" onclick="toggleLang()" translate="no">EN</button></div></div>`;
     el.querySelector('#pairAdult').onclick=()=>o.adult(); };
@@ -8583,30 +8655,50 @@ async function openKidLink(id){ const k=kidById(id); if(!k||needNet()) return;
   $('klPhones').innerHTML=''; D.classList.remove('hidden'); pairPhones(); }
 function closeKidLink(){ $('linkDlg').classList.add('hidden'); scanClose(); }
 // the kid's connected phones (label, date) – each can be disconnected
-async function pairPhones(){ const id=$('linkDlg').dataset.kid, F=window.__sffFamily, box=$('klPhones'); if(!F||!F.pair||!box) return;
-  let all=[]; try{ all=await F.pair.phones(); }catch(e){ return; }
-  if($('linkDlg').dataset.kid!==id) return;
+async function pairPhones(){ const id=$('linkDlg').dataset.kid, box=$('klPhones'); if(!box) return; const all=await phonesOf(); if(!all||$('linkDlg').dataset.kid!==id) return;
+  box.innerHTML=phonesHtml(id, all); }
+async function phonesOf(){ const F=window.__sffFamily; if(!F||!F.pair) return null; try{ return await F.pair.phones(); }catch(e){ return null; } }
+function phonesHtml(id, all){
   const mine=all.filter(p=>p.kid===id&&!p.old).sort((a,b)=>a.at-b.at);
-  box.innerHTML=`<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small></div>
-      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}')">ניתוק</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
-async function pairCut(uid){ const k=kidById($('linkDlg').dataset.kid); if(!k) return;
+  const stale=p=>!!p.ua&&mine.some(q=>q!==p&&q.ua===p.ua&&q.at>p.at);   // the same kind of phone connected again later (12.12): most likely this one was forgotten
+  return `<div class="pphones"><b>${fT(`טלפונים מחוברים: ${mine.length} מתוך ${MAX_PHONES}`)}</b>${mine.map(p=>`<div class="pphone${stale(p)?' pstale':''}" data-uid="${esc(p.uid)}"><span aria-hidden="true">📱</span><div><span translate="no" dir="ltr" style="text-align:start">${esc(p.ua||'')||'–'}</span><small>${fT('חובר ב-')}<bdi dir="ltr">${esc(phoneWhen(p.at))}</bdi></small>${stale(p)?`<small class="pstalew">כנראה אותו טלפון, שחובר שוב אחר כך – אפשר לנתק את הישן</small>`:''}</div>
+      ${canManage()?`<button class="btn ghost small" onclick="pairCut('${esc(p.uid)}','${esc(id)}')">${stale(p)?'לנתק את הישן':'ניתוק'}</button>`:''}</div>`).join('')||`<div class="hint" style="margin-top:4px">עוד לא חובר טלפון</div>`}</div>`; }
+async function pairCut(uid, kid){ const k=kidById(kid||$('linkDlg').dataset.kid); if(!k) return;
   if(!(await askSure({ico:'📱',title:EN()?`Disconnect this phone from ${k.name}?`:`לנתק את הטלפון הזה מ${k.name}?`,text:'הטלפון יפסיק לראות את התרגולים. ההתקדמות נשמרת, ואפשר לחבר אותו שוב.',yes:'ניתוק',no:'ביטול',danger:true}))) return;
-  try{ await window.__sffFamily.pair.unpair(uid); toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }
-  pairPhones(); }
+  let ok=false; try{ await window.__sffFamily.pair.unpair(uid); ok=true; toast('✓ '+(window.sffT?sffT('הטלפון נותק'):'הטלפון נותק')); }catch(e){ toast('⚠️ '+esc(e.code||e.message||'')); }
+  if(ok&&PAIR_FULL) PAIR_FULL.cut=true;
+  pairPhones(); pairFullList(); }
+/* too many phones (14.12): the kid's phones right there, each with "ניתוק" (the older of two of one kind: "לנתק את הישן"); after one is
+   disconnected, "מחברים שוב" sends the same code again (still good for its 5 minutes; else the code's own message). A group's parent
+   (the request's key – no list of phones) gets the message as before. */
+let PAIR_FULL=null;
+function pairFullOpen(code, name, via, after){ PAIR_FULL={code, name, via, after, cut:false};
+  $('pfTitle').textContent=EN()?`${name} already has ${MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${MAX_PHONES} טלפונים`;
+  $('pfList').innerHTML=''; $('pfAgain').disabled=true; $('pairFull').classList.remove('hidden'); ovOpen('pfull',()=>pairFullClose(true)); pairFullList(); }
+async function pairFullList(){ const P=PAIR_FULL; if(!P) return; const all=await phonesOf(); if(!all||PAIR_FULL!==P) return;
+  $('pfList').innerHTML=phonesHtml(P.via.kid, all); $('pfAgain').disabled=!P.cut; }
+function pairFullClose(fromBack){ if(!PAIR_FULL) return; PAIR_FULL=null; $('pairFull').classList.add('hidden'); if(!fromBack) ovDrop('pfull'); }
+async function pairFullAgain(){ const P=PAIR_FULL; if(!P) return; $('pfAgain').disabled=true;
+  pairFullClose(); await pairDone(P.code, P.name, P.via, P.after); }
 /* the scan → who asked → yes. `via` = how the server is asked: the family's adult (the kid by id), or – on a group parent's
    status page – the request's key (its own student). */
 const PAIR_ERR={code_bad:['הקוד לא נכון או שפג תוקפו','בודקים את הקוד שעל הטלפון של הילד/ה – הוא מתחלף כל כמה דקות.'],too_many:['יותר מדי ניסיונות','מנסים שוב בעוד כמה דקות.'],
   not_allowed:['אי אפשר לחבר מכאן','רק ההורה שפתח את המשפחה או מנהל/ת יכולים לחבר טלפון.'],no_kid:['הילד/ה לא נמצא/ת','פותחים שוב את הכרטיס ומנסים שוב.'],no_consent:['אין הסכמה פעילה','אי אפשר לחבר טלפון בלי הסכמת הורה.']};
 async function pairFlow(text, name, via, after){
   const code=pairCodeOf(text); if(!code){ sayMsg('זה לא ברקוד של חיבור טלפון','סורקים את הברקוד שמופיע בטלפון של הילד/ה אחרי "אני ילד/ה" – או מקלידים את 8 התווים שמתחתיו.','📷'); return false; }
-  const fail=e=>{ const c=e&&e.code; if(c==='too_many_phones') return sayMsg(EN()?`${name} already has ${e.max||MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${e.max||MAX_PHONES} טלפונים`,'מנתקים טלפון אחד מהרשימה, ואז מחברים את החדש.','📱');
-    const m=PAIR_ERR[c]; return m?sayMsg(m[0],m[1],'📱'):sayMsg('לא הצלחנו לחבר','בודקים שיש אינטרנט ומנסים שוב.','📱'); };
-  let who; try{ who=await via.look(code); }catch(e){ await fail(e); return false; }
+  let who; try{ who=await via.look(code); }catch(e){ await pairFail(e, code, name, via, after); return false; }
   const ago=who.ago<90?(EN()?'just now':'ממש עכשיו'):(EN()?`${Math.round(who.ago/60)} minutes ago`:`לפני ${Math.round(who.ago/60)} דקות`);
   if(!(await askSure({ico:'📱',title:EN()?`Connect this phone to ${name}?`:`לחבר את הטלפון הזה ל${name}?`,text:`${who.ua||(EN()?'A phone':'טלפון')} · ${EN()?'asked to connect':'ביקש להתחבר'} ${ago}`,yes:'לחבר',no:'ביטול'}))) return false;
-  try{ await via.approve(code); }catch(e){ await fail(e); return false; }
-  toast('✓ '+(EN()?`The phone is connected to ${esc(name)}`:`הטלפון חובר ל${esc(name)}`)); if(after) after(); return true; }
-const pairVia=kid=>({look:c=>window.__sffFamily.pair.look(kid,c), approve:c=>window.__sffFamily.pair.approve(kid,c)});
+  return pairDone(code, name, via, after); }
+function pairFail(e, code, name, via, after){ const c=e&&e.code;
+  if(c==='too_many_phones'){ if(via.kid) return pairFullOpen(code, name, via, after);
+    return sayMsg(EN()?`${name} already has ${e.max||MAX_PHONES} phones connected`:`ל${name} כבר מחוברים ${e.max||MAX_PHONES} טלפונים`,'מנתקים טלפון אחד מהרשימה, ואז מחברים את החדש.','📱'); }
+  const m=PAIR_ERR[c]; return m?sayMsg(m[0],m[1],'📱'):sayMsg('לא הצלחנו לחבר','בודקים שיש אינטרנט ומנסים שוב.','📱'); }
+// yes → connected; the server may have put it in the place of the same kind's old connection (a phone that lost its storage) – said calmly
+async function pairDone(code, name, via, after){ let r; try{ r=await via.approve(code); }catch(e){ await pairFail(e, code, name, via, after); return false; }
+  const rep=r&&r.replaced?`<br><small>${esc(window.sffT?sffT('החיבור הישן של הטלפון הזה הוחלף'):'החיבור הישן של הטלפון הזה הוחלף')}</small>`:'';
+  toast('✓ '+(EN()?`The phone is connected to ${esc(name)}`:`הטלפון חובר ל${esc(name)}`)+rep); if(after) after(); return true; }
+const pairVia=kid=>({kid, look:c=>window.__sffFamily.pair.look(kid,c), approve:c=>window.__sffFamily.pair.approve(kid,c)});
 let PAIR_CTX=null;        // a group parent's status page: its own student, through the request's key (set there; a family: the open kid's window)
 function pairCtx(){ if(PAIR_CTX) return PAIR_CTX; const k=kidById($('linkDlg').dataset.kid); return k?{name:k.name, via:pairVia(k.id), after:pairPhones}:null; }
 async function pairType(msg){ const C=pairCtx(); if(!C) return;

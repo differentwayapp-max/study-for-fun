@@ -155,6 +155,9 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
 
   console.log('3. the kid\'s phone');
   await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
+  // the parent's phone sends the kid's progress while the set is in the bin: its games stay in the cloud (12.12 – they were dropped)
+  await O.p.evaluate(() => pushProgress('k1')); await O.p.waitForTimeout(1500);
+  ok(((await get(`families/${fam}/progress/k1`)).history || []).some(h => h.setId === ids.sci), "the parent's push keeps the binned set's games in the cloud");
   for (const mode of ['sdk', 'lockdown']) {
     const c = await b.newContext({ viewport: { width: 360, height: 720 }, ...(mode === 'lockdown' ? { serviceWorkers: 'block' } : {}) }), kp = await c.newPage(); kp.on('pageerror', e => errs.push('kid: ' + e.message));
     await kp.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); });
@@ -164,6 +167,14 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
     const k = await K.p.evaluate(([id, nm]) => ({ sets: sets.filter(s => !s.demo).map(s => s.id), bin: BIN.length, txt: document.body.innerText.includes(nm), via: window.__sffVia || '' }), [ids.sci, ids.name]);
     ok(k.sets.length >= 1 && !k.sets.includes(ids.sci) && !k.bin && !k.txt, `${mode}: the kid's phone does not have it (${k.sets.length} sets, ${k.via})`);
     ok(!(await menuBin(kp)).shown, `${mode}: no bin in the kid's ☰`);
+    // the kid plays another set: its phone sends the whole progress – the binned set's games stay (the phone keeps the bin's ids)
+    const sent = await kp.evaluate(async ([sci, math]) => { for (let i = 0; i < 40 && !history.some(h => h.setId === sci); i++) await new Promise(r => setTimeout(r, 250));
+      const had = history.some(h => h.setId === sci);
+      history.unshift({ at: Date.now(), kidId: 'k1', setId: math, ch: 0, right: 5, n: 6, mode: 'choice', retry: false }); saveHistoryLocal(); pushProgress('k1');
+      return { had, ids: BIN_IDS.slice() }; }, [ids.sci, ids.math]);
+    ok(sent.had && sent.ids.includes(ids.sci), `${mode}: the kid's phone has the binned set's games and its id ${JSON.stringify(sent)}`);
+    ok(await until(async () => { const H = (await get(`families/${fam}/progress/k1`)).history || []; return H.some(h => h.setId === ids.math && h.n === 6 && h.right === 5 && h.at > Date.now() - 60e3) && H.some(h => h.setId === ids.sci); }),
+      `${mode}: after the kid's push the cloud has both the new game and the binned set's games`);
     await K.c.close();
   }
 

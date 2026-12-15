@@ -1,14 +1,14 @@
 // The match game, layout A: the first open question is chosen when a round starts, a right answer solves it and the next open
 // one is chosen by itself; a tap on an answer with nothing chosen (or after all are solved) is never a mistake – the open
 // question cards and the instruction flash. The instruction: bold, the text's dark colour, one line (17px, down to 14px) on
-// 360 / 375 px phones, Hebrew and English, for every kind (questions, words, listening).
+// 320 / 360 / 375 px phones, Hebrew and English, for every kind (questions, words, listening).
 // Usage: the app served on 8765 → node tools/tests/local_match_select.js   (OUT=dir: screenshots at 375×812)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '';
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  for (const lang of ['he', 'en']) for (const [w, h] of [[375, 812], [360, 740]]) {
+  for (const lang of ['he', 'en']) for (const [w, h] of [[375, 812], [360, 740], [320, 568]]) {
     const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT && w === 375 ? 2 : 1, hasTouch: true })).newPage();
     p.on('pageerror', e => errs.push(`${lang} ${w}: ${e.message}`));
     await p.addInitScript(l => localStorage.setItem('sff_lang', l), lang);
@@ -67,6 +67,13 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
       const c = await p.evaluate(async id => { const s = applyImport(await loadShare(id), kidById('k1')).set, C = getChapters(s);
         for (let ch = 0; ch < C.length; ch++) { try { quitGame(); } catch (e) {} startGame(getSet(s.id), null, 'match', ch); await new Promise(r => setTimeout(r, 150));
           if (G.mode === 'match' && G.m && G.m.lay === 'A') return { ch, sel: G.m.sel }; } return null; }, id);
+      if (id === 'en1') {   // grades 1–2 (12.12): always B – the listening line stays, one line, and the word in the middle is said by itself
+        const r = await p.evaluate(async id => { const s = getSet(sets.find(x => x.src === id).id); try { quitGame(); } catch (e) {} window.__said = []; const o = window.listenSay; window.listenSay = w => { window.__said.push(w); };
+          startGame(s, null, 'match', 0); await new Promise(r => setTimeout(r, 300)); G.m.sayOn = true; matchRenderB(); window.listenSay = o; return { lay: G.m.lay, said: window.__said.length, speak: !!document.querySelector('#mrows .mBspeak') }; }, id);
+        H = await howto();
+        ok(!c && r.lay === 'B' && r.speak && r.said > 0 && H && H.one && H.f >= 14, `${tag} ${id}: always B (no A round), a 🔊 in the middle that is said by itself; "${H && H.t}" – one line (${H && H.f}px)`);
+        if (OUT && w === 375) await p.screenshot({ path: `${OUT}/match_listen_${lang}.png` });
+        continue; }
       if (!c) { ok(false, `${tag} ${id}: no A round`); continue; }
       H = await howto();
       ok(H && H.one && H.f >= 14 && c.sel === 0, `${tag} ${id}: "${H && H.t}" – one line (${H && H.f}px), the first chosen`);

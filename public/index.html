@@ -505,6 +505,8 @@ html[lang=en] .donesec summary::before{content:'▸'}html[lang=en] .donesec[open
 .wdetail .wtop{display:flex;align-items:center;gap:12px}.wdetail .wemo{font-size:2.4em}
 .wrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wrow span{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:.85em}
 .wgood{border-top:2px dashed #D9D4EA;margin-top:14px;padding-top:10px}
+.swhint{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:.9em;color:var(--ink);opacity:.7;margin:-4px 0 8px}.swhint i{font-style:normal;font-size:1.2em;display:inline-block;animation:swnudge 1s ease-in-out 3}.swhint.still i{animation:none}@keyframes swnudge{50%{transform:translateX(5px)}}
+.rhelp{gap:6px}.rhelp .btn.small{padding:6px 9px}@media (max-width:359px){.rhelp{gap:4px}.rhelp .btn.small{padding:6px 7px;font-size:.82em}}
 .pastbar{display:inline-block;background:#EDE9FF;border:var(--line);border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:600;margin-bottom:10px}
 .qbox{font-family:var(--display);font-weight:600;font-size:1.55em;line-height:1.35;margin:0 0 20px;unicode-bidi:plaintext}
 body.young .qbox{font-size:1.8em}
@@ -2039,7 +2041,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     try{
       const q=new URLSearchParams(location.search), LSx=localStorage;
       /* everything of a kid / family this phone keeps – not its own preferences and "seen" marks (as wipeLocal) */
-      const KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher','sff_data_app','sff_rest_rt'];
+      const KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher','sff_data_app','sff_rest_rt','sff_swipe_hint'];
       window.sffDropData=function(){ try{ Object.keys(LSx).filter(function(k){ return k.indexOf('sff_')===0&&KEEP.indexOf(k)<0; }).forEach(function(k){ LSx.removeItem(k); }); }catch(e){} try{ sessionStorage.removeItem('sff_view'); }catch(e){} };
       if(window.SFF_APP==='teach') return;
       /* ?pair=<code>: the barcode of a kid's phone, read by the phone's own camera – kept for the adult's app (pairFromLink) */
@@ -5558,7 +5560,8 @@ function showSheet(ok, text){
     </div>
     <div class="expl ${ok?'':'show'}" id="gExpl" dir="auto"><b>למה?</b> ${esc(qv(q).explanation)}</div>`;
   if(!ok&&G.lvl!==2&&explainFor(G.set,q.topic)) $('gSheet').insertAdjacentHTML('beforeend',`<button class="btn ghost small xplink" id="gExplain" onclick="openExplain(G.set, curQ().topic)">📘 להסבר המלא</button>`);
-  if(G.res.length) $('gSheet').querySelector('.row2').insertAdjacentHTML('afterbegin',`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`);
+  if(prevIx()>=0) $('gSheet').querySelector('.row2').insertAdjacentHTML('afterbegin',`<button class="btn ghost small" onclick="gBack()" aria-label="השאלה הקודמת">› הקודם</button>`);   // the same step as a swipe back
+  swHintShow();
   if(ok){ burst(); autoNext(); }
 }
 // right answer → next question by itself (wrong answer waits, so the explanation can be read)
@@ -5593,9 +5596,55 @@ function pastNext(j){
   if(j+1<G.res.length) return pastView(j+1);
   G.view=null;
   if(G.res.length>G.i) return nextQ();            // the current question was already answered
-  ({choice:choiceRender,riddle:riddleRender,spell:riddleRender})[G.mode]();
+  ({choice:choiceRender,riddle:riddleRender,spell:riddleRender})[G.mode](true);   // back to the unanswered question: as it was left (same options, typed letters, hints taken, no sound by itself)
 }
 function nextQ(){ $('gSheet').className='sheet'; G.i++; if(G.i<G.qs.length) ({choice:choiceRender,riddle:riddleRender,spell:riddleRender})[G.mode](); else endGame(); }
+/* ---- a swipe between questions (choice / riddle / spell – the owner, 14.12): the same steps as the buttons, nothing new in the score ----
+   forward: the question is answered (the sheet is open) → nextQ / the end; a past view → pastNext; not answered yet → never (the card
+   bounces back). Back: always, to the answered question before (pastView); the first question → bounces. Direction as the intro:
+   html[dir] – Hebrew the finger to the right = forward, English the other way. Not from the screen's edge (24 px: the system's back),
+   not in a scrolling area, a text field, the letter tiles, a window over the game. Touch events, passive; the card moves with `left`
+   (not a transform), ≤ 220 ms, none with REDUCED(). Test: local_swipe.js. */
+const SW={min:60, fast:30, edge:24, ratio:1.5, ms:220};
+const swOn=()=>!!G&&['choice','riddle','spell'].includes(G.mode)&&!$('vGame').classList.contains('hidden')&&!G.cont;
+function prevIx(){ if(!G) return -1; if(G.view!=null) return G.view-1; return G.res.length-(G.res.length>G.i?2:1); }   // the answered question before the one on the screen
+function gBack(){ const j=prevIx(); if(!G||j<0||!G.res[j]) return false; pastView(j); return true; }
+function gFwd(){ if(!G) return false;
+  if(G.view!=null){ G.tok=(G.tok||0)+1; pastNext(G.view); return true; }
+  if($('gSheet').classList.contains('show')){ G.tok=(G.tok||0)+1; nextQ(); return true; }   // answered: the same as "הבא" (the last one: the end); a pending autoNext is cancelled
+  return false; }
+function swSkip(t){ for(let el=t;el&&el.nodeType===1&&el!==$('vGame');el=el.parentElement){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable||el.draggable||el.id==='rTiles') return true;
+    if(el.tagName==='DETAILS'&&el.open&&el.classList.contains('passage')) return true;
+    const o=getComputedStyle(el); if(/(auto|scroll)/.test(o.overflowX)&&el.scrollWidth>el.clientWidth+1) return true; }   // a row that scrolls sideways (a tall page that scrolls up / down does not stop a sideways swipe)
+  return false; }
+function swOver(){ return (typeof OVL!=='undefined'&&OVL.length>0)||!!document.querySelector('.dlgwrap:not(.hidden), #xpSheet, #repDlg:not(.hidden)'); }
+function swMove(el,x,tr){ el.style.position='relative'; el.style.transition=tr||'none'; el.style.left=x+'px'; }
+function swClear(el){ el.style.transition=''; el.style.left=''; el.style.position=''; el.style.opacity=''; }
+(function(){ const v=document.getElementById('vGame'); if(!v) return; let s0=null, last=0;
+  const rtl=()=>document.documentElement.dir!=='ltr', fwd=dx=>(dx>0)===rtl(), can=dx=>fwd(dx)?(G.view!=null||$('gSheet').classList.contains('show')):prevIx()>=0;
+  v.addEventListener('touchstart',e=>{ s0=null; const t=e.touches; if(t.length!==1||!swOn()||swOver()) return; const x=t[0].clientX;
+    if(x<SW.edge||x>innerWidth-SW.edge||swSkip(e.target)) return; s0={x,y:t[0].clientY,t:Date.now(),h:false}; },{passive:true});
+  v.addEventListener('touchmove',e=>{ if(!s0||!swOn()) return; const t=e.touches[0], dx=t.clientX-s0.x, dy=t.clientY-s0.y;
+    if(!s0.h){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ s0=null; return; } if(Math.abs(dx)<10||Math.abs(dx)<SW.ratio*Math.abs(dy)) return; s0.h=true; }
+    swMove($('gPlay'), can(dx)?dx*.6:Math.max(-40,Math.min(40,dx*.25))); },{passive:true});   // the card follows the finger; where there is no way it only gives a little
+  v.addEventListener('touchcancel',()=>{ if(s0&&s0.h) swClear($('gPlay')); s0=null; },{passive:true});
+  v.addEventListener('touchend',e=>{ const a=s0; s0=null; if(!a) return; const pl=$('gPlay'), t=e.changedTouches&&e.changedTouches[0]; if(!t||!swOn()){ swClear(pl); return; }
+    const dx=t.clientX-a.x, dy=t.clientY-a.y, ax=Math.abs(dx), dt=Math.max(1,Date.now()-a.t);
+    const go=ax>=SW.min||(ax>SW.fast&&ax/dt>.5);
+    if(!go||ax<SW.ratio*Math.abs(dy)){ if(a.h) swBack(pl); return; }   // a short / slanted move: a plain touch (the click goes on as always)
+    last=Date.now();                                                    // a swipe never also picks an answer
+    if(!can(dx)){ swBack(pl); return; }
+    swClear(pl); const f=fwd(dx), done=f?gFwd():gBack(); if(!done||REDUCED()) return;
+    const np=$('gPlay'); swMove(np, dx>0?-48:48); np.style.opacity='.25'; void np.offsetWidth;   // the new question comes from the side the finger came from
+    swMove(np,0,`left ${SW.ms}ms ease-out, opacity ${SW.ms}ms ease-out`); np.style.opacity=''; clearTimeout(np._sw); np._sw=setTimeout(()=>swClear(np),SW.ms+40); },{passive:true});
+  v.addEventListener('click',e=>{ if(Date.now()-last<150){ e.stopPropagation(); e.preventDefault(); } },true);
+  function swBack(el){ if(REDUCED()){ swClear(el); return; } swMove(el,0,'left .18s ease-out'); clearTimeout(el._sw); el._sw=setTimeout(()=>swClear(el),220); }   // the bounce
+  window.swBackFn=swBack; })();
+// the hint, once a phone: after the first answer of the first game, on a touch screen (no storage → never)
+function swHintShow(){ try{ if(!swOn()||G.res.length!==1||!matchMedia('(pointer: coarse)').matches) return;
+    const k='sff_swipe_hint'; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); if(localStorage.getItem(k)!=='1') return;
+    $('gSheet').insertAdjacentHTML('afterbegin',`<div class="swhint${REDUCED()?' still':''}" dir="auto"><span>${esc(sffTx('אפשר גם להחליק'))}</span><i>${document.documentElement.dir==='ltr'?'←':'→'}</i></div>`); }catch(e){} }
 const shortTxt=(t,max=6)=>t.trim().split(/\s+/).length<=max;
 // the question text next to a picture – skipped when it only says "what is this?" (the picture says it)
 const GENERIC_Q=/^(what is this|what are these|who is (he|she|this)|מה זה|מי זה)\s*\??$/i;
@@ -5673,7 +5722,7 @@ function trackHtml(){
   const stops=G.qs.map((_,i)=>{const r=G.res[i];return `<span class="stop ${r?(r.ok?'done':'miss'):''}" style="--ins:${pos(i)};inset-inline-start:${pos(i)}"></span>`}).join('');
   return `<div class="track"><div class="road"></div>${stops}<span class="flag">🏁</span><div class="me" style="--ins:${pos(G.i)};inset-inline-start:${pos(G.i)}">${mascot('happy')}</div></div>`;
 }
-function choiceRender(){
+function choiceRender(resume){
   const q0=curQ(), q=qv(q0);
   $('gCount').textContent=`❓ ${G.i+1}/${G.qs.length}`;
   $('gTop').innerHTML=trackHtml();
@@ -5682,6 +5731,7 @@ function choiceRender(){
   $('gPlay').innerHTML=`${top}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}${L?'':`<div class="qbox ${q.scene&&!txt?'short':''}" dir="auto">${esc(q.question)}</div>`}
     <div class="opts ${L||(!txt&&q.options.every(o=>String(o).length<=18))?'two':''} ${L?'pics':''}">${q.options.map((o,k)=>`<button class="opt" dir="auto" onclick="choicePick(${k})"><span class="key">${optKey(q,k)}</span>${L?picHtml(o):hlE(o)}</button>`).join('')}</div>
     <div class="helpers">${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`:''}<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button></div>`;
+  if(resume){ if(L&&G.lsOn===q0&&$('lsWord')) $('lsWord').classList.remove('hidden'); return; }   // coming back: no sound by itself (the 🔊 button still says it)
   if(track(G.set.grade).young||L) speakQ();
 }
 function choicePick(k){
@@ -5977,8 +6027,8 @@ function matchRoundDone(){
 
 /* --- 4. riddles: build the answer from letter tiles --- */
 function riddleStart(){ riddleRender(); }
-function riddleRender(){
-  if(!(G.mode==='spell'?spellEasy:riddleOK)(curQ())) return choiceRender();   // long words / phrases stay multiple choice
+function riddleRender(resume){
+  if(!(G.mode==='spell'?spellEasy:riddleOK)(curQ())) return choiceRender(resume);   // long words / phrases stay multiple choice
   const q0=curQ(), q=qv(q0), ans=q.options[q.answer].trim();
   const heb=/[֐-׿]/.test(ans), up=!heb && ans===ans.toUpperCase() && /[A-Z]/.test(ans);
   const chars=[...ans];
@@ -5986,15 +6036,16 @@ function riddleRender(){
   const letters=chars.filter(c=>c!==' ');
   const spell=G.mode==='spell';
   const extra=spell?[]:Array.from({length:Math.min(4,Math.max(2,8-letters.length))},()=>{const c=pool[Math.floor(Math.random()*pool.length)];return up?c.toUpperCase():c;});
-  G.r={ans, chars, heb, slots:chars.map(c=>c===' '?' ':null), tiles:shuffle(letters.concat(extra)).map(c=>({c,used:false})), hints:0, done:false};
+  const keep=resume&&G.r&&G.rq===q0&&!G.r.done;   // back to an unanswered riddle: the same tiles, the letters already typed and the hints taken
+  if(!keep){ G.r={ans, chars, heb, slots:chars.map(c=>c===' '?' ':null), tiles:shuffle(letters.concat(extra)).map(c=>({c,used:false})), hints:0, done:false}; G.rq=q0; }
   $('gCount').textContent=`${spell?'🔤':'🧩'} ${G.i+1}/${G.qs.length}`;
   $('gTop').innerHTML=trackHtml();
   $('gPlay').innerHTML=`
     ${picOf(q)}${G.rev&&G.rev.has(q0)?'<div class="revtag">🔁 שאלת חזרה</div>':''}<div class="qbox short" dir="auto">${esc(q.question)}</div>
     <div id="rSlots"></div><div id="rTiles"></div>
-    <div class="helpers" style="justify-content:center">${spell?(EN_SAY(ans)?`<button class="btn small" onclick="sayEn(G.r.ans,true)" aria-label="השמעת המילה">🔊</button>`:''):`<button class="btn ghost small" onclick="riddleHint()">💡 רמז</button>`}<button class="btn ghost small" onclick="riddleClear()" aria-label="ניקוי">⌫</button>${spell?'':`<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button>`}<button class="btn ghost small" onclick="riddleGiveUp()">🤷</button>${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">›</button>`:''}</div>`;
+    <div class="helpers rhelp" style="justify-content:center">${spell?(EN_SAY(ans)?`<button class="btn small" onclick="sayEn(G.r.ans,true)" aria-label="השמעת המילה">🔊</button>`:''):`<button class="btn ghost small" onclick="riddleHint()">💡 רמז</button>`}<button class="btn ghost small" onclick="riddleClear()" aria-label="ניקוי">⌫</button>${spell?'':`<button class="btn ghost small" onclick="speakQ()" aria-label="הקראה">🔊</button>`}<button class="btn ghost small" onclick="riddleGiveUp()">🤷</button>${G.res.length?`<button class="btn ghost small" onclick="pastView(G.res.length-1)" aria-label="השאלה הקודמת">› הקודם</button>`:''}</div>`;
   riddleDraw();
-  if(spell) setTimeout(()=>sayEn(ans),300);
+  if(spell&&!keep) setTimeout(()=>sayEn(ans),300);
 }
 function riddleDraw(state){
   const R=G.r;
@@ -6234,7 +6285,7 @@ function sayHeOnce(text, then){ if(G&&!G.saidHe&&hasVoice(/^(he|iw)/i)){ G.saidH
     try{ const h=new SpeechSynthesisUtterance(text); h.lang='he-IL'; h.rate=.95; try{ h.voice=bestVoice('he-IL'); }catch(e){} if(then){ h.onend=then; h.onerror=then; } sayU(h); return; }catch(e){} }
   then&&then(); }
 function listenSay(word){
-  const show=()=>{ const w=$('lsWord'); if(w) w.classList.remove('hidden'); };
+  const show=()=>{ const w=$('lsWord'); if(w){ w.classList.remove('hidden'); if(G) G.lsOn=curQ(); } };
   if(!window.speechSynthesis){ show(); return; }
   let started=false; const en=()=>{ try{ const u=new SpeechSynthesisUtterance(word); u.lang='en-US'; u.rate=.8; try{ u.voice=bestVoice('en-US'); }catch(e){}
       u.onstart=()=>{ started=true; }; u.onerror=show; sayU(u); }catch(e){ show(); } setTimeout(()=>{ if(!started) show(); },1600); };
@@ -7622,7 +7673,7 @@ function syncTutorViewsSoon(){ if(!DB||!canManage()||!window.__sffFamily?.syncTu
 /* nothing of the account left on this phone – signing out, deleting the account, a kid phone whose link was taken away:
    every sff_* key that holds data (names, practice sets, progress, links, the error log…), sessionStorage, and Firestore's copy
    on the phone (closed, then its IndexedDB cleared). Kept: only the phone's own preferences and "seen" marks (no data). */
-const SFF_KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher'];
+const SFF_KEEP=['sff_lang','sff_sound','sff_mute','sff_privacy_lang','sff_kid_intro','sff_kid_intro_t','sff_intro_done','sff_onb_done','sff_intro_tutor','sff_intro_teacher','sff_swipe_hint'];
 async function wipeLocal(){
   try{ await pushForget(); }catch(e){}      // the notification token leaves the family before anything else (needs the sign-in)
   try{ Object.keys(localStorage).filter(k=>k.startsWith('sff_')&&!SFF_KEEP.includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}

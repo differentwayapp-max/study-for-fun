@@ -2119,5 +2119,192 @@
    ],
    "x": "לאכול = eat"
   }
- ]
+ ],
+ "explain": {
+  "Alphabet": [
+   {
+    "h": "a38f18e9",
+    "he": [
+     "באלף-בית האנגלי יש 26 אותיות. לכל אות יש צורה גדולה וצורה קטנה."
+    ],
+    "t": "The English alphabet has 26 letters. Every letter has a big form and a small form."
+   },
+   {
+    "h": "fee5cb01",
+    "he": [
+     "איזו אות באה אחרי K?",
+     "אומרים את האלף-בית עד האות K",
+     "האות שבאה אחריה"
+    ],
+    "t": "Which letter comes after K?",
+    "s": [
+     "Say the alphabet up to the letter K",
+     "The letter that comes after it"
+    ]
+   },
+   {
+    "h": "a1455e74",
+    "he": [
+     "יש אותיות קטנות שדומות זו לזו.",
+     "מסתכלים טוב לאיזה צד פונה העיגול."
+    ],
+    "t": "Some small letters look alike.",
+    "n": "Look carefully which way the circle faces."
+   }
+  ],
+  "Colors": [
+   {
+    "h": "84f03819",
+    "he": [
+     "הצבע בא לפני הדבר שהוא מתאר.",
+     "המילה ⁦orange⁩ היא גם הצבע כתום וגם תפוז."
+    ],
+    "t": "The color comes before the thing it describes.",
+    "n": "The word orange is both a color and a fruit."
+   },
+   {
+    "h": "35bb22a9",
+    "he": [
+     "צבעים",
+     "אדום",
+     "ירוק",
+     "כחול",
+     "שחור",
+     "אפור",
+     "חום",
+     "סגול"
+    ],
+    "t": "Colors",
+    "s": [
+     "the color of a strawberry",
+     "the color of grass",
+     "the color of the sky",
+     "the color of the night",
+     "the color of an elephant",
+     "the color of chocolate",
+     "the color of an eggplant"
+    ]
+   }
+  ],
+  "Animals": [
+   {
+    "h": "4bfd5392",
+    "he": [
+     "לפני חיה אחת אומרים a. לפני מילה שמתחילה ב-a, e, i, o, u אומרים an."
+    ],
+    "t": "Before one animal say a. Before a word that starts with a, e, i, o, u say an."
+   },
+   {
+    "h": "15602984",
+    "he": [
+     "חיות",
+     "אריה",
+     "תנין",
+     "טיגריס",
+     "חיפושית",
+     "קוף",
+     "תמנון",
+     "ג'ירפה"
+    ],
+    "t": "Animals",
+    "s": [
+     "the king of the animals",
+     "a big animal like a crocodile",
+     "a big cat with stripes",
+     "a small red bug with dots",
+     "it climbs trees",
+     "a sea animal with eight arms",
+     "an animal with a very long neck"
+    ]
+   }
+  ],
+  "Prepositions": [
+   {
+    "h": "161f8dea",
+    "he": [
+     "מילות מקום אומרות איפה משהו נמצא.",
+     "⁦over⁩ = מעל."
+    ],
+    "t": "Place words tell where something is.",
+    "n": "over = above."
+   },
+   {
+    "h": "a2df6b9a",
+    "he": [
+     "מילות מקום",
+     "בתוך",
+     "על",
+     "על גבי",
+     "מתחת",
+     "לפני",
+     "ליד",
+     "בין"
+    ],
+    "t": "Place words",
+    "s": [
+     "inside",
+     "touching the top",
+     "on the very top",
+     "below",
+     "before, facing you",
+     "beside",
+     "in the middle of two"
+    ]
+   }
+  ],
+  "Verbs": [
+   {
+    "h": "66c8c48d",
+    "he": [
+     "פועל הוא מילה של פעולה: מה עושים."
+    ],
+    "t": "A verb is an action word: what we do."
+   },
+   {
+    "h": "0623dd3d",
+    "he": [
+     "פעלים",
+     "לשתות",
+     "לחתוך",
+     "לקפוץ",
+     "לרוץ",
+     "לאכול",
+     "לשחות",
+     "לעוף"
+    ],
+    "t": "Verbs",
+    "s": [
+     "take in water",
+     "use scissors",
+     "go up in the air",
+     "move fast on your feet",
+     "take in food",
+     "move in water",
+     "move in the air with wings"
+    ]
+   }
+  ],
+  "Missing letter": [
+   {
+    "h": "23cd701d",
+    "he": [
+     "כדי למצוא אות חסרה, אומרים את המילה לאט ומקשיבים לכל צליל."
+    ],
+    "t": "To find a missing letter, say the word slowly and listen to every sound."
+   },
+   {
+    "h": "e3c5ed49",
+    "he": [
+     "איזו אות חסרה במילה כלב?",
+     "המילה היא כלב. אומרים אותה לאט",
+     "באמצע שומעים o"
+    ],
+    "t": "Which letter is missing in the word for a pet that barks?",
+    "s": [
+     "Say the word slowly",
+     "In the middle you hear o"
+    ]
+   }
+  ]
+ }
 }

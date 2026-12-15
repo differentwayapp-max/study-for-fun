@@ -3792,5 +3792,595 @@
    ],
    "x": "A rope and a wheel lift a heavy load"
   }
- ]
+ ],
+ "explain": {
+  "נפח וכמות חומר": [
+   {
+    "h": "5ff16465",
+    "he": [
+     "נפח הוא המקום שגוף תופס. מסה היא כמות החומר שיש בגוף.",
+     "נפח של נוזל מודדים בליטר ובמ״ל. מסה מודדים בגרם ובק״ג."
+    ],
+    "t": "Volume is the space an object takes up. Mass is the amount of material in the object.",
+    "n": "The volume of a liquid is measured in litres and ml. Mass is measured in grams and kg."
+   },
+   {
+    "h": "92b3a430",
+    "he": [
+     "איך מודדים נפח של מפתח?",
+     "ממלאים מים במשורה ורושמים את הגובה",
+     "מכניסים את המפתח למים",
+     "המים עולים, כי המפתח תופס מקום",
+     "ההפרש בין שתי המדידות הוא נפח המפתח"
+    ],
+    "t": "How do we measure the volume of a key?",
+    "s": [
+     "Fill a measuring cylinder and note the level",
+     "Put the key into the water",
+     "The water rises, because the key takes up space",
+     "The difference between the readings is its volume"
+    ]
+   },
+   {
+    "h": "8f245000",
+    "he": [
+     "בליטר אחד יש אלף מ״ל, ובק״ג אחד יש אלף גרם.",
+     "מסה מודדים במאזניים. נפח של נוזל מודדים במשורה."
+    ],
+    "t": "One litre has a thousand ml, and one kg has a thousand grams.",
+    "n": "Mass is measured with scales. The volume of a liquid is measured with a measuring cylinder."
+   },
+   {
+    "h": "37e27d5c",
+    "he": [
+     "גוף גדול איננו תמיד כבד יותר.",
+     "כדור ים גדול קל מכדור ברזל קטן: הנפח שלו גדול, אבל המסה שלו קטנה."
+    ],
+    "t": "A big object is not always heavier.",
+    "n": "A big beach ball is lighter than a small iron ball: its volume is big, but its mass is small."
+   }
+  ],
+  "מצבי צבירה": [
+   {
+    "h": "fc3f682a",
+    "he": [
+     "לחומר יש שלושה מצבי צבירה: מוצק, נוזל וגז.",
+     "למוצק יש צורה קבועה. נוזל מקבל את צורת הכלי. גז מתפשט לכל המקום."
+    ],
+    "t": "Matter has three states: solid, liquid and gas.",
+    "n": "A solid has a fixed shape. A liquid takes the shape of its container. A gas spreads to fill the space."
+   },
+   {
+    "h": "d9eb8e3e",
+    "he": [
+     "כשמחממים או מקררים חומר, הוא יכול לעבור ממצב צבירה אחד לאחר.",
+     "התכה: ממוצק לנוזל. קיפאון: מנוזל למוצק. התאדות: מנוזל לגז. התעבות: מגז לנוזל."
+    ],
+    "t": "When matter is heated or cooled, it can change from one state to another.",
+    "n": "Melting: solid to liquid. Freezing: liquid to solid. Evaporation: liquid to gas. Condensation: gas to liquid."
+   },
+   {
+    "h": "12b9610e",
+    "he": [
+     "מה קורה לארטיק שנשאר בשמש?",
+     "הארטיק קפוא: הוא מוצק",
+     "השמש מחממת אותו",
+     "הוא נמס והופך לנוזל",
+     "לתהליך הזה קוראים התכה"
+    ],
+    "t": "What happens to an ice lolly left in the sun?",
+    "s": [
+     "The ice lolly is frozen: it is a solid",
+     "The sun heats it",
+     "It melts and becomes a liquid",
+     "This process is called melting"
+    ]
+   },
+   {
+    "h": "03bd8fc9",
+    "he": [
+     "כשחומר משנה מצב צבירה, הוא נשאר אותו חומר.",
+     "קרח, מים ואדי מים הם אותו חומר בשלושה מצבים."
+    ],
+    "t": "When matter changes state, it stays the same material.",
+    "n": "Ice, water and water vapour are the same material in three states."
+   }
+  ],
+  "מים – תכונות ושימושים": [
+   {
+    "h": "4dc9fcde",
+    "he": [
+     "מים נקיים הם שקופים, בלי צבע, בלי ריח ובלי טעם.",
+     "יש חומרים שמתמוססים במים, כמו סוכר, ויש שלא, כמו חול ושמן."
+    ],
+    "t": "Clean water is clear, with no colour, no smell and no taste.",
+    "n": "Some materials dissolve in water, like sugar, and some do not, like sand and oil."
+   },
+   {
+    "h": "3ef55088",
+    "he": [
+     "רוב המים בכדור הארץ הם מי ים מלוחים. רק חלק קטן הוא מים מתוקים.",
+     "לכן חוסכים במים, ומטהרים מים משומשים כדי להשקות בהם."
+    ],
+    "t": "Most of the water on Earth is salty sea water. Only a small part is fresh water.",
+    "n": "That is why we save water, and clean used water to water plants with it."
+   },
+   {
+    "h": "f1da009d",
+    "he": [
+     "איך בודקים אם חומר מתמוסס במים?",
+     "שמים כפית מהחומר בכוס מים",
+     "מערבבים היטב ומחכים דקה",
+     "אם החומר נעלם והמים צלולים, הוא התמוסס",
+     "אם הוא שוקע או צף, הוא לא התמוסס"
+    ],
+    "t": "How do we test if a material dissolves in water?",
+    "s": [
+     "Put a spoonful of it in a glass of water",
+     "Stir well and wait a minute",
+     "If it is gone and the water is clear, it dissolved",
+     "If it sinks or floats, it did not dissolve"
+    ]
+   },
+   {
+    "h": "5d1f5fba",
+    "he": [
+     "חומר שהתמוסס לא נעלם.",
+     "הוא עדיין במים, גם אם לא רואים אותו. אפשר לטעום את הסוכר בתה."
+    ],
+    "t": "A material that dissolved did not disappear.",
+    "n": "It is still in the water, even if we cannot see it. You can taste the sugar in tea."
+   }
+  ],
+  "מחזור המים בטבע": [
+   {
+    "h": "6f17a4ed",
+    "he": [
+     "המים בטבע נעים במחזור: התאדות, התעבות, משקעים וזרימה חזרה אל הים.",
+     "המחזור הזה חוזר שוב ושוב, והשמש מניעה אותו."
+    ],
+    "t": "Water in nature moves in a cycle: evaporation, condensation, precipitation and flowing back to the sea.",
+    "n": "This cycle repeats again and again, and the Sun drives it."
+   },
+   {
+    "h": "efabc4b0",
+    "he": [
+     "איך נוצר גשם?",
+     "השמש מחממת מים, והם הופכים לאדים",
+     "האדים עולים ומתקררים בגובה",
+     "הם מתעבים לטיפות קטנות ונוצר ענן",
+     "הטיפות גדלות ונופלות כגשם"
+    ],
+    "t": "How does rain form?",
+    "s": [
+     "The Sun heats water, and it turns into vapour",
+     "The vapour rises and cools high up",
+     "It condenses into tiny drops and a cloud forms",
+     "The drops grow and fall as rain"
+    ]
+   },
+   {
+    "h": "325323dc",
+    "he": [
+     "מי הגשם זורמים בנחלים אל הים, או מחלחלים אל האדמה.",
+     "מים שחלחלו ונאספו בעומק נקראים מי תהום."
+    ],
+    "t": "Rain water flows in streams to the sea, or seeps into the ground.",
+    "n": "Water that seeped down and collected deep below is called groundwater."
+   },
+   {
+    "h": "7593c2de",
+    "he": [
+     "כמות המים בכדור הארץ לא משתנה.",
+     "המים לא נגמרים ולא נוצרים. הם רק עוברים ממקום למקום וממצב למצב."
+    ],
+    "t": "The amount of water on Earth does not change.",
+    "n": "Water does not run out and is not made. It only moves from place to place and from state to state."
+   }
+  ],
+  "אוויר – תכונות ושימושים": [
+   {
+    "h": "b46d93d6",
+    "he": [
+     "האוויר הוא תערובת של גזים. לא רואים אותו, אבל הוא תופס מקום ויש לו מסה.",
+     "באוויר יש חנקן, חמצן, פחמן דו-חמצני ואדי מים."
+    ],
+    "t": "Air is a mixture of gases. We cannot see it, but it takes up space and has mass.",
+    "n": "Air has nitrogen, oxygen, carbon dioxide and water vapour."
+   },
+   {
+    "h": "1fb320f6",
+    "he": [
+     "אוויר חם מתפשט ועולה. אוויר קר מתכווץ ויורד.",
+     "האוויר גם לוחץ על כל דבר, מכל הכיוונים. זה לחץ האוויר."
+    ],
+    "t": "Warm air expands and rises. Cold air shrinks and sinks.",
+    "n": "Air also presses on everything, from all directions. This is air pressure."
+   },
+   {
+    "h": "0bc697b4",
+    "he": [
+     "איך מראים שאוויר תופס מקום?",
+     "מושכים את הבוכנה של מזרק ריק",
+     "סוגרים את הפתח באצבע ולוחצים",
+     "הבוכנה נעצרת: האוויר בפנים תופס מקום"
+    ],
+    "t": "How do we show that air takes up space?",
+    "s": [
+     "Pull back the plunger of an empty syringe",
+     "Close the opening with a finger and push",
+     "The plunger stops: the air inside takes up space"
+    ]
+   },
+   {
+    "h": "8aef245f",
+    "he": [
+     "כוס \"ריקה\" איננה באמת ריקה.",
+     "היא מלאה באוויר."
+    ],
+    "t": "An \"empty\" glass is not really empty.",
+    "n": "It is full of air."
+   }
+  ],
+  "שלד, מפרקים ושרירים": [
+   {
+    "h": "5759adf4",
+    "he": [
+     "השלד תומך בגוף, מגן על איברים פנימיים, ויחד עם השרירים מאפשר לנוע.",
+     "הגולגולת מגינה על המוח. הצלעות מגינות על הלב והריאות."
+    ],
+    "t": "The skeleton supports the body, protects inner organs, and together with the muscles lets us move.",
+    "n": "The skull protects the brain. The ribs protect the heart and the lungs."
+   },
+   {
+    "h": "a8b3d932",
+    "he": [
+     "מפרק הוא מקום שבו שתי עצמות נפגשות. בזכות המפרקים אפשר להתכופף.",
+     "במרפק ובברך יש מפרק ציר, כמו בדלת. בירך יש מפרק כדורי."
+    ],
+    "t": "A joint is a place where two bones meet. Thanks to joints we can bend.",
+    "n": "The elbow and the knee have a hinge joint, like a door. The hip has a ball joint."
+   },
+   {
+    "h": "755b9425",
+    "he": [
+     "איך מכופפים את היד?",
+     "השריר שבקדמת הזרוע מתכווץ ומתקצר",
+     "הוא מושך את עצם האמה למעלה",
+     "השריר שמאחור מתרפה באותו זמן",
+     "כדי ליישר את היד, הם מתחלפים בתפקידים"
+    ],
+    "t": "How do we bend an arm?",
+    "s": [
+     "The muscle at the front of the upper arm tightens",
+     "It pulls the forearm bone up",
+     "The muscle at the back relaxes at the same time",
+     "To straighten the arm, they swap roles"
+    ]
+   },
+   {
+    "h": "abcc83c3",
+    "he": [
+     "שריר יכול רק למשוך, ולא לדחוף.",
+     "לכן השרירים עובדים בזוגות."
+    ],
+    "t": "A muscle can only pull, not push.",
+    "n": "That is why muscles work in pairs."
+   }
+  ],
+  "העור, בריאות ובטיחות": [
+   {
+    "h": "a60fe28f",
+    "he": [
+     "העור מכסה את כל הגוף. הוא מגן מפני חיידקים, שומר על חום הגוף ומרגיש.",
+     "כשחם, העור מזיע, והזיעה מקררת את הגוף."
+    ],
+    "t": "The skin covers the whole body. It protects from germs, keeps the body warm and feels.",
+    "n": "When it is hot the skin sweats, and the sweat cools the body."
+   },
+   {
+    "h": "982d1015",
+    "he": [
+     "שומרים על הבריאות בעזרת ניקיון, תזונה טובה, שינה ופעילות גופנית.",
+     "בשמש מגינים על העור: כובע, קרם הגנה וצל."
+    ],
+    "t": "We stay healthy with cleanliness, good food, sleep and exercise.",
+    "n": "In the sun we protect the skin: a hat, sunscreen and shade."
+   },
+   {
+    "h": "91398851",
+    "he": [
+     "מה עושים כשנפצעים פצע קטן?",
+     "שוטפים את הפצע במים ובסבון",
+     "מייבשים בעדינות",
+     "מכסים בפלסטר נקי",
+     "כך חיידקים לא נכנסים דרך העור הפתוח"
+    ],
+    "t": "What do we do with a small cut?",
+    "s": [
+     "Wash the cut with water and soap",
+     "Dry it gently",
+     "Cover it with a clean plaster",
+     "This way germs cannot get in through the open skin"
+    ]
+   },
+   {
+    "h": "29be1003",
+    "he": [
+     "גם ביום מעונן השמש יכולה לשרוף את העור."
+    ],
+    "t": "The sun can burn the skin on a cloudy day too."
+   }
+  ],
+  "הידרוספרה ואטמוספרה": [
+   {
+    "h": "4ef07f3c",
+    "he": [
+     "ההידרוספרה היא כל המים בכדור הארץ. האטמוספרה היא שכבת האוויר שעוטפת אותו.",
+     "בהידרוספרה: ימים, נהרות, אגמים, קרחונים ומי תהום."
+    ],
+    "t": "The hydrosphere is all the water on Earth. The atmosphere is the layer of air that wraps it.",
+    "n": "In the hydrosphere: seas, rivers, lakes, glaciers and groundwater."
+   },
+   {
+    "h": "92540cb2",
+    "he": [
+     "האטמוספרה נותנת לנו אוויר לנשימה ומגינה מפני קרינה מהשמש.",
+     "מזג האוויר מתרחש בה: רוח, עננים, גשם וטמפרטורה."
+    ],
+    "t": "The atmosphere gives us air to breathe and protects us from the Sun's radiation.",
+    "n": "Weather happens in it: wind, clouds, rain and temperature."
+   },
+   {
+    "h": "dc03c331",
+    "he": [
+     "איך מתארים את מזג האוויר?",
+     "מודדים טמפרטורה במדחום",
+     "מודדים כמה גשם ירד במד גשם",
+     "בודקים את כיוון הרוח בשבשבת",
+     "רושמים כל יום, ומשווים בין הימים"
+    ],
+    "t": "How do we describe the weather?",
+    "s": [
+     "Measure the temperature with a thermometer",
+     "Measure how much rain fell with a rain gauge",
+     "Check the wind direction with a weather vane",
+     "Write it down every day, and compare the days"
+    ]
+   },
+   {
+    "h": "b86a87f5",
+    "he": [
+     "מזג אוויר ואקלים הם לא אותו דבר.",
+     "מזג האוויר הוא מה שקורה היום. אקלים הוא מה שרגיל במקום במשך שנים."
+    ],
+    "t": "Weather and climate are not the same thing.",
+    "n": "Weather is what happens today. Climate is what is usual in a place over many years."
+   }
+  ],
+  "ליתוספרה וביוספרה": [
+   {
+    "h": "eb824fa5",
+    "he": [
+     "הליתוספרה היא המעטפת המוצקה של כדור הארץ: סלעים, קרקע והרים.",
+     "ממנה מפיקים חומרי גלם, כמו אבן, חול ומתכות."
+    ],
+    "t": "The lithosphere is the solid shell of the Earth: rocks, soil and mountains.",
+    "n": "We get raw materials from it, such as stone, sand and metals."
+   },
+   {
+    "h": "42b94ce6",
+    "he": [
+     "הביוספרה היא כל היצורים החיים: צמחים, בעלי חיים, בני אדם ויצורים זעירים."
+    ],
+    "t": "The biosphere is all living things: plants, animals, people and tiny creatures."
+   },
+   {
+    "h": "4dc7bdb6",
+    "he": [
+     "לאילו מעטפות קשור עץ?",
+     "השורשים שלו בקרקע: ליתוספרה",
+     "הוא שותה מים: הידרוספרה",
+     "הוא קולט ופולט גזים: אטמוספרה",
+     "והוא עצמו יצור חי: ביוספרה"
+    ],
+    "t": "Which spheres is a tree linked to?",
+    "s": [
+     "Its roots are in the soil: lithosphere",
+     "It drinks water: hydrosphere",
+     "It takes in and gives out gases: atmosphere",
+     "And it is a living thing itself: biosphere"
+    ]
+   },
+   {
+    "h": "606110a2",
+    "he": [
+     "המעטפות אינן נפרדות זו מזו.",
+     "הן משפיעות זו על זו כל הזמן. גשם, למשל, מרטיב את הקרקע ומשקה את הצמחים."
+    ],
+    "t": "The spheres are not separate from each other.",
+    "n": "They affect each other all the time. Rain, for example, wets the soil and waters the plants."
+   }
+  ],
+  "בעלי חוליות": [
+   {
+    "h": "65ef9bf0",
+    "he": [
+     "לבעלי חוליות יש שלד פנימי. יש חמש קבוצות: דגים, דו-חיים, זוחלים, עופות ויונקים."
+    ],
+    "t": "Vertebrates have an inner skeleton. There are five groups: fish, amphibians, reptiles, birds and mammals."
+   },
+   {
+    "h": "66f07b03",
+    "he": [
+     "כל קבוצה מזוהה לפי כיסוי הגוף, דרך הנשימה ודרך הרבייה.",
+     "דגים: קשקשים וזימים. עופות: נוצות וביצים. יונקים: שיער או פרווה, והם מיניקים."
+    ],
+    "t": "Each group is known by its body cover, its way of breathing and its way of having young.",
+    "n": "Fish: scales and gills. Birds: feathers and eggs. Mammals: hair or fur, and they feed their young milk."
+   },
+   {
+    "h": "6910d0c7",
+    "he": [
+     "לאיזו קבוצה שייך הקיפוד?",
+     "הקוצים שלו הם שיער קשה",
+     "הוא ממליט גורים",
+     "הוא מיניק אותם בחלב",
+     "לכן הקיפוד הוא יונק"
+    ],
+    "t": "Which group does the hedgehog belong to?",
+    "s": [
+     "Its spines are stiff hair",
+     "It gives birth to young",
+     "It feeds them milk",
+     "So the hedgehog is a mammal"
+    ],
+    "stale": true
+   },
+   {
+    "h": "e7ac90dd",
+    "he": [
+     "לא כל מי ששוחה הוא דג, ולא כל מי שעף הוא עוף.",
+     "כלב הים שוחה, אבל הוא יונק: הוא נושם בריאות ומיניק."
+    ],
+    "t": "Not everything that swims is a fish, and not everything that flies is a bird.",
+    "n": "The seal swims, but it is a mammal: it breathes with lungs and feeds its young milk.",
+    "stale": true
+   }
+  ],
+  "חסרי חוליות, התאמות ומיון": [
+   {
+    "h": "f16841a7",
+    "he": [
+     "לחסרי חוליות אין שלד פנימי של עצמות. הם רוב בעלי החיים בעולם.",
+     "ביניהם: חרקים, עכבישנים, רכיכות, תולעים וסרטנים."
+    ],
+    "t": "Invertebrates have no inner skeleton of bones. They are most of the animals in the world.",
+    "n": "Among them: insects, arachnids, molluscs, worms and crabs."
+   },
+   {
+    "h": "2078828f",
+    "he": [
+     "לחרק יש שש רגליים, וגופו בנוי משלושה חלקים: ראש, חזה ובטן.",
+     "לעכבישנים יש שמונה רגליים."
+    ],
+    "t": "An insect has six legs, and its body has three parts: head, thorax and abdomen.",
+    "n": "Arachnids have eight legs."
+   },
+   {
+    "h": "1f65a90d",
+    "he": [
+     "איך משתמשים במפתח מיון?",
+     "מתחילים בשאלה הראשונה",
+     "עונים עליה כן או לא",
+     "עוברים לשאלה שהתשובה מובילה אליה",
+     "ממשיכים עד שמגיעים לשם של בעל החיים"
+    ],
+    "t": "How do we use an identification key?",
+    "s": [
+     "Start with the first question",
+     "Answer it yes or no",
+     "Go to the question that the answer leads to",
+     "Go on until you reach the name of the animal"
+    ]
+   },
+   {
+    "h": "892540e6",
+    "he": [
+     "התאמה היא תכונה שעוזרת לבעל חיים לחיות בסביבה שלו.",
+     "לגמל יש ריסים ארוכים שמגינים על העיניים מפני החול."
+    ],
+    "t": "An adaptation is a feature that helps an animal to live in its environment.",
+    "n": "A camel has long eyelashes that protect its eyes from the sand."
+   }
+  ],
+  "מערכת טכנולוגית": [
+   {
+    "h": "29c02699",
+    "he": [
+     "מוצר טכנולוגי הוא דבר שבני אדם תכננו ויצרו כדי לענות על צורך."
+    ],
+    "t": "A technological product is something people planned and made to meet a need."
+   },
+   {
+    "h": "be987991",
+    "he": [
+     "במערכת טכנולוגית יש קלט, תהליך ופלט.",
+     "קלט הוא מה שנכנס. תהליך הוא מה שהמערכת עושה. פלט הוא מה שיוצא."
+    ],
+    "t": "A technological system has an input, a process and an output.",
+    "n": "Input is what goes in. Process is what the system does. Output is what comes out."
+   },
+   {
+    "h": "da88efc5",
+    "he": [
+     "מה הקלט, התהליך והפלט במסחטת מיץ?",
+     "הקלט: תפוזים וחשמל",
+     "התהליך: המסחטה סוחטת את התפוזים",
+     "הפלט: מיץ, וגם קליפות"
+    ],
+    "t": "What are the input, process and output of a juicer?",
+    "s": [
+     "The input: oranges and electricity",
+     "The process: the juicer squeezes the oranges",
+     "The output: juice, and also peels"
+    ]
+   },
+   {
+    "h": "08e6ae20",
+    "he": [
+     "לא כל פלט הוא רצוי.",
+     "מכונית מסיעה אותנו, אבל היא פולטת גם עשן ורעש."
+    ],
+    "t": "Not every output is wanted.",
+    "n": "A car takes us places, but it also gives out smoke and noise."
+   }
+  ],
+  "מכונות פשוטות ובחירת חומרים": [
+   {
+    "h": "0e7184c4",
+    "he": [
+     "מכונה פשוטה מקלה על העבודה: בעזרתה צריך פחות כוח.",
+     "מכונות פשוטות: מנוף, גלגלת, מישור משופע, גלגל וציר."
+    ],
+    "t": "A simple machine makes work easier: with it we need less force.",
+    "n": "Simple machines: lever, pulley, inclined plane, wheel and axle."
+   },
+   {
+    "h": "11b54dd0",
+    "he": [
+     "למה קל יותר לפתוח פחית צבע עם מברג?",
+     "המברג משמש כאן מנוף",
+     "שפת הפחית היא נקודת המשען",
+     "לוחצים על הידית, רחוק מנקודת המשען",
+     "כוח קטן ביד הופך לכוח גדול על המכסה"
+    ],
+    "t": "Why is it easier to open a paint tin with a screwdriver?",
+    "s": [
+     "Here the screwdriver works as a lever",
+     "The rim of the tin is the pivot",
+     "We press on the handle, far from the pivot",
+     "A small force of the hand becomes a big force on the lid"
+    ]
+   },
+   {
+    "h": "2cf71699",
+    "he": [
+     "בוחרים חומר למוצר לפי התכונות שלו: חוזק, משקל, גמישות, מוליכות ועמידות במים.",
+     "מגפי גשם עשויים מגומי, כי הוא לא מעביר מים."
+    ],
+    "t": "A material is chosen by its properties: strength, weight, flexibility, conductivity and water resistance.",
+    "n": "Rain boots are made of rubber, because it does not let water through."
+   },
+   {
+    "h": "b2d5c399",
+    "he": [
+     "מכונה פשוטה לא עושה את העבודה במקומנו.",
+     "היא רק מקלה: מפעילים פחות כוח, אבל לאורך דרך ארוכה יותר."
+    ],
+    "t": "A simple machine does not do the work for us.",
+    "n": "It only makes it easier: we use less force, but over a longer distance."
+   }
+  ]
+ }
 }

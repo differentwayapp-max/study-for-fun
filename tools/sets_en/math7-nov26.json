@@ -1718,5 +1718,311 @@
     "2": "-11"
    }
   }
- ]
+ ],
+ "explain": {
+  "מערכת צירים": [
+   {
+    "h": "7ebb88fa",
+    "he": [
+     "בנקודה כותבים קודם את x (ימינה או שמאלה) ואחר כך את y (למעלה או למטה).",
+     "למשל ⁦(-4, 2)⁩: מהראשית הולכים 4 שמאלה ו-2 למעלה."
+    ],
+    "t": "In a point we write x first (right or left) and then y (up or down).",
+    "n": "For example {(-4, 2)}: from the origin go 4 left and 2 up."
+   },
+   {
+    "h": "3ed4fce8",
+    "he": [
+     "הרביעים ממוספרים מהרביע הימני העליון, נגד כיוון השעון. הסימנים בכל רביע:",
+     "רביע שלישי: ⁦(-, -)⁩. רביע רביעי: ⁦(+, -)⁩."
+    ],
+    "t": "The quadrants are numbered from the top right one, counter-clockwise. The signs in each quadrant:",
+    "n": "Third quadrant: {(-, -)}. Fourth quadrant: {(+, -)}."
+   },
+   {
+    "h": "63de668e",
+    "he": [
+     "באיזה רביע הנקודה?",
+     "ימין ולמטה: זה הרביע הרביעי.",
+     "x חיובי: צד ימין",
+     "y שלילי: למטה"
+    ],
+    "t": "Which quadrant is the point in?",
+    "n": "Right and down: it is the fourth quadrant.",
+    "s": [
+     "x is positive: the right side",
+     "y is negative: down"
+    ]
+   },
+   {
+    "h": "9dd2a910",
+    "he": [
+     "נקודה שאחד השיעורים שלה 0 נמצאת על ציר, ולא בתוך רביע.",
+     "⁦(4, 0)⁩ על ציר x, ו-⁦(0, 4)⁩ על ציר y."
+    ],
+    "t": "A point with a coordinate of 0 is on an axis, not inside a quadrant.",
+    "n": "{(4, 0)} is on the x axis, and {(0, 4)} is on the y axis."
+   }
+  ],
+  "ציר המספרים": [
+   {
+    "h": "69879e29",
+    "he": [
+     "על ציר המספרים, מספר שנמצא ימינה יותר הוא גדול יותר.",
+     "כל מספר שלילי קטן מ-0 ומכל מספר חיובי."
+    ],
+    "t": "On the number line, a number further to the right is bigger.",
+    "n": "Every negative number is smaller than 0 and than every positive number."
+   },
+   {
+    "h": "8c250436",
+    "he": [
+     "מה המרחק בין שני המספרים על הציר?",
+     "מ-⁦-5⁩ עד 0",
+     "מ-0 עד 3",
+     "מחברים את שני החלקים"
+    ],
+    "t": "What is the distance between the two numbers on the line?",
+    "s": [
+     "From {-5} to 0",
+     "From 0 to 3",
+     "Add the two parts"
+    ]
+   },
+   {
+    "h": "50c84312",
+    "he": [
+     "בשליליים, המספר שנראה גדול יותר הוא דווקא הקטן יותר."
+    ],
+    "t": "With negatives, the number that looks bigger is actually the smaller one."
+   }
+  ],
+  "ערך מוחלט ונגדיים": [
+   {
+    "h": "0ab46ba7",
+    "he": [
+     "ערך מוחלט הוא המרחק של המספר מ-0, ולכן הוא אף פעם לא שלילי.",
+     "גם ⁦|6| = 6⁩: שני המספרים באותו מרחק מ-0."
+    ],
+    "t": "Absolute value is the number's distance from 0, so it is never negative.",
+    "n": "Also {|6| = 6}: both numbers are the same distance from 0."
+   },
+   {
+    "h": "3b539a43",
+    "he": [
+     "מספרים נגדיים נמצאים באותו מרחק מ-0, משני הצדדים שלו. הסכום שלהם 0.",
+     "הנגדי של 4 הוא ⁦-4⁩, והנגדי של ⁦-4⁩ הוא 4."
+    ],
+    "t": "Opposite numbers are the same distance from 0, on its two sides. Their sum is 0.",
+    "n": "The opposite of 4 is {-4}, and the opposite of {-4} is 4."
+   },
+   {
+    "h": "9d61b258",
+    "he": [
+     "מצאו את כל הפתרונות.",
+     "יש שני פתרונות: 8 וגם ⁦-8⁩.",
+     "המספר שנמצא 8 מימין ל-0",
+     "המספר שנמצא 8 משמאל ל-0"
+    ],
+    "t": "Find all the solutions.",
+    "n": "There are two solutions: 8 and also {-8}.",
+    "s": [
+     "The number 8 to the right of 0",
+     "The number 8 to the left of 0"
+    ]
+   },
+   {
+    "h": "635372e4",
+    "he": [
+     "מינוס לפני סוגריים הופך את הסימן: הנגדי של מספר שלילי הוא חיובי."
+    ],
+    "t": "A minus before brackets flips the sign: the opposite of a negative number is positive."
+   }
+  ],
+  "היקף ושטח בצירים": [
+   {
+    "h": "7b0254d2",
+    "he": [
+     "אורך קטע אופקי הוא ההפרש בין שיעורי ה-x. בקטע אנכי: ההפרש בין שיעורי ה-y.",
+     "כאן ה-y שווה, והאורך הוא ⁦7 - 2 = 5⁩."
+    ],
+    "t": "A horizontal segment's length is the difference of the x values. A vertical one: of the y values.",
+    "n": "Here y is the same, and the length is {7 - 2 = 5}."
+   },
+   {
+    "h": "5ad8349f",
+    "he": [
+     "מלבן שקודקודיו ⁦(1, 1), (6, 1), (6, 4), (1, 4)⁩. מה השטח ומה ההיקף?",
+     "אורך: ההפרש ב-x",
+     "רוחב: ההפרש ב-y",
+     "שטח: אורך כפול רוחב",
+     "היקף: סכום כל הצלעות"
+    ],
+    "t": "A rectangle with vertices {(1, 1), (6, 1), (6, 4), (1, 4)}. What are its area and perimeter?",
+    "s": [
+     "Length: the difference in x",
+     "Width: the difference in y",
+     "Area: length times width",
+     "Perimeter: the sum of all the sides"
+    ]
+   },
+   {
+    "h": "0e5a23ec",
+    "he": [
+     "כשאחד השיעורים שלילי מחסרים בזהירות. אורך הוא תמיד חיובי."
+    ],
+    "t": "When a coordinate is negative, subtract carefully. A length is always positive."
+   }
+  ],
+  "מספרים מכוונים": [
+   {
+    "h": "16418b77",
+    "he": [
+     "חיבור של מספר שלילי הוא כמו חיסור, וחיסור של מספר שלילי הופך לחיבור.",
+     "וגם: ⁦5 - (-3) = 5 + 3 = 8⁩."
+    ],
+    "t": "Adding a negative number is like subtracting, and subtracting a negative number becomes adding.",
+    "n": "And also: {5 - (-3) = 5 + 3 = 8}."
+   },
+   {
+    "h": "3b05f1c0",
+    "he": [
+     "חיסור של מספר שלילי הופך לחיבור",
+     "מחשבים"
+    ],
+    "s": [
+     "Subtracting a negative number becomes adding",
+     "Calculate"
+    ]
+   },
+   {
+    "h": "c8176127",
+    "he": [
+     "בכפל ובחילוק: סימנים שווים נותנים תוצאה חיובית, סימנים שונים נותנים תוצאה שלילית.",
+     "ולעומת זאת: ⁦(-4) · 2 = -8⁩."
+    ],
+    "t": "In multiplication and division: same signs give a positive result, different signs a negative one.",
+    "n": "But: {(-4) · 2 = -8}."
+   },
+   {
+    "h": "8e88eef4",
+    "he": [
+     "סדר פעולות: כפל וחילוק באים לפני חיבור וחיסור, גם במספרים שליליים."
+    ],
+    "t": "Order of operations: multiply and divide before adding and subtracting, with negatives too."
+   }
+  ],
+  "סוגי זוויות": [
+   {
+    "h": "18080b30",
+    "he": [
+     "זווית חדה קטנה מ-⁦90°⁩, ישרה שווה ⁦90°⁩, קהה בין ⁦90°⁩ ל-⁦180°⁩, ושטוחה שווה ⁦180°⁩.",
+     "זווית מלאה היא סיבוב שלם: ⁦360°⁩."
+    ],
+    "t": "Acute: less than {90°}. Right: {90°}. Obtuse: between {90°} and {180°}. Straight: {180°}.",
+    "n": "A full angle is a whole turn: {360°}."
+   },
+   {
+    "h": "f40f932c",
+    "he": [
+     "איזה סוג זווית זו?",
+     "בין ⁦90°⁩ ל-⁦180°⁩: זו זווית קהה.",
+     "משווים ל-⁦90°⁩",
+     "משווים ל-⁦180°⁩"
+    ],
+    "t": "What kind of angle is this?",
+    "n": "Between {90°} and {180°}: it is an obtuse angle.",
+    "s": [
+     "Compare with {90°}",
+     "Compare with {180°}"
+    ]
+   },
+   {
+    "h": "88330515",
+    "he": [
+     "בשם של זווית, האות האמצעית היא הקודקוד.",
+     "כאן הקודקוד הוא B, והשוקיים הן BA ו-BC."
+    ],
+    "t": "In an angle's name, the middle letter is the vertex.",
+    "n": "Here the vertex is B, and the arms are BA and BC."
+   },
+   {
+    "h": "ef191743",
+    "he": [
+     "גודל הזווית תלוי רק בפתיחה שבין השוקיים, ולא באורך שלהן.",
+     "זווית עם שוקיים ארוכות יכולה להיות קטנה מזווית עם שוקיים קצרות."
+    ],
+    "t": "The size of an angle depends only on the opening between its arms, not on their length.",
+    "n": "An angle with long arms can be smaller than an angle with short arms."
+   }
+  ],
+  "חיבור וחיסור זוויות": [
+   {
+    "h": "ad8fd39b",
+    "he": [
+     "כשקרן עוברת בתוך זווית, הזווית כולה שווה לסכום שני החלקים שלה."
+    ],
+    "t": "When a ray passes inside an angle, the whole angle equals the sum of its two parts."
+   },
+   {
+    "h": "a25c3ee1",
+    "he": [
+     "הקרן BD עוברת בתוך ⁦∠ABC⁩. נתון ⁦∠ABC = 120°⁩ ו-⁦∠ABD = 50°⁩. כמה ⁦∠DBC⁩?",
+     "הזווית כולה פחות החלק הידוע",
+     "מחשבים"
+    ],
+    "t": "The ray BD passes inside {∠ABC}. Given {∠ABC = 120°} and {∠ABD = 50°}. How big is {∠DBC}?",
+    "s": [
+     "The whole angle minus the known part",
+     "Calculate"
+    ],
+    "stale": true
+   },
+   {
+    "h": "14748daf",
+    "he": [
+     "חלקים של זווית ישרה משלימים ל-⁦90°⁩, של זווית שטוחה ל-⁦180°⁩, ושל זווית מלאה ל-⁦360°⁩."
+    ],
+    "t": "Parts of a right angle add up to {90°}, of a straight angle to {180°}, and of a full angle to {360°}."
+   },
+   {
+    "h": "8fc7974b",
+    "he": [
+     "לפני שמחשבים בודקים מה נתון: הזווית כולה או אחד החלקים שלה.",
+     "כולה נתונה: מחסרים. שני החלקים נתונים: מחברים."
+    ],
+    "t": "Before calculating, check what is given: the whole angle or one of its parts.",
+    "n": "The whole is given: subtract. Both parts are given: add."
+   }
+  ],
+  "חוצה זווית": [
+   {
+    "h": "cff184fe",
+    "he": [
+     "חוצה זווית הוא קרן שיוצאת מהקודקוד ומחלקת את הזווית לשני חלקים שווים."
+    ],
+    "t": "An angle bisector is a ray from the vertex that divides the angle into two equal parts."
+   },
+   {
+    "h": "c082fd27",
+    "he": [
+     "נתון ⁦∠ABC = 110°⁩, ו-BD חוצה אותה. כמה ⁦∠ABD⁩?",
+     "מחלקים את הזווית ב-2",
+     "מחשבים"
+    ],
+    "t": "Given {∠ABC = 110°}, and BD bisects it. How big is {∠ABD}?",
+    "s": [
+     "Divide the angle by 2",
+     "Calculate"
+    ]
+   },
+   {
+    "h": "13d4c4c7",
+    "he": [
+     "כשנתון החצי ומחפשים את הזווית כולה, כופלים ב-2 ולא מחלקים."
+    ],
+    "t": "When the half is given and the whole angle is asked, multiply by 2, do not divide."
+   }
+  ]
+ }
 }

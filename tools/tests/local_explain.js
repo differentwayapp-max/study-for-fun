@@ -111,7 +111,7 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
       const n0 = sets.length; try { makeFocus(S.id, true); } catch (e) { out.focusErr = e.message; } const F = sets.find(s => s.reinf === S.id);
       out.focus = !!F && !F.explain && (explainFor(F, 'חוק הפילוג') || []).length >= 2;
       out.code = Object.keys((await loadShare(codeOf(setPayload(S)))).explain || {}).length; out.asg = Object.keys(asgCopy(await loadShare('math7')).explain || {}).length;
-      const ver = S.ver; delete S.explain; try { localStorage.removeItem('sff_exp_' + S.id); } catch (e) {} await autoUpdateSets(); out.heal = Object.keys(S.explain || {}).length; out.healVer = S.ver === ver;
+      const ver = S.ver; delete S.explain; try { localStorage.removeItem('sff_exp2_' + S.id); } catch (e) {} await autoUpdateSets(); out.heal = Object.keys(S.explain || {}).length; out.healVer = S.ver === ver;
       delete S.explain; await autoUpdateSets(); out.healOnce = !S.explain;
       const J = cleanExplain({ 'נושא': [{ k: 'rule', t: '<img src=x onerror=window.__xss=1>', m: 'x'.repeat(200), arc: [[0, 999], [5, 5], 'a'], s: 'no', shape: { k: 'nope' } }, { k: 'bad' }, null, 5], 'ריק': 'x', 'ריק2': [] });
       out.junk = !!J && Object.keys(J).length === 1 && J['נושא'].length === 1 && J['נושא'][0].m.length === 30 && !J['נושא'][0].arc && !J['נושא'][0].shape && !J['נושא'][0].s;

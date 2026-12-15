@@ -2899,7 +2899,7 @@ const binGone = s => !!(s && s.binAt) && Date.now() - (+s.binAt || 0) > BIN_DAYS
 function splitBin(all){ BIN = all.filter(s => s && s.binAt && !binGone(s)); return all.filter(s => s && !s.binAt); }
 const store = {
   load(){ let all; try{ all = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ all=[]; } if(!Array.isArray(all)) all=[];
-    sets = splitBin(all); sets.forEach(splitLvl); BIN.forEach(splitLvl); if(sets.map(setGrade).some(Boolean) || all.length!==sets.length+BIN.length) storeSaveLocal(); },
+    sets = splitBin(all); sets.forEach(splitLvl); BIN.forEach(splitLvl); sets.forEach(fixExplain); BIN.forEach(fixExplain); if(sets.map(setGrade).some(Boolean) || all.length!==sets.length+BIN.length) storeSaveLocal(); },
   save(){ storeSaveLocal(); if(typeof pushSets==='function') pushSets(); }
 };
 store.load();
@@ -3889,7 +3889,7 @@ async function loadShare(raw){
   const enOf=new Map(); all.forEach(q=>{ if(q&&q.en&&typeof q.en==='object') enOf.set(String(q.question).trim()+'\u0001'+(+q.answer), q.en); });   // clean() keeps only the Hebrew fields
   if(enOf.size) [...p.qs,...p.qs2].forEach(q=>{ const e=enOf.get(q.question+'\u0001'+q.answer); if(e) q.en=e; });
   if(p.en&&typeof p.en!=='object') delete p.en;
-  p.explain=cleanExplain(p.explain); if(!p.explain) delete p.explain;
+  fixExplain(p); if(!p.explain) delete p.explain;
   return p;
 }
 // add the practice set to a child (same source again → update in place, progress kept)
@@ -4058,8 +4058,9 @@ async function autoUpdateSets(){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
     // a copy this version of the set got from an app from before drawn shapes (its cleaner dropped them): brought once more
     const hk='sff_shp_'+s.id; let heal=false; try{ heal=e.ver===s.ver&&!!e.shapes&&!localStorage.getItem(hk)&&!(s.questions||[]).some(q=>sceneShape(q.scene)); }catch(_){}
-    // … or from an app from before the explanations (it kept the new version but dropped them): once more too
-    const xk='sff_exp_'+s.id; let healX=false; try{ healX=e.ver===s.ver&&!!e.explain&&!s.explain&&!localStorage.getItem(xk); }catch(_){}
+    // … or from an app from before the explanations (it kept the new version but dropped them), or a copy whose explanations never
+    // reached the cloud (before 15.12 – hence exp2): once more too
+    const xk='sff_exp2_'+s.id; let healX=false; try{ healX=e.ver===s.ver&&!!e.explain&&!s.explain&&!localStorage.getItem(xk); }catch(_){}
     if(healX){ heal=true; try{ localStorage.setItem(xk,'1'); }catch(_){} }
     if(e.ver===s.ver&&!heal) continue; if(heal) try{ localStorage.setItem(hk,'1'); }catch(_){}
     try{ const p=pickTopics(await loadShare(e.id), s.pick), k=kidById(s.kidId); if(!k) continue;
@@ -4978,18 +4979,24 @@ function startStation(setId, ch){ const set=getSet(setId); if(!set) return; star
    Opened ONLY by a tap – the 📘 mark on a station of the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by
    itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
 const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
+// A step and an arrow are kept as {a, b}, never as [a, b]: Firestore refuses a list inside a list, and the whole set was then never
+// saved to the cloud (15.12). The share files still hold pairs – cleanExplain reads both and gives only {a, b}.
+const expPair=p=>Array.isArray(p)?p:p&&typeof p==='object'?[p.a,p.b]:null;
 const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
   Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
     const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};
       [['t',140],['n',140],['m',30],['r',30],['ok',30],['bad',30]].forEach(([f,n])=>{ const v=expStr(c[f],n); if(v) o[f]=v; });
-      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(p=>Array.isArray(p)?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
-      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(p=>Array.isArray(p)?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
+      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(expPair).map(p=>{ const a=p&&expStr(p[0],70), b=p&&expStr(p[1],30); return a?(b?{a,b}:{a}):null; }).filter(Boolean); if(st.length) o.s=st; }
+      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(expPair).map(p=>p&&{a:p[0]|0,b:p[1]|0}).filter(p=>p&&p.a>=0&&p.b>=0&&p.a<n&&p.b<n&&p.a!==p.b); if(a.length) o.arc=a; }
       const sh=c.shape?cleanShape(c.shape):null; if(sh) o.shape=sh;
       if(o.bad&&!o.ok) delete o.bad;
       return o.t||o.m||o.s?o:null; }).filter(Boolean);
     if(L.length) out[t]=L; });
   return Object.keys(out).length?out:null; }
+// a set's own explanations (Hebrew, and the English in set.en) in the form the cloud takes – an imported set, and a copy saved before 15.12
+function fixExplain(s){ if(!s) return s; if(s.explain){ const x=cleanExplain(s.explain); if(x) s.explain=x; else delete s.explain; }
+  if(s.en&&typeof s.en==='object'&&s.en.explain){ const {explain,...en}=s.en, x=cleanExplain(explain); s.en=x?{...en,explain:x}:en; } return s; }
 const expClean=x=>{ if(!x||typeof x!=='object') return null; if(!EXP_C.has(x)) EXP_C.set(x,cleanExplain(x)); return EXP_C.get(x); };
 function expSrc(s){ if(!s||isListen(s)) return null; if(expClean(s.explain)) return s; const src=s.reinf&&getSet(s.reinf); return src&&expClean(src.explain)?src:null; }
 // a topic's cards, in the app's language (the Hebrew topic is the key in both)
@@ -5015,7 +5022,7 @@ function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה',
     ${c.t?`<p class="xpt" dir="auto" translate="no">${esc(c.t)}</p>`:''}
     ${c.shape?`<div class="xpshape" aria-hidden="true" translate="no"><div>${shapeSvg(c.shape)}</div></div>`:''}
     ${c.m?(c.arc?`<div class="xpm big xparc" dir="ltr" translate="no"><svg aria-hidden="true" focusable="false"></svg><span class="xpch">${[...c.m].map(ch=>`<i>${ch===' '?'&nbsp;':esc(ch)}</i>`).join('')}</span></div>`:M(c.m,'big')):''}
-    ${c.s?`<ol class="xpsteps">${c.s.map((p,i)=>`<li><i>${i+1}</i><span dir="auto" translate="no">${esc(p[0])}</span>${p[1]?`<b dir="ltr" translate="no">${esc(p[1])}</b>`:''}</li>`).join('')}</ol>`:''}
+    ${c.s?`<ol class="xpsteps">${c.s.map((p,i)=>`<li><i>${i+1}</i><span dir="auto" translate="no">${esc(p.a)}</span>${p.b?`<b dir="ltr" translate="no">${esc(p.b)}</b>`:''}</li>`).join('')}</ol>`:''}
     ${c.r?M(c.r,'res'):''}
     ${c.ok?`<div class="xpok"><span>נכון</span><b dir="ltr" translate="no">${esc(c.ok)}</b></div><div class="xpbad"><span>טעות נפוצה</span><b dir="ltr" translate="no">${esc(c.bad||'')}</b></div>`:''}
     ${c.n?`<p class="xpnote" dir="auto" translate="no">${esc(c.n)}</p>`:''}</div>`; }
@@ -5048,13 +5055,13 @@ function xpStep(d){ if(!XP) return; xpQuiet(); const n=(explainFor(XP.set,XP.top
 function xpArcDraw(c){ const box=document.querySelector('#xpBody .xparc'); if(!box||!c||!c.arc) return;
   const svg=box.querySelector('svg'), I=box.querySelectorAll('.xpch i'), b=box.getBoundingClientRect(), COL=['#1E4FD6','#B36B00','#1F8A62']; if(!b.width) return;
   svg.setAttribute('viewBox',`0 0 ${b.width.toFixed(1)} ${b.height.toFixed(1)}`);
-  svg.innerHTML=c.arc.map(([a,z],k)=>{ if(!I[a]||!I[z]) return ''; const ra=I[a].getBoundingClientRect(), rz=I[z].getBoundingClientRect();
+  svg.innerHTML=c.arc.map(({a,b:z},k)=>{ if(!I[a]||!I[z]) return ''; const ra=I[a].getBoundingClientRect(), rz=I[z].getBoundingClientRect();
     const x1=ra.left+ra.width/2-b.left+(k?2:-2), x2=rz.left+rz.width/2-b.left, y=Math.min(ra.top,rz.top)-b.top-3, h=Math.min(y-5,18+Math.abs(x2-x1)*.25);
     return `<path d="M${x1.toFixed(1)} ${y.toFixed(1)} C${x1.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round"/><path d="M${(x2-4.5).toFixed(1)} ${(y-7).toFixed(1)} L${x2.toFixed(1)} ${y.toFixed(1)} L${(x2+4.5).toFixed(1)} ${(y-7).toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`; }).join(''); }
 // "🔊": the card's sentences read aloud (the math lines are on the screen – a phone's voice reads them badly)
 function xpSay(){ if(!XP||XP.topic==null) return; if(XP.say) return xpQuiet(); if(mutedNote()) return;
   const c=(explainFor(XP.set,XP.topic)||[])[XP.i]; if(!c) return;
-  const t=(c.k==='words'?(c.s||[]).map(p=>p[1]):[c.t, ...(c.s||[]).map(p=>p[0]), c.n]).filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
+  const t=(c.k==='words'?(c.s||[]).map(p=>p.b):[c.t, ...(c.s||[]).map(p=>p.a), c.n]).filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
   try{ rdStop(); const u=new SpeechSynthesisUtterance(t); u.lang=/[֐-׿]/.test(t)?'he-IL':'en-US'; u.rate=.9; u.voice=bestVoice(u.lang);
     const me=XP; me.say=true; u.onend=u.onerror=()=>{ me.say=false; }; sayU(u); }catch(e){} }
 // the 📘 mark of a station on the map (inside the station's <g>, so a world's attractions keep away from it)

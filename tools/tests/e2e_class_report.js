@@ -35,7 +35,7 @@ const KIDS = [['k1', 'נועה כ.', .95], ['k2', 'יונתן ב.', .3], ['k3', 
   // the set and the games are made in the page (the app's own key function), written as the server would (emulator owner)
   const seed = await T.evaluate(async (KIDS) => {
     const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5);
-    const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))));
+    const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S);
     const now = Date.now(), day = 864e5; let seedN = 7; const rnd = () => (seedN = (seedN * 16807) % 2147483647) / 2147483647;
     const out = { sets: {}, prog: {} };
     KIDS.forEach(([id, name, p], ki) => {

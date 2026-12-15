@@ -26,7 +26,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
   const seed = async (p, cid, plan, asg) => {
     const out = await p.evaluate(async ([plan, asg]) => {
       const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5);
-      const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))));
+      const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S);
       const chs = [...new Set(S.questions.map(q => q.ch))].filter(c => S.questions.filter(q => q.ch === c).length >= 6).slice(0, 3);
       const qs = S.questions.filter(q => chs.includes(q.ch)).map(q => ({ ...q, ch: chs.indexOf(q.ch) }));
       const now = Date.now(), day = 864e5, id = 'asg1';

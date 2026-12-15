@@ -40,7 +40,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
             const pick = ok ? null : (q.answer + 1) % q.options.length; qr.push(i + '.' + (ok ? 1 : 0) + (pick == null ? '' : '.' + pick)); qk.push(tkey(q.question) + (pick == null ? '' : ':' + tkey(q.options[pick]))); });
           H.push({ at: Math.round(now - ago * day) - ki * 1000 - H.length * 7, kidId: kid, kid: '', subject: set.subject, grade: set.grade, setId: id, retry: false, topic: set.chapters[ch] && set.chapters[ch].title || '', ch, right, n: g.length, score: right * 10, mode: 'choice', qr, qk, topics: by }); });
         H.sort((a, b) => b.at - a.at); prog[kid] = { history: H, profile: {} }; });
-      return { set, prog, topic0: qs.find(q => q.ch === 0).topic };
+      return { set: setOut(set), prog, topic0: qs.find(q => q.ch === 0).topic };
     }, [plan, asg]);
     const kidsList = plan.map(([kid], i) => ({ id: kid, name: (plan[i][2] || NAMES[i % NAMES.length]), grade: 2, color: '#2F6BFF' }));
     await put(`families/${cid}/fam/kids`, { list: kidsList });

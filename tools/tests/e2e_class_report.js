@@ -39,7 +39,7 @@ const KIDS = [['k1', 'נועה כ.', .95], ['k2', 'יונתן ב.', .3], ['k3', 
     const now = Date.now(), day = 864e5; let seedN = 7; const rnd = () => (seedN = (seedN * 16807) % 2147483647) / 2147483647;
     const out = { sets: {}, prog: {} };
     KIDS.forEach(([id, name, p], ki) => {
-      const set = { ...S, id: 's_' + id, kidId: id, name, created: now - 40 * day, cloud: true }; delete set.qa; delete set.v; out.sets[id] = set;
+      const set = { ...S, id: 's_' + id, kidId: id, name, created: now - 40 * day, cloud: true }; delete set.qa; delete set.v; out.sets[id] = setOut(set);
       if (p == null) return;
       const H = []; const game = (at, ch, prob) => { const qs = set.questions.map((q, i) => [q, i]).filter(([q]) => q.ch === ch).slice(0, 10); const by = {}; let right = 0;
         const qr = [], qk = []; qs.forEach(([q, i]) => { const okk = rnd() < prob; by[q.topic] = by[q.topic] || { r: 0, n: 0 }; by[q.topic].n++; if (okk) { by[q.topic].r++; right++; }

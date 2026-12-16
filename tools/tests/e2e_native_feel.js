@@ -134,7 +134,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
         document.querySelectorAll('.toast').forEach(t => t.remove()); toggleMute(); await new Promise(r => setTimeout(r, 120)); const t = document.querySelector('.toast'); out.steps[i].toast = t ? t.innerText : ''; }
       // the share menu instead of wa.me (a link with no number); a number stays WhatsApp
       const a = document.createElement('a'); a.className = 'btn wa'; a.href = 'https://wa.me/?text=' + encodeURIComponent('שלום 🎮\nhttps://x.test/?k=1'); a.textContent = '💬 שליחה בוואטסאפ'; document.body.appendChild(a);
-      await new Promise(r => setTimeout(r, 120)); out.label = a.textContent; a.click(); out.shared = __share.map(x => x.text);
+      await new Promise(r => setTimeout(r, 120)); out.label = a.textContent; a.click(); out.shared = __share.map(x => [x.text, x.url]);
       return out; });
     const st = R.steps;
     if (vib) {
@@ -150,7 +150,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
       ok(st.map(x => x.ico).join('') === '🔊🔇🔊🔇' && st.every(x => !x.vib.length), `${tag}: two states only (${st.map(x => x.ico).join(' → ')}), no vibration`);
     }
     ok(/📤/.test(R.label) && !/WhatsApp|וואטסאפ/.test(R.label), `${tag}: the WhatsApp button is "share" ("${R.label}")`);
-    ok(R.shared.length === 1 && /https:\/\/x\.test\/\?k=1/.test(R.shared[0]) && /שלום/.test(R.shared[0]), `${tag}: the phone's share menu gets the same text and link`);
+    ok(R.shared.length === 1 && R.shared[0][1] === "https://x.test/?k=1" && /שלום/.test(R.shared[0][0]) && !/x\.test/.test(R.shared[0][0]), `${tag}: the phone's share menu gets the same message, its link apart (url)`);
     // kept after a reload and after signing out
     if (vib && lang === 'he') {
       const last = await p.evaluate(() => SOUND); await p.reload(); await p.waitForTimeout(1200);

@@ -6296,8 +6296,19 @@ const SOUND_ICO={on:'🔊',vib:'📳',off:'🔇'}, SOUND_TXT={on:'צליל ור�
 function muteIcon(){ const b=$('gMute'); if(!b) return; b.textContent=SOUND_ICO[SOUND]; const l=CAN_VIB?SOUND_TXT[SOUND]:(SOUND==='on'?'צליל':'שקט');
   b.setAttribute('aria-label', window.sffT?sffT(l):l); }
 // the phone's share menu (WhatsApp is one of its choices) instead of a wa.me link with no number, where the phone has one
-// (navigator.share): the same text and link; a wa.me link to a given number (thUpdSend) stays WhatsApp. The button says "share".
-const CAN_SHARE=typeof navigator!=='undefined'&&typeof navigator.share==='function';
+// (navigator.share): the message and its link apart (shareSplit – a mail / a message gets a real link, not one block of text); a wa.me
+// link to a given number (thUpdSend) stays WhatsApp. The button says "share".
+// The packed app (Capacitor – the iPhone app, the Android test app; not the Play app, html.twa, which is Chrome): a wa.me link is
+// opened by going to it (waOpen) – the web view drops a new window (target=_blank / window.open) quietly, and Capacitor opens an
+// address that is not the app's outside, i.e. in WhatsApp. There the button stays WhatsApp: no share menu (16.12, TestFlight).
+const WA_NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const CAN_SHARE=!WA_NATIVE&&typeof navigator!=='undefined'&&typeof navigator.share==='function';
+function waOpen(url){ if(WA_NATIVE){ location.href=url; return; } window.open(url,'_blank','noopener,noreferrer'); }
+// every message is "text\n<address>": the address at its end goes as the share's url
+function shareSplit(text){ text=String(text||''); const m=text.match(/^([\s\S]*?)\s*(https?:\/\/\S+)\s*$/);
+  if(!m) return {text}; const rest=m[1].trim(); return rest?{text:rest, url:m[2]}:{url:m[2]}; }
+if(WA_NATIVE) document.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/"]'); if(!a) return;
+  e.preventDefault(); waOpen(a.href); },true);
 function waText(v){ let x=v.replace(/💬/g,'📤').replace(/\s*[–-]?\s*(בוואטסאפ|on WhatsApp)/g,'');
   return x.replace(/(^|\s)שליחה$/,'$1שיתוף').replace(/(^|\s)Send$/,'$1Share').replace(/(^|\s)WhatsApp reminder$/,'$1Reminder'); }
 function waLabel(a){ const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT); let t; while((t=w.nextNode())){ const v=waText(t.nodeValue); if(v!==t.nodeValue) t.nodeValue=v; } }
@@ -6306,7 +6317,7 @@ if(CAN_SHARE){
   new MutationObserver(()=>{ if(!pend){ pend=1; requestAnimationFrame(pass); } }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   document.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href^="https://wa.me/?text="]'); if(!a) return;
     e.preventDefault(); let text=''; try{ text=new URL(a.href).searchParams.get('text')||''; }catch(x){}
-    navigator.share({text}).catch(err=>{ if(err&&err.name==='AbortError') return; window.open(a.href,'_blank','noopener,noreferrer'); }); },true);
+    navigator.share(shareSplit(text)).catch(err=>{ if(err&&err.name==='AbortError') return; waOpen(a.href); }); },true);
 }
 function toggleMute(){
   SOUND=CAN_VIB?{on:'vib',vib:'off',off:'on'}[SOUND]:(SOUND==='on'?'off':'on'); MUTE=SOUND!=='on';
@@ -9279,7 +9290,7 @@ function thUpd(){ const studs=trStudents(), S=CLS.sched||{};
   tDialog(`<h2>💬 עדכון להורים</h2><p class="hint">עורכים ושולחים. נשמר מתי נשלח – כדי לדעת למי עוד לא.</p>
     ${studs.map(k=>{ const u=(S[k.id]||{}).upd; return `<div class="thupd"><b><bdi translate="no">${esc(k.name)}</bdi></b>${u?`<span class="hint">נשלח ${fmtDT(u)}</span>`:''}<textarea id="up_${esc(k.id)}" rows="5" maxlength="1500">${esc(thUpdText(k))}</textarea>
       <button class="btn small wa" onclick="thUpdSend('${esc(k.id)}','${esc(phone(k))}')">שליחה בוואטסאפ</button></div>`; }).join('')}`); }
-function thUpdSend(kid, ph){ const t=$('up_'+kid).value; window.open(`https://wa.me/${ph}?text=${encodeURIComponent(t)}`,'_blank','noopener,noreferrer'); schedSave(kid,{upd:Date.now()}); }
+function thUpdSend(kid, ph){ const t=$('up_'+kid).value; waOpen(`https://wa.me/${ph}?text=${encodeURIComponent(t)}`); schedSave(kid,{upd:Date.now()}); }
 /* ---------- a group with no students yet: 3 steps (both worlds) ---------- */
 function thNewGroup(){ const C=window.SFF_CLASS||{}, pend=CLS.reqs.filter(r=>r.status!=='rejected'), studs=trStudents(), hasAsg=sets.some(isAsg);
   const s2=pend.length>0||studs.length>0, s3=hasAsg, n=1+(s2?1:0)+(s3?1:0);

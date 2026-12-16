@@ -175,6 +175,8 @@
     'לא חובה': 'Optional', 'צילום': 'Camera', 'תמונות': 'Photos', 'קישור': 'Link', 'טקסט': 'Text',
     'באילו עמודים יש שאלות מתאימות': 'Which pages have suitable questions', 'טקסט של שאלות לדוגמה': 'Sample questions (text)',
     'מוכן': 'Ready', 'מבחן': 'Test', 'לא הוזן': 'Not set', 'בלי דפי דוגמה': 'No sample pages', 'הגדרות': 'Settings',
+    '📘 להוסיף הסבר קצר לכל נושא': '📘 Add a short explanation for each topic', 'כרטיסי הסבר שהילד פותח בלחיצה – כמו בתרגולים מהקטלוג': 'Explanation cards the child opens with a tap – like the catalog sets',
+    'כותבים הסברים…': 'Writing explanations…',
     'שאלות במקצה': 'Questions per round', 'פרקים ביום': 'Chapters a day', 'אין תאריך מבחן': 'No test date', 'פרקים': 'Chapters',
     'חזרה כללית': 'General review', 'בנו את התרגול': 'Build the practice set', 'פחות': 'Less', 'יותר': 'More',
     'טקסט מודבק': 'pasted text', 'נקבע ידנית': 'Set manually', 'ילד/ה (דוגמה)': 'Kid (example)',

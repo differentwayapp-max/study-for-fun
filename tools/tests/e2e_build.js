@@ -28,6 +28,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   const C = { gi: 3, grade: "ד'", subject: 'אנגלית', topics: ['Colors'] };
   const tryAsk = (step, data, opts) => p.evaluate(async ([s, d, o]) => { try { await (await window.claude.use('sample')).json(s, d, o || {}); return 'ok'; } catch (e) { return e.code + (e.field ? ':' + e.field : ''); } }, [step, data, opts]);
   ok(/^error/.test(await tryAsk('free chat', { ctx: C })), 'an unknown step is refused');
+  ok(/^error|invalid/.test(await tryAsk('explain', { ctx: C, topics: [{ topic: 'Colors', questions: [] }] })), 'the explain step is the server\'s own (a build\'s last step) – refused from the app');
   ok(/^error/.test(await p.evaluate(async () => { try { await window.__sffAskRaw({ prompt: 'Tell me a story', famId: window.__sffFamily.famId }); return 'ok'; } catch (e) { return 'error'; } })), 'a free-text prompt is refused');
   ok((await tryAsk('gen', { ctx: { ...C, topics: Array.from({ length: 31 }, (_, i) => 't' + i) }, chapter: { title: 'x', topics: ['x'] }, quota: { x: 5 } })).startsWith('bad_input'), 'more than 30 topics: refused');
   ok((await tryAsk('gen', { ctx: C, chapter: { title: 'x', topics: ['Colors'] }, quota: { Colors: 41 } })).startsWith('bad_input'), 'more than 40 questions in a call: refused');
@@ -87,6 +88,16 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   ok(r1.qa.checked >= r1.n && r1.qa.passed >= r1.pool.length, 'ready questions are counted as checked and passed like the others');
   const b1 = await bdoc(id1);
   ok(b1.status === 'done' && !!b1.setId, 'the build is done and names its set');
+  // הסברים (16.12): the box was on (the default) → a lesson per topic, in the catalog's form, in the cloud too
+  const x1 = await p.evaluate(() => { const s = sets.find(s => s.kidId === 'k1' && !s.src), E = s.explain || {}, qk = new Set(s.questions.map(q => q.question));
+    return { topics: s.topics, has: Object.keys(E), first: Object.values(E).every(L => L[0].k === 'rule' && L.length >= 2 && L.length <= 4 && L.some(c => c.k === 'ex')),
+      pairs: Object.values(E).flat().every(c => !c.s || c.s.every(x => x && !Array.isArray(x) && typeof x.a === 'string')), noQ: Object.values(E).flat().every(c => c.k === 'rule' || !qk.has(c.m)),
+      box: !!document.getElementById('fExpl'), map: expTopics(s, 0).length, id: s.id }; });
+  ok(x1.box && x1.has.length === x1.topics.length && x1.first, `the set has explanations for every topic (${x1.has.length}/${x1.topics.length}): a rule first, an example, 2–4 cards`);
+  ok(x1.pairs && x1.noQ, 'every step is {a, b} (the cloud takes no list in a list); an example that was a question of the set was dropped');
+  ok(x1.map > 0, `the map's first station offers 📘 (${x1.map} topics)`);
+  const c1 = await get(`families/${fam}/sets/${x1.id}`);
+  ok(c1 && c1.set && c1.set.explain && Object.keys(c1.set.explain).length === x1.has.length, 'the explanations are in the cloud copy of the set');
   ok(!(await list(`families/${fam}/builds/${id1}/log`)).length && !(await list(`families/${fam}/builds/${id1}/state`)).length, 'the form and the log are deleted when the build is done');
   await p.screenshot({ path: `${OUT}/build_done.png` });
 
@@ -96,6 +107,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   const done = builds.filter(x => x.status === 'done');
   const bd = done[done.length - 1] || {};
   ok(done.length === 1 && bd.usd > 0 && bd.steps && bd.steps.gen.calls >= 5 && bd.steps.match && bd.steps.select && bd.steps.solve && bd.steps.review, 'the build has its cost: total and per step ' + JSON.stringify(Object.keys(bd.steps || {})));
+  ok(bd.steps && bd.steps.explain && bd.steps.explain.calls === 1 && bd.steps.explain.usd > 0, 'the explanations: one call for the set (5 topics), counted in the build\'s cost ' + JSON.stringify(bd.steps && bd.steps.explain));
   const month = await p.evaluate(() => monthKeyIL()), m = await get(`meta/ai_spend_${month}`), u = await get(`families/${fam}/usage/${month}`);
   ok(m.steps && m.steps.gen.usd > 0 && m.calls > 0, 'the month adds up cost per step');
   ok(!Object.keys(m.res || {}).length && !Object.keys(u.res || {}).length, 'no reservation is left after the calls');
@@ -137,6 +149,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   await p2.goto('http://localhost:8765/', { waitUntil: 'load' });
   await p2.waitForFunction(id => typeof sets !== 'undefined' && sets.some(s => s.id === id), b4.setId, { timeout: 30000 });
   ok(true, 'the phone opened again: the new set is on the kid\'s card');
+  ok(await p2.evaluate(id => { const s = getSet(id); return !!(s && s.explain && Object.keys(s.explain).length === s.topics.length && explainFor(s, s.topics[0])); }, b4.setId), 'its explanations came with it from the cloud (a build of many tasks)');
   const tot = (await list(`families/${fam}/builds`)).filter(x => x.status === 'done').length;
   ok(tot === 4, 'four builds, each on its own build (no extra build used): ' + tot);
 
@@ -151,6 +164,8 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     const bR = await bdoc(idR);
     ok(f && f.n > 0 && f.srcq === 0 && /^🎯/.test(f.subject), `the focused set: ${f && f.n} questions, ${f && f.srcq} ready ones from the catalog (the source had ${src.n} on these topics)`);
     ok(bR && bR.steps && bR.steps.gen && !bR.steps.match && !bR.steps.select, 'no catalog steps on the build (' + Object.keys((bR && bR.steps) || {}).join(',') + ')');
+    ok(bR && bR.steps && !bR.steps.explain, 'a focused build writes no explanations – it shows its source\'s (expSrc)');
+    ok(await p2.evaluate(id => { const s = sets.find(s => s.reinf === id); return !!(s && !s.explain && expSrc(s) && expSrc(s).id === id); }, src.id), 'the focused set shows the source\'s explanations');
     const nmR = await p2.evaluate(id => { const s = sets.find(s => s.reinf === id), src = getSet(id); return s && { sname: s.sname, want: 'חיזוק: ' + setNameRaw(src) }; }, src.id);
     ok(nmR && nmR.sname === nmR.want.slice(0, 40), 'a focused build: "חיזוק: <the source\'s name>" ' + JSON.stringify(nmR));
   }
@@ -248,6 +263,44 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     ok(sp && sp.part.every(Boolean) && !sp.review, 'every part\'s gen call was told "part K of 4"; the review chapter was not ' + JSON.stringify(sp && sp.part));
     ok(sp && sp.sname !== 'מקצועות' && sp.sname === 'מקצועות – מה עושים', 'the set name is not "מקצועות" alone (the AI gave only that – the fallback took a part\'s name): ' + (sp && sp.sname));
   }
+  console.log('12. הסברים (16.12): the box off → none; the step refused → the set without them + a server log line; a failed call → tried again, asked once; a topic whose cards fail the checks has none');
+  {
+    const credits = () => fetch(`${DOCS}/families/${fam}/billing/main`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { credits: { integerValue: '5' } } }) });
+    const run12 = async (topics, test, box = true) => { await credits(); await p2.evaluate(() => go('kids'));
+      const before = await p2.evaluate(() => sets.filter(s => s.kidId === 'k1' && !s.src).length);
+      await p2.evaluate(([t, x, box]) => { window.SFF_BUILD_TEST = x; openWizard('k1'); W.subject = 'מתמטיקה'; $('fTopics').value = t; W.step = 4; wizRender();
+        if (!box) document.getElementById('fExpl').click(); build(); }, [topics, test || null, box]);
+      await p2.waitForFunction(() => CUR_BUILD && CUR_BUILD !== 'send', null, { timeout: 60000 }); const id = await p2.evaluate(() => CUR_BUILD);
+      await p2.waitForFunction(n => sets.filter(s => s.kidId === 'k1' && !s.src).length >= n, before + 1, { timeout: 180000 }); await p2.waitForTimeout(1500);
+      let bd = {}; for (let i = 0; i < 30 && bd.status !== 'done'; i++) { bd = await bdoc(id) || {}; if (bd.status !== 'done') await new Promise(r => setTimeout(r, 500)); }
+      const s = await p2.evaluate(t => { const s = sets.find(s => s.kidId === 'k1' && !s.src && (s.topics || []).join('\n') === t); return s && { id: s.id, explain: s.explain || null }; }, topics);
+      return { bd, s }; };
+    await p2.evaluate(() => { openWizard('k1'); W.subject = 'מתמטיקה'; $('fTopics').value = 'שברים'; W.step = 4; wizRender(); });
+    const ui = await p2.evaluate(() => { const r = document.getElementById('wExplRow'); return { shown: !r.classList.contains('hidden') && r.getBoundingClientRect().height > 0, on: document.getElementById('fExpl').checked, txt: r.innerText }; });
+    ok(ui.shown && ui.on && /להוסיף הסבר קצר לכל נושא/.test(ui.txt) && /כמו בתרגולים מהקטלוג/.test(ui.txt), 'the summary: "📘 להוסיף הסבר קצר לכל נושא", on by default ' + JSON.stringify(ui));
+    await p2.screenshot({ path: `${OUT}/build_explain_box.png` });
+    const en = (require('fs').readFileSync(require('path').join(__dirname, '../../public/i18n.js'), 'utf8').match(/'📘 להוסיף הסבר קצר לכל נושא': '([^']+)'/) || [])[1] || '';
+    ok(/Add a short explanation/.test(en), 'English: ' + en);
+
+    const off = await run12('שברים\nעשרוניים', null, false);
+    ok(off.bd.status === 'done' && off.s && !off.s.explain && !(off.bd.steps || {}).explain, 'the box off: no explanations, no explain call');
+
+    const stop = await run12('חזקות\nשורשים', { stopAt: 'explain' });
+    const logs = (await list('serverLog')).filter(x => x.fn === 'runBuild' && x.code === 'explain');
+    ok(stop.bd.status === 'done' && stop.s && !stop.s.explain, 'the explain step refused: the build is done, the set saved without explanations ' + JSON.stringify({ st: stop.bd.status, e: !!(stop.s && stop.s.explain) }));
+    ok(logs.some(x => /refusal/.test(x.msg)), 'a server log line says so: ' + JSON.stringify(logs.map(x => x.msg)));
+
+    const fail = await run12('אחוזים\nיחס', { failAt: 'explain' });
+    ok(fail.bd.status === 'done' && fail.bd.testFailed && fail.s && fail.s.explain && Object.keys(fail.s.explain).length === 2, 'a failed explain call (network) is tried again with the task: the set has its explanations');
+    ok(fail.bd.steps && fail.bd.steps.explain && fail.bd.steps.explain.calls === 1, `asked once (${fail.bd.steps && fail.bd.steps.explain && fail.bd.steps.explain.calls} explain call); the questions too (${fail.bd.steps && fail.bd.steps.gen && fail.bd.steps.gen.calls} gen calls)`);
+
+    const part = await run12('מספרים שלמים\nמשוואות !noexp', null);
+    ok(part.s && part.s.explain && part.s.explain['מספרים שלמים'] && !part.s.explain['משוואות !noexp'], 'a topic whose cards fail the checks (no rule) has none; the others keep theirs');
+    // the app shows them like a catalog set's: 📘 on the map → the sheet
+    const sh = await p2.evaluate(async id => { const s = getSet(id); openExplain(s, 'מספרים שלמים'); await new Promise(r => setTimeout(r, 400));
+      const el = document.getElementById('xpSheet'), t = el && el.innerText; closeExplain(true); return { open: !!el, t }; }, part.s.id);
+    ok(sh.open && /הכלל של מספרים שלמים/.test(sh.t), 'the explanation sheet opens on the AI set\'s cards');
+  }
   console.log("6. a build in a teacher's group");
   {
     const tc = await b.newContext({ viewport: { width: 390, height: 844 } }); const t = await tc.newPage(); t.on('pageerror', e => errs.push('teacher: ' + e.message));
@@ -270,6 +323,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     await t.evaluate(() => { asgNext2(); ASG.due = isoDay(5); asgSave(); }); await t.waitForTimeout(2500);
     const after = (await list(`families/${cid}/sets`)).map(d => d.set).find(x => x && g && x.id === g.id);
     ok(after && after.to === 'all' && after.due && after.grp, 'given out as an assignment to the whole group – the same set, not a copy');
+    ok(g && g.explain && Object.keys(g.explain).length === 2 && after && after.explain && Object.keys(after.explain).length === 2, 'a group\'s set has explanations too, and the assignment keeps them');
     await tc.close();
   }
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs));

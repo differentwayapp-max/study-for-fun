@@ -11,6 +11,8 @@ const core = (() => { try { return require('../public/build-core.js'); } catch (
 const COPY_RULE = 'OWN WORDS ONLY (copyright): the parent\'s material is only for understanding what the test covers – topics, words, kinds of exercises and level. Write every question, sentence, story and explanation in new words of your own. Never reproduce the material\'s wording: no sentence, story, reading passage, table or exercise copied, not even with small changes, and never a whole exercise list or page. Single words, names of concepts, numbers and facts may be used.';
 const BUILD_RULES = 'QUESTION RULES: exactly 4 different options, max 3 words each, exactly ONE correct – no distractor may also be correct (not a synonym, not a looser true statement, not an odd but grammatical sentence); distractors in the SAME FORM as the answer (a pair → pairs, a tool → tools, same gender/number/tense) and plausible for the grade. The question never contains or hints the answer; a question that is right only relative to its options is worded "Which of these… / איזה מהם… / מה מהבאים…". MATCH GAME: all questions of a chapter meet in one game where each shows only its text and picture and the answer cards are the chapter\'s answers – no other answer of the same chapter may also answer a question (including the same value in another form: "20 ₪"/"20", "1 מטר"/"מטר", singular/plural, masculine/feminine); if two answers truly fit both, write them as identical text, otherwise make the question specific. No two questions alike in the set; a core fact (e.g. minutes in an hour) may come back only in a varied form. A SET BUILT FROM THE PARENT\'S MATERIAL asks only what the material has (its kinds of exercises, kinds of numbers, ranges, operations and formats) – never a decimal, a negative, a bigger number, a neighbouring topic or a "next step" the material does not have; the only addition is what the parent wrote (exam topics, pasted text, notes), at the material\'s level. A picture that shows the options side by side lists them in a RANDOM order (the answer not always first); a question about place or order keeps the real order. A coordinate pair is written with a space after the comma: (2, 180), never (2,180) (it reads as a thousands number). Only emoji from before 2019. THE PRACTICE\'S NAME (set_name, asked once): made of the practice\'s own topics, 2-4 words, at most 24 characters – never a child\'s or person\'s name, a real place, the grade or the word מבחן / test.';
 const PIC_RULE = 'PICTURE MUST BE RELATED: every scene shows what THIS question is about – never a decoration (no lone 🤔 ❓ 🔢 ➕ ➖ ✏️ 📝 🔟 💯 etc.). Several things = several items, ONE emoji per item (never "🍎🍎🍎" in one item), all inside 0-100 with room for their size. For number questions with nothing real to draw, a scene item may be a short text card instead of an emoji (max 16 chars, e.g. {"e":"12 → ?","x":50,"y":50,"s":30} or {"e":"5 + 3",...}) showing the given numbers – never the answer. A GEOMETRY question that gives or asks the measures of ONE shape (triangle, right triangle, isosceles triangle, parallelogram, trapezoid, rectangle, square, rhombus) gets a DRAWN SHAPE instead: the scene is exactly one item whose "e" is the text SHAPE <kind> <role>=<label> | <role>=<label>…, e.g. {"e":"SHAPE trap a=5 ס״מ | b=9 ס״מ | h=?","x":50,"y":50,"s":40}. Kinds and their roles: tri (b base, h height, s1, s2 sides), rtri (a, b legs, c hypotenuse), iso (b base, s leg, h height), para (b base, h height, s side), trap (a top base, b bottom base, h height, s leg), rect (a length, b width, d diagonal), sq (a side, d diagonal), sqc (a square with a circle inside: a side, r radius), rhomb (a side, d1 long diagonal, d2 short diagonal); any kind may add area=<label> and per=<label> with the word (area=שטח 45 סמ״ר). Every measure the question gives is a label with the SAME unit as in the question (max 10 characters; area / per max 16), the ONE measure the question asks for is "?" (an asked area or perimeter needs no label), and no label is ever the answer. Only for the shape the question names; never for a real-world object (a ladder, a garden – use its emoji), a concept question, or segments named by letters (AB = 7). For word problems show the story\'s objects (5 apples = five 🍎 items). '+'PICTURE NEVER GIVES THE ANSWER AWAY (strict): a child who does not know the answer must NOT be able to pick it by looking at the picture, and the picture must never confuse him. The picture shows only what the QUESTION gives: (1) naming questions ("What is this?", "Which animal?", "מה זה?", a verb): the picture IS the question – show exactly the thing to name, so the child thinks of that one word and no other option (a frog for "jump" is WRONG: he thinks "frog"; verbs: a person doing the action 🏃 run, 🏊 swim); (2) counting/arithmetic: the objects or the given numbers, never the result; (3) reading a table/graph/sentence/clock: that data; (4) every other question (knowledge, facts, categories, opposites, instruments, concepts): NEVER a picture of the right option alone – show ALL the options side by side, or the situation the question describes without its result (which tool measures mass? → show objects to weigh, NOT scales; which is a fruit? → show all four options). No picture where another option also fits. If nothing fits, use "scene": null rather than a misleading picture. Use only common emojis from before 2019. If no emoji shows a naming word clearly, put its Hebrew meaning in brackets in the question, e.g. "j_mp (לקפוץ)".';
+// explanations (הסברים) – the catalog's rules (.claude/skills/build-practice-set §5b, tools/build_set.py explain_cards), for the explain step
+const EXPLAIN_RULE = 'EXPLANATIONS (הסברים – a short lesson per topic the child opens by a tap): 2-4 cards a topic, one idea a card, the FIRST a "rule", at least one "ex" (a vocabulary topic may have a "words" card instead). "rule": the rule in ONE simple sentence ("t"), optional "m" (a short formula / pattern) and "n" (a short note). "ex": a NEW worked example – "m" the exercise, "s" 2-4 steps {"a": what is done (a sentence), "b": the math of this step}, "r" the result; "t" = a short story / question when there is one. "warn": the mistake children REALLY make in this topic (the questions\' distractors show them) – "t", optional "m" with "ok" (the right result) and "bad" (the mistake), always together. "words": "t" the group\'s name, "s" 2-7 {"a": the Hebrew meaning, "b": the word} – only words the topic practises. SENTENCES ("t", "n", a step\'s "a"): Hebrew, simple, for the grade, at most 90 characters (a step at most 44); a sentence never OPENS with Latin letters – start with a Hebrew word. MATH FIELDS ("m", "r", "ok", "bad", a step\'s "b"): math only, at most 26 characters, NO Hebrew (a unit goes in the sentence). Grades 1-2: 2-3 cards, very short sentences, one small example. Facts exact – never a simplification that teaches a mistake. Own words (never the material\'s), only what the topic\'s questions practise and only inside the material\'s scope. Every step of an example is right and follows from the one before.';
 
 // ---- the fixed system prompt (cached: the same bytes in every call, so a model reuses it across a build) ------------
 const SYSTEM = [
@@ -21,6 +23,7 @@ const SYSTEM = [
   COPY_RULE,
   BUILD_RULES,
   PIC_RULE,
+  EXPLAIN_RULE,
 ].join('\n\n');
 
 // ---- small validators: the app is not trusted – every field is checked and cut to size ----------------------------
@@ -250,6 +253,33 @@ For each group, return the "i" of the questions that really practise the group's
 GROUPS: ${JSON.stringify(groups)}`;
     } },
 
+  // 11. הסברים (server only – a build's last step, I.expl): a short lesson per topic in the catalog's cards (set.explain). One call
+  //     for the whole set – up to 10 topics a call (build-core.js EXP_PER_CALL): the context and the rules are paid once, the cards of
+  //     one set are written together. Opus: nothing checks a card's content after it (the questions have solve + review), so it is
+  //     written by the careful model; the code checks the form (build-core.js cleanExpAI).
+  explain: { model: OPUS, effort: 'medium', max_tokens: 16000, server: true,
+    schema: obj({ topics: arr(obj({ topic: str, cards: arr(obj({ k: { type: 'string', enum: ['rule', 'ex', 'warn', 'words'] }, t: str, n: str, m: str, r: str, ok: str, bad: str,
+      s: arr(obj({ a: str, b: str })) })) })) }),
+    build(d) {
+      const c = ctxOf(d);
+      const topics = A(d.topics, 10, 'topics', x => { if (!x || typeof x !== 'object') bad('topics'); const topic = S(x.topic, 120, 'topic').trim(); if (!topic) bad('topic');
+        return { topic, questions: A(x.questions, 6, 'questions', q => ({ q: S(q && q.q, 200, 'question'), a: S(q && q.a, 100, 'answer') })),
+          ...(x.words ? { words: A(x.words, 12, 'words', w => ({ w: S(w && w.w, 60, 'word'), t: S(w && w.t, 80, 'meaning') })) } : {}) }; });
+      if (!topics.length) bad('topics');
+      const avoid = A(d.avoid, 120, 'avoid', q => S(q, 200, 'avoid'));
+      const math = /^מתמטיקה$/.test(c.subject), words = /^(מדעים|עברית \/ לשון|היסטוריה|תנ"ך)$/.test(c.subject);
+      return `${c.text}
+${scopeBlock(c)}Write the EXPLANATIONS (the rules above) for this practice.
+${math ? 'MATH: write every number and exercise inside a sentence between ⁦ and ⁩ (e.g. "מכפילים ⁦3 × 4⁩"). The math fields hold math only.'
+  : words ? 'THIS SUBJECT HAS NO FORMULAS: sentences only – every "m", "r", "ok", "bad" and every step\'s "b" is "" (an example: the question in "t", the reasoning as steps with "b": ""; a mistake: "t" + "n"). Example words go inside the sentence, in quotes.'
+  : c.isEn ? 'ENGLISH: the sentences ("t", "n", a step\'s "a") in Hebrew; the big lines ("m", "r", "ok", "bad", a step\'s "b") in English – a new example sentence, solved in steps. A vocabulary topic gets a "words" card instead of an example.'
+  : 'A FOREIGN LANGUAGE (if the subject is one): the sentences in Hebrew, the practised words / phrases in that language in the big lines; a vocabulary topic gets a "words" card. Otherwise (no formulas): sentences only, every big line "".'}
+For each TOPIC write its cards. The topic's questions (and answers) show what the child practises and at what level – explain exactly that, nothing beyond it:
+${JSON.stringify(topics)}
+An example is NEVER one of these questions, and never the same numbers / sentence in other words (it would give the child that answer): ${JSON.stringify(avoid)}
+Return "topics": [{"topic": exactly as given, "cards": [...]}] – every card has all fields: "k", "t", "n", "m", "r", "ok", "bad", "s" ("" / [] when unused).`;
+    } },
+
   // 10. the question bank (server only – never from the app): which checked questions of a family's new set may also serve
   //     other children later. The questions are the AI's own (COPY_RULE); this leaves out what is tied to one family.
   bank: { model: HAIKU, effort: 'low', max_tokens: 4000, server: true,
@@ -267,4 +297,4 @@ QUESTIONS: ${JSON.stringify(qs.map(q => ({ i: q.i, question: q.question, options
     } },
 };
 
-module.exports = { SYSTEM, STEPS, MAX_Q, Bad, COPY_RULE, BUILD_RULES, PIC_RULE, scopeBlock };
+module.exports = { SYSTEM, STEPS, MAX_Q, Bad, COPY_RULE, BUILD_RULES, PIC_RULE, EXPLAIN_RULE, scopeBlock };

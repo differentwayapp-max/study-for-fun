@@ -82,6 +82,7 @@ The kid opens it by a tap (the 📘 mark of a station, "להסבר המלא" aft
 - One idea a card. The mistake of a `warn` card is the one kids really make in this topic (the set's distractors show them).
 - English: `SFF_EN_DUMP=<file>` adds `explain` (per card: `h`, `he`, and `t` / `n` / `s` to write) → copy it into `tools/sets_en/<id>.json`; same numbers as the Hebrew, no Hebrew left.
 - After the build: `node tools/tests/local_explain.js` (with `OUT=<dir>` look at the screenshots: nothing cut, the arrows land on the right characters).
+- **A family's set built with AI** (the wizard's box "📘 להוסיף הסבר קצר לכל נושא", on by default – 16.12): the server's `explain` step writes the same cards by the same rules (`EXPLAIN_RULE` in the system prompt of `functions/prompts.js`; the form checked by `cleanExpAI` in `public/build-core.js` – a card that breaks a limit is dropped, a topic without a rule + an example has none). On top of the rules above: only what the topic's questions practise and **only inside the material's scope** (a set built from pages – the scan's `scope`; the parent's own topics are the only addition), never the material's wording. A change to these rules is a change to `EXPLAIN_RULE` and `cleanExpAI` too (and the other way round).
 
 ## 6. Build and check (every time)
 1. `SFF_DRY=1 python3 -I tools/build_set.py tools/sets/<file>.py` – checks without writing (safe when several sets are edited at once). Must end with `ok (dry)`. Read every `warning:` line (picture card holding the answer, `DUP vs …`) and fix the real ones.

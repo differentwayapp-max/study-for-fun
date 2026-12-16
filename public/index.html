@@ -599,6 +599,11 @@ body.young .qbox{font-size:1.8em}
 .summary{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:#F4F2FF;border:var(--line);border-radius:16px;padding:14px 16px}
 .summary dt{color:var(--ink2)}.summary dd{margin:0;font-family:var(--display);font-weight:600}
 .defaults{display:flex;flex-direction:column;gap:10px}
+/* הסברים in an AI build (16.12): the box in the summary, on by default */
+.explbox{display:flex;gap:12px;align-items:flex-start;border:2px solid #E3E1F2;border-radius:16px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.explbox input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--brand,#2F6BFF)}
+.explbox span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.explbox.hidden{display:none}
 .def{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:2px solid #E3E1F2;border-radius:16px;padding:12px 14px}
 .def b{font-family:var(--display)}
 .def .val{font-family:var(--display);font-weight:700;font-size:1.5em;min-width:2ch;text-align:center}
@@ -1688,6 +1693,7 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
         <div id="wScan" class="scancard hidden" role="region" aria-live="polite"></div>
         <div class="summary" id="wSummary"></div>
         <h3 style="margin-top:20px">הגדרות</h3>
+        <label class="explbox" id="wExplRow" for="fExpl"><input type="checkbox" id="fExpl" checked><span><b>📘 להוסיף הסבר קצר לכל נושא</b><small class="hint">כרטיסי הסבר שהילד פותח בלחיצה – כמו בתרגולים מהקטלוג</small></span></label>
         <div class="defaults">
           <div class="def"><div><b>❓ שאלות במקצה</b><div class="hint" id="dRoundWhy"></div></div><div class="val" id="dRoundVal"></div><button class="linkbtn" onclick="editDef('fRound')">עריכה</button><input id="fRound" type="number" min="5" max="20" class="hidden defin"></div>
           <div class="def"><div><b>🏆 פרקים ביום</b><div class="hint" id="dGoalWhy"></div></div><div class="val" id="dGoalVal"></div><button class="linkbtn" onclick="editDef('fGoal')">עריכה</button><input id="fGoal" type="number" min="1" max="8" class="hidden defin"></div>
@@ -3085,7 +3091,7 @@ const SUBJECTS=['אנגלית','מתמטיקה','עברית / לשון','מדע�
 const SUBJ_CHIP={'אנגלית':'🔤','מתמטיקה':'➗','עברית / לשון':'📖','מדעים':'🔬','היסטוריה':'🏛️','אחר':'⭐'}, SUBJ_LBL={'עברית / לשון':'עברית'};
 function openWizard(kidId){ if(needNet()) return;
   W={step:1,kidId:kidId||(kids.length===1?kids[0].id:null),subject:null,other:'',edited:{},chapters:null,chKey:'',chEdited:{},scan:null}; $('fOther').value='';
-  ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value=''); examFieldRefresh('fExam');
+  ['fTopics','fText','fLink','fPages','fExam','fRound','fGoal','fCount'].forEach(id=>$(id).value=''); examFieldRefresh('fExam'); $('fExpl').checked=true;   // הסברים: on for every new build
   images=[]; renderThumbs(); ['srcLink','srcText','wKidQuick'].forEach(id=>$(id).classList.add('hidden'));
   document.querySelectorAll('.defin').forEach(i=>i.classList.add('hidden'));
   $('formErr').className='notice err hidden';
@@ -3522,6 +3528,7 @@ function wizSummary(){
   $('dRoundVal').textContent=round; $('dRoundWhy').textContent='';
   $('dGoalVal').textContent=$('fGoal').value; $('dGoalWhy').textContent=W.edited.fGoal?'נקבע ידנית':g.why; examFieldRefresh('fExam');
   $('dCountVal').textContent=`${W.chapters.length} פרקים · ${count} שאלות`; wizScanCard();
+  $('wExplRow').classList.toggle('hidden', !!W.reinf);   // a focused build shows its source's explanations (expSrc)
   const mats=[images.length?`${images.length} תמונות`:'', $('fText').value.trim()?'טקסט מודבק':'', $('fLink').value.trim()?'קישור'+($('fPages').value.trim()?` (${$('fPages').value.trim()})`:''):''].filter(Boolean).join(', ')||'בלי דפי דוגמה';
   $('wSummary').innerHTML=`<dt>ילד/ה</dt><dd>${esc(k.name)} · כיתה ${GRADES[k.grade]}</dd><dt>מקצוע</dt><dd>${esc(W.subject)}${W.subject==='אחר'&&otherName(W.other)?` · <bdi dir="auto" translate="no">${esc(otherName(W.other))}</bdi>`:''}</dd><dt>מבחן</dt><dd>${exam?`${fmtDate(exam)} (${daysLeftTxt(exam)})`:'לא הוזן'}</dd><dt>נושאים</dt><dd dir="auto">${topics.map(esc).join(' · ')}</dd><dt>חומר</dt><dd>${esc(mats)}</dd>`;
 }
@@ -3822,7 +3829,7 @@ async function build(){ if(needNet()) return;
     chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count)),...(vocOn()&&c.items?{items:c.items.map(x=>({w:x.w,t:x.t}))}:{})})),
     ...(vocOn()?{vocab:{dir:W.voc.dir, lang:W.scan.lang||''}}:{}),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
-    examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
+    examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2)), expl:!W.reinf&&$('fExpl').checked};
   const err=$('formErr'); err.className='notice err hidden'; err.style.background='';
   const no=t=>{ err.textContent=t; err.classList.remove('hidden'); };
   if(!I.topics.length) return no('צריך להזין לפחות נושא אחד.');

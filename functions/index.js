@@ -67,7 +67,8 @@ const LIGHT_CALLS = 40;
 //   scan 1 + match 1 + select 1 + write 10 (one per chapter) + coverage ≤ 30 (one per topic left with no question;
 //   every topic has a chapter, so normally 0) + pictures ≤ 2 rounds × ⌈200/12⌉ = 34 + blind solve ⌈200/40⌉ = 5
 //   + review 10 (one per chapter) + fix 10 + re-solve of the fixed 10 + re-review with their chapter 10
-//   = 1+1+1+10+30+34+5+10+10+10+10 = 122. A typical build (6 chapters × 10 questions) makes ~30 calls.
+//   = 1+1+1+10+30+34+5+10+10+10+10 = 122, + the explanations ≤ 3 (one call per 10 topics) = 125. A typical build (6 chapters ×
+//   10 questions) makes ~30 calls.
 const BUILD_CALLS = 125;
 const BUILD_HOURS = 3;                        // a build token is valid this long
 // an update of a set has its own call budget and time, from its size (builds/{id}.maxCalls / .hours – see updBudget)
@@ -1160,6 +1161,12 @@ function fakeAnswer(step, d) {
   if (step === 'match') { const words = t => String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
     return { map: (d.want || []).map(t => ({ topic: t, refs: (d.pool || []).filter(p => [p.title, ...(p.topics || [])].some(x => words(x).some(w => words(t).includes(w)))).map(p => p.ref) })) }; }
   if (step === 'select') return { picks: (d.groups || []).map(g => ({ topic: g.topic, i: (g.questions || []).map((x, k) => x.i ?? k) })) };
+  // explanations: a rule + an example + a mistake per topic; a topic with "!noexp" gets a card the code refuses (no rule) – that topic has none
+  if (step === 'explain') return { topics: (d.topics || []).map(x => ({ topic: x.topic, cards: /!noexp/.test(x.topic) ? [{ k: 'ex', t: '', n: '', m: '1 + 1', r: '2', ok: '', bad: '', s: [{ a: 'מחברים', b: '1 + 1' }, { a: 'יוצא', b: '2' }] }]
+    : [{ k: 'rule', t: `הכלל של ${String(x.topic).slice(0, 40)} במשפט אחד`, n: 'הערה קצרה', m: '', r: '', ok: '', bad: '', s: [] },
+      { k: 'ex', t: '', n: '', m: '12 + 30', r: '42', ok: '', bad: '', s: [{ a: 'מחברים עשרות', b: '10 + 30 = 40' }, { a: 'ועוד היחידות', b: '40 + 2 = 42' }] },
+      { k: 'ex', t: '', n: '', m: (x.questions && x.questions[0] && x.questions[0].q) || 'x', r: '1', ok: '', bad: '', s: [{ a: 'דוגמה שהיא שאלה', b: '1' }, { a: 'נמחקת', b: '1' }] },
+      { k: 'warn', t: 'טעות נפוצה: שוכחים את היחידות', n: '', m: '12 + 30', r: '', ok: '42', bad: '40', s: [] }] })) };
   if (step === 'bank') return { drop: (d.questions || []).filter(x => /!private/.test(x.question)).map(x => ({ i: x.i, why: 'person' })) };
   return {};
 }
@@ -1339,6 +1346,8 @@ function cleanInput(x) {
         scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
     // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
     scope: core.cleanScope(x.scope),
+    // explanations (הסברים): the box in the wizard's summary – the app sends true / false; an older app sends nothing (none)
+    expl: x.expl === true,
     // vocabulary (with chapters[].items): the direction and the words' language
     vocab: x.vocab == null ? null : (typeof x.vocab !== 'object' || Array.isArray(x.vocab)) ? bad('vocab')
       : { dir: ['from', 'to', 'both'].includes(x.vocab.dir) ? x.vocab.dir : 'both', lang: str(x.vocab.lang, 30, 'vocab') } };
@@ -2048,6 +2057,9 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         catch (e) { const code = reasonOf(e);
           // an update stopped by a cap goes on to write what it finished – kept in the log, so a replay stops at the same place
           if (SAME_AGAIN.has(code) || (b.upd && core.UPD_CAP.has(code))) { await logSet(ref, k, step, null, code); throw Object.assign(new Error(code), { code }); }
+          // the explanations (the build's last step) never stop a build: a cap / refusal / the last try is logged – the set is saved
+          // without them (a replay gives the same); anything else (a network error) is tried again with the task, like any step
+          if (step === 'explain' && (lastTry || STOP_NOW.has(code))) { await logSet(ref, k, step, null, code); throw Object.assign(new Error(code), { code }); }
           throw ctl(code, e); }
         await logSet(ref, k, step, v);
         return v;
@@ -2087,7 +2099,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         await cleanBuild(ref);
         return;
       }
-      const set = await core.buildSet(I, askB, { progress, rand: seeded(buildId), pool: (kidId, gi, subject) => next('~pool', () => readyChapters(I, gi, subject)) });
+      const set = await core.buildSet(I, askB, { progress, rand: seeded(buildId), warn: (code, msg) => serverLog({ fn: 'runBuild', kind: 'error', code, msg: String(msg).slice(0, 300), ms: 0 }), pool: (kidId, gi, subject) => next('~pool', () => readyChapters(I, gi, subject)) });
       await progress.flush();
       if ((await ref.get()).data()?.status !== 'running') { await cleanBuild(ref); return; }     // cancelled at the last moment
       const setId = 's' + b.at;

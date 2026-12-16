@@ -57,8 +57,15 @@ const SIZES = [[320, 568], [360, 740], [390, 844]];
     for (const id of REST) if (!more[id][0] || more[id][1] !== more[id][0]) bad.push(`${tag}: ${id} explanations ${more[id]}`);
     if (more.sci7[0] !== 18 || more.sci7[1] !== 18 || more.sci7[2]) bad.push(`${tag}: sci7 explanations ${more.sci7}`);
     if (more.en7[0] !== 16 || more.en7[1] !== 16 || more.en7[2] !== 3) bad.push(`${tag}: en7 explanations ${more.en7}`);
-    for (const sid of ['math7', 'sci7', 'en7', ...(w === 320 ? REST : [])]) {
-    const topics = await p.evaluate(sid => SETS[sid].topics, sid), heSet = await p.evaluate(sid => /עברית/.test(SETS[sid].subject), sid);
+    // an AI-built set (16.12: the explain step of a build – the server writes it as fixtures/ai_explain_set.json, through cleanExpAI):
+    // loaded as a set from the cloud, it shows its explanations like a catalog set – the map's marks, every card at every size
+    const ai = await p.evaluate(fx => { const X = fixExplain(splitLvl(JSON.parse(fx))); sets.push(X); SETS.ai = X; openRoad(X.id);
+      const C = getChapters(X); return { topics: X.topics.length, all: X.topics.every(t => (explainFor(X, t) || []).length >= 2), marks: document.querySelectorAll('#rdMap .stx').length, chapters: C.length,
+        steps: Object.values(X.explain).flat().every(c => !c.s || c.s.every(x => x && !Array.isArray(x))) }; }, fs.readFileSync(__dirname + '/fixtures/ai_explain_set.json', 'utf8'));
+    if (ai.topics !== 2 || !ai.all || ai.marks !== 2 || !ai.steps) bad.push(`${tag}: the AI set's explanations ${JSON.stringify(ai)}`);
+    if (OUT) { await p.evaluate(() => { document.getElementById('fbLogin')?.remove(); document.getElementById('sffLoad')?.remove(); }); await p.screenshot({ path: `${OUT}/ai-map-${lang}-${w}.png` }); }
+    for (const sid of ['math7', 'sci7', 'en7', 'ai', ...(w === 320 ? REST : [])]) {
+    const topics = await p.evaluate(sid => SETS[sid].topics, sid), heSet = sid === 'ai' || await p.evaluate(sid => /עברית/.test(SETS[sid].subject), sid);   // an AI set has no English (its chapters stay as the AI wrote them – the owner, 30.11)
     for (const t of topics) {
       await p.evaluate(([sid, t]) => openExplain(SETS[sid].id, t), [sid, t]); await p.waitForTimeout(120);
       const n = await p.evaluate(() => explainFor(XP.set, XP.topic).length);

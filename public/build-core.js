@@ -348,6 +348,57 @@ const vNorm=t=>' '+String(t||'').normalize('NFC').replace(/[\u0591-\u05C7\u064B-
 function wordHits(qs, it){ const w=vNorm(it&&it.w); if(!w.trim()) return 0; return qs.filter(q=>vNorm(q.question+' '+q.options[q.answer]).includes(w)).length; }
 const vocabMat=items=>items.map(x=>`${x.w} ${x.t||''}`);
 const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[],scope:[]};
+/* הסברים in an AI build (the owner's decision 16.12: a box in the wizard's summary, on by default – I.expl): after the questions are
+   checked, the explain step writes 2–4 cards per topic in the catalog's form (set.explain – the app shows them like a catalog set's).
+   ONE call for the whole set (up to EXP_PER_CALL topics a call – a set of 30 topics makes 3): the rules, the scope and the context are
+   paid once, and the cards of one set are written together (no two topics with the same example). A call that fails leaves the set
+   without explanations (or without that call's topics) – never the build. Every card is checked here like build_set.py explain_cards:
+   the first a rule, at least one example (or a word list), sentences ≤ EXP_T, math fields ≤ EXP_M with no Hebrew, an example is never
+   a question of the set; a card that fails is dropped, a topic left without a rule + an example is dropped. Steps are {a, b} (Firestore
+   takes no list inside a list). */
+const EXP_PER_CALL=10, EXP_T=110, EXP_ST=60, EXP_M=30, EXP_KINDS=['rule','ex','warn','words'], EXP_HE=/[֐-׿]/;
+const expLen=t=>String(t).replace(/[⁦-⁩‏֑-ֽֿ-ׇ]/g,'').length;   // isolates and niqqud take no room
+const expKey=t=>String(t||'').trim().replace(/=\s*\?\s*$/,'').replace(/[\s⁦-⁩]/g,'').replace(/=\?$/,'');
+function cleanExpAI(raw, topics, qs){
+  const qset=new Set((qs||[]).map(q=>expKey(q.question))), want=new Set((topics||[]).map(String)), out={};
+  const sent=(v,n)=>{ v=mathIso(String(v||'').replace(/\s+/g,' ').trim()); return v&&expLen(v)<=n&&v.length<=140?v:(v?null:''); };   // null = too long
+  const math=v=>{ v=String(v||'').replace(/\s+/g,' ').trim(); return !v||EXP_HE.test(v)?'':v.length>EXP_M?null:v; };   // Hebrew in a math field: the field goes (it is drawn left to right); too long: the card goes
+  for(const it of Array.isArray(raw)?raw:[]){ const t=String(it&&it.topic||'').trim(); if(!want.has(t)||out[t]) continue;
+    const L=[];
+    for(const c of (Array.isArray(it.cards)?it.cards:[]).slice(0,6)){ if(!c||!EXP_KINDS.includes(c.k)) continue; const o={k:c.k}; let bad=false;
+      for(const f of ['t','n']){ const v=sent(c[f],EXP_T); if(v===null) bad=true; else if(v) o[f]=v; }
+      for(const f of ['m','r','ok','bad']){ const v=math(c[f]); if(v===null) bad=true; else if(v) o[f]=v; }
+      if(Array.isArray(c.s)&&c.s.length){ const st=[];
+        for(const x of c.s.slice(0,c.k==='words'?7:4)){ const a=sent(x&&x.a,EXP_ST), b=c.k==='words'?String(x&&x.b||'').trim().slice(0,EXP_M):math(x&&x.b);
+          if(!a||b===null){ bad=true; break; } st.push(b?{a,b}:{a}); }
+        if(st.length>=2) o.s=st; }
+      if(bad) continue;
+      if(c.k!=='warn'){ delete o.ok; delete o.bad; } else if(!o.ok!==!o.bad){ delete o.ok; delete o.bad; }
+      if((c.k==='rule'||c.k==='warn')&&!o.t) continue;
+      if(c.k==='ex'&&!o.s) continue;
+      if(c.k==='words'&&(!o.s||o.s.some(x=>!x.b))) continue;
+      if(c.k!=='rule'&&o.m&&qset.has(expKey(o.m))) continue;      // an example is never a question of the set (it would hand over its answer)
+      if(c.k==='ex'&&o.t&&qset.has(expKey(o.t))) continue;
+      L.push(o); }
+    const first=L.findIndex(o=>o.k==='rule'); if(first<0) continue;
+    const cards=[L[first], ...L.filter((o,i)=>i!==first)].slice(0,4);
+    if(cards.length<2||!cards.some(o=>o.k==='ex'||o.k==='words')) continue;
+    out[t]=cards; }
+  return out; }
+// the explain step for a whole set: env.warn(code, msg) hears of a call that failed (the server's log); returns {explain, failed}
+async function explainPass(askFn, ctx, topics, qs, chapters, o={}){
+  const T=[...new Set(topics||[])], out={}; let failed=0, err='';
+  const words=t=>(chapters||[]).filter(c=>(c.topics||[]).includes(t)).flatMap(c=>Array.isArray(c.items)?c.items:[]).slice(0,12).map(x=>({w:x.w,t:x.t||''}));
+  const calls=Math.ceil(T.length/EXP_PER_CALL), per=Math.ceil(T.length/Math.max(1,calls));
+  for(let k=0;k<calls;k++){ const part=T.slice(k*per,(k+1)*per); if(!part.length) continue;
+    o.progress&&o.progress(calls>1?`📘 הסברים · ${k+1} מתוך ${calls}…`:'📘 כותבים הסברים…');
+    const data={ctx, topics:part.map(t=>{ const tq=qs.filter(q=>q.topic===t), w=words(t);
+        return {topic:t, questions:tq.slice(0,6).map(q=>({q:String(q.question).slice(0,200), a:String(q.options[q.answer]).slice(0,100)})), ...(w.length?{words:w}:{})}; }),
+      avoid:qs.filter(q=>part.includes(q.topic)).map(q=>String(q.question).slice(0,200)).slice(0,120)};
+    try{ const r=await askFn('explain', data); Object.assign(out, cleanExpAI(r&&r.topics, part, qs)); }
+    catch(e){ if(e&&e.ctl) throw e; failed++; err=String((e&&(e.code||e.message))||'error'); }
+  }
+  return {explain:Object.keys(out).length?out:null, failed, err, asked:T.length}; }
 async function buildSet(I, askB, env={}){
   const P=env.progress||(()=>{}), {gi, subject, topics}=I, chapters=(I.chapters||[]).map(c=>({...c})), parts=chParts(chapters);
   const aiS=aiSubj(subject, I.other), other=aiS!==String(subject||'').replace(/^🎯\s*/,'')?otherName(I.other):'';
@@ -411,11 +462,19 @@ async function buildSet(I, askB, env={}){
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
   // the words after the check (a fix may have rewritten a question): how many, and any still with no question
   const wordsMissing=allWords.filter(x=>!wordHits(qs,x)).map(x=>x.w);
-  if(allWords.length) P('qa','done',`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped} · 📖 ${allWords.length-wordsMissing.length}/${allWords.length} מילים`);
+  const qaLine=`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped}`+(allWords.length?` · 📖 ${allWords.length-wordsMissing.length}/${allWords.length} מילים`:'');
+  if(allWords.length) P('qa','done',qaLine);
+  /* 5. explanations (I.expl): a short lesson per topic, after the questions (it must never be a question of the set) */
+  let explain=null;
+  if(I.expl&&qs.length&&!I.reinf){ P('qa','run','📘 כותבים הסברים…');
+    const x=await explainPass(askB, ctx, topics.filter(t=>qs.some(q=>q.topic===t)), qs, chapters, {progress:t=>P('qa','run',t)});
+    explain=x.explain;
+    if(x.failed&&env.warn) await env.warn('explain', `${x.err} · ${x.failed} call(s) failed · explanations for ${Object.keys(explain||{}).length} of ${x.asked} topics`);
+    P('qa','done',qaLine+(explain?` · 📘 הסברים ל-${Object.keys(explain).length} נושאים`:'')); }
   // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
   const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...(other?[other]:[]), ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[]), ...qs.flatMap(q=>[q.question, ...(q.options||[]), q.explanation])], I.name)||snameBuild(topics, chapters.map(c=>c.title), other||subject);
   return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, ...(other?{other}:{}), topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
-    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(allWords.length?{vocab:{words:allWords.length, missing:wordsMissing.slice(0,40), ...(I.vocab||{})}}:{}), ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
+    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(allWords.length?{vocab:{words:allWords.length, missing:wordsMissing.slice(0,40), ...(I.vocab||{})}}:{}), ...(scope.length?{scope}:{}), ...(explain?{explain}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
 /* ---------- an update of an existing practice set (the server runs this: functions/index.js → runBuild, kind 'update') ----------
@@ -557,4 +616,4 @@ function pushNextOpen(t, who){
 }
 
 if(typeof module!=='undefined' && module.exports) module.exports={wordHits, vNorm, GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, sceneFix, txBad, txW, txEm, txX, txBox, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
-  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, updateSet, updUnits, UPD_CAP, revChapter, revPer, chRemap, chapterChange, REV_TITLE, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};
+  picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, explainPass, cleanExpAI, EXP_PER_CALL, updateSet, updUnits, UPD_CAP, revChapter, revPer, chRemap, chapterChange, REV_TITLE, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

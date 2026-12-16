@@ -17,7 +17,12 @@
     // the family league (docs/family-league-plan.md, 12.26) – names (kids, "אמא" of a challenge) are never translated
     'הליגה המשפחתית': 'Family league', 'השבוע שלי': 'My week', 'היום האחרון': 'Last day', 'השבוע שעבר': 'Last week', 'כולו': 'all of it',
     // its own screen (the kid's tab, 16.12)
-    'הליגה': 'League', 'להורה': 'Parent', 'יש חדש בליגה': "There's something new in the league", 'לפני שבועיים': '2 weeks ago', '👑 הכתר שלך': '👑 The crown is yours',
+    'הליגה': 'League', 'חדש: הליגה המשפחתית': 'New: the family league', 'להגדרות הליגה': 'League settings',
+    'הילדים צוברים נקודות על מאמץ – לא על אחוז הצלחה. עונה חדשה בכל יום ראשון.': 'The kids score points for effort – not for the success rate. A new season every Sunday.',
+    'הילד/ה צובר/ת נקודות על מאמץ ומתחרה בשבוע הקודם שלו/ה. שבוע חדש בכל יום ראשון.': 'Your kid scores points for effort and plays against their own last week. A new week every Sunday.',
+    'בטלפון של הילד יש לשונית 🏅 עם הטבלה של השבוע': "The kid's phone has a 🏅 tab with this week's table", 'אפשר לקבוע פרס ליעד המשפחתי, ולשחק סבב שהופך לאתגר': 'You can set a prize for the family goal, and play a round that becomes a challenge',
+    'לא מתאים לכם? מכבים בהגדרות הליגה, במסך המשפחה': "Not for you? Turn it off in the league settings, on the family screen",
+    'להורה': 'Parent', 'יש חדש בליגה': "There's something new in the league", 'לפני שבועיים': '2 weeks ago', '👑 הכתר שלך': '👑 The crown is yours',
     'איך צוברים נקודות?': 'How do I earn points?', 'היעד היומי': 'The daily goal', 'תחנה חדשה': 'A new station', 'שאלה שתוקנה בתרגול ממוקד': 'A question fixed in focused practice', 'משחק שסיימתי': 'A game I finished',
     'תחנה שעברתי ושיחקתי שוב': 'A station I passed and played again', 'יום ברצף (מהשלישי)': 'A day in a row (from the third)',
     'שחקו משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week', 'שחקי משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week', 'שחק משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week',

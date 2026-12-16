@@ -831,7 +831,7 @@ html[dir=ltr] .vin-f{animation-name:vinB}html[dir=ltr] .vin-b{animation-name:vin
 @keyframes skShine{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes fnup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .fnewtag{background:#FF5C8A;color:#fff;border-radius:99px;padding:4px 12px;font-size:.85em;font-weight:800}.fnewico{width:64px;height:64px;border-radius:20px;background:#B9A7FF;display:flex;align-items:center;justify-content:center}
-.fnewh{font-size:1.6em;line-height:1.15}.fnewp{text-align:center;color:#4A4870;max-width:320px;line-height:1.5}.fnewp b{color:var(--ink)}
+.lgnewico{background:#FFD166;font-size:34px}.fnewh{font-size:1.6em;line-height:1.15}.fnewp{text-align:center;color:#4A4870;max-width:320px;line-height:1.5}.fnewp b{color:var(--ink)}
 .fnewsteps{width:100%;display:flex;flex-direction:column;gap:8px}.fnewsteps>div{display:flex;align-items:center;gap:10px;background:#F4F7FC;border-radius:14px;padding:10px 12px;font-size:.9em;text-align:start}
 .fnewsteps i{width:28px;height:28px;border-radius:50%;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}.fnewsteps .n1{background:#FFE3E4;color:#A3262B}.fnewsteps .n2{background:#EDE9FF;color:#3B2E86}.fnewsteps .n3{background:#DDF8EC;color:#0B6B4A}
 .fnewsheet .btn{width:100%;justify-content:center;min-height:48px}.fnewsheet .linkbtn{min-height:44px}
@@ -7223,6 +7223,30 @@ function maybeFocusNew(n=0){
 }
 function focusNewSeen(){ try{ localStorage.setItem('sff_news_focus','1'); }catch(e){} window.SFF_NEWS={...(window.SFF_NEWS||{}),focus:Date.now()}; window.__sffNewsSeen&&window.__sffNewsSeen('focus'); }
 function focusNewClose(){ $('focusNew')?.remove(); focusNewSeen(); }
+/* "חדש!" – the family league (the owner, 16.12: on for every family, and a parent who already knew the app hears of it once, with the
+   way to turn it off). Only a full adult of a family with a kid in the league; never with the intro (it is in there – introDecided marks it
+   seen), never over another "חדש!". Seen → users/{uid}.news.league (and on this phone). */
+let LEAGUE_NEW=false;
+function maybeLeagueNew(n=0){
+  if(LEAGUE_NEW||window.SFF_KID_DEVICE||isClassMode()||window.SFF_APP==='teach'||!['owner','admin'].includes(window.SFF_ROLE)) return;
+  if(window.SFF_TEST_GOOGLE && !window.SFF_TEST_ONB) return;
+  if(!window.SFF_ONB_DONE || (window.SFF_NEWS||{}).league) return;
+  try{ if(localStorage.getItem('sff_news_league')) return; }catch(e){}
+  if($('intro')||$('focusNew')||$('pairNew')||document.querySelector('.fnew')){ if(n<30) setTimeout(()=>maybeLeagueNew(n+1),1500); return; }
+  if(!leagueKids().length){ if(n<6) setTimeout(()=>maybeLeagueNew(n+1),1500); return; }      // the family's sets are still on their way (none: not now)
+  LEAGUE_NEW=true; const one=leagueKids().length<2;
+  const el=document.createElement('div'); el.id='leagueNew'; el.className='fnew';
+  el.innerHTML=`<div class="fnewsheet" role="dialog" aria-modal="true" aria-label="חדש: הליגה המשפחתית"><span class="fnewtag">חדש!</span>
+    <span class="fnewico lgnewico" aria-hidden="true">🏅</span><b class="fnewh">${one?'השבוע שלי':'הליגה המשפחתית'}</b>
+    <span class="fnewp">${one?'הילד/ה צובר/ת נקודות על מאמץ ומתחרה בשבוע הקודם שלו/ה. שבוע חדש בכל יום ראשון.':'הילדים צוברים נקודות על מאמץ – לא על אחוז הצלחה. עונה חדשה בכל יום ראשון.'}</span>
+    <div class="fnewsteps"><div><i class="n1">1</i><span>בטלפון של הילד יש לשונית 🏅 עם הטבלה של השבוע</span></div>
+      <div><i class="n2">2</i><span>אפשר לקבוע פרס ליעד המשפחתי, ולשחק סבב שהופך לאתגר</span></div>
+      <div><i class="n3">3</i><span>לא מתאים לכם? מכבים בהגדרות הליגה, במסך המשפחה</span></div></div>
+    <button class="btn big" id="lgNewGo" onclick="leagueNewClose();lgToSettings()">להגדרות הליגה</button>
+    <button class="linkbtn" onclick="leagueNewClose()">הבנתי</button></div>`;
+  document.body.appendChild(el); }
+function leagueNewSeen(){ try{ localStorage.setItem('sff_news_league','1'); }catch(e){} window.SFF_NEWS={...(window.SFF_NEWS||{}),league:Date.now()}; window.__sffNewsSeen&&window.__sffNewsSeen('league'); }
+function leagueNewClose(){ $('leagueNew')?.remove(); leagueNewSeen(); }
 function focusNewGo(setId){ focusNewClose(); openFocusIn(setId); }
 function makeWordDrill(setId){ return makeFocus(setId); }
 /* ---------- the parent's tracking: two levels (the teacher's report – renderTeacherStats – is apart) ----------
@@ -8509,7 +8533,7 @@ function introEnd(){ $('intro')?.remove(); setTimeout(toastFlush,250);
   if(IN.kid){ try{ localStorage.setItem('sff_kid_intro','1'); }catch(e){} return; }
   /* the parent's series shows focused practice (main) – "חדש! תרגול ממוקד" never comes after it (it popped up right after the
      intro and on the next open – the owner's report 30.11: "screens that are not wanted") */
-  if((IN.list||[]).includes('main')) focusNewSeen();
+  if((IN.list||[]).includes('main')){ focusNewSeen(); leagueNewSeen(); }
   try{ localStorage.setItem('sff_intro_done','1'); }catch(e){} window.__sffOnbDone&&window.__sffOnbDone(); }
 
 // right after the sign-in screen: a plain cover (no flash of the app), until the account says whether the intro comes
@@ -8564,7 +8588,7 @@ function maybeKidIntro(){
   try{ if(localStorage.getItem('sff_kid_intro')) return; localStorage.setItem('sff_kid_intro_t','1'); if(localStorage.getItem('sff_kid_intro_t')!=='1') return; localStorage.removeItem('sff_kid_intro_t'); }catch(e){ return; }
   openIntro(true);
 }
-(function waitRole(){ let n=0; const t=setInterval(()=>{ if(window.SFF_ROLE){ clearInterval(t); classMode(); setTimeout(()=>{ if(!freshIntro()) maybeOnb(); setTimeout(introDecided,60); },400); setTimeout(maybeTutorIntro,900); setTimeout(maybeFocusNew,3000); } else if(++n>240) clearInterval(t); },500); })();
+(function waitRole(){ let n=0; const t=setInterval(()=>{ if(window.SFF_ROLE){ clearInterval(t); classMode(); setTimeout(()=>{ if(!freshIntro()) maybeOnb(); setTimeout(introDecided,60); },400); setTimeout(maybeTutorIntro,900); setTimeout(maybeLeagueNew,3600); setTimeout(maybeFocusNew,3000); } else if(++n>240) clearInterval(t); },500); })();
 // a teacher's group: the same app, the words of a group (students, the group)
 function classMode(){ if(!isClassMode()) return; document.body.classList.add('cls');
   if(TAPP()){ const pv=(window.SFF_CLASS||{}).teach==='private', B=(id,ico,t,on)=>`<button id="${id}" onclick="${on}"><span>${ico}</span>${t}</button>`;

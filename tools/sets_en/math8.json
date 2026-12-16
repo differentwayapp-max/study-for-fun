@@ -6205,5 +6205,784 @@
    ],
    "x": "16+36 = 52, but 8² = 64"
   }
- ]
+ ],
+ "explain": {
+  "שיפוע – ישר עולה ויורד": [
+   {
+    "h": "21704040",
+    "he": [
+     "בפונקציה קווית, המספר m שכופל את x הוא השיפוע.",
+     "כש-m חיובי הישר עולה, וכש-m שלילי הישר יורד. ככל ש-m רחוק יותר מ-0, הישר תלול יותר."
+    ],
+    "t": "In a linear function, the number m that multiplies x is the slope.",
+    "n": "When m is positive the line rises, when m is negative it falls. The further m is from 0, the steeper the line."
+   },
+   {
+    "h": "76ce6f85",
+    "he": [
+     "מה שיפוע הישר שעובר בשתי הנקודות?",
+     "השינוי ב-y",
+     "השינוי ב-x",
+     "מחלקים את השינוי ב-y בשינוי ב-x"
+    ],
+    "t": "What is the slope of the line through the two points?",
+    "s": [
+     "The change in y",
+     "The change in x",
+     "Divide the change in y by the change in x"
+    ]
+   },
+   {
+    "h": "f449b579",
+    "he": [
+     "השיפוע הוא המקדם של x, גם כשהוא לא כתוב ראשון."
+    ],
+    "t": "The slope is the coefficient of x, even when it is not written first."
+   }
+  ],
+  "חיתוך עם הצירים והצבה בפונקציה": [
+   {
+    "h": "9f09f976",
+    "he": [
+     "המספר b מראה איפה הישר חותך את ציר y. שם x שווה 0.",
+     "לדוגמה, הישר ⁦y = 2x + 7⁩ חותך את ציר y בנקודה ⁦(0, 7)⁩."
+    ],
+    "t": "The number b shows where the line crosses the y axis. There x equals 0.",
+    "n": "For example, the line {y = 2x + 7} crosses the y axis at {(0, 7)}."
+   },
+   {
+    "h": "653202f1",
+    "he": [
+     "איפה הישר חותך את ציר x?",
+     "על ציר x, תמיד y שווה 0",
+     "מעבירים אגף",
+     "מחלקים ב-3"
+    ],
+    "t": "Where does the line cross the x axis?",
+    "s": [
+     "On the x axis, y is always 0",
+     "Move to the other side",
+     "Divide by 3"
+    ]
+   },
+   {
+    "h": "7253567c",
+    "he": [
+     "מה y כאשר ⁦x = 3⁩?",
+     "מציבים 3 במקום x",
+     "מחשבים"
+    ],
+    "t": "What is y when {x = 3}?",
+    "s": [
+     "Put 3 in place of x",
+     "Calculate"
+    ]
+   },
+   {
+    "h": "08ced5d7",
+    "he": [
+     "נקודה נמצאת על הישר רק אם ההצבה שלה נותנת שוויון נכון.",
+     "הנקודה ⁦(1, 4)⁩ על הישר ⁦y = x + 3⁩ כי ⁦4 = 1 + 3⁩. הנקודה ⁦(4, 1)⁩ לא."
+    ],
+    "t": "A point is on the line only if substituting it gives a true equality.",
+    "n": "The point {(1, 4)} is on the line {y = x + 3} because {4 = 1 + 3}. The point {(4, 1)} is not."
+   }
+  ],
+  "מגרף וטבלה לכלל · ישרים מקבילים": [
+   {
+    "h": "7a2a128d",
+    "he": [
+     "כדי למצוא כלל מטבלה או מגרף, מוצאים את השיפוע m ואת החיתוך b עם ציר y."
+    ],
+    "t": "To find a rule from a table or a graph, find the slope m and the y-intercept b."
+   },
+   {
+    "h": "a0d02ef3",
+    "he": [
+     "בטבלה: כש-x שווה 0, 1, 2, אז y שווה 4, 7, 10. מה הכלל?",
+     "כש-x שווה 0, y שווה b",
+     "כש-x גדל ב-1, y גדל ב-3",
+     "מרכיבים את הכלל"
+    ],
+    "t": "In a table: when x is 0, 1, 2, then y is 4, 7, 10. What is the rule?",
+    "s": [
+     "When x is 0, y equals b",
+     "When x grows by 1, y grows by 3",
+     "Put the rule together"
+    ]
+   },
+   {
+    "h": "773c4ed5",
+    "he": [
+     "לישרים מקבילים יש אותו שיפוע, ונקודת חיתוך שונה עם ציר y."
+    ],
+    "t": "Parallel lines have the same slope, and a different y-intercept."
+   },
+   {
+    "h": "dd0cf1cd",
+    "he": [
+     "ישרים עם אותו b ועם שיפוע שונה אינם מקבילים: הם נפגשים על ציר y."
+    ],
+    "t": "Lines with the same b and a different slope are not parallel: they meet on the y axis."
+   }
+  ],
+  "כפל ביטויים ונוסחאות הכפל המקוצר": [
+   {
+    "h": "b50af2d3",
+    "he": [
+     "כופלים כל איבר בסוגריים הראשונים בכל איבר בסוגריים השניים.",
+     "⁦(a + b)(c + d) = ac + ad + bc + bd⁩"
+    ],
+    "t": "Multiply every term in the first brackets by every term in the second brackets.",
+    "n": "{(a + b)(c + d) = ac + ad + bc + bd}"
+   },
+   {
+    "h": "8f07194c",
+    "he": [
+     "כופלים את x בשני האיברים",
+     "כופלים את 5 בשני האיברים",
+     "מכנסים איברים דומים"
+    ],
+    "s": [
+     "Multiply x by both terms",
+     "Multiply 5 by both terms",
+     "Collect like terms"
+    ]
+   },
+   {
+    "h": "b24c4ca7",
+    "he": [
+     "נוסחאות הכפל המקוצר חוסכות את הפתיחה:",
+     "⁦(a - b)² = a² - 2ab + b²⁩, וגם ⁦(a + b)(a - b) = a² - b²⁩."
+    ],
+    "t": "The short multiplication formulas save the expanding:",
+    "n": "{(a - b)² = a² - 2ab + b²}, and also {(a + b)(a - b) = a² - b²}."
+   },
+   {
+    "h": "efa07c33",
+    "he": [
+     "בריבוע של סכום לא שוכחים את האיבר האמצעי."
+    ],
+    "t": "In the square of a sum, do not forget the middle term."
+   }
+  ],
+  "חוקי חזקות": [
+   {
+    "h": "73171a8b",
+    "he": [
+     "בכפל של חזקות עם אותו בסיס מחברים את המעריכים, ובחילוק מחסרים אותם.",
+     "ובחילוק: ⁦5⁷ : 5³ = 5⁴⁩."
+    ],
+    "t": "When multiplying powers with the same base, add the exponents. When dividing, subtract them.",
+    "n": "And in division: {5⁷ : 5³ = 5⁴}."
+   },
+   {
+    "h": "c3955c8b",
+    "he": [
+     "בחזקה של חזקה כופלים את המעריכים. כל מספר שונה מ-0 בחזקת 0 שווה 1.",
+     "למשל ⁦9⁰ = 1⁩."
+    ],
+    "t": "In a power of a power, multiply the exponents. Any number other than 0 to the power 0 equals 1.",
+    "n": "For example {9⁰ = 1}."
+   },
+   {
+    "h": "94bf2c50",
+    "he": [
+     "חזקה של חזקה: כופלים מעריכים",
+     "כפל באותו בסיס: מחברים מעריכים"
+    ],
+    "s": [
+     "A power of a power: multiply the exponents",
+     "Same base multiplied: add the exponents"
+    ]
+   },
+   {
+    "h": "590356dc",
+    "he": [
+     "מחברים מעריכים רק בכפל. בחיבור של חזקות אין חוק כזה."
+    ],
+    "t": "Exponents are added only in multiplication. For adding powers there is no such law."
+   }
+  ],
+  "אי-שוויונות": [
+   {
+    "h": "fc5c9f66",
+    "he": [
+     "אי-שוויון פותרים כמו משוואה: עושים אותה פעולה בשני האגפים."
+    ],
+    "t": "An inequality is solved like an equation: do the same operation on both sides."
+   },
+   {
+    "h": "c3167312",
+    "he": [
+     "מוסיפים 2 לשני האגפים",
+     "מחלקים ב-3"
+    ],
+    "s": [
+     "Add 2 to both sides",
+     "Divide by 3"
+    ]
+   },
+   {
+    "h": "c4fc8989",
+    "he": [
+     "כשכופלים או מחלקים במספר שלילי, הופכים את כיוון הסימן."
+    ],
+    "t": "When multiplying or dividing by a negative number, flip the direction of the sign."
+   },
+   {
+    "h": "6845fe73",
+    "he": [
+     "על ציר המספרים: עיגול מלא כשהמספר כלול בפתרון, ועיגול ריק כשהוא לא כלול.",
+     "מלא: ⁦≤⁩ או ⁦≥⁩. ריק: ⁦<⁩ או ⁦>⁩."
+    ],
+    "t": "On the number line: a full circle when the number is part of the solution, an empty one when it is not.",
+    "n": "Full: {≤} or {≥}. Empty: {<} or {>}."
+   }
+  ],
+  "פתרון מערכת משוואות": [
+   {
+    "h": "9b685d28",
+    "he": [
+     "פתרון של מערכת משוואות הוא זוג מספרים שמקיים את שתי המשוואות יחד."
+    ],
+    "t": "A solution of a system of equations is a pair of numbers that satisfies both equations together."
+   },
+   {
+    "h": "577c483e",
+    "he": [
+     "שיטת ההצבה:",
+     "מציבים 3x במקום y",
+     "פותרים",
+     "מוצאים את y"
+    ],
+    "t": "The substitution method:",
+    "s": [
+     "Put 3x in place of y",
+     "Solve",
+     "Find y"
+    ]
+   },
+   {
+    "h": "c62606be",
+    "he": [
+     "שיטת החיבור:",
+     "מחברים את המשוואות, ו-y מתבטל",
+     "פותרים",
+     "מציבים באחת המשוואות"
+    ],
+    "t": "The addition method:",
+    "s": [
+     "Add the equations, and y cancels out",
+     "Solve",
+     "Substitute in one of the equations"
+    ]
+   },
+   {
+    "h": "7babb68f",
+    "he": [
+     "לא עוצרים אחרי שמצאו נעלם אחד: מציבים חזרה ומוצאים גם את השני.",
+     "בסוף בודקים את הזוג בשתי המשוואות."
+    ],
+    "t": "Do not stop after finding one unknown: substitute back and find the other one too.",
+    "n": "At the end, check the pair in both equations."
+   }
+  ],
+  "פתרון גרפי של מערכת משוואות": [
+   {
+    "h": "81e02731",
+    "he": [
+     "בגרף, פתרון המערכת הוא נקודת החיתוך של שני הישרים.",
+     "הנקודה הזאת נמצאת על שני הישרים, ולכן היא מקיימת את שתי המשוואות."
+    ],
+    "t": "In a graph, the solution of the system is the point where the two lines cross.",
+    "n": "This point is on both lines, so it satisfies both equations."
+   },
+   {
+    "h": "598eda5d",
+    "he": [
+     "איפה נחתכים שני הישרים?",
+     "בנקודת החיתוך ה-y שווה",
+     "פותרים",
+     "מציבים באחד הישרים"
+    ],
+    "t": "Where do the two lines cross?",
+    "s": [
+     "At the crossing point the y is equal",
+     "Solve",
+     "Substitute in one of the lines"
+    ]
+   },
+   {
+    "h": "016dbcc0",
+    "he": [
+     "שיפועים שונים: פתרון אחד. ישרים מקבילים: אין פתרון. ישרים מתלכדים: אינסוף פתרונות."
+    ],
+    "t": "Different slopes: one solution. Parallel lines: no solution. The same line twice: infinitely many solutions."
+   }
+  ],
+  "בעיות מילוליות – מערכת משוואות": [
+   {
+    "h": "6ac6881e",
+    "he": [
+     "בבעיה מילולית מסמנים שני נעלמים, וכותבים משוואה לכל נתון.",
+     "קודם כותבים מה מסמן x ומה מסמן y."
+    ],
+    "t": "In a word problem we mark two unknowns, and write an equation for each piece of data.",
+    "n": "First write what x stands for and what y stands for."
+   },
+   {
+    "h": "6581f65e",
+    "he": [
+     "3 מחברות ועט עולים 17 ₪. מחברת ועט עולים 7 ₪. כמה עולה מחברת?",
+     "מחברת עולה 5 ₪.",
+     "מחסרים את המשוואה השנייה מהראשונה",
+     "מחלקים ב-2"
+    ],
+    "t": "3 notebooks and a pen cost 17 ₪. A notebook and a pen cost 7 ₪. How much is a notebook?",
+    "n": "A notebook costs 5 ₪.",
+    "s": [
+     "Subtract the second equation from the first",
+     "Divide by 2"
+    ]
+   },
+   {
+    "h": "948ff1ac",
+    "he": [
+     "בסוף עונים על מה שנשאלנו, ובודקים שהתשובה הגיונית.",
+     "אם שאלו על מחיר העט, לא עוצרים במחיר המחברת."
+    ],
+    "t": "At the end, answer what was asked, and check that the answer makes sense.",
+    "n": "If the pen's price was asked, do not stop at the notebook's price."
+   }
+  ],
+  "יחס ופרופורציה": [
+   {
+    "h": "6154afc5",
+    "he": [
+     "יחס משווה בין שתי כמויות. מצמצמים אותו כמו שבר."
+    ],
+    "t": "A ratio compares two quantities. It is simplified like a fraction."
+   },
+   {
+    "h": "18030048",
+    "he": [
+     "במתכון 2 כוסות סוכר לכל 5 כוסות קמח. כמה סוכר צריך ל-15 כוסות קמח?",
+     "פי כמה גדל הקמח?",
+     "מגדילים גם את הסוכר פי 3"
+    ],
+    "t": "A recipe has 2 cups of sugar for every 5 cups of flour. How much sugar for 15 cups of flour?",
+    "s": [
+     "How many times more flour?",
+     "Make the sugar 3 times bigger too"
+    ]
+   },
+   {
+    "h": "540e1db1",
+    "he": [
+     "בפרופורציה ישרה המנה של y ב-x קבועה, והגרף הוא ישר שעובר בראשית הצירים."
+    ],
+    "t": "In direct proportion y divided by x is constant, and the graph is a line through the origin."
+   },
+   {
+    "h": "35208f54",
+    "he": [
+     "יחס בין חלק לחלק שונה מיחס בין חלק לשלם.",
+     "4 בנים ו-6 בנות: יחס הבנים לבנות ⁦2 : 3⁩, ויחס הבנים לכל הילדים ⁦2 : 5⁩."
+    ],
+    "t": "A part-to-part ratio is different from a part-to-whole ratio.",
+    "n": "4 boys and 6 girls: boys to girls is {2 : 3}, and boys to all the children is {2 : 5}."
+   }
+  ],
+  "אחוזים": [
+   {
+    "h": "553d9194",
+    "he": [
+     "אחוז אחד הוא מאית. כדי למצוא אחוז מכמות, כופלים את הכמות באחוז ומחלקים ב-100."
+    ],
+    "t": "One percent is a hundredth. To find a percent of an amount, multiply by the percent and divide by 100."
+   },
+   {
+    "h": "bfa41e47",
+    "he": [
+     "כותבים את האחוז כשבר עשרוני",
+     "כופלים בכמות"
+    ],
+    "s": [
+     "Write the percent as a decimal",
+     "Multiply by the amount"
+    ]
+   },
+   {
+    "h": "7020aab5",
+    "he": [
+     "24 תלמידים מתוך 60 יצאו לטיול. כמה אחוזים הם?",
+     "מחלקים את החלק בשלם",
+     "כופלים ב-100"
+    ],
+    "t": "24 students out of 60 went on the trip. What percent are they?",
+    "s": [
+     "Divide the part by the whole",
+     "Multiply by 100"
+    ]
+   },
+   {
+    "h": "1b72db5b",
+    "he": [
+     "כשנתון החלק ומחפשים את השלם, מחלקים באחוז ולא כופלים בו."
+    ],
+    "t": "When the part is given and the whole is asked, divide by the percent, do not multiply by it."
+   }
+  ],
+  "שינוי באחוזים וריבית": [
+   {
+    "h": "fdf527bd",
+    "he": [
+     "אחרי התייקרות המחיר החדש הוא המקורי ועוד התוספת. אחרי הנחה: המקורי פחות ההנחה."
+    ],
+    "t": "After a rise, the new price is the original plus the addition. After a discount: the original minus it."
+   },
+   {
+    "h": "2006b4e4",
+    "he": [
+     "מחיר של 200 ₪ ירד ב-15%. מה המחיר החדש?",
+     "מחשבים את ההנחה",
+     "מחסרים מהמחיר המקורי"
+    ],
+    "t": "A price of 200 ₪ went down by 15%. What is the new price?",
+    "s": [
+     "Calculate the discount",
+     "Subtract it from the original price"
+    ]
+   },
+   {
+    "h": "5acc8255",
+    "he": [
+     "מחיר עלה מ-50 ₪ ל-60 ₪. בכמה אחוזים הוא עלה?",
+     "תמיד מחלקים במחיר המקורי, לא בחדש.",
+     "מוצאים את השינוי",
+     "מחלקים במחיר המקורי"
+    ],
+    "t": "A price rose from 50 ₪ to 60 ₪. By what percent did it rise?",
+    "n": "Always divide by the original price, not the new one.",
+    "s": [
+     "Find the change",
+     "Divide by the original price"
+    ]
+   },
+   {
+    "h": "6fbdc35b",
+    "he": [
+     "בריבית פשוטה מקבלים בכל שנה אותו אחוז מהסכום המקורי.",
+     "על 1000 ₪, ב-3% לשנה, במשך 2 שנים, מקבלים 60 ₪ ריבית."
+    ],
+    "t": "With simple interest, every year you get the same percent of the original sum.",
+    "n": "On 1000 ₪, at 3% a year, for 2 years, you get 60 ₪ of interest."
+   }
+  ],
+  "הסתברות": [
+   {
+    "h": "dad6822d",
+    "he": [
+     "הסתברות היא מספר התוצאות הרצויות חלקי מספר כל התוצאות האפשריות.",
+     "ההסתברות היא תמיד בין 0 (בלתי אפשרי) ל-1 (ודאי)."
+    ],
+    "t": "Probability is the number of wanted outcomes divided by the number of all possible outcomes.",
+    "n": "A probability is always between 0 (impossible) and 1 (certain)."
+   },
+   {
+    "h": "7c44ce38",
+    "he": [
+     "בשקית 4 כדורים ירוקים ו-6 צהובים. מה ההסתברות להוציא ירוק?",
+     "סופרים את כל הכדורים",
+     "רצויים חלקי הכול",
+     "מצמצמים"
+    ],
+    "t": "A bag has 4 green balls and 6 yellow ones. What is the probability of taking out a green one?",
+    "s": [
+     "Count all the balls",
+     "Wanted divided by all",
+     "Simplify"
+    ]
+   },
+   {
+    "h": "7ccba0f2",
+    "he": [
+     "ההסתברות שמשהו לא יקרה היא 1 פחות ההסתברות שהוא יקרה."
+    ],
+    "t": "The probability that something will not happen is 1 minus the probability that it will."
+   },
+   {
+    "h": "19769e2f",
+    "he": [
+     "המכנה הוא מספר כל התוצאות, ולא מספר התוצאות האחרות.",
+     "2 אדומים ו-3 כחולים: ההסתברות לאדום היא ⁦2/5⁩, ולא ⁦2/3⁩."
+    ],
+    "t": "The denominator is the number of all the outcomes, not the number of the other outcomes.",
+    "n": "2 red and 3 blue: the probability of red is {2/5}, not {2/3}."
+   }
+  ],
+  "חפיפת משולשים": [
+   {
+    "h": "4982cd08",
+    "he": [
+     "משולשים חופפים שווים בכל הצלעות ובכל הזוויות. יש שלושה משפטי חפיפה:",
+     "צ.ז.צ (שתי צלעות והזווית שביניהן), ז.צ.ז, וגם צ.צ.צ."
+    ],
+    "t": "Congruent triangles are equal in all sides and all angles. There are three congruence theorems:",
+    "n": "SAS (two sides and the angle between them), ASA, and also SSS."
+   },
+   {
+    "h": "587440e7",
+    "he": [
+     "נתון ⁦AB = DE⁩, ⁦∠A = ∠D⁩, ⁦AC = DF⁩. האם המשולשים חופפים?",
+     "כן, המשולשים חופפים.",
+     "יש שתי צלעות שוות בהתאמה",
+     "הזווית השווה כלואה בין שתיהן",
+     "זה בדיוק משפט צ.ז.צ"
+    ],
+    "t": "Given {AB = DE}, {∠A = ∠D}, {AC = DF}. Are the triangles congruent?",
+    "n": "Yes, the triangles are congruent.",
+    "s": [
+     "Two pairs of matching sides are equal",
+     "The equal angle is between the two sides",
+     "This is exactly the SAS theorem"
+    ]
+   },
+   {
+    "h": "f93461d0",
+    "he": [
+     "בכתיבת החפיפה סדר האותיות חשוב: קודקודים מתאימים כתובים באותו מקום.",
+     "כך יודעים מהחפיפה ⁦△ABC ≅ △DEF⁩ אילו זוויות וצלעות שוות."
+    ],
+    "t": "When writing a congruence, the order of the letters matters: matching vertices are in the same place.",
+    "n": "This is how {△ABC ≅ △DEF} tells us which angles and sides are equal."
+   },
+   {
+    "h": "69479064",
+    "he": [
+     "שלוש זוויות שוות לא מבטיחות חפיפה.",
+     "משולשים עם אותן זוויות יכולים להיות בגדלים שונים."
+    ],
+    "t": "Three equal angles do not guarantee congruence.",
+    "n": "Triangles with the same angles can be of different sizes."
+   }
+  ],
+  "משולש שווה שוקיים": [
+   {
+    "h": "79533cf8",
+    "he": [
+     "במשולש שווה שוקיים שתי השוקיים שוות, ושתי זוויות הבסיס שוות."
+    ],
+    "t": "In an isosceles triangle the two legs are equal, and the two base angles are equal."
+   },
+   {
+    "h": "fa30e64b",
+    "he": [
+     "במשולש שווה שוקיים זווית הראש ⁦40°⁩. מה גודל כל זווית בסיס?",
+     "סכום הזוויות במשולש",
+     "מחסרים את זווית הראש",
+     "מחלקים לשתי זוויות שוות"
+    ],
+    "t": "In an isosceles triangle the apex angle is {40°}. How big is each base angle?",
+    "s": [
+     "The sum of the angles in a triangle",
+     "Subtract the apex angle",
+     "Divide into two equal angles"
+    ]
+   },
+   {
+    "h": "45d8cca8",
+    "he": [
+     "התיכון לבסיס הוא גם הגובה לבסיס וגם חוצה זווית הראש.",
+     "לכן הוא מחלק את הבסיס לשני חלקים שווים, ואת זווית הראש לשתי זוויות שוות."
+    ],
+    "t": "The median to the base is also the height to the base and the bisector of the apex angle.",
+    "n": "So it divides the base into two equal parts, and the apex angle into two equal angles."
+   },
+   {
+    "h": "69f765f9",
+    "he": [
+     "כשנתונה זווית בסיס, מחסרים אותה פעמיים כדי למצוא את זווית הראש."
+    ],
+    "t": "When a base angle is given, subtract it twice to find the apex angle."
+   }
+  ],
+  "מרובעים מיוחדים": [
+   {
+    "h": "32b22b26",
+    "he": [
+     "במקבילית הצלעות הנגדיות מקבילות ושוות, והזוויות הנגדיות שוות.",
+     "שתי זוויות סמוכות משלימות ל-⁦180°⁩, והאלכסונים חוצים זה את זה."
+    ],
+    "t": "In a parallelogram the opposite sides are parallel and equal, and the opposite angles are equal.",
+    "n": "Two neighbouring angles add up to {180°}, and the diagonals bisect each other."
+   },
+   {
+    "h": "32b89734",
+    "he": [
+     "מלבן: מקבילית עם זווית ישרה, ואלכסוניה שווים. מעוין: כל הצלעות שוות, והאלכסונים מאונכים.",
+     "ריבוע הוא גם מלבן וגם מעוין."
+    ],
+    "t": "Rectangle: a parallelogram with a right angle, equal diagonals. Rhombus: equal sides, perpendicular diagonals.",
+    "n": "A square is both a rectangle and a rhombus."
+   },
+   {
+    "h": "7a64036f",
+    "he": [
+     "במקבילית ABCD נתון ⁦∠A = 65°⁩. מה ⁦∠B⁩ ומה ⁦∠C⁩?",
+     "זוויות סמוכות משלימות ל-⁦180°⁩",
+     "זוויות נגדיות שוות"
+    ],
+    "t": "In parallelogram ABCD, {∠A = 65°}. What are {∠B} and {∠C}?",
+    "s": [
+     "Neighbouring angles add up to {180°}",
+     "Opposite angles are equal"
+    ]
+   },
+   {
+    "h": "4da9afc8",
+    "he": [
+     "לא בכל מקבילית האלכסונים שווים: זה נכון רק במלבן, וגם בריבוע.",
+     "ובמעוין האלכסונים מאונכים, אבל לא בהכרח שווים."
+    ],
+    "t": "Not every parallelogram has equal diagonals: only a rectangle, and a square too.",
+    "n": "And in a rhombus the diagonals are perpendicular, but not necessarily equal."
+   }
+  ],
+  "משולשים דומים": [
+   {
+    "h": "44095be0",
+    "he": [
+     "במשולשים דומים הזוויות שוות בהתאמה, והצלעות המתאימות באותו יחס."
+    ],
+    "t": "In similar triangles the matching angles are equal, and the matching sides are in the same ratio."
+   },
+   {
+    "h": "c1345d36",
+    "he": [
+     "המשולשים דומים: ⁦△ABC ∼ △DEF⁩. מה אורך EF?",
+     "יחס הדמיון",
+     "כופלים בו את הצלע המתאימה"
+    ],
+    "t": "The triangles are similar: {△ABC ∼ △DEF}. How long is EF?",
+    "s": [
+     "The ratio of similarity",
+     "Multiply the matching side by it"
+    ]
+   },
+   {
+    "h": "86141e44",
+    "he": [
+     "מספיקות שתי זוויות שוות כדי שהמשולשים יהיו דומים (ז.ז).",
+     "כי הזווית השלישית משלימה בשניהם ל-⁦180°⁩."
+    ],
+    "t": "Two equal angles are enough for triangles to be similar (AA).",
+    "n": "Because the third angle completes both to {180°}."
+   },
+   {
+    "h": "17283ec8",
+    "he": [
+     "בודקים את היחס בכל שלוש הצלעות, מהקצרה לארוכה.",
+     "כאן ⁦6 : 3 = 2⁩ וגם ⁦8 : 4 = 2⁩, אבל ⁦11 : 5⁩ איננו 2. המשולשים לא דומים."
+    ],
+    "t": "Check the ratio in all three sides, from the shortest to the longest.",
+    "n": "Here {6 : 3 = 2} and also {8 : 4 = 2}, but {11 : 5} is not 2. The triangles are not similar."
+   }
+  ],
+  "משפט פיתגורס – חישוב צלע": [
+   {
+    "h": "f40d360b",
+    "he": [
+     "במשולש ישר זווית, סכום ריבועי הניצבים שווה לריבוע היתר.",
+     "היתר הוא הצלע הארוכה, מול הזווית הישרה."
+    ],
+    "t": "In a right triangle, the sum of the squares of the legs equals the square of the hypotenuse.",
+    "n": "The hypotenuse is the longest side, opposite the right angle."
+   },
+   {
+    "h": "0f859024",
+    "he": [
+     "הניצבים 15 ס״מ ו-20 ס״מ. מה אורך היתר?",
+     "מעלים בריבוע ומחברים",
+     "מוציאים שורש"
+    ],
+    "t": "The legs are 15 cm and 20 cm. How long is the hypotenuse?",
+    "s": [
+     "Square and add",
+     "Take the square root"
+    ]
+   },
+   {
+    "h": "9c2c4825",
+    "he": [
+     "היתר 26 ס״מ וניצב אחד 24 ס״מ. מה אורך הניצב השני?",
+     "מחסרים מריבוע היתר",
+     "מוציאים שורש"
+    ],
+    "t": "The hypotenuse is 26 cm and one leg is 24 cm. How long is the other leg?",
+    "s": [
+     "Subtract from the hypotenuse's square",
+     "Take the square root"
+    ]
+   },
+   {
+    "h": "cfb35904",
+    "he": [
+     "כשמחפשים ניצב מחסרים את הריבועים, ולא מחברים."
+    ],
+    "t": "When looking for a leg, subtract the squares, do not add them."
+   }
+  ],
+  "פיתגורס – זיהוי ובעיות": [
+   {
+    "h": "e770158b",
+    "he": [
+     "אם סכום ריבועי שתי הצלעות הקצרות שווה לריבוע הצלע הארוכה, המשולש ישר זווית.",
+     "שלשות מוכרות: ⁦3, 4, 5⁩ וגם ⁦5, 12, 13⁩, וכל כפולה שלהן."
+    ],
+    "t": "If the squares of the two shorter sides add up to the square of the longest, the triangle is right-angled.",
+    "n": "Well-known triples: {3, 4, 5} and also {5, 12, 13}, and every multiple of them."
+   },
+   {
+    "h": "8693b532",
+    "he": [
+     "האם משולש עם הצלעות האלה הוא ישר זווית?",
+     "התוצאות שונות, ולכן המשולש איננו ישר זווית.",
+     "ריבועי שתי הצלעות הקצרות",
+     "ריבוע הצלע הארוכה",
+     "משווים"
+    ],
+    "t": "Is a triangle with these sides right-angled?",
+    "n": "The results are different, so the triangle is not right-angled.",
+    "s": [
+     "The squares of the two shorter sides",
+     "The square of the longest side",
+     "Compare"
+    ]
+   },
+   {
+    "h": "0b052ba7",
+    "he": [
+     "כבל באורך 13 מטר מתוח מראש עמוד אל הקרקע, 5 מטר מהעמוד. מה גובה העמוד?",
+     "הכבל הוא היתר",
+     "מוציאים שורש"
+    ],
+    "t": "A 13 metre cable runs from the top of a pole to the ground, 5 metres from the pole. How tall is the pole?",
+    "s": [
+     "The cable is the hypotenuse",
+     "Take the square root"
+    ]
+   },
+   {
+    "h": "7d06f252",
+    "he": [
+     "בבדיקה, הצלע הארוכה ביותר היא תמיד בצד של c.",
+     "בשלשה ⁦5, 13, 12⁩ בודקים ⁦5² + 12² = 13²⁩, ולא לפי סדר הכתיבה."
+    ],
+    "t": "When checking, the longest side is always on the side of c.",
+    "n": "In the triple {5, 13, 12} we check {5² + 12² = 13²}, not by the order it is written in."
+   }
+  ]
+ }
 }

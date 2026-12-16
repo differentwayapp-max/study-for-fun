@@ -80,7 +80,13 @@ On the kid's card each practice set shows its name, and under it the subject and
 
 - **🏷️ Rename** – every practice set has a name (a catalog set: "Math · Full year" or its topics; a set built with AI: a name the AI gives it from the material). You can change it (up to 40 characters) – your name stays even when the set is updated.
 - **🎮 Game types on the road** – the app picks a suitable game for each station. You can remove types that don't suit the kid.
-- **✏️ Edit practice set** – add questions from worksheets, add a chapter or remove one.
+- **✏️ Update the practice** (or **＋ Add material** beside "▶ Play") – one screen, every part optional:
+  - **What to add?** – new topics (each topic = a new chapter on the road, before the general review chapter if there is one – which gets review questions on it too), and worksheets or a presentation: the app reads them and shows which topics it found and which are "already in the practice".
+  - **More questions in existing chapters** – tick chapters and pick ＋6 / ＋12 / ＋18.
+  - **Remove chapters** – the chapter, its questions and its progress are removed (you can't remove every chapter).
+  - **Test date** – change, add or remove it.
+  - At the bottom, a summary line ("3 new chapters · 24 more questions in 2 chapters…") and the **Update the practice** button. An update doesn't count as a build – up to 2 updates a month for each practice set. Removing chapters or changing the date alone happens at once, with no AI and nothing counted.
+  - You can close the app while it updates; the kid keeps playing, and the new chapters are marked "New" on the map until they are played. If you reach this month's usage limit midway, what was built already goes in, and the rest can be **saved for next month** and added with one tap from the 1st (also on the kid's card), or cancelled. A catalog set that was updated no longer gets fixes from the catalog.
 - **💌 Invite friends to the app** – send the practice set to other parents. They get a copy for their kids and don't see yours.
 - **📤 Suggest for the catalog** – send the set for review, to be added to the catalog.
 - **✅ Answer check** – automatically checks the answers in the set.
@@ -96,6 +102,7 @@ The catalog also has a **💌 Invite friends with this practice set** button.
 - ⭐ on a station = the kid passed the chapter with 70% or more.
 - A chapter not passed stays open for another try.
 - With a test date, the map spreads the chapters until the test and shows a daily goal.
+- You can set, move or delete the test date later too: on the practice page → ⋯ More → Test date. The window says how many chapters a day it takes to finish everything by the test.
 
 ### The games
 
@@ -105,6 +112,7 @@ The catalog also has a **💌 Invite friends with this practice set** button.
 - **Letter order** – put the letters of the answer in order (in English you also hear the word).
 
 Riddles and letter order are writing games, so they appear at one station only on the road – in a chapter whose answers are short words. When that station is played again, they take turns.
+- **Swiping between questions** – in multiple choice, riddles and letter order you can also swipe to the previous question (any time) or the next one (after answering) instead of tapping the buttons. A question you haven't answered can't be skipped.
 - **🎁 Memory** – a bonus. It doesn't count toward progress.
 - **📖 Reading passage** – in reading chapters you read a passage and answer questions about it. Tap 🔊 to hear the passage, pause ⏸ and go on from the same word. The word being read is highlighted, and tapping a word starts reading from there.
 
@@ -161,9 +169,15 @@ For practising with kids from two homes: you can open up to 5 families, each wit
 - The last family is not deleted here – delete the account instead.
 - The monthly build quota is one for all your families, and deleting does not reset it.
 
-## 🏅 Competition between the kids
+## 🏅 The family league
 
-In the practice set settings you can turn on **Competition between the kids**. Kids collect points for rounds and trophies, and see a leaderboard.
+A weekly league that starts again every Sunday. Points are for effort, not for the success rate.
+
+- **For the kid:** a **🏅 League** tab in the bottom bar (on the kid's phone, and when an adult views the kid's screen). In a family with one kid it is called **My week**, and the kid plays against their own last week.
+- **On the screen:** this week's table, a challenge from the parent (when there is one), the family goal and the prize, last week's result, and **How do I earn points?**.
+- **A dot on the tab** means something is new: a challenge, someone who passed you, or a goal that was reached.
+- **Once a week** the kid sees a summary of the week that ended. Tap **Last week** to see it again.
+- **For the parent:** in **Family & adults** you turn it on or off, set a prize and a goal, and play a round that becomes a challenge for the kid. **How the kids see it** opens the league screen. The progress screen shows this week's points, with a link to **League settings**.
 
 ## 🛠️ Common problems
 

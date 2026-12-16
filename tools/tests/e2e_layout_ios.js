@@ -71,6 +71,10 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
           add: a ? { top: Math.round(a.top), bottom: Math.round(a.bottom), vis: getComputedStyle(add).visibility } : null, streak: sr ? Math.round(sr.height) : 0, streakLH: st ? parseFloat(getComputedStyle(st).lineHeight) || 16 : 0 }; }).filter(Boolean); });
     K.forEach(k => { if (k.bottom > k.navTop || k.top < k.hdB || (k.add && (k.add.bottom > k.navTop || k.add.top < k.hdB))) fails.kids.push(`${tag} ${k.who}: card ${k.top}–${k.bottom}, + ${k.add && k.add.top + '–' + k.add.bottom}, bar at ${k.navTop}`);
       if (k.streak > k.streakLH * 1.5) fails.streak.push(`${tag} ${k.who}: ${k.streak}px`); });
+    { // no page scroll to the side; the open card is whole – the next one only peeks (the carousel, TestFlight 7.12)
+      const X = await p.evaluate(() => { const se = document.scrollingElement, car = document.getElementById('kidCar'), cr = car && car.getBoundingClientRect(), s = car && [...car.querySelectorAll('.slide')].find(x => { const r = x.getBoundingClientRect(); return r.right > 1 && r.left < innerWidth - 1; });
+        const r = s && s.getBoundingClientRect(); return { side: se.scrollWidth - innerWidth, card: r ? [Math.round(r.left), Math.round(r.right)] : null, w: innerWidth }; });
+      if (X.side > 0 || !X.card || X.card[0] < -1 || X.card[1] > X.w + 1) fails.kids.push(`${tag}: page scrolls ${X.side}px to the side / the open card at ${X.card} of ${X.w}`); }
     if (w === 390 && mode === 'home' && (h === 664 || h === 844)) await shot(p, `kids_${w}x${h}_home`);
     // 2. the catalog
     await p.evaluate(() => openCatalog('k1')); await p.waitForTimeout(700);
@@ -82,10 +86,17 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
     // 3. the other screens of the family app
     const screens = [['ההתקדמות (מעקב)', "go('stats')", 'vStats'], ['המשפחה', "go('family')", 'vFamily'], ['המשפחות שלי', "openFams()", 'vFams'], ['האשף – תרגול חדש', "openWizard('k1')", 'vWizard'], ['האשף – שלב החומר', "openWizard('k1');W.step=3;wizRender()", 'vWizard'],
       ['מסך התרגול', `curSet=getSet(${JSON.stringify(ids.five[0])});renderReview(curSet);show('vReview')`, 'vReview'],
-      ['בית הילד', "activeKid='k2';go('kid')", 'vKid'], ['המפה', `openRoad(${JSON.stringify(ids.five[0])})`, 'vRoad'], ['מה אני יודע', "activeKid='k2';openMe()", 'vMe'],
+      ['בית הילד', "activeKid='k2';go('kid')", 'vKid'], ['המפה', `openRoad(${JSON.stringify(ids.five[0])})`, 'vRoad'], ['הליגה', "activeKid='k2';go('league')", 'vLeague'], ['מה אני יודע', "activeKid='k2';openMe()", 'vMe'],
       ['מעקב – כל הילדים', "go('stats')", 'vStats'], ['מעקב – ילד אחד', "statsKid('k2')", 'vStats']];
     for (const [name, js, view] of screens) { await p.evaluate(js); await p.waitForTimeout(450); e = await p.evaluate(END, view); seen.add(name);
       if (!e.ok || !e.nav) fails.end.push(`${tag} ${name}: ${e.low} ends at ${e.lowB}, bar at ${e.navTop}${e.nav ? '' : ' (no bar)'}`); }
+    // the update screen ("✏️ עדכון התרגול"): its summary is pinned above the bottom bar – scrolled to the end, nothing lies under it
+    await p.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); openUpd(curSet); UPD.topics = ['גאומטריה', 'מדידות']; updMore(0, true); $('uDelBox').open = true; updDel(1, true); updExam('2027-03-10'); renderUpd(); }, ids.five[0]);
+    await p.waitForTimeout(450); e = await p.evaluate(END, 'vUpd'); seen.add('עדכון התרגול');
+    const U = await p.evaluate(() => { const bar = document.getElementById('uBar').getBoundingClientRect(), nav = [...document.querySelectorAll('.bnav')].find(n => n.offsetHeight > 0); return { top: Math.round(bar.top), bottom: Math.round(bar.bottom), navTop: nav ? Math.round(nav.getBoundingClientRect().top) : innerHeight, w: document.documentElement.scrollWidth }; });
+    if (e.lowB > U.top + 0.5 || U.bottom > U.navTop + 0.5 || U.w > w) fails.end.push(`${tag} עדכון התרגול: ${e.low} ends at ${e.lowB}, the summary ${U.top}–${U.bottom}, bar at ${U.navTop}, width ${U.w}`);
+    if (w === 390 && mode === 'home' && h === 664) await shot(p, `update_${w}x${h}_home_end`);
+    await p.evaluate(() => goBack());
     // the map's readiness header leaves at least two rows of the map on the screen (no scrolling)
     await p.evaluate(id => openRoad(id), ids.five[0]); await p.waitForTimeout(500);
     const M = await p.evaluate(() => { window.scrollTo(0, 0); const sv = document.querySelector('#rdMap svg'), r = sv.getBoundingClientRect(), k = r.width / 390, nav = document.getElementById('bNav').getBoundingClientRect();
@@ -110,7 +121,7 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
   await T.fill('#tsName', "ד'2 – אנגלית"); await T.click('#tsGo'); await T.waitForFunction(() => window.SFF_ROLE && window.SFF_KIND === 'class', null, { timeout: 25000 }); await T.waitForTimeout(1200);
   const cid = await T.evaluate(() => window.__sffFamily.famId), uid = await T.evaluate(() => window.SFF_UID);
   const KIDS = [['t1', 'נועה כ.'], ['t2', 'יונתן ב.'], ['t3', 'מאיה ש.'], ['t4', 'איתי ר.'], ['t5', 'אורי ל.'], ['t6', 'תמר ג.']];
-  const S = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); delete S.qa; delete S.v; return S; });
+  const S = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S); delete S.qa; delete S.v; return S; });
   await put(`families/${cid}/fam/kids`, { list: KIDS.map(([id, name]) => ({ id, name, grade: 2, color: '#2F6BFF' })) });
   for (const [id, name] of KIDS) { await put(`families/${cid}/consents/${id}`, { status: 'digital', letterV: '0.9', at: Date.now(), parentName: 'הורה של ' + name }); await put(`families/${cid}/kidpub/${id}`, { list: [{ id, name, grade: 2 }] }); }
   const due = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);

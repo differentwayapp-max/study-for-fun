@@ -54,7 +54,7 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   // closing the intro (§1) already counts as seen – this parent went through the intro before focused practice was there:
   // no news.focus in users/{uid}, nothing kept on the phone
   ok(!!(await get(`users/${await p.evaluate(() => window.SFF_UID)}`) || {}).news?.focus, 'the parent\'s intro closed: "חדש!" counted as seen (users/{uid}.news.focus)');
-  await p.evaluate(() => { localStorage.removeItem('sff_news_focus'); window.SFF_NEWS = {}; });
+  await p.evaluate(() => { localStorage.removeItem('sff_news_focus'); localStorage.removeItem('sff_news_league'); window.SFF_NEWS = {}; });
   await fetch(`${DOCS}/users/${await p.evaluate(() => window.SFF_UID)}?updateMask.fieldPaths=news`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: {} }) });
   p = await parent(c1, { wait: 6500 });
   const nw = await p.evaluate(() => { const e = document.getElementById('focusNew'); return e ? e.innerText.replace(/\s+/g, ' ') : null; });
@@ -63,7 +63,14 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await p.click('#focusNew .linkbtn'); await p.waitForTimeout(1500);
   const u = await get(`users/${await p.evaluate(() => window.SFF_UID)}`);
   ok(u && u.news && u.news.focus > 0 && u.intro > 0, '"הבנתי": kept in users/{uid}.news.focus (the intro field stays)');
-  p = await parent(c1, { wait: 6500 }); ok(!(await p.$('#focusNew')), '…and not again after a reload');
+  // then "חדש!" of the family league (never on top of the other one); "הבנתי" → users/{uid}.news.league
+  const lgn = await p.waitForFunction(() => { const e = document.getElementById('leagueNew'); return e && e.innerText.replace(/\s+/g, ' '); }, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => '');
+  ok(/חדש!/.test(lgn) && /השבוע שלי|הליגה המשפחתית/.test(lgn) && /מכבים/.test(lgn) && !(await p.$('#focusNew')), '"חדש!" of the league, after the other one: ' + String(lgn).slice(0, 110) + (lgn ? '' : ' ' + JSON.stringify(await p.evaluate(() => ({ onb: window.SFF_ONB_DONE, news: window.SFF_NEWS, ls: localStorage.getItem('sff_news_league'), LN: LEAGUE_NEW, lk: leagueKids().map(k => k.id), on: LG.on, role: window.SFF_ROLE, fnew: [...document.querySelectorAll('.fnew')].map(e => e.id) })))));
+  if (!lgn) await p.evaluate(() => { LEAGUE_NEW = true; });
+  await p.screenshot({ path: `${OUT}/f_league_new_he.png` });
+  await p.click('#leagueNew .linkbtn'); await p.waitForTimeout(1500);
+  ok(((await get(`users/${await p.evaluate(() => window.SFF_UID)}`)) || {}).news?.league > 0, '"הבנתי": kept in users/{uid}.news.league');
+  p = await parent(c1, { wait: 6500 }); ok(!(await p.$('#focusNew')) && !(await p.$('#leagueNew')), '…and neither again after a reload');
 
   console.log("4. the kid's card at home (the parent's)");
   await p.evaluate(() => { activeKid = 'k1'; go('kid'); }); await p.waitForTimeout(800);
@@ -178,6 +185,9 @@ const EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' };
   await pe.screenshot({ path: `${OUT}/f_new_en.png` });
   const ne = await pe.evaluate(() => (document.getElementById('focusNew') || {}).innerText || '');
   ok(/New!/.test(ne) && /Focused practice/.test(ne) && !heb(ne).length, 'English "New!": ' + ne.replace(/\s+/g, ' ').slice(0, 80));
+  await pe.evaluate(() => { document.getElementById('focusNew')?.remove(); LEAGUE_NEW = false; localStorage.removeItem('sff_news_league'); maybeLeagueNew(9); }); await pe.waitForTimeout(500); const le = await pe.evaluate(() => (document.getElementById('leagueNew') || {}).innerText || '');
+  ok(/New!/.test(le) && /(league|My week)/i.test(le) && /Turn it off/.test(le) && !heb(le).length, 'English "New!" of the league: ' + le.replace(/\s+/g, ' ').slice(0, 90) + ' ' + heb(le).join(' '));
+  await pe.screenshot({ path: `${OUT}/f_league_new_en.png` }); await pe.evaluate(() => leagueNewClose());
   await ce.close();
   // the intro screens (opening + focused practice: "track"), Hebrew and English
   for (const lang of ['he', 'en']) { const c = await b.newContext({ viewport: { width: 360, height: 740 } }); await c.addInitScript(l => localStorage.setItem('sff_lang', l), lang); const q = await c.newPage();

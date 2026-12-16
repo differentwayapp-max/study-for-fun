@@ -2,7 +2,8 @@
    Some phones can't run the Firebase library (e.g. iPhone "Lockdown Mode" blocks parts of the browser).
    This talks to the same Firebase services with plain fetch() – the same security rules apply:
    anonymous sign-in → the phone is connected by an adult (it shows a barcode – the same screen as the app's, sffPairUI –
-   asks the server for the code and waits) → read the family's practice sets, read/write only progress.
+   asks the server for the code and waits) → read the family's practice sets, the kids' progress and fam/* (the kids list, the
+   family league – fam/league, read only: the rules refuse a phone's write), read/write only its own kid's progress.
    Live updates are replaced by a short refresh every 45 seconds. */
 (function () {
   const W = window, LS = W.localStorage;
@@ -117,7 +118,8 @@
       const id = path.split('/').pop();
       const get = async () => { const j = await call('GET', P + path); return wrapDoc(id, j ? decF(j.fields) : null); };
       return { id, path, get,
-        set: d => call('PATCH', P + path, { fields: encF(JSON.parse(JSON.stringify(d))) }),
+        set: (d, o) => { const j = JSON.parse(JSON.stringify(d)), leaves = (x, pre) => Object.entries(x).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length ? leaves(v, pre + k + '.') : [pre + k]);
+          return call('PATCH', P + path, { fields: encF(j) }, o && o.merge ? leaves(j, '').map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') : undefined); },   // {merge:true}: only the given fields (like the SDK)
         update: d => call('PATCH', P + path, { fields: encF(JSON.parse(JSON.stringify(d))) }, Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&')),
         delete: () => call('DELETE', P + path),
         onSnapshot: (next, error) => { let last = ''; poll(async () => { try { const s = await get(); const k = JSON.stringify(s.data()); if (k !== last) { last = k; next(s); } } catch (e) { error && error(e); } }); return () => {}; } };

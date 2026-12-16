@@ -5385,5 +5385,761 @@
    ],
    "x": "In photosynthesis, trees take in carbon dioxide."
   }
- ]
+ ],
+ "explain": {
+  "יסודות, תרכובות ומולקולות": [
+   {
+    "h": "77733389",
+    "he": [
+     "יסוד בנוי מאטומים מסוג אחד בלבד. תרכובת בנויה מאטומים של כמה יסודות שקשורים זה לזה.",
+     "מולקולה היא קבוצת אטומים קשורים. חמצן ⁦O₂⁩ הוא יסוד, ופחמן דו-חמצני ⁦CO₂⁩ הוא תרכובת."
+    ],
+    "t": "An element is made of atoms of one kind only. A compound is made of atoms of several elements bonded together.",
+    "n": "A molecule is a group of bonded atoms. Oxygen {O₂} is an element, and carbon dioxide {CO₂} is a compound."
+   },
+   {
+    "h": "c22e0a4c",
+    "he": [
+     "אמוניה, ⁦NH₃⁩: יסוד או תרכובת?",
+     "בודקים אילו סוגי אטומים יש בנוסחה",
+     "יש חנקן (N) ויש מימן (H)",
+     "שני סוגי אטומים שקשורים יחד",
+     "לכן אמוניה היא תרכובת"
+    ],
+    "t": "Ammonia, {NH₃}: an element or a compound?",
+    "s": [
+     "Check which kinds of atoms are in the formula",
+     "There is nitrogen (N) and there is hydrogen (H)",
+     "Two kinds of atoms bonded together",
+     "So ammonia is a compound"
+    ]
+   },
+   {
+    "h": "45287a6a",
+    "he": [
+     "גם יסוד יכול להיות בנוי ממולקולות: בחנקן ⁦N₂⁩ יש שני אטומים, אבל מאותו סוג.",
+     "ותרכובת אינה תערובת: אפשר לפרק אותה רק בתגובה כימית."
+    ],
+    "t": "An element can be made of molecules too: nitrogen {N₂} has two atoms, but of the same kind.",
+    "n": "And a compound is not a mixture: it can be broken down only by a chemical reaction."
+   }
+  ],
+  "מבנה האטום": [
+   {
+    "h": "196a4268",
+    "he": [
+     "בגרעין האטום יש פרוטונים (חיוביים) ונייטרונים (בלי מטען). סביבו נעים אלקטרונים (שליליים).",
+     "מספר הפרוטונים הוא המספר האטומי, והוא קובע איזה יסוד זה."
+    ],
+    "t": "The atom's nucleus holds protons (positive) and neutrons (no charge). Electrons (negative) move around it.",
+    "n": "The number of protons is the atomic number, and it decides which element it is."
+   },
+   {
+    "h": "0d984a2c",
+    "he": [
+     "לנתרן 11 פרוטונים. כמה אלקטרונים יש באטום נתרן ניטרלי?",
+     "אטום ניטרלי: המטען הכולל הוא אפס",
+     "לכן מספר האלקטרונים שווה למספר הפרוטונים",
+     "באטום נתרן ניטרלי יש 11 אלקטרונים"
+    ],
+    "t": "Sodium has 11 protons. How many electrons are in a neutral sodium atom?",
+    "s": [
+     "A neutral atom: the total charge is zero",
+     "So the number of electrons equals the protons",
+     "A neutral sodium atom has 11 electrons"
+    ]
+   },
+   {
+    "h": "57630904",
+    "he": [
+     "כמעט כל המסה של האטום נמצאת בגרעין, אבל רוב הנפח שלו הוא חלל ריק.",
+     "מטענים שונים נמשכים זה לזה, ומטענים זהים דוחים זה את זה."
+    ],
+    "t": "Almost all of the atom's mass is in the nucleus, but most of its volume is empty space.",
+    "n": "Different charges attract each other, and like charges repel each other."
+   }
+  ],
+  "סמלים ונוסחאות כימיות": [
+   {
+    "h": "863dd58e",
+    "he": [
+     "לכל יסוד יש סמל כימי: אות לטינית גדולה, ולפעמים אחריה אות קטנה.",
+     "פחמן C, חמצן O, מימן H, נתרן Na, ברזל Fe. חלק מהסמלים באים מהשם הלטיני."
+    ],
+    "t": "Every element has a chemical symbol: a capital Latin letter, sometimes followed by a small letter.",
+    "n": "Carbon C, oxygen O, hydrogen H, sodium Na, iron Fe. Some symbols come from the Latin name."
+   },
+   {
+    "h": "d6db0e59",
+    "he": [
+     "נוסחה כימית מראה אילו אטומים יש במולקולה, וכמה מכל סוג.",
+     "המספר הקטן שלמטה שייך לאטום שלפניו. כשאין מספר, יש אטום אחד."
+    ],
+    "t": "A chemical formula shows which atoms are in a molecule, and how many of each kind.",
+    "n": "The small number below belongs to the atom before it. No number means one atom."
+   },
+   {
+    "h": "571b6076",
+    "he": [
+     "כמה אטומים יש במולקולה אחת של מתאן, ⁦CH₄⁩?",
+     "אחרי C אין מספר: אטום פחמן אחד",
+     "אחרי H כתוב 4: ארבעה אטומי מימן",
+     "יחד: חמישה אטומים במולקולה"
+    ],
+    "t": "How many atoms are in one molecule of methane, {CH₄}?",
+    "s": [
+     "No number after C: one carbon atom",
+     "After H there is 4: four hydrogen atoms",
+     "Together: five atoms in the molecule"
+    ]
+   },
+   {
+    "h": "6761d2ae",
+    "he": [
+     "אות גדולה מתחילה סמל חדש: ⁦Co⁩ הוא היסוד קובלט, ואילו ⁦CO⁩ הוא פחמן וחמצן."
+    ],
+    "t": "A capital letter starts a new symbol: {Co} is the element cobalt, while {CO} is carbon and oxygen."
+   }
+  ],
+  "הטבלה המחזורית: מתכות ואל-מתכות": [
+   {
+    "h": "57b4debf",
+    "he": [
+     "בטבלה המחזורית היסודות מסודרים לפי המספר האטומי. יסודות באותו טור דומים בתכונות.",
+     "רוב היסודות הם מתכות. האל-מתכות נמצאות בצד ימין של הטבלה."
+    ],
+    "t": "In the periodic table the elements are ordered by atomic number. Elements in one column are alike.",
+    "n": "Most elements are metals. The non-metals are on the right side of the table."
+   },
+   {
+    "h": "3a6b381a",
+    "he": [
+     "מתכות מבריקות, מוליכות חשמל וחום, ואפשר לרקע אותן. אל-מתכות לרוב אינן מוליכות.",
+     "גזים אצילים, כמו הליום וניאון, כמעט אינם מגיבים עם חומרים אחרים."
+    ],
+    "t": "Metals are shiny, conduct electricity and heat, and can be hammered flat. Non-metals mostly do not conduct.",
+    "n": "Noble gases, like helium and neon, hardly react with other materials."
+   },
+   {
+    "h": "84a833a0",
+    "he": [
+     "נחושת: מתכת או אל-מתכת?",
+     "היא מבריקה",
+     "היא מוליכה חשמל, ולכן עושים ממנה חוטים",
+     "אפשר לרקע אותה ולמתוח אותה",
+     "לכן נחושת היא מתכת"
+    ],
+    "t": "Copper: a metal or a non-metal?",
+    "s": [
+     "It is shiny",
+     "It conducts electricity, so wires are made of it",
+     "It can be hammered flat and stretched",
+     "So copper is a metal"
+    ]
+   },
+   {
+    "h": "22040ba1",
+    "he": [
+     "לא כל מתכת היא מוצק קשה: כספית היא מתכת נוזלית בטמפרטורת החדר."
+    ],
+    "t": "Not every metal is a hard solid: mercury is a liquid metal at room temperature."
+   }
+  ],
+  "תגובה כימית ושימור מסה": [
+   {
+    "h": "3b4d97e6",
+    "he": [
+     "בתגובה כימית המגיבים הופכים לתוצרים: נוצרים חומרים חדשים עם תכונות חדשות.",
+     "סימנים: שינוי צבע, בועות גז, משקע, פליטת חום או אור."
+    ],
+    "t": "In a chemical reaction the reactants become products: new materials with new properties are formed.",
+    "n": "Signs: a change of colour, gas bubbles, a precipitate, heat or light given off."
+   },
+   {
+    "h": "761f69b6",
+    "he": [
+     "חוק שימור המסה: מסת התוצרים שווה למסת המגיבים.",
+     "האטומים לא נעלמים ולא נוצרים, הם רק מסתדרים מחדש."
+    ],
+    "t": "The law of conservation of mass: the mass of the products equals the mass of the reactants.",
+    "n": "Atoms do not disappear and are not created, they are only rearranged."
+   },
+   {
+    "h": "86e3dc0d",
+    "he": [
+     "10 גרם של חומר א' הגיבו עד הסוף עם 6 גרם של חומר ב'. כמה תוצר נוצר?",
+     "המסה נשמרת בתגובה",
+     "מחברים את מסות המגיבים",
+     "נוצרו 16 גרם של תוצר"
+    ],
+    "t": "10 grams of material A reacted completely with 6 grams of material B. How much product was formed?",
+    "s": [
+     "Mass is conserved in a reaction",
+     "Add the masses of the reactants",
+     "16 grams of product were formed"
+    ]
+   },
+   {
+    "h": "0ef06f8d",
+    "he": [
+     "שינוי פיזיקלי איננו תגובה כימית: בהתכה, ברתיחה או בהמסה החומר נשאר אותו חומר."
+    ],
+    "t": "A physical change is not a chemical reaction: in melting, boiling or dissolving the material stays the same."
+   }
+  ],
+  "זרם, מתח והתנגדות": [
+   {
+    "h": "9c1dc631",
+    "he": [
+     "זרם חשמלי הוא תנועה של אלקטרונים במעגל סגור. המתח של הסוללה הוא מה שדוחף אותם.",
+     "זרם מודדים באמפר (A), מתח בוולט (V), והתנגדות באוהם (Ω)."
+    ],
+    "t": "An electric current is electrons moving in a closed circuit. The battery's voltage is what pushes them.",
+    "n": "Current is measured in amperes (A), voltage in volts (V), and resistance in ohms (Ω)."
+   },
+   {
+    "h": "dd14f10d",
+    "he": [
+     "התנגדות מקשה על מעבר הזרם: ככל שההתנגדות גדולה יותר, הזרם קטן יותר.",
+     "חוט ארוך או דק מתנגד יותר, וחוט קצר או עבה מתנגד פחות."
+    ],
+    "t": "Resistance makes it harder for the current to pass: the bigger the resistance, the smaller the current.",
+    "n": "A long or thin wire resists more, and a short or thick wire resists less."
+   },
+   {
+    "h": "a0e36e3e",
+    "he": [
+     "למה הנורה לא דולקת כשהמפסק פתוח?",
+     "מפסק פתוח יוצר רווח במעגל",
+     "האלקטרונים לא יכולים לעבור ברווח",
+     "אין זרם במעגל, ולכן הנורה כבויה"
+    ],
+    "t": "Why is the bulb off when the switch is open?",
+    "s": [
+     "An open switch makes a gap in the circuit",
+     "The electrons cannot cross the gap",
+     "No current in the circuit, so the bulb is off"
+    ]
+   },
+   {
+    "h": "db4ef7cb",
+    "he": [
+     "מתכות הן מוליכים, ופלסטיק וגומי הם מבודדים.",
+     "לכן חוטי חשמל עשויים ממתכת ועטופים בפלסטיק."
+    ],
+    "t": "Metals are conductors, and plastic and rubber are insulators.",
+    "n": "That is why electric wires are made of metal and covered in plastic."
+   }
+  ],
+  "מעגל טורי ומעגל מקבילי": [
+   {
+    "h": "aa58a321",
+    "he": [
+     "במעגל טורי יש לזרם מסלול אחד, דרך כל הנורות. במעגל מקבילי לכל נורה יש מסלול משלה."
+    ],
+    "t": "In a series circuit the current has one path, through all the bulbs. In parallel, each bulb has its own."
+   },
+   {
+    "h": "7b3a70b3",
+    "he": [
+     "בשרשרת נורות נשרפה נורה אחת, וכולן כבו. איך הן מחוברות?",
+     "נורה שרופה פותחת את המסלול שלה",
+     "כל הנורות כבו: היה רק מסלול אחד",
+     "לכן הנורות מחוברות בטור"
+    ],
+    "t": "In a string of lights one bulb burnt out, and all went off. How are they connected?",
+    "s": [
+     "A burnt-out bulb opens its path",
+     "All the bulbs went off: there was only one path",
+     "So the bulbs are connected in series"
+    ]
+   },
+   {
+    "h": "34eb085d",
+    "he": [
+     "הוספת נורות בטור מגדילה את ההתנגדות, והזרם קטן. הוספת נורות במקביל מגדילה את הזרם הכולל.",
+     "במקביל, הזרם הראשי שווה לסכום הזרמים בענפים."
+    ],
+    "t": "Adding bulbs in series raises the resistance, so the current drops. In parallel, the total current rises.",
+    "n": "In parallel, the main current equals the sum of the currents in the branches."
+   },
+   {
+    "h": "4b7abae5",
+    "he": [
+     "בבית המכשירים מחוברים במקביל: כל מכשיר פועל גם כשהאחרים כבויים."
+    ],
+    "t": "At home the appliances are connected in parallel: each one works even when the others are off."
+   }
+  ],
+  "הספק חשמלי וחיסכון": [
+   {
+    "h": "fc16f892",
+    "he": [
+     "הספק חשמלי אומר כמה אנרגיה המכשיר צורך בכל שנייה. מודדים אותו בוואט (W).",
+     "בקילוואט אחד יש 1000 וואט."
+    ],
+    "t": "Electric power says how much energy an appliance uses every second. It is measured in watts (W).",
+    "n": "One kilowatt has 1000 watts."
+   },
+   {
+    "h": "9277345f",
+    "he": [
+     "מה צורך יותר אנרגיה: תנור של 2000 וואט בחצי שעה, או נורה של 10 וואט ב-10 שעות?",
+     "האנרגיה תלויה בהספק וגם בזמן",
+     "התנור: הספק כפול שעות",
+     "הנורה: הספק כפול שעות",
+     "התנור צרך פי 10 יותר אנרגיה"
+    ],
+    "t": "Which uses more energy: a 2000 watt heater for half an hour, or a 10 watt bulb for 10 hours?",
+    "s": [
+     "Energy depends on the power and on the time too",
+     "The heater: power times hours",
+     "The bulb: power times hours",
+     "The heater used 10 times more energy"
+    ]
+   },
+   {
+    "h": "3721ac57",
+    "he": [
+     "חוסכים חשמל כשמקטינים את ההספק או את זמן השימוש.",
+     "נורת לד, כיבוי האור ביציאה מהחדר, ומזגן בטמפרטורה מתונה."
+    ],
+    "t": "We save electricity by lowering the power or the time of use.",
+    "n": "An LED bulb, turning the light off when leaving the room, and a moderate air-conditioner temperature."
+   }
+  ],
+  "בטיחות בחשמל": [
+   {
+    "h": "af0b4a85",
+    "he": [
+     "זרם גדול מדי מחמם את החוטים ועלול לגרום לשריפה. נתיך או מפסק אוטומטי מנתקים את המעגל."
+    ],
+    "t": "Too big a current heats the wires and may cause a fire. A fuse or a circuit breaker cuts the circuit."
+   },
+   {
+    "h": "4e0cca24",
+    "he": [
+     "הארקה מובילה זרם שדלף אל האדמה, ומפסק פחת מנתק את החשמל כשזרם דולף.",
+     "כך הם מגינים על בני אדם מפני התחשמלות."
+    ],
+    "t": "Earthing leads a leaking current into the ground, and a safety switch cuts the power when current leaks.",
+    "n": "This is how they protect people from electric shock."
+   },
+   {
+    "h": "b62385a3",
+    "he": [
+     "חיברו הרבה מכשירים לשקע אחד, והמפסק קפץ. למה?",
+     "כל מכשיר מוסיף זרם במעגל",
+     "הזרם הכולל עבר את המותר",
+     "החוטים עלולים להתחמם",
+     "המפסק ניתק את המעגל כדי להגן"
+    ],
+    "t": "Many appliances were plugged into one socket, and the breaker tripped. Why?",
+    "s": [
+     "Every appliance adds current in the circuit",
+     "The total current passed the limit",
+     "The wires might heat up",
+     "The breaker cut the circuit to protect them"
+    ]
+   },
+   {
+    "h": "34f82870",
+    "he": [
+     "מים מוליכים חשמל: לא נוגעים במכשיר חשמלי בידיים רטובות.",
+     "ולא מתקרבים לחוט חשמל שנפל. מדווחים למבוגר."
+    ],
+    "t": "Water conducts electricity: never touch an electric appliance with wet hands.",
+    "n": "And never go near a fallen power line. Tell an adult."
+   }
+  ],
+  "סוגי כוחות": [
+   {
+    "h": "e6fd7d0f",
+    "he": [
+     "כוח הוא דחיפה או משיכה. מודדים אותו בניוטון, בעזרת מד כוח.",
+     "יש כוחות מגע (חיכוך, כוח אלסטי) וכוחות שפועלים מרחוק (כובד, כוח מגנטי)."
+    ],
+    "t": "A force is a push or a pull. It is measured in newtons, with a force meter.",
+    "n": "Contact forces: friction, elastic force. Forces that act from a distance: gravity, magnetic force."
+   },
+   {
+    "h": "ef221e5f",
+    "he": [
+     "חיכוך פועל בין משטחים שנוגעים זה בזה, ומתנגד לתנועה.",
+     "משטח מחוספס: חיכוך גדול. משטח חלק או רטוב: חיכוך קטן."
+    ],
+    "t": "Friction acts between surfaces that touch each other, and resists motion.",
+    "n": "A rough surface: big friction. A smooth or wet surface: small friction."
+   },
+   {
+    "h": "3a92622b",
+    "he": [
+     "קפיץ מתארך 3 ס״מ לכל ניוטון. בכמה הוא יתארך בכוח של 4 ניוטון?",
+     "כוח גדול יותר מותח את הקפיץ יותר",
+     "כופלים את ההתארכות בכוח",
+     "הקפיץ יתארך 12 ס״מ"
+    ],
+    "t": "A spring stretches 3 cm for every newton. How much will it stretch with a force of 4 newtons?",
+    "s": [
+     "A bigger force stretches the spring more",
+     "Multiply the stretch by the force",
+     "The spring will stretch 12 cm"
+    ]
+   },
+   {
+    "h": "6aec5a1d",
+    "he": [
+     "כוח הכובד פועל על כל גוף שיש לו מסה, גם כשהגוף אינו נוגע באדמה."
+    ],
+    "t": "Gravity acts on every object that has mass, even when the object does not touch the ground."
+   }
+  ],
+  "כוח שקול וחוקי ניוטון": [
+   {
+    "h": "8d7ae462",
+    "he": [
+     "כוח שקול הוא הכוח האחד שמחליף את כל הכוחות. באותו כיוון מחברים, בכיוונים מנוגדים מחסרים."
+    ],
+    "t": "The net force is one force that replaces all the forces. Same direction: add. Opposite: subtract."
+   },
+   {
+    "h": "7be86e0b",
+    "he": [
+     "דוחפים ארגז ימינה ב-40 ניוטון, והחיכוך פועל שמאלה ב-15 ניוטון. מה הכוח השקול?",
+     "הכוחות בכיוונים מנוגדים",
+     "מחסרים את הקטן מהגדול",
+     "הכוח השקול: 25 ניוטון ימינה"
+    ],
+    "t": "A box is pushed right with 40 newtons, and friction acts left with 15 newtons. What is the net force?",
+    "s": [
+     "The forces are in opposite directions",
+     "Subtract the smaller from the bigger",
+     "The net force: 25 newtons to the right"
+    ]
+   },
+   {
+    "h": "958786e4",
+    "he": [
+     "התמדה: כשהכוחות מאוזנים, גוף נח נשאר במנוחה, וגוף נע ממשיך באותה מהירות.",
+     "פעולה ותגובה: כשדוחפים גוף, הוא דוחף חזרה באותו כוח, בכיוון ההפוך."
+    ],
+    "t": "Inertia: when the forces are balanced, an object at rest stays at rest, and a moving one keeps its speed.",
+    "n": "Action and reaction: when you push an object, it pushes back with the same force, in the opposite direction."
+   },
+   {
+    "h": "4d6ca921",
+    "he": [
+     "גוף יכול לנוע גם כשהכוח השקול עליו אפס: אז המהירות שלו פשוט לא משתנה."
+    ],
+    "t": "An object can move even when the net force on it is zero: then its speed simply does not change."
+   }
+  ],
+  "מהירות וגרפים של תנועה": [
+   {
+    "h": "cc0e651b",
+    "he": [
+     "מהירות אומרת איזו דרך עוברים בכל יחידת זמן: דרך חלקי זמן.",
+     "יחידות: מטר לשנייה, או קילומטר לשעה."
+    ],
+    "t": "Speed says what distance is covered in each unit of time: distance divided by time.",
+    "n": "Units: metres per second, or kilometres per hour."
+   },
+   {
+    "h": "10c52a07",
+    "he": [
+     "רוכב עבר 120 מטר ב-20 שניות. מה המהירות שלו?",
+     "מחלקים את הדרך בזמן",
+     "המהירות: 6 מטר לשנייה"
+    ],
+    "t": "A cyclist covered 120 metres in 20 seconds. What is the speed?",
+    "s": [
+     "Divide the distance by the time",
+     "The speed: 6 metres per second"
+    ]
+   },
+   {
+    "h": "ca9005e4",
+    "he": [
+     "הולכים במהירות 2 מטר לשנייה. כמה זמן לוקח לעבור 300 מטר?",
+     "מחלקים את הדרך במהירות",
+     "הזמן: 150 שניות"
+    ],
+    "t": "Walking at 2 metres per second. How long does it take to cover 300 metres?",
+    "s": [
+     "Divide the distance by the speed",
+     "The time: 150 seconds"
+    ]
+   },
+   {
+    "h": "a980c4ab",
+    "he": [
+     "בגרף של מרחק לפי זמן: קו תלול מראה מהירות גדולה, וקו אופקי מראה עמידה במקום.",
+     "קו שיורד מראה שהמרחק קטן, כלומר חוזרים לנקודת ההתחלה."
+    ],
+    "t": "In a distance-time graph: a steep line shows a high speed, and a flat line shows standing still.",
+    "n": "A falling line shows the distance getting smaller, that is, going back to the start."
+   }
+  ],
+  "רבייה מינית ואל-מינית · רבייה בצמחים": [
+   {
+    "h": "37d7bec8",
+    "he": [
+     "ברבייה מינית יש שני הורים, והצאצא שונה מהם. ברבייה אל-מינית יש הורה אחד, והצאצאים זהים לו.",
+     "רבייה אל-מינית מהירה ופשוטה. רבייה מינית יוצרת מגוון."
+    ],
+    "t": "Sexual reproduction: two parents, offspring that differ from them. Asexual: one parent, identical offspring.",
+    "n": "Asexual reproduction is quick and simple. Sexual reproduction creates variety."
+   },
+   {
+    "h": "8a919109",
+    "he": [
+     "איך נוצר זרע בצמח?",
+     "האבקה מגיעה מהאבקן אל הצלקת (האבקה)",
+     "תא מהאבקה מתאחד עם הביצית (הפריה)",
+     "הביצית המופרית מתפתחת לזרע",
+     "השחלה מתפתחת לפרי, שעוטף את הזרע"
+    ],
+    "t": "How is a seed formed in a plant?",
+    "s": [
+     "Pollen gets from the stamen to the stigma (pollination)",
+     "A pollen cell joins the egg cell (fertilisation)",
+     "The fertilised egg cell develops into a seed",
+     "The ovary becomes a fruit, around the seed"
+    ]
+   },
+   {
+    "h": "27e01904",
+    "he": [
+     "האבקה איננה הפריה: האבקה היא העברת האבקה, והפריה היא איחוד התאים שבא אחריה.",
+     "ואיננה הפצת זרעים: זרעים מופצים ברוח, במים או בעזרת בעלי חיים."
+    ],
+    "t": "Pollination is not fertilisation: pollination moves the pollen, and then fertilisation joins the cells.",
+    "n": "And it is not seed dispersal: seeds are spread by wind, water or animals."
+   }
+  ],
+  "רבייה והתפתחות בבעלי חיים ובאדם": [
+   {
+    "h": "d4e5dd48",
+    "he": [
+     "בהפריה חיצונית הביצית מופרית מחוץ לגוף, במים. בהפריה פנימית היא מופרית בתוך גוף הנקבה.",
+     "דגים ודו-חיים: לרוב חיצונית. זוחלים, עופות ויונקים: פנימית."
+    ],
+    "t": "External fertilisation: the egg is fertilised outside the body, in water. Internal: inside the female's body.",
+    "n": "Fish and amphibians: mostly external. Reptiles, birds and mammals: internal."
+   },
+   {
+    "h": "cc9bc230",
+    "he": [
+     "בגלגול, בעל החיים משנה צורה במהלך חייו: ביצה, זחל, גולם ובוגר.",
+     "כך מתפתחים פרפרים. ראשן שהופך לצפרדע הוא גם גלגול."
+    ],
+    "t": "In metamorphosis, the animal changes form during its life: egg, larva, pupa and adult.",
+    "n": "This is how butterflies develop. A tadpole turning into a frog is metamorphosis too."
+   },
+   {
+    "h": "b7ef55ba",
+    "he": [
+     "איך מקבל עובר של יונק את מה שהוא צריך?",
+     "העובר מתפתח ברחם של האם",
+     "השליה מעבירה מזון וחמצן מדם האם",
+     "הם מגיעים אל העובר דרך חבל הטבור",
+     "באותה דרך מפונה הפסולת"
+    ],
+    "t": "How does a mammal's embryo get what it needs?",
+    "s": [
+     "The embryo develops in the mother's womb",
+     "The placenta passes food and oxygen from her blood",
+     "They reach the embryo through the umbilical cord",
+     "Waste is taken away the same way"
+    ]
+   },
+   {
+    "h": "2cc3c627",
+    "he": [
+     "גיל ההתבגרות מתחיל בזמן שונה אצל כל אחד ואחת, וזה תקין.",
+     "ההורמונים הם שגורמים לשינויים בגוף."
+    ],
+    "t": "Puberty starts at a different time for each boy and girl, and that is normal.",
+    "n": "Hormones are what cause the changes in the body."
+   }
+  ],
+  "מארג מזון וזרימת אנרגיה": [
+   {
+    "h": "e3925239",
+    "he": [
+     "שרשרת מזון מתחילה ביצרן (צמח), וממשיכה בצרכנים: אוכל צמחים ואחריו טורפים.",
+     "מארג מזון הוא כמה שרשראות שמחוברות. המפרקים מחזירים מינרלים לקרקע."
+    ],
+    "t": "A food chain starts with a producer (a plant) and goes on to consumers: a plant eater and then predators.",
+    "n": "A food web is several connected chains. Decomposers return minerals to the soil."
+   },
+   {
+    "h": "fc1ec9bd",
+    "he": [
+     "בשרשרת: עשב, חגב, צפרדע, נחש. מה יקרה אם הצפרדעים ייעלמו?",
+     "לנחשים יהיה פחות מזון, ומספרם יקטן",
+     "אף אחד לא יטרוף את החגבים",
+     "החגבים יתרבו",
+     "ויאכלו יותר עשב, שכמותו תקטן"
+    ],
+    "t": "In the chain: grass, grasshopper, frog, snake. What happens if the frogs disappear?",
+    "s": [
+     "The snakes have less food, so there are fewer",
+     "Nothing preys on the grasshoppers",
+     "The grasshoppers multiply",
+     "And eat more grass, so there is less of it"
+    ]
+   },
+   {
+    "h": "4b641423",
+    "he": [
+     "האנרגיה זורמת בכיוון אחד, מהשמש ליצרנים ומהם לצרכנים. בכל שלב רובה אובדת כחום.",
+     "לכן יש בטבע הרבה צמחים, ורק מעט טורפים גדולים."
+    ],
+    "t": "Energy flows one way, from the sun to producers and on to consumers. At each step most of it is lost as heat.",
+    "n": "That is why nature has many plants, and only a few big predators."
+   },
+   {
+    "h": "86bfa1e6",
+    "he": [
+     "החץ בשרשרת מזון מראה לאן עוברת האנרגיה: מהנאכל אל מי שאוכל אותו."
+    ],
+    "t": "The arrow in a food chain shows where the energy goes: from the one eaten to the one that eats it."
+   }
+  ],
+  "גורמים בסביבה ויחסי גומלין": [
+   {
+    "h": "5d90f38a",
+    "he": [
+     "במערכת אקולוגית יש גורמים חיים (ביוטיים) וגורמים דוממים (אביוטיים), והם משפיעים זה על זה.",
+     "אביוטיים: אור, מים, טמפרטורה, קרקע. ביוטיים: צמחים, בעלי חיים, פטריות וחיידקים."
+    ],
+    "t": "An ecosystem has living (biotic) factors and non-living (abiotic) factors, and they affect one another.",
+    "n": "Abiotic: light, water, temperature, soil. Biotic: plants, animals, fungi and bacteria."
+   },
+   {
+    "h": "9b579128",
+    "he": [
+     "יחסי גומלין: בהדדיות שני הצדדים מרוויחים. בטפילות צד אחד מרוויח והשני נפגע.",
+     "בתחרות שני הצדדים צריכים אותו משאב. בטריפה, הטורף אוכל את הנטרף."
+    ],
+    "t": "Relationships: in mutualism both sides gain. In parasitism one side gains and the other is harmed.",
+    "n": "In competition both sides need the same resource. In predation, the predator eats the prey."
+   },
+   {
+    "h": "7ed60b7a",
+    "he": [
+     "ציפור אוכלת קרציות מגב של תאו. איזה יחס גומלין זה?",
+     "הציפור מרוויחה: היא מקבלת מזון",
+     "התאו מרוויח: הוא נפטר מטפילים",
+     "שני הצדדים מרוויחים",
+     "לכן זו הדדיות"
+    ],
+    "t": "A bird eats ticks off a buffalo's back. What kind of relationship is it?",
+    "s": [
+     "The bird gains: it gets food",
+     "The buffalo gains: it gets rid of parasites",
+     "Both sides gain",
+     "So it is mutualism"
+    ]
+   },
+   {
+    "h": "9d59bb6d",
+    "he": [
+     "התאמה לסביבה נוצרת במשך דורות רבים, ולא במהלך החיים של יצור אחד."
+    ],
+    "t": "Adaptation to the environment forms over many generations, not during the life of one creature."
+   }
+  ],
+  "אפקט החממה ושינוי האקלים": [
+   {
+    "h": "c80f9239",
+    "he": [
+     "אפקט החממה: גזים באטמוספרה, כמו פחמן דו-חמצני ומתאן, כולאים חלק מהחום שכדור הארץ פולט.",
+     "בלי האפקט הזה היה קר מדי לחיים. הבעיה היא ההתחזקות שלו."
+    ],
+    "t": "The greenhouse effect: gases in the air, like carbon dioxide and methane, trap part of the Earth's heat.",
+    "n": "Without this effect it would be too cold for life. The problem is that it is getting stronger."
+   },
+   {
+    "h": "3c68e592",
+    "he": [
+     "איך שריפת דלקים מחממת את כדור הארץ?",
+     "בשריפת פחם, נפט וגז נפלט פחמן דו-חמצני",
+     "כמות גזי החממה באוויר עולה",
+     "יותר חום נכלא באטמוספרה",
+     "הטמפרטורה הממוצעת עולה"
+    ],
+    "t": "How does burning fuels warm the Earth?",
+    "s": [
+     "Burning coal, oil and gas gives off carbon dioxide",
+     "The amount of greenhouse gases in the air rises",
+     "More heat is trapped in the atmosphere",
+     "The average temperature rises"
+    ]
+   },
+   {
+    "h": "beff3270",
+    "he": [
+     "התוצאות: קרחונים נמסים, פני הים עולים, ויש יותר גלי חום, בצורות ושיטפונות.",
+     "פתרונות: אנרגיה מתחדשת (שמש, רוח), חיסכון באנרגיה ונטיעת עצים."
+    ],
+    "t": "The results: glaciers melt, the sea level rises, and there are more heat waves, droughts and floods.",
+    "n": "Solutions: renewable energy (sun, wind), saving energy and planting trees."
+   },
+   {
+    "h": "3e2f906d",
+    "he": [
+     "אפקט החממה איננו החור באוזון. אלה שתי תופעות שונות.",
+     "וגם: מזג אוויר הוא מה שקורה היום, ואקלים הוא הממוצע לאורך שנים."
+    ],
+    "t": "The greenhouse effect is not the hole in the ozone layer. They are two different things.",
+    "n": "Also: weather is what happens today, and climate is the average over years."
+   }
+  ],
+  "תיכון הנדסי ומערכות טכנולוגיות": [
+   {
+    "h": "6ed72b4b",
+    "he": [
+     "שלבי התיכון ההנדסי: צורך, דרישות ואילוצים, תכנון, בניית דגם, בדיקה ושיפור.",
+     "דרישה: מה המוצר חייב לעשות. אילוץ: מגבלה, כמו תקציב, זמן או חומרים."
+    ],
+    "t": "Engineering design steps: need, requirements and constraints, planning, building a model, testing, improving.",
+    "n": "A requirement: what the product must do. A constraint: a limit, like budget, time or materials."
+   },
+   {
+    "h": "31d53653",
+    "he": [
+     "במערכת טכנולוגית יש קלט, תהליך ופלט. במערכת עם בקרה, חיישן מודד ומשוב מתקן את הפעולה."
+    ],
+    "t": "A technological system has input, process and output. With control, a sensor measures and feedback corrects."
+   },
+   {
+    "h": "cd5d4d4e",
+    "he": [
+     "איך מזגן שומר על הטמפרטורה שנבחרה?",
+     "חיישן מודד את הטמפרטורה בחדר",
+     "הבקר משווה אותה לטמפרטורה שנבחרה",
+     "כשהחדר הגיע אליה, המדחס נעצר",
+     "כשהחדר מתחמם שוב, הוא חוזר לפעול"
+    ],
+    "t": "How does an air conditioner keep the chosen temperature?",
+    "s": [
+     "A sensor measures the room's temperature",
+     "The controller compares it with the chosen one",
+     "When the room reaches it, the compressor stops",
+     "When the room warms up again, it starts again"
+    ]
+   },
+   {
+    "h": "634de8e9",
+    "he": [
+     "דגם ראשון כמעט אף פעם לא מושלם: בודקים, מוצאים מה לא עובד, ומשפרים.",
+     "כשמשווים דגמים, משנים רק דבר אחד בכל בדיקה."
+    ],
+    "t": "A first model is almost never perfect: test it, find what does not work, and improve.",
+    "n": "When comparing models, change only one thing in each test."
+   }
+  ]
+ }
 }

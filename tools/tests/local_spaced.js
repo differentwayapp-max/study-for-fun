@@ -61,6 +61,7 @@ const PORT = process.env.PORT || 8765;
     const ch2 = memIn('k1', { r: 0, s: { sA: { [k5]: '2.' + memDay() } } }); out.sameDay = [ch2, memOf('k1').s.sA[k5].join()].join(' | ');
     out.stored = !!JSON.parse(localStorage.getItem('sff_mem') || '{}').k1;
     // g. reset
+    await new Promise(r => setTimeout(r, 5));   // the game above is never in the reset's own millisecond (the reset keeps h.at >= resetAt)
     resetArm = 'k1'; resetKid('k1');
     out.reset = JSON.stringify((MEM.k1 && MEM.k1.s) || null);
     const ch3 = memIn('k1', { r: 0, s: { sA: { [K(q[0])]: '5.' + memDay() } } });

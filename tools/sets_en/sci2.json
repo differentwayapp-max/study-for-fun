@@ -3205,5 +3205,422 @@
    ],
    "x": "We drink from a cup"
   }
- ]
+ ],
+ "explain": {
+  "תכונות של חומרים": [
+   {
+    "h": "1fcfbeca",
+    "he": [
+     "לכל חומר יש תכונות.",
+     "קשה או רך. שקוף או לא שקוף. גמיש או שביר. סופג מים או אטום למים."
+    ],
+    "t": "Every material has properties.",
+    "n": "Hard or soft. See-through or not. Bendy or breakable. Soaks up water or waterproof."
+   },
+   {
+    "h": "0f13a248",
+    "he": [
+     "ממה כדאי לעשות כפפות לשטיפת כלים?",
+     "הידיים צריכות להישאר יבשות",
+     "מחפשים חומר שמים לא עוברים דרכו",
+     "הכפפות צריכות גם להתכופף",
+     "מתאים גומי: הוא אטום למים וגמיש"
+    ],
+    "t": "What should washing-up gloves be made of?",
+    "s": [
+     "The hands have to stay dry",
+     "Look for a material water cannot pass through",
+     "The gloves also have to bend",
+     "Rubber fits: it is waterproof and bendy"
+    ]
+   },
+   {
+    "h": "1f9f9e1c",
+    "he": [
+     "לחומר אחד יכולות להיות כמה תכונות.",
+     "זכוכית היא גם קשה, גם שקופה וגם שבירה."
+    ],
+    "t": "One material can have several properties.",
+    "n": "Glass is hard, see-through and breakable, all at once."
+   }
+  ],
+  "מיון חומרים": [
+   {
+    "h": "b8216202",
+    "he": [
+     "ממיינים חפצים לפי החומר שממנו הם עשויים.",
+     "עץ, מתכת, זכוכית, פלסטיק, בד, נייר וגומי."
+    ],
+    "t": "We sort objects by the material they are made of.",
+    "n": "Wood, metal, glass, plastic, cloth, paper and rubber."
+   },
+   {
+    "h": "8520e367",
+    "he": [
+     "איך ממיינים חפצים לקבוצות?",
+     "בוחרים שאלה אחת, למשל: מה החומר?",
+     "בודקים כל חפץ לבד",
+     "שמים יחד את כל החפצים שמתאימים"
+    ],
+    "t": "How do we sort objects into groups?",
+    "s": [
+     "Choose one question, such as: what material?",
+     "Check each object alone",
+     "Put together all the objects that fit"
+    ]
+   },
+   {
+    "h": "840954f8",
+    "he": [
+     "חפץ אחד יכול להיות עשוי מכמה חומרים.",
+     "במספריים יש להבים ממתכת וידיות מפלסטיק."
+    ],
+    "t": "One object can be made of several materials.",
+    "n": "Scissors have metal blades and plastic handles."
+   }
+  ],
+  "מצבי צבירה: נמס וקופא": [
+   {
+    "h": "fd4b6c39",
+    "he": [
+     "לחומר יש שלושה מצבים: מוצק, נוזל וגז.",
+     "למוצק יש צורה קבועה. נוזל מקבל את צורת הכלי. גז מתפזר לכל מקום."
+    ],
+    "t": "Matter has three states: solid, liquid and gas.",
+    "n": "A solid has a fixed shape. A liquid takes the shape of its container. A gas spreads everywhere."
+   },
+   {
+    "h": "35c062dd",
+    "he": [
+     "חום ממיס מוצק, והוא הופך לנוזל. קור מקפיא נוזל, והוא הופך למוצק."
+    ],
+    "t": "Heat melts a solid, and it becomes a liquid. Cold freezes a liquid, and it becomes a solid."
+   },
+   {
+    "h": "532d80da",
+    "he": [
+     "מה קורה לשלולית בלילה קר מאוד?",
+     "המים בשלולית הם נוזל",
+     "בלילה נהיה קר מאוד",
+     "המים קופאים והופכים לקרח",
+     "הקרח הוא מוצק"
+    ],
+    "t": "What happens to a puddle on a very cold night?",
+    "s": [
+     "The water in the puddle is a liquid",
+     "At night it gets very cold",
+     "The water freezes and turns into ice",
+     "Ice is a solid"
+    ]
+   },
+   {
+    "h": "af3275f7",
+    "he": [
+     "כשחומר נמס או קופא, הוא נשאר אותו חומר.",
+     "קרח הוא מים קפואים."
+    ],
+    "t": "When matter melts or freezes, it stays the same material.",
+    "n": "Ice is frozen water."
+   }
+  ],
+  "יצורים חיים ודוממים": [
+   {
+    "h": "9eaddea0",
+    "he": [
+     "יצור חי נושם, אוכל, גדל, זז בעצמו ומוליד צאצאים.",
+     "בעלי חיים, צמחים ובני אדם הם יצורים חיים."
+    ],
+    "t": "A living thing breathes, eats, grows, moves by itself and has young.",
+    "n": "Animals, plants and people are living things."
+   },
+   {
+    "h": "2af3b3c4",
+    "he": [
+     "האם מכונית היא יצור חי?",
+     "היא זזה, אבל רק כשנוהגים בה",
+     "היא לא נושמת ולא אוכלת",
+     "היא לא גדלה ולא מולידה",
+     "לכן המכונית היא דומם"
+    ],
+    "t": "Is a car a living thing?",
+    "s": [
+     "It moves, but only when someone drives it",
+     "It does not breathe or eat",
+     "It does not grow or have young",
+     "So the car is a non-living thing"
+    ]
+   },
+   {
+    "h": "0a6478c4",
+    "he": [
+     "גם צמחים הם יצורים חיים, אף שהם לא הולכים.",
+     "הם גדלים, צריכים מים ומצמיחים צמחים חדשים."
+    ],
+    "t": "Plants are living things too, even though they do not walk.",
+    "n": "They grow, need water and make new plants."
+   }
+  ],
+  "הצרכים של היצורים החיים": [
+   {
+    "h": "5ab08fdc",
+    "he": [
+     "כל יצור חי צריך מים, מזון ואוויר.",
+     "בעלי חיים צריכים גם מחסה. צמחים צריכים גם אור."
+    ],
+    "t": "Every living thing needs water, food and air.",
+    "n": "Animals also need shelter. Plants also need light."
+   },
+   {
+    "h": "953a931a",
+    "he": [
+     "מה צריך אוגר שמגדלים בבית?",
+     "מים נקיים בכל יום",
+     "מזון שמתאים לו",
+     "כלוב שנכנס אליו אוויר",
+     "פינה שקטה להתחבא בה"
+    ],
+    "t": "What does a pet hamster need?",
+    "s": [
+     "Clean water every day",
+     "Food that is right for it",
+     "A cage that air gets into",
+     "A quiet corner to hide in"
+    ]
+   },
+   {
+    "h": "f043cce1",
+    "he": [
+     "לכל בעל חיים יש מזון שמתאים לו.",
+     "מה שטוב לנו לא תמיד טוב לחיות. שוקולד, למשל, מזיק לכלבים."
+    ],
+    "t": "Every animal has food that is right for it.",
+    "n": "What is good for us is not always good for animals. Chocolate, for example, harms dogs."
+   }
+  ],
+  "סוגי השיניים ותפקידן": [
+   {
+    "h": "da972d18",
+    "he": [
+     "יש לנו שלושה סוגי שיניים, ולכל סוג תפקיד.",
+     "החותכות חותכות. הניבים קורעים. הטוחנות טוחנות."
+    ],
+    "t": "We have three kinds of teeth, and each kind has a job.",
+    "n": "Incisors cut. Canines tear. Molars grind."
+   },
+   {
+    "h": "afaab4b5",
+    "he": [
+     "מה קורה בפה כשאוכלים פרוסת לחם?",
+     "השיניים החותכות נוגסות חתיכה",
+     "הלשון מעבירה אותה אחורה",
+     "הטוחנות לועסות אותה היטב",
+     "עכשיו קל לבלוע"
+    ],
+    "t": "What happens in the mouth when we eat a slice of bread?",
+    "s": [
+     "The incisors bite off a piece",
+     "The tongue moves it to the back",
+     "The molars chew it well",
+     "Now it is easy to swallow"
+    ]
+   },
+   {
+    "h": "cd36466f",
+    "he": [
+     "שיני החלב נופלות, ובמקומן צומחות שיניים קבועות.",
+     "השיניים הקבועות נשארות לכל החיים."
+    ],
+    "t": "Milk teeth fall out, and permanent teeth grow in their place.",
+    "n": "Permanent teeth stay for life."
+   }
+  ],
+  "שמירה על בריאות השיניים": [
+   {
+    "h": "fba97992",
+    "he": [
+     "מצחצחים שיניים פעמיים ביום: בבוקר ובערב.",
+     "מצחצחים בעדינות את כל השיניים, מכל הצדדים."
+    ],
+    "t": "We brush our teeth twice a day: in the morning and in the evening.",
+    "n": "Brush all the teeth gently, on every side."
+   },
+   {
+    "h": "777bf51f",
+    "he": [
+     "סוכר מזיק לשיניים.",
+     "חיידקים שבפה אוכלים את הסוכר, ויוצרים חומר שעושה חורים בשן."
+    ],
+    "t": "Sugar harms teeth.",
+    "n": "Germs in the mouth eat the sugar, and make a substance that makes holes in the tooth."
+   },
+   {
+    "h": "4451da81",
+    "he": [
+     "מה עושים אחרי ארוחת הערב?",
+     "מצחצחים שיניים היטב",
+     "לא אוכלים שוב עד השינה",
+     "אם צמאים, שותים רק מים"
+    ],
+    "t": "What do we do after dinner?",
+    "s": [
+     "Brush our teeth well",
+     "Do not eat again before sleep",
+     "If thirsty, drink only water"
+    ]
+   },
+   {
+    "h": "1097881f",
+    "he": [
+     "גם שיני חלב צריך לצחצח.",
+     "שן חלב עם חור כואבת, ויכולה לפגוע בשן הקבועה שמתחתיה."
+    ],
+    "t": "Milk teeth need brushing too.",
+    "n": "A milk tooth with a hole hurts, and can harm the permanent tooth under it."
+   }
+  ],
+  "מגוון בעלי חיים ובתי גידול": [
+   {
+    "h": "5d190684",
+    "he": [
+     "ממיינים בעלי חיים לקבוצות: יונקים, עופות, דגים, זוחלים, דו-חיים וחרקים.",
+     "לעופות יש נוצות. לדגים יש סנפירים. לחרקים יש 6 רגליים. יונקים מיניקים."
+    ],
+    "t": "We sort animals into groups: mammals, birds, fish, reptiles, amphibians and insects.",
+    "n": "Birds have feathers. Fish have fins. Insects have 6 legs. Mammals feed their young milk."
+   },
+   {
+    "h": "d403db11",
+    "he": [
+     "לאיזו קבוצה שייך העטלף?",
+     "הוא עף, אבל אין לו נוצות",
+     "יש לו פרווה",
+     "האם מיניקה את הגורים בחלב",
+     "לכן העטלף הוא יונק"
+    ],
+    "t": "Which group does the bat belong to?",
+    "s": [
+     "It flies, but it has no feathers",
+     "It has fur",
+     "The mother feeds her young with milk",
+     "So the bat is a mammal"
+    ]
+   },
+   {
+    "h": "4d3732c4",
+    "he": [
+     "בית גידול הוא המקום שבו בעל חיים חי.",
+     "הגוף של כל בעל חיים מתאים למקום שבו הוא חי."
+    ],
+    "t": "A habitat is the place where an animal lives.",
+    "n": "The body of every animal fits the place where it lives."
+   }
+  ],
+  "מגוון צמחים": [
+   {
+    "h": "214742d0",
+    "he": [
+     "יש שלושה סוגי צמחים: עץ, שיח ועשב.",
+     "לעץ יש גזע אחד עבה. לשיח יש הרבה ענפים מלמטה. לעשב יש גבעול רך."
+    ],
+    "t": "There are three kinds of plants: tree, shrub and grass.",
+    "n": "A tree has one thick trunk. A shrub has many branches from below. Grass has a soft stem."
+   },
+   {
+    "h": "6ce7187a",
+    "he": [
+     "איזה סוג צמח הוא הוורד?",
+     "אין לו גזע אחד עבה",
+     "יש לו הרבה ענפים שיוצאים מלמטה",
+     "הענפים שלו קשים, לא רכים",
+     "לכן הוורד הוא שיח"
+    ],
+    "t": "What kind of plant is the rose?",
+    "s": [
+     "It has no single thick trunk",
+     "It has many branches that start low down",
+     "Its branches are hard, not soft",
+     "So the rose is a shrub"
+    ]
+   },
+   {
+    "h": "0a123670",
+    "he": [
+     "לא כל העצים נראים אותו דבר בחורף.",
+     "יש עצים שהעלים שלהם נושרים, ויש עצים שנשארים ירוקים."
+    ],
+    "t": "Not all trees look the same in winter.",
+    "n": "Some trees drop their leaves, and some trees stay green."
+   }
+  ],
+  "שמירה על הטבע ומחזור": [
+   {
+    "h": "0392ab7c",
+    "he": [
+     "שומרים על הטבע: לא קוטפים, לא מלכלכים ולא מפריעים לבעלי החיים."
+    ],
+    "t": "We look after nature: we do not pick, do not litter and do not disturb the animals."
+   },
+   {
+    "h": "38ebc6ba",
+    "he": [
+     "במחזור הופכים פסולת לחומר למוצרים חדשים.",
+     "ממיינים את הפסולת לפחים לפי החומר."
+    ],
+    "t": "In recycling, waste becomes material for new products.",
+    "n": "We sort the waste into bins by material."
+   },
+   {
+    "h": "7e769cb8",
+    "he": [
+     "מה עושים עם צנצנת ריקה?",
+     "אפשר לשטוף אותה ולהשתמש בה שוב",
+     "אפשר לשמור בה עפרונות או כפתורים",
+     "ואם לא צריך אותה, שמים במכל הזכוכית"
+    ],
+    "t": "What do we do with an empty jar?",
+    "s": [
+     "You can wash it and use it again",
+     "You can keep pencils or buttons in it",
+     "And if you do not need it, put it in the glass bin"
+    ]
+   }
+  ],
+  "טכנולוגיה: מוצרים, כלים וחומרים": [
+   {
+    "h": "f14cc921",
+    "he": [
+     "מוצר טכנולוגי הוא דבר שבני אדם יצרו כדי לענות על צורך.",
+     "כיסא עונה על הצורך לשבת. עיפרון עונה על הצורך לכתוב."
+    ],
+    "t": "A technological product is something people made to meet a need.",
+    "n": "A chair meets the need to sit. A pencil meets the need to write."
+   },
+   {
+    "h": "5fcf34a2",
+    "he": [
+     "איך מתכננים ילקוט?",
+     "הצורך: לסחוב ספרים לבית הספר",
+     "הוא צריך להיות חזק וקל",
+     "הוא לא צריך להירטב בגשם",
+     "לכן עושים אותו מבד חזק ואטום למים"
+    ],
+    "t": "How do we design a school bag?",
+    "s": [
+     "The need: to carry books to school",
+     "It has to be strong and light",
+     "It must not get wet in the rain",
+     "So it is made of strong, waterproof cloth"
+    ]
+   },
+   {
+    "h": "f301f4c2",
+    "he": [
+     "בוחרים חומר לפי מה שהמוצר צריך לעשות.",
+     "כפית מנייר תירטב במרק. לכן עושים אותה ממתכת או מפלסטיק."
+    ],
+    "t": "We choose a material by what the product has to do.",
+    "n": "A paper spoon would get soggy in soup. So it is made of metal or plastic."
+   }
+  ]
+ }
 }

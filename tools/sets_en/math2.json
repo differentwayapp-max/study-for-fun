@@ -5033,5 +5033,589 @@
    ],
    "x": "Big hand on 6, small hand between 10 and 11"
   }
- ]
+ ],
+ "explain": {
+  "ערך המקום עד 1,000": [
+   {
+    "h": "25b7aeb2",
+    "he": [
+     "לכל ספרה יש ערך לפי המקום שלה: אחדות, עשרות ומאות.",
+     "כאן יש 4 מאות, 7 עשרות ו-2 אחדות."
+    ],
+    "t": "Every digit has a value by its place: ones, tens and hundreds.",
+    "n": "Here there are 4 hundreds, 7 tens and 2 ones."
+   },
+   {
+    "h": "5ee438d2",
+    "he": [
+     "מה ערך הספרה 5 במספר?",
+     "הספרה 5 נמצאת במקום העשרות",
+     "הערך שלה הוא 5 עשרות"
+    ],
+    "t": "What is the value of the digit 5 in the number?",
+    "s": [
+     "The digit 5 is in the tens place",
+     "Its value is 5 tens"
+    ]
+   },
+   {
+    "h": "f2e187e5",
+    "he": [
+     "במקום שאין בו כלום כותבים 0."
+    ],
+    "t": "In a place with nothing we write 0."
+   }
+  ],
+  "סדרות והשוואה עד 1,000": [
+   {
+    "h": "3502a228",
+    "he": [
+     "משווים מספרים משמאל לימין: קודם מאות, אחר כך עשרות ואחדות."
+    ],
+    "t": "Compare numbers from left to right: first hundreds, then tens and ones."
+   },
+   {
+    "h": "4d5c9342",
+    "he": [
+     "מה המספר הבא בסדרה?",
+     "בודקים בכמה גדל כל מספר",
+     "מוסיפים 20 למספר האחרון"
+    ],
+    "t": "What is the next number in the sequence?",
+    "s": [
+     "Check how much each number grows by",
+     "Add 20 to the last number"
+    ]
+   },
+   {
+    "h": "bd74d0ed",
+    "he": [
+     "הצד הפתוח של הסימן פונה תמיד אל המספר הגדול."
+    ],
+    "t": "The open side of the sign always faces the bigger number."
+   }
+  ],
+  "ישר המספרים עד 1,000": [
+   {
+    "h": "5f2cc33e",
+    "he": [
+     "על ישר המספרים, המספרים גדלים ככל שהולכים ימינה."
+    ],
+    "t": "On the number line, numbers get bigger as we go right."
+   },
+   {
+    "h": "a31230ca",
+    "he": [
+     "איזה מספר בדיוק באמצע?",
+     "המרחק בין שני המספרים",
+     "חצי מהמרחק",
+     "מוסיפים אותו למספר הקטן"
+    ],
+    "t": "Which number is exactly in the middle?",
+    "s": [
+     "The distance between the two numbers",
+     "Half of the distance",
+     "Add it to the smaller number"
+    ]
+   },
+   {
+    "h": "cdbcf605",
+    "he": [
+     "קופצים על הישר",
+     "קפיצה ראשונה של 100 קדימה",
+     "קפיצה שנייה של 100 קדימה"
+    ],
+    "t": "Jumping on the line",
+    "s": [
+     "First jump of 100 forward",
+     "Second jump of 100 forward"
+    ]
+   }
+  ],
+  "חיבור וחיסור בראש": [
+   {
+    "h": "5d1a6bdf",
+    "he": [
+     "מחברים בראש בחלקים: קודם העשרות, ואחר כך האחדות."
+    ],
+    "t": "Add in your head in parts: first the tens, then the ones."
+   },
+   {
+    "h": "866cbebd",
+    "he": [
+     "מחברים את העשרות",
+     "מחברים את האחדות",
+     "מחברים את שתי התוצאות"
+    ],
+    "s": [
+     "Add the tens",
+     "Add the ones",
+     "Add the two results"
+    ]
+   },
+   {
+    "h": "a9a4837f",
+    "he": [
+     "בחיסור אפשר לרדת דרך העשרת.",
+     "מורידים קודם 3, עד העשרת",
+     "מורידים את 5 שנשארו"
+    ],
+    "t": "In subtraction we can go down through the ten.",
+    "s": [
+     "First take away 3, down to the ten",
+     "Take away the 5 that are left"
+    ]
+   }
+  ],
+  "חיבור וחיסור מאות שלמות": [
+   {
+    "h": "59483033",
+    "he": [
+     "מאות שלמות מחברים ומחסרים כמו מספרים קטנים.",
+     "כי ⁦2 + 5 = 7⁩, וכאן אלה מאות."
+    ],
+    "t": "Whole hundreds are added and subtracted like small numbers.",
+    "n": "Because 2 + 5 = 7, and here they are hundreds."
+   },
+   {
+    "h": "1e12b8ca",
+    "he": [
+     "חושבים על המאות",
+     "התשובה היא במאות"
+    ],
+    "s": [
+     "Think about the hundreds",
+     "The answer is in hundreds"
+    ]
+   },
+   {
+    "h": "a3c2500b",
+    "he": [
+     "מחברים רק את המאות",
+     "מוסיפים את 50 שנשארו"
+    ],
+    "s": [
+     "Add only the hundreds",
+     "Add the 50 that are left"
+    ]
+   }
+  ],
+  "חיבור וחיסור במאונך": [
+   {
+    "h": "48ffa98e",
+    "he": [
+     "במאונך כותבים אחדות מתחת לאחדות ועשרות מתחת לעשרות. מתחילים מהאחדות."
+    ],
+    "t": "In columns, write ones under ones and tens under tens. Start from the ones."
+   },
+   {
+    "h": "d0351c8e",
+    "he": [
+     "אחדות: ⁦8 + 7 = 15⁩. כותבים 5, מעבירים 1",
+     "עשרות: ⁦4 + 3 + 1 = 8⁩"
+    ],
+    "s": [
+     "Ones: 8 + 7 = 15. Write 5, carry 1",
+     "Tens: 4 + 3 + 1 = 8"
+    ]
+   },
+   {
+    "h": "45a92ad1",
+    "he": [
+     "אחדות: אי אפשר ⁦2 − 8⁩. פורטים עשרת",
+     "עשרות: נשארו 5 עשרות"
+    ],
+    "s": [
+     "Ones: 2 − 8 is not possible. Break a ten",
+     "Tens: 5 tens are left"
+    ]
+   },
+   {
+    "h": "0195b1d8",
+    "he": [
+     "לא שוכחים את העשרת שהעברנו."
+    ],
+    "t": "Do not forget the ten we carried."
+   }
+  ],
+  "מספר חסר": [
+   {
+    "h": "51392bd3",
+    "he": [
+     "כדי למצוא מספר חסר בחיבור, מחסרים את המספר הידוע מהסכום.",
+     "⁦11 − 4 = 7⁩, ולכן המספר החסר הוא 7."
+    ],
+    "t": "To find a missing number in addition, subtract the known number from the sum.",
+    "n": "11 − 4 = 7, so the missing number is 7."
+   },
+   {
+    "h": "ca060eb5",
+    "he": [
+     "חסר המספר שממנו הורידו 8",
+     "מחזירים את מה שהורידו"
+    ],
+    "s": [
+     "The number 8 was taken from is missing",
+     "Give back what was taken away"
+    ]
+   },
+   {
+    "h": "40467371",
+    "he": [
+     "בסוף בודקים: שמים את התשובה במקום הקו."
+    ],
+    "t": "At the end, check: put the answer in place of the line."
+   }
+  ],
+  "משמעות הכפל והחילוק": [
+   {
+    "h": "21c5707d",
+    "he": [
+     "כפל הוא חיבור של קבוצות שוות.",
+     "יש 3 קבוצות, ובכל אחת 4."
+    ],
+    "t": "Multiplication is adding equal groups.",
+    "n": "There are 3 groups, with 4 in each."
+   },
+   {
+    "h": "76a021a4",
+    "he": [
+     "חילוק הוא חלוקה לקבוצות שוות.",
+     "מחלקים 21 ל-7 קבוצות שוות",
+     "בודקים בכפל"
+    ],
+    "t": "Division is sharing into equal groups.",
+    "s": [
+     "Share 21 into 7 equal groups",
+     "Check with multiplication"
+    ]
+   },
+   {
+    "h": "d27d27c0",
+    "he": [
+     "בכפל הסדר לא משנה את התוצאה."
+    ],
+    "t": "In multiplication the order does not change the result."
+   }
+  ],
+  "כפל ב-2, 5 ו-10": [
+   {
+    "h": "e92d87dd",
+    "he": [
+     "כפל ב-2 הוא כפול: מחברים את המספר לעצמו."
+    ],
+    "t": "Multiplying by 2 is doubling: add the number to itself."
+   },
+   {
+    "h": "9a9057ee",
+    "he": [
+     "בכפל ב-10 מוסיפים 0 מימין למספר.",
+     "בכפל ב-5 התוצאה נגמרת תמיד ב-0 או ב-5."
+    ],
+    "t": "To multiply by 10, add a 0 to the right of the number.",
+    "n": "When multiplying by 5, the result always ends in 0 or 5."
+   },
+   {
+    "h": "fd20b010",
+    "he": [
+     "סופרים בחמישיות, 4 פעמים",
+     "המספר הרביעי הוא התשובה"
+    ],
+    "s": [
+     "Count in fives, 4 times",
+     "The fourth number is the answer"
+    ]
+   }
+  ],
+  "לוח הכפל עד 100": [
+   {
+    "h": "5567e7fc",
+    "he": [
+     "את לוח הכפל לומדים בעל פה. תרגיל שלא זוכרים, אפשר לפרק."
+    ],
+    "t": "We learn the times table by heart. A fact we forget can be split."
+   },
+   {
+    "h": "710d5b2c",
+    "he": [
+     "מפרקים את 7 ל-5 ועוד 2",
+     "מחשבים את החלק השני",
+     "מחברים"
+    ],
+    "s": [
+     "Split 7 into 5 and 2",
+     "Work out the second part",
+     "Add"
+    ]
+   },
+   {
+    "h": "1628b2e3",
+    "he": [
+     "חילוק פותרים בעזרת הכפל.",
+     "שואלים: 6 כפול כמה שווה 42?",
+     "נזכרים בלוח הכפל"
+    ],
+    "t": "We solve division with multiplication.",
+    "s": [
+     "Ask: 6 times what equals 42?",
+     "Remember the times table"
+    ]
+   }
+  ],
+  "חצי ורבע": [
+   {
+    "h": "b3e617ac",
+    "he": [
+     "חצי הוא אחד משני חלקים שווים. רבע הוא אחד מארבעה חלקים שווים.",
+     "שני חצאים הם שלם. ארבעה רבעים הם שלם."
+    ],
+    "t": "A half is one of two equal parts. A quarter is one of four equal parts.",
+    "n": "Two halves make a whole. Four quarters make a whole."
+   },
+   {
+    "h": "9636dd55",
+    "he": [
+     "כמה זה חצי מ-40?",
+     "חצי הוא חלוקה ל-2 חלקים שווים",
+     "מחלקים"
+    ],
+    "t": "How much is half of 40?",
+    "s": [
+     "A half is sharing into 2 equal parts",
+     "Divide"
+    ]
+   },
+   {
+    "h": "dfa2fa81",
+    "he": [
+     "החלקים חייבים להיות שווים.",
+     "אם חותכים עוגה ל-2 חלקים לא שווים, אף חלק אינו חצי."
+    ],
+    "t": "The parts must be equal.",
+    "n": "If a cake is cut into 2 parts that are not equal, neither part is a half."
+   }
+  ],
+  "טבלאות ודיאגרמות": [
+   {
+    "h": "8830706d",
+    "he": [
+     "בטבלה ובדיאגרמה רואים כמה יש מכל דבר.",
+     "קוראים קודם את הכותרת, ואחר כך את המספרים."
+    ],
+    "t": "A table and a chart show how many there are of each thing.",
+    "n": "Read the title first, and then the numbers."
+   },
+   {
+    "h": "19b9e5c1",
+    "he": [
+     "יש 9 כדורים כחולים ו-6 אדומים. בכמה יש יותר כחולים?",
+     "מוצאים את שני המספרים",
+     "כדי לדעת בכמה יותר, מחסרים"
+    ],
+    "t": "There are 9 blue balls and 6 red ones. How many more blue ones are there?",
+    "s": [
+     "Find the two numbers",
+     "To know how many more, subtract"
+    ]
+   },
+   {
+    "h": "7a6a9ffd",
+    "he": [
+     "\"כמה בסך הכול\" זה חיבור. \"בכמה יותר\" זה חיסור."
+    ],
+    "t": "\"How many altogether\" is addition. \"How many more\" is subtraction."
+   }
+  ],
+  "מצולעים": [
+   {
+    "h": "bfecc3c5",
+    "he": [
+     "מצולע הוא צורה סגורה שעשויה מקווים ישרים.",
+     "קוראים לו לפי מספר הצלעות: משולש 3, מרובע 4, מחומש 5, משושה 6."
+    ],
+    "t": "A polygon is a closed shape made of straight lines.",
+    "n": "It is named by its number of sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6."
+   },
+   {
+    "h": "77f55acf",
+    "he": [
+     "כמה צלעות וכמה קודקודים יש למרובע?",
+     "סופרים את הקווים הישרים: הצלעות",
+     "סופרים את הפינות: הקודקודים"
+    ],
+    "t": "How many sides and how many vertices does a quadrilateral have?",
+    "s": [
+     "Count the straight lines: the sides",
+     "Count the corners: the vertices"
+    ]
+   },
+   {
+    "h": "70266262",
+    "he": [
+     "צורה פתוחה אינה מצולע.",
+     "אם הקווים לא נסגרים, זו לא צורה סגורה."
+    ],
+    "t": "An open shape is not a polygon.",
+    "n": "If the lines do not close, it is not a closed shape."
+   }
+  ],
+  "גופים": [
+   {
+    "h": "d875a75a",
+    "he": [
+     "גוף הוא צורה שיש לה נפח: אפשר להחזיק אותה ביד.",
+     "קובייה, תיבה, גליל, חרוט, פירמידה וכדור."
+    ],
+    "t": "A solid is a shape that has volume: you can hold it in your hand.",
+    "n": "Cube, box, cylinder, cone, pyramid and ball."
+   },
+   {
+    "h": "48155cfc",
+    "he": [
+     "לגופים יש פאות, מקצועות וקודקודים.",
+     "פאה היא משטח. מקצוע הוא קו בין שתי פאות. קודקוד הוא פינה."
+    ],
+    "t": "Solids have faces, edges and vertices.",
+    "n": "A face is a surface. An edge is a line between two faces. A vertex is a corner."
+   },
+   {
+    "h": "bbd9b169",
+    "he": [
+     "איזה גוף היא קופסת נעליים?",
+     "יש לה פאות שטוחות, והיא לא מתגלגלת",
+     "הפאות שלה מלבנים, ולא כולן ריבועים",
+     "לכן זו תיבה, ולא קובייה"
+    ],
+    "t": "Which solid is a shoe box?",
+    "s": [
+     "It has flat faces, and it does not roll",
+     "Its faces are rectangles, not all squares",
+     "So it is a box, not a cube"
+    ]
+   },
+   {
+    "h": "6a075e13",
+    "he": [
+     "גוף עם צד עגול מתגלגל. גוף שכל הפאות שלו שטוחות לא מתגלגל."
+    ],
+    "t": "A solid with a round side rolls. A solid whose faces are all flat does not roll."
+   }
+  ],
+  "שיקוף והזזה": [
+   {
+    "h": "7e17b9d0",
+    "he": [
+     "בשיקוף הצורה מתהפכת, כמו במראה.",
+     "במראה שבצד, ימין ושמאל מתחלפים. במראה שלמטה, למעלה ולמטה מתחלפים."
+    ],
+    "t": "In a reflection the shape flips, as in a mirror.",
+    "n": "In a mirror at the side, right and left swap. In a mirror below, up and down swap."
+   },
+   {
+    "h": "0b76fc7b",
+    "he": [
+     "בהזזה הצורה עוברת למקום אחר. היא לא מתהפכת ולא מסתובבת."
+    ],
+    "t": "In a slide the shape moves to another place. It does not flip or turn."
+   },
+   {
+    "h": "b152c473",
+    "he": [
+     "חץ פונה ימינה, והמראה בצד",
+     "המראה שבצד מחליפה ימין ושמאל",
+     "החץ שבמראה פונה שמאלה"
+    ],
+    "t": "An arrow points right, and the mirror is at the side",
+    "s": [
+     "The mirror at the side swaps right and left",
+     "The arrow in the mirror points left"
+    ]
+   },
+   {
+    "h": "4989fda4",
+    "he": [
+     "ציר סימטריה מחלק צורה לשני חצאים זהים, כמו מראה באמצע."
+    ],
+    "t": "A line of symmetry splits a shape into two matching halves, like a mirror in the middle."
+   }
+  ],
+  "אורך, שטח ומשקל": [
+   {
+    "h": "b8c482f2",
+    "he": [
+     "אורך מודדים בסנטימטרים ובמטרים. משקל מודדים בגרמים ובקילוגרמים.",
+     "במטר אחד יש 100 סנטימטרים."
+    ],
+    "t": "Length is measured in centimetres and metres. Weight is measured in grams and kilograms.",
+    "n": "One metre has 100 centimetres."
+   },
+   {
+    "h": "f37f230d",
+    "he": [
+     "חבל מונח על הסרגל מ-4 עד 12. מה האורך שלו?",
+     "קצה אחד ליד 4, והקצה השני ליד 12",
+     "מחסרים כדי למצוא את האורך"
+    ],
+    "t": "A rope lies on the ruler from 4 to 12. How long is it?",
+    "s": [
+     "One end is at 4, and the other end at 12",
+     "Subtract to find the length"
+    ]
+   },
+   {
+    "h": "b802e5f4",
+    "he": [
+     "שטח מודדים במשבצות: סופרים כמה משבצות הצורה מכסה."
+    ],
+    "t": "Area is measured in squares: count how many squares the shape covers."
+   },
+   {
+    "h": "a1b19dca",
+    "he": [
+     "בסרגל מתחילים למדוד מה-0, ולא מקצה הסרגל."
+    ],
+    "t": "On a ruler we start measuring from 0, not from the end of the ruler."
+   }
+  ],
+  "שעון – שעה, חצי ורבע": [
+   {
+    "h": "4acbbf16",
+    "he": [
+     "המחוג הקצר מראה את השעה. המחוג הארוך מראה את הדקות.",
+     "בשעה שלמה המחוג הארוך על 12. בחצי הוא על 6."
+    ],
+    "t": "The short hand shows the hour. The long hand shows the minutes.",
+    "n": "At a full hour the long hand is on 12. At half past it is on 6."
+   },
+   {
+    "h": "1e5f2de8",
+    "he": [
+     "בשעה יש 60 דקות. בחצי שעה יש 30 דקות, וברבע שעה 15 דקות."
+    ],
+    "t": "An hour has 60 minutes. Half an hour has 30 minutes, and a quarter of an hour 15 minutes."
+   },
+   {
+    "h": "fb9f21a2",
+    "he": [
+     "השעה ⁦5:30⁩. מה תהיה השעה בעוד חצי שעה?",
+     "מוסיפים 30 דקות",
+     "60 דקות הן שעה שלמה"
+    ],
+    "t": "It is 5:30. What time will it be in half an hour?",
+    "s": [
+     "Add 30 minutes",
+     "60 minutes are a whole hour"
+    ]
+   },
+   {
+    "h": "6f89e68c",
+    "he": [
+     "בחצי, המחוג הקצר נמצא בין שני מספרים.",
+     "בשעה ⁦9:30⁩ הוא בין 9 ל-10. השעה היא עדיין 9 וחצי."
+    ],
+    "t": "At half past, the short hand is between two numbers.",
+    "n": "At 9:30 it is between 9 and 10. The time is still half past 9."
+   }
+  ]
+ }
 }

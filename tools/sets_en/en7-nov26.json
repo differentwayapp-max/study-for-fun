@@ -2351,5 +2351,433 @@
    ],
    "x": "לא יכול לחכות = can't wait"
   }
- ]
+ ],
+ "explain": {
+  "Present Simple": [
+   {
+    "h": "034be0b5",
+    "he": [
+     "ב-Present Simple מדברים על הרגלים ועל עובדות. אחרי he, she, it מוסיפים לפועל s.",
+     "מילות זמן: every day, always, usually, often, sometimes, never."
+    ],
+    "t": "The Present Simple is for habits and facts. After he, she, it the verb gets an s.",
+    "n": "Time words: every day, always, usually, often, sometimes, never."
+   },
+   {
+    "h": "f2f55802",
+    "he": [
+     "איות: אחרי ch, sh, s, x, o מוסיפים es. עיצור ואחריו y הופך ל-ies.",
+     "⁦carry – carries⁩, אבל ⁦play – plays⁩."
+    ],
+    "t": "Spelling: after ch, sh, s, x, o add es. A consonant + y becomes ies.",
+    "n": "{carry – carries}, but {play – plays}."
+   },
+   {
+    "h": "e654d8e1",
+    "he": [
+     "עם I, you, we, they אומרים don't.",
+     "אחרי he השלילה היא doesn't",
+     "אחרי doesn't הפועל בלי s"
+    ],
+    "n": "With I, you, we, they we say don't.",
+    "s": [
+     "After he the negative is doesn't",
+     "After doesn't the verb has no s"
+    ]
+   },
+   {
+    "h": "4ab4fb18",
+    "he": [
+     "בשאלה ובשלילה ה-s עובר ל-does, והפועל נשאר בצורת הבסיס."
+    ],
+    "t": "In a question and a negative the s moves to does, and the verb stays in its base form."
+   }
+  ],
+  "Weather words": [
+   {
+    "h": "b2c8cfb7",
+    "he": [
+     "מזג אוויר מתארים במשפט שמתחיל ב-It is, ואחריו מילת תיאור.",
+     "אפשר גם עם פועל: ⁦It rains a lot in winter.⁩"
+    ],
+    "t": "We describe the weather with a sentence that starts with It is, and then a describing word.",
+    "n": "A verb works too: {It rains a lot in winter.}"
+   },
+   {
+    "h": "a4caceb3",
+    "he": [
+     "מזג האוויר",
+     "גשם",
+     "שלג",
+     "רוח",
+     "ענן",
+     "סערה",
+     "קרח"
+    ],
+    "t": "The weather",
+    "s": [
+     "water that falls from the clouds",
+     "soft white ice that falls in winter",
+     "air that moves",
+     "a white or grey shape in the sky",
+     "very bad weather with rain and wind",
+     "frozen water"
+    ]
+   },
+   {
+    "h": "25cbdc67",
+    "he": [
+     "עוד מילים",
+     "מזג אוויר",
+     "עונה",
+     "חום",
+     "מעלות",
+     "קפוא",
+     "רטוב",
+     "נעים"
+    ],
+    "t": "More words",
+    "s": [
+     "how hot, cold or rainy it is outside",
+     "a part of the year, like winter",
+     "when something is very hot",
+     "the units for temperature",
+     "very, very cold",
+     "covered in water, not dry",
+     "nice and enjoyable"
+    ]
+   }
+  ],
+  "Nature & places": [
+   {
+    "h": "f24f2b2c",
+    "he": [
+     "כיוונים במפה: north למעלה, south למטה, east מימין ו-west משמאל.",
+     "השמש זורחת ב-east ושוקעת ב-west."
+    ],
+    "t": "Directions on a map: north is up, south is down, east is on the right and west is on the left.",
+    "n": "The sun rises in the east and sets in the west."
+   },
+   {
+    "h": "bcb0539a",
+    "he": [
+     "טבע",
+     "הר",
+     "ים",
+     "נהר",
+     "שדה",
+     "קרקע",
+     "כדור הארץ"
+    ],
+    "t": "Nature",
+    "s": [
+     "a very high hill",
+     "a big area of salt water",
+     "water that flows through the land",
+     "open land where plants grow",
+     "the land under your feet",
+     "the world we live on"
+    ]
+   },
+   {
+    "h": "8f7e8838",
+    "he": [
+     "מקומות",
+     "עיר",
+     "עיר בירה",
+     "בריכת שחייה",
+     "גג",
+     "מדרכה",
+     "חור"
+    ],
+    "t": "Places",
+    "s": [
+     "a big town",
+     "the main city of a country",
+     "a place to swim in",
+     "the top cover of a house",
+     "the path beside the road",
+     "an empty space in something"
+    ]
+   },
+   {
+    "h": "dd49b337",
+    "he": [
+     "איפה?",
+     "בחוץ, באוויר הפתוח",
+     "בפנים, בתוך מבנה",
+     "מחוץ ל...",
+     "דרך, מצד לצד",
+     "מתחת"
+    ],
+    "t": "Where?",
+    "s": [
+     "outside, in the open air",
+     "inside a building",
+     "not in a place",
+     "from one side to the other",
+     "under something"
+    ]
+   }
+  ],
+  "Action words": [
+   {
+    "h": "190f9e11",
+    "he": [
+     "פועל הוא מילה של פעולה. יש פעלים של שתי מילים, ולומדים אותם כיחידה אחת.",
+     "⁦turn on⁩ = להדליק, ⁦turn off⁩ = לכבות."
+    ],
+    "t": "A verb is an action word. Some verbs have two words, and we learn them as one unit.",
+    "n": "{turn on} = to start a light or a machine, {turn off} = to stop it."
+   },
+   {
+    "h": "1775aeeb",
+    "he": [
+     "פעלים",
+     "להגיע",
+     "לעזוב",
+     "להישאר",
+     "ליפול",
+     "לבדוק",
+     "לפתור",
+     "להרוס"
+    ],
+    "t": "Verbs",
+    "s": [
+     "to get to a place",
+     "to go away from a place",
+     "to not go away",
+     "to drop down to the ground",
+     "to look and make sure",
+     "to find the answer",
+     "to break something completely"
+    ]
+   },
+   {
+    "h": "459ecec8",
+    "he": [
+     "פעלים של שתי מילים",
+     "ללבוש",
+     "להוריד בגד",
+     "להתעורר",
+     "לשכב",
+     "לעלות על אוטובוס",
+     "לבלות עם חברים"
+    ],
+    "t": "Two-word verbs",
+    "s": [
+     "to dress in something",
+     "to remove clothes",
+     "to stop sleeping",
+     "to rest flat on a bed",
+     "to climb onto a bus",
+     "to spend free time with friends"
+    ]
+   },
+   {
+    "h": "7d1b9a66",
+    "he": [
+     "ביטויים",
+     "מתחשק לי",
+     "לתכנן תוכניות",
+     "להחזיק בשיא",
+     "זה תלוי ב...",
+     "לא יכול לחכות"
+    ],
+    "t": "Expressions",
+    "s": [
+     "to want something now",
+     "to decide what to do later",
+     "to be the best ever at something",
+     "it changes because of something",
+     "to be very excited about something soon"
+    ]
+   }
+  ],
+  "Describing words": [
+   {
+    "h": "c3d7ba09",
+    "he": [
+     "מילת תיאור (שם תואר) באה לפני שם העצם, או אחרי am, is, are.",
+     "⁦The bag is heavy.⁩"
+    ],
+    "t": "A describing word (adjective) comes before the noun, or after am, is, are.",
+    "n": "{The bag is heavy.}"
+   },
+   {
+    "h": "7a71c8eb",
+    "he": [
+     "מילות תיאור",
+     "מסוכן",
+     "מפורסם",
+     "כבד",
+     "מוזר",
+     "מיוחד",
+     "קיצוני",
+     "נמוך"
+    ],
+    "t": "Describing words",
+    "s": [
+     "not safe",
+     "known by many people",
+     "hard to lift",
+     "unusual, not normal",
+     "different and better than usual",
+     "very far from the usual",
+     "not high"
+    ]
+   },
+   {
+    "h": "c35c1956",
+    "he": [
+     "איך מרגישים ואיך נראים",
+     "מודאג",
+     "מופתע",
+     "מתולתל",
+     "דביק",
+     "חמים ונעים",
+     "חופשי"
+    ],
+    "t": "How people feel and look",
+    "s": [
+     "afraid that something bad will happen",
+     "not expecting what happened",
+     "hair with many small waves",
+     "like glue or honey on your hands",
+     "a little hot, in a nice way",
+     "able to do what you want"
+    ]
+   },
+   {
+    "h": "035494ce",
+    "he": [
+     "מילים שימושיות",
+     "לדוגמה",
+     "כנראה",
+     "בוודאי",
+     "למרבה המזל",
+     "באמת",
+     "כמה, אחדים"
+    ],
+    "t": "Useful words",
+    "s": [
+     "a way to show what you mean",
+     "almost sure",
+     "sure, without doubt",
+     "it is good that it happened",
+     "truly, very",
+     "more than two, but not many"
+    ]
+   }
+  ],
+  "Everyday words": [
+   {
+    "h": "489f0bf7",
+    "he": [
+     "שם עצם הוא שם של דבר, של אדם או של רעיון. לפני שם עצם אחד בא a או an."
+    ],
+    "t": "A noun is the name of a thing, a person or an idea. Before one noun comes a or an."
+   },
+   {
+    "h": "c9246767",
+    "he": [
+     "גוף ובגדים",
+     "אצבע",
+     "עצם",
+     "סנטר",
+     "עור",
+     "גב",
+     "צעיף",
+     "מעיל"
+    ],
+    "t": "Body and clothes",
+    "s": [
+     "one of the five parts of your hand",
+     "a hard white part inside your body",
+     "the part of your face under your mouth",
+     "what covers your whole body",
+     "the part of your body behind you",
+     "you wear it around your neck",
+     "you wear it over your clothes when it is cold"
+    ]
+   },
+   {
+    "h": "4a879e25",
+    "he": [
+     "אנשים ודברים",
+     "חקלאי",
+     "מלח, יורד ים",
+     "מאוורר",
+     "גל",
+     "צל",
+     "זיעה",
+     "כיסוי, כריכה"
+    ],
+    "t": "People and things",
+    "s": [
+     "a person who grows food",
+     "a person who works on a ship",
+     "a machine that moves air to cool you",
+     "water that rises and moves on the sea",
+     "a dark, cool place away from the sun",
+     "water on your skin when you are hot",
+     "something that goes over another thing"
+    ]
+   },
+   {
+    "h": "d19a3c26",
+    "he": [
+     "רעיונות",
+     "בעיה",
+     "פתרון",
+     "עצה",
+     "תקווה",
+     "חופשה"
+    ],
+    "t": "Ideas",
+    "s": [
+     "something difficult to deal with",
+     "the answer to a problem",
+     "what someone tells you to do to help you",
+     "a wish for something good",
+     "days without school or work"
+    ]
+   }
+  ],
+  "Unseen": [
+   {
+    "h": "ddda6174",
+    "he": [
+     "קוראים קודם את השאלה, ורק אחר כך מחפשים את התשובה בקטע.",
+     "מילות שאלה: Who = מי, Where = איפה, When = מתי, What = מה, How = איך."
+    ],
+    "t": "Read the question first, and only then look for the answer in the text.",
+    "n": "Question words: Who = a person, Where = a place, When = a time, What = a thing, How = the way."
+   },
+   {
+    "h": "71b56bb8",
+    "he": [
+     "בקטע כתוב: ⁦Dan walks to school every day.⁩",
+     "מילת המפתח בשאלה",
+     "מוצאים אותה בקטע וקוראים את המשפט",
+     "הפועל אומר איך הוא מגיע"
+    ],
+    "t": "The text says: {Dan walks to school every day.}",
+    "s": [
+     "The key word in the question",
+     "Find it in the text and read the sentence",
+     "The verb says how he gets there"
+    ]
+   },
+   {
+    "h": "fd76edfb",
+    "he": [
+     "התשובה נמצאת בקטע, לא בידע כללי.",
+     "אם לא מבינים מילה, ממשיכים לקרוא. לפעמים המשפט הבא מסביר אותה."
+    ],
+    "t": "The answer is in the text, not in general knowledge.",
+    "n": "If you don't understand a word, keep reading. Sometimes the next sentence explains it."
+   }
+  ]
+ }
 }

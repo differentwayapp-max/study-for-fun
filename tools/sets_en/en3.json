@@ -4361,5 +4361,742 @@
    ],
    "x": "open = לפתוח, door = דלת"
   }
- ]
+ ],
+ "explain": {
+  "Rhymes & first sounds": [
+   {
+    "h": "97446b31",
+    "he": [
+     "מילים מתחרזות כשהסוף שלהן נשמע אותו דבר.",
+     "האות הראשונה שונה, והסוף זהה."
+    ],
+    "t": "Words rhyme when their endings sound the same.",
+    "n": "The first letter is different, and the ending is the same."
+   },
+   {
+    "h": "f5cb9df9",
+    "he": [
+     "אילו שתי מילים מתחרזות?",
+     "אומרים בקול ומקשיבים לסוף המילה",
+     "המילה pin נגמרת בצליל אחר"
+    ],
+    "t": "Which two words rhyme?",
+    "s": [
+     "Say them aloud and listen to the end of the word",
+     "The word pin ends with a different sound"
+    ]
+   },
+   {
+    "h": "4ea1039c",
+    "he": [
+     "מילים יכולות גם להתחיל באותו צליל.",
+     "הצליל הראשון הוא הצליל של האות הראשונה."
+    ],
+    "t": "Words can also start with the same sound.",
+    "n": "The first sound is the sound of the first letter."
+   }
+  ],
+  "Letter names & sounds": [
+   {
+    "h": "adf52b50",
+    "he": [
+     "לכל אות יש שם, ויש לה צליל. השם והצליל אינם אותו דבר.",
+     "שם האות הוא טִי. הצליל שלה הוא ט."
+    ],
+    "t": "Every letter has a name and a sound. The name and the sound are not the same.",
+    "n": "The name of the letter is tee. Its sound is t, as in ten."
+   },
+   {
+    "h": "b7d3687d",
+    "he": [
+     "באיזה צליל מתחילה המילה?",
+     "המילה מתחילה באות F",
+     "הצליל של האות הוא פ רפה",
+     "אומרים את הצלילים לפי הסדר"
+    ],
+    "t": "Which sound does the word start with?",
+    "s": [
+     "The word starts with the letter F",
+     "The sound of the letter is f",
+     "Say the sounds in order"
+    ]
+   },
+   {
+    "h": "56f11c4b",
+    "he": [
+     "יש שמות של אותיות שקל להתבלבל ביניהם.",
+     "האות G נקראת ג'י, והאות J ג'יי. האות E נקראת אִי, והאות I אַיי."
+    ],
+    "t": "Some letter names are easy to mix up.",
+    "n": "G is called jee, and J is called jay. E is called ee, and I is called eye."
+   }
+  ],
+  "Capital & small letters": [
+   {
+    "h": "17459649",
+    "he": [
+     "לכל אות באנגלית יש שתי צורות: אות גדולה ואות קטנה.",
+     "זו אותה אות ואותו צליל. רק הצורה שונה."
+    ],
+    "t": "Every English letter has two forms: a capital letter and a small letter.",
+    "n": "It is the same letter and the same sound. Only the shape is different."
+   },
+   {
+    "h": "05329f1b",
+    "he": [
+     "שם של אדם או של מקום מתחיל באות גדולה. גם משפט מתחיל באות גדולה."
+    ],
+    "t": "The name of a person or a place starts with a capital letter. A sentence starts with one too."
+   },
+   {
+    "h": "5491e1d9",
+    "he": [
+     "איך כותבים נכון את השם?",
+     "זה שם של ילד",
+     "האות הראשונה צריכה להיות גדולה",
+     "שאר האותיות נשארות קטנות"
+    ],
+    "t": "How do we write the name correctly?",
+    "s": [
+     "It is a boy's name",
+     "The first letter has to be a capital",
+     "The other letters stay small"
+    ]
+   },
+   {
+    "h": "a03deaa2",
+    "he": [
+     "יש אותיות קטנות שדומות זו לזו.",
+     "מסתכלים לאיזה צד פונה העיגול, ואם הקו למעלה או למטה."
+    ],
+    "t": "Some small letters look alike.",
+    "n": "Look which way the circle faces, and whether the line goes up or down."
+   }
+  ],
+  "ABC order": [
+   {
+    "h": "18907657",
+    "he": [
+     "באלף-בית האנגלי 26 אותיות, והן תמיד באותו סדר.",
+     "האות הראשונה היא A, והאחרונה היא Z."
+    ],
+    "t": "The English ABC has 26 letters, always in the same order.",
+    "n": "The first letter is A, and the last one is Z."
+   },
+   {
+    "h": "80f8ead2",
+    "he": [
+     "איזו אות חסרה?",
+     "אומרים את האותיות לפי הסדר",
+     "בין K ל-M נמצאת L"
+    ],
+    "t": "Which letter is missing?",
+    "s": [
+     "Say the letters in order",
+     "Between K and M comes L"
+    ]
+   },
+   {
+    "h": "fb62f477",
+    "he": [
+     "מסדרים מילים לפי סדר האלף-בית",
+     "מסתכלים על האות הראשונה של כל מילה",
+     "מסדרים את האותיות לפי האלף-בית"
+    ],
+    "t": "Putting words in ABC order",
+    "s": [
+     "Look at the first letter of each word",
+     "Put the letters in ABC order"
+    ]
+   }
+  ],
+  "Reading short words": [
+   {
+    "h": "b6060927",
+    "he": [
+     "קוראים מילה קצרה צליל אחרי צליל, ואז מחברים את הצלילים."
+    ],
+    "t": "Read a short word sound by sound, then join the sounds."
+   },
+   {
+    "h": "6ceb855b",
+    "he": [
+     "קוראים את המילה",
+     "אומרים כל צליל לבד",
+     "מחברים את הצלילים לאט",
+     "אומרים את המילה מהר"
+    ],
+    "t": "Reading the word",
+    "s": [
+     "Say each sound alone",
+     "Join the sounds slowly",
+     "Say the word fast"
+    ]
+   },
+   {
+    "h": "0666003d",
+    "he": [
+     "מילים קצרות לקריאה",
+     "חתול",
+     "כלב",
+     "שמש",
+     "מיטה",
+     "כובע",
+     "אוטובוס",
+     "מפה"
+    ],
+    "t": "Short words to read",
+    "s": [
+     "a pet that says meow",
+     "a pet that barks",
+     "it shines in the sky",
+     "you sleep in it",
+     "you wear it on your head",
+     "a big car for many people",
+     "a drawing of roads and places"
+    ]
+   }
+  ],
+  "Sight words": [
+   {
+    "h": "ee480044",
+    "he": [
+     "יש מילים קצרות שחוזרות כמעט בכל משפט. כדאי לזהות אותן מיד."
+    ],
+    "t": "Some short words come back in almost every sentence. Learn to know them at once."
+   },
+   {
+    "h": "835c85df",
+    "he": [
+     "מילים שכדאי לזכור",
+     "אני",
+     "אתה, את",
+     "הוא",
+     "היא",
+     "אנחנו",
+     "שלי",
+     "וגם"
+    ],
+    "t": "Words to remember",
+    "s": [
+     "the person speaking",
+     "the person you talk to",
+     "a boy or a man",
+     "a girl or a woman",
+     "you and me together",
+     "belongs to me",
+     "joins two things"
+    ]
+   },
+   {
+    "h": "bc36abe8",
+    "he": [
+     "עוד מילים שימושיות",
+     "כן",
+     "לא",
+     "בתוך",
+     "על",
+     "רואה",
+     "הולך",
+     "אוהב"
+    ],
+    "t": "More useful words",
+    "s": [
+     "the opposite of no",
+     "the opposite of yes",
+     "inside something",
+     "on top of something",
+     "use your eyes",
+     "move to a place",
+     "think it is good"
+    ]
+   },
+   {
+    "h": "8989817e",
+    "he": [
+     "המילה I נכתבת תמיד באות גדולה."
+    ],
+    "t": "The word I is always written as a capital letter."
+   }
+  ],
+  "Family & body": [
+   {
+    "h": "ef287ac3",
+    "he": [
+     "כדי לומר שמישהו או משהו שלי, שמים my לפני המילה."
+    ],
+    "t": "To say that someone or something is mine, put my before the word."
+   },
+   {
+    "h": "2c71fe16",
+    "he": [
+     "המשפחה",
+     "אמא",
+     "אבא",
+     "אח",
+     "אחות",
+     "סבתא",
+     "סבא",
+     "תינוק"
+    ],
+    "t": "The family",
+    "s": [
+     "mum",
+     "dad",
+     "a boy with the same parents",
+     "a girl with the same parents",
+     "your parent's mother",
+     "your parent's father",
+     "a very young child"
+    ]
+   },
+   {
+    "h": "44e74005",
+    "he": [
+     "הגוף",
+     "ראש",
+     "עין",
+     "אוזן",
+     "אף",
+     "פה",
+     "יד",
+     "רגל"
+    ],
+    "t": "The body",
+    "s": [
+     "the top part of the body",
+     "you see with it",
+     "you hear with it",
+     "you smell with it",
+     "you eat and speak with it",
+     "it has five fingers",
+     "you walk on it"
+    ]
+   },
+   {
+    "h": "06679c40",
+    "he": [
+     "כשיש יותר מאחד, מוסיפים s בסוף המילה."
+    ],
+    "t": "When there is more than one, add s at the end of the word."
+   }
+  ],
+  "Colors & numbers 1–10": [
+   {
+    "h": "8167d657",
+    "he": [
+     "הצבע בא לפני הדבר שהוא מתאר, הפוך מעברית.",
+     "בעברית אומרים תיק כחול. באנגלית אומרים קודם את הצבע."
+    ],
+    "t": "The color comes before the thing it describes.",
+    "n": "We say the color first, and then the thing."
+   },
+   {
+    "h": "65d436ff",
+    "he": [
+     "צבעים",
+     "אדום",
+     "כחול",
+     "ירוק",
+     "צהוב",
+     "ורוד",
+     "שחור",
+     "לבן"
+    ],
+    "t": "Colors",
+    "s": [
+     "the color of a tomato",
+     "the color of the sky",
+     "the color of grass",
+     "the color of a lemon",
+     "the color of a flamingo",
+     "the color of the night",
+     "the color of milk"
+    ]
+   },
+   {
+    "h": "0d4b2949",
+    "he": [
+     "מספרים עד חמש",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "t": "Numbers up to five",
+    "s": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   {
+    "h": "9db3792b",
+    "he": [
+     "מספרים עד עשר",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "t": "Numbers up to ten",
+    "s": [
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ]
+   }
+  ],
+  "Animals": [
+   {
+    "h": "a0332d0f",
+    "he": [
+     "לפני שם של חיה אחת אומרים a. אם המילה מתחילה בצליל תנועה, אומרים an."
+    ],
+    "t": "Before the name of one animal we say a. If the word starts with a vowel sound, we say an."
+   },
+   {
+    "h": "4b926a8d",
+    "he": [
+     "חיות בבית ובחווה",
+     "כלב",
+     "חתול",
+     "פרה",
+     "סוס",
+     "כבשה",
+     "ברווז",
+     "ארנב"
+    ],
+    "t": "Animals at home and on the farm",
+    "s": [
+     "a pet that barks",
+     "a pet that says meow",
+     "it gives milk and says moo",
+     "people ride on it",
+     "it gives wool",
+     "a bird that swims and says quack",
+     "it has long ears and hops"
+    ]
+   },
+   {
+    "h": "c47e4010",
+    "he": [
+     "חיות בטבע",
+     "ציפור",
+     "דג",
+     "אריה",
+     "קוף",
+     "פיל",
+     "צפרדע",
+     "דבורה"
+    ],
+    "t": "Animals in nature",
+    "s": [
+     "it has wings and feathers",
+     "it lives in water and swims",
+     "a big wild cat, king of the animals",
+     "it climbs trees and has a long tail",
+     "a huge animal with a trunk",
+     "a small green animal that jumps",
+     "an insect that makes honey"
+    ]
+   },
+   {
+    "h": "21e1dbbd",
+    "he": [
+     "איך עונים כששואלים מה זה?",
+     "מתחילים במילים It is",
+     "מוסיפים a ואת שם החיה"
+    ],
+    "t": "How do we answer when asked what something is?",
+    "s": [
+     "Start with the words It is",
+     "Add a and the name of the animal"
+    ]
+   }
+  ],
+  "Food": [
+   {
+    "h": "ec09324b",
+    "he": [
+     "כדי לומר שאני אוהב מאכל, אומרים I like ואחריו שם המאכל."
+    ],
+    "t": "To say that I like a food, say I like and then the name of the food."
+   },
+   {
+    "h": "cf343828",
+    "he": [
+     "אוכל",
+     "לחם",
+     "ביצה",
+     "גבינה",
+     "עוגה",
+     "גזר",
+     "תפוח",
+     "בננה"
+    ],
+    "t": "Food",
+    "s": [
+     "we make sandwiches with it",
+     "a hen lays it",
+     "a yellow food made from milk",
+     "a sweet food for birthdays",
+     "a long vegetable that grows in the ground",
+     "a round fruit that grows on a tree",
+     "a long fruit with a peel"
+    ]
+   },
+   {
+    "h": "ef95d3d2",
+    "he": [
+     "עוד מילים על אוכל",
+     "מים",
+     "חלב",
+     "גלידה",
+     "פיצה"
+    ],
+    "t": "More food words",
+    "s": [
+     "a clear drink from the tap",
+     "a white drink",
+     "a cold sweet food",
+     "a round baked food with tomato on top"
+    ]
+   },
+   {
+    "h": "75ee9276",
+    "he": [
+     "המילה orange היא גם צבע וגם פרי.",
+     "לפרי קוראים ⁦an orange⁩. הצבע הוא ⁦orange⁩, בלי ⁦an⁩."
+    ],
+    "t": "The word orange is both a color and a fruit.",
+    "n": "The fruit is called an orange. The color is orange, with no an."
+   }
+  ],
+  "School things": [
+   {
+    "h": "d62e4a16",
+    "he": [
+     "על דבר אחד אומרים This is a. על כמה דברים אומרים These are.",
+     "לכמה דברים מוסיפים ⁦s⁩ בסוף המילה: ⁦two pens⁩."
+    ],
+    "t": "For one thing we say This is a. For several things we say These are.",
+    "n": "For several things add s at the end of the word: two pens."
+   },
+   {
+    "h": "8760ed1a",
+    "he": [
+     "בכיתה",
+     "ספר",
+     "עיפרון",
+     "עט",
+     "סרגל",
+     "מספריים",
+     "מחברת",
+     "צבע לציור"
+    ],
+    "t": "In the classroom",
+    "s": [
+     "it has pages to read",
+     "you write with it and can rub it out",
+     "you write with it in ink",
+     "you draw straight lines with it",
+     "you cut paper with them",
+     "a book of empty pages to write in",
+     "a colored stick for drawing"
+    ]
+   },
+   {
+    "h": "87f1adfb",
+    "he": [
+     "עוד מילים מבית הספר",
+     "מורה",
+     "בית ספר",
+     "ילקוט"
+    ],
+    "t": "More school words",
+    "s": [
+     "the person who teaches the class",
+     "the place where children learn",
+     "you carry your books in it"
+    ]
+   }
+  ],
+  "Sentences & instructions": [
+   {
+    "h": "32459b9c",
+    "he": [
+     "אחרי I בא am. אחרי he, she, it או this בא is."
+    ],
+    "t": "After I comes am. After he, she, it or this comes is."
+   },
+   {
+    "h": "ef5e47fb",
+    "he": [
+     "כדי לומר יש לי, אומרים I have."
+    ],
+    "t": "To say that something is mine to keep, say I have."
+   },
+   {
+    "h": "445e76c9",
+    "he": [
+     "הוראות בכיתה",
+     "לשבת",
+     "לעמוד",
+     "לפתוח",
+     "לסגור",
+     "להקשיב",
+     "להסתכל"
+    ],
+    "t": "Classroom instructions",
+    "s": [
+     "go down onto a chair",
+     "get up on your feet",
+     "the opposite of close",
+     "the opposite of open",
+     "use your ears",
+     "use your eyes"
+    ]
+   },
+   {
+    "h": "f9006e38",
+    "he": [
+     "במשפט באנגלית חייבים am או is. בעברית אין מילה כזאת."
+    ],
+    "t": "An English sentence must have am or is."
+   }
+  ],
+  "Vowel sounds": [
+   {
+    "h": "d6bc9a55",
+    "he": [
+     "חמש אותיות התנועה הן a, e, i, o, u. באמצע מילה קצרה הצליל שלהן קצר."
+    ],
+    "t": "The five vowel letters are a, e, i, o, u. In the middle of a short word their sound is short."
+   },
+   {
+    "h": "81a41cc0",
+    "he": [
+     "מילה לכל תנועה",
+     "חתול",
+     "עט",
+     "חזיר",
+     "קופסה",
+     "חרק"
+    ],
+    "t": "A word for each vowel",
+    "s": [
+     "a pet that says meow",
+     "you write with it in ink",
+     "a pink farm animal",
+     "you keep things inside it",
+     "a small insect"
+    ]
+   },
+   {
+    "h": "0475a194",
+    "he": [
+     "מחליפים את התנועה, והמילה משתנה",
+     "במילה pot שומעים באמצע o",
+     "מחליפים את o ב-e"
+    ],
+    "t": "Change the vowel, and the word changes",
+    "s": [
+     "In the word pot you hear o in the middle",
+     "Change the o to e"
+    ]
+   },
+   {
+    "h": "01de14d1",
+    "he": [
+     "אות אחת משנה את כל המילה.",
+     "מקשיבים טוב לצליל שבאמצע."
+    ],
+    "t": "One letter changes the whole word.",
+    "n": "Listen well to the sound in the middle."
+   }
+  ],
+  "Greetings & introductions": [
+   {
+    "h": "5a97631f",
+    "he": [
+     "כשנפגשים אומרים Hello או Hi. כשנפרדים אומרים Goodbye או Bye."
+    ],
+    "t": "When we meet we say Hello or Hi. When we part we say Goodbye or Bye."
+   },
+   {
+    "h": "a85b000d",
+    "he": [
+     "ברכות",
+     "בוקר טוב",
+     "לילה טוב",
+     "תודה",
+     "נעים להכיר",
+     "מה שלומך?"
+    ],
+    "t": "Greetings",
+    "s": [
+     "said at the start of the day",
+     "said before going to sleep",
+     "said when you get something",
+     "said to a new friend",
+     "asks if someone is well"
+    ]
+   },
+   {
+    "h": "6838907a",
+    "he": [
+     "איך מציגים את עצמנו?",
+     "אומרים את השם",
+     "אומרים את הגיל",
+     "ומוסיפים ברכה"
+    ],
+    "t": "How do we introduce ourselves?",
+    "s": [
+     "Say your name",
+     "Say your age",
+     "And add a greeting"
+    ]
+   }
+  ],
+  "Reading sentences": [
+   {
+    "h": "332c7f00",
+    "he": [
+     "קוראים את המשפט מילה אחרי מילה, ומחפשים מילים מוכרות."
+    ],
+    "t": "Read the sentence word by word, and look for words you know."
+   },
+   {
+    "h": "5a94c67d",
+    "he": [
+     "מי? ואיפה?",
+     "שואלים על מי המשפט",
+     "שואלים איפה הוא",
+     "קוראים שוב את כל המשפט"
+    ],
+    "t": "Who? And where?",
+    "s": [
+     "Ask who the sentence is about",
+     "Ask where it is",
+     "Read the whole sentence again"
+    ]
+   },
+   {
+    "h": "18dd5e49",
+    "he": [
+     "המילים in ו-on דומות, אבל הפירוש שונה.",
+     "⁦in⁩ פירושו בתוך. ⁦on⁩ פירושו על."
+    ],
+    "t": "The words in and on look alike, but they mean different things.",
+    "n": "The first means inside. The second means on top of."
+   }
+  ]
+ }
 }

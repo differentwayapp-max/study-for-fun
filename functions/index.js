@@ -70,6 +70,8 @@ const LIGHT_CALLS = 40;
 //   = 1+1+1+10+30+34+5+10+10+10+10 = 122. A typical build (6 chapters × 10 questions) makes ~30 calls.
 const BUILD_CALLS = 125;
 const BUILD_HOURS = 3;                        // a build token is valid this long
+// an update of a set has its own call budget and time, from its size (builds/{id}.maxCalls / .hours – see updBudget)
+const buildHours = d => (d && Number.isFinite(d.hours) && d.hours > BUILD_HOURS) ? d.hours : BUILD_HOURS;
 const MONTHLY_CAP_USD = Infinity;            // no monthly cap for now (the owner's decision); the daily cap protects
 const DAILY_CAP_USD = 100;                    // the whole app, per day (Israel time)
 // One family may use at most this much of the month's AI budget (3 normal builds cost far less),
@@ -194,10 +196,13 @@ async function reserve(admin, famId, usd, id) {
   });
 }
 // the real cost: the month (total, calls, per step), the day, the family, the build (total and per step)
-async function settle(famId, id, step, buildId, usd, ran = true) {   // ran = false: the call never happened – only the reservation goes
+async function settle(famId, id, step, buildId, usd, ran = true, tag = '') {   // ran = false: the call never happened – only the reservation goes
   const inc = FieldValue.increment, del = FieldValue.delete();
   const per = ran ? { [`steps.${step}.usd`]: inc(usd), [`steps.${step}.calls`]: inc(1) } : {}, n = ran ? { usd: inc(usd), calls: inc(1) } : {};
-  const w = [db.doc(`meta/ai_spend_${monthKey()}`).update({ [`res.${id}`]: del, ...n, ...per }),
+  /* an update of an existing set (tag 'update') is also kept apart on the month (upd.usd / upd.calls / upd.steps), so the admins'
+     AI usage screen can tell updates from new builds */
+  const upd = ran && tag === 'update' ? { 'upd.usd': inc(usd), 'upd.calls': inc(1), [`upd.steps.${step}.usd`]: inc(usd), [`upd.steps.${step}.calls`]: inc(1) } : {};
+  const w = [db.doc(`meta/ai_spend_${monthKey()}`).update({ [`res.${id}`]: del, ...n, ...per, ...upd }),
     db.doc(`meta/ai_day_${dayKey()}`).update({ [`res.${id}`]: del, ...n })];
   const sc = await scopeOf(famId).catch(() => null);
   /* a call of no family (the question bank's measure and check – bankAsk) is the app's own cost: kept apart on the month
@@ -732,31 +737,47 @@ exports.pairApprove = onCall({ region: 'europe-west1', invoker: 'public', maxIns
       who.cls ? tx.get(db.doc(`${fref.path}/consents/${kid}`)) : null, tx.get(db.collection(`${fref.path}/devices`).where('kid', '==', kid))]);
     if (!((kidsDoc.exists && kidsDoc.data().list) || []).some(k => k && k.id === kid)) throw new HttpsError('failed-precondition', 'no_kid', { reason: 'no_kid' });
     if (who.cls && !(consent.exists && consent.data().status === 'digital')) throw new HttpsError('failed-precondition', 'no_consent', { reason: 'no_consent' });
-    const mine = phones.docs.filter(x => x.data().v === 2 && x.id !== phone);
-    if (mine.length >= MAX_PHONES) throw new HttpsError('resource-exhausted', 'too_many_phones', { reason: 'too_many_phones', max: MAX_PHONES });
+    let mine = phones.docs.filter(x => x.data().v === 2 && x.id !== phone), replaced = null;
+    if (mine.length >= MAX_PHONES) {
+      // 14.12: a kid's phone that lost its storage comes back with a new sign-in – its old connection still counted. A phone of the
+      // same kind (the same ua) takes the place of the oldest one of that kind – one each time, never without a new connection
+      // (two real phones of one kind may be there); none of that kind → too many phones, as before
+      const ua0 = c.data().ua || '', same = ua0 ? mine.filter(x => (x.data().ua || '') === ua0).sort((a, b) => (a.data().at || 0) - (b.data().at || 0)) : [];
+      if (!same.length) throw new HttpsError('resource-exhausted', 'too_many_phones', { reason: 'too_many_phones', max: MAX_PHONES });
+      replaced = same[0].id; tx.delete(same[0].ref); mine = mine.filter(x => x.id !== replaced);
+    }
     const old = w.exists ? w.data() : {};
     if (old.ok && old.fam && old.fam !== famId && /^[A-Za-z0-9_-]{6,128}$/.test(old.fam)) tx.delete(db.doc(`families/${old.fam}/devices/${phone}`));   // the phone leaves the family before
     tx.set(dref, { kid, at: now, ua: c.data().ua || '', by: who.by, v: 2 });
     tx.delete(cref);
     tx.set(wref, { ok: true, fam: famId, kid, at: now });
-    return { ua: c.data().ua || '', phones: mine.length + 1 };
+    // the same kind of phone connected again within 3 days (12.12: a kid's iPhone browser forgot its connection) – counted, never named
+    const ua = c.data().ua || '', twin = ua ? mine.filter(x => (x.data().ua || '') === ua && now - (x.data().at || 0) < 3 * 864e5).map(x => x.data().at || 0) : [];
+    return { ua, phones: mine.length + 1, again: twin.length ? Math.round((now - Math.max(...twin)) / 36e5) : null, replaced };
   });
+  const gone = out.replaced; delete out.replaced;
+  if (gone) { await phoneGone(famId, gone); out.replaced = 1;
+    await serverLog({ fn: 'pairApprove', kind: 'info', code: 'replaced', msg: `a kid phone took the place of the same kind's old connection (${out.ua || '?'})${who.cls ? ' · group' : ''}` }); }
+  if (out.again !== null) await serverLog({ fn: 'pairApprove', kind: 'info', code: 'again', msg: `חיבור חוזר של אותו סוג טלפון אחרי ${out.again} שעות (${out.ua})` });
   await serverLog({ fn: 'pairApprove', kind: 'info', code: 'paired', msg: `a kid phone was connected (${out.ua || '?'}) – ${out.phones} of ${MAX_PHONES}${who.cls ? ' · group' : ''}` });
   return { ok: true, ...out, max: MAX_PHONES };
 });
+// a phone whose device doc of this family was deleted: its pairing record (when it is this family's) and its sign-in account –
+// only an anonymous one that is in no other family (a phone that moved keeps working there). unpairDevice / pairApprove (replaced)
+async function phoneGone(famId, phone) {
+  const w = await db.doc(`pairWait/${phone}`).get();
+  if (w.exists && (!w.data().ok || w.data().fam === famId)) await w.ref.delete();
+  try { const { getAuth } = require('firebase-admin/auth'); const u = await getAuth().getUser(phone);
+    const moved = w.exists && w.data().ok && w.data().fam !== famId;
+    if (!u.providerData.length && !moved) await getAuth().deleteUser(phone); } catch (_) {}
+}
 // one phone is disconnected: its device doc, its pairing record and its anonymous sign-in account
 exports.unpairDevice = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function unpairDevice(request) {
   const who = await pairWho(request), phone = (request.data || {}).uid;
   if (typeof phone !== 'string' || !/^[A-Za-z0-9_-]{6,128}$/.test(phone)) throw new HttpsError('invalid-argument', 'Missing phone.');
   const dref = db.doc(`families/${who.famId}/devices/${phone}`), d = await dref.get();
   if (!d.exists || (who.cls && d.data().kid !== who.kid)) throw new HttpsError('not-found', 'not_found', { reason: 'not_found' });
-  await dref.delete();
-  const w = await db.doc(`pairWait/${phone}`).get();
-  if (w.exists && (!w.data().ok || w.data().fam === who.famId)) await w.ref.delete();
-  // the phone's account goes only when it is an anonymous one that is in no other family (a phone that moved keeps working there)
-  try { const { getAuth } = require('firebase-admin/auth'); const u = await getAuth().getUser(phone);
-    const moved = w.exists && w.data().ok && w.data().fam !== who.famId;
-    if (!u.providerData.length && !moved) await getAuth().deleteUser(phone); } catch (_) {}
+  await dref.delete(); await phoneGone(who.famId, phone);
   await serverLog({ fn: 'unpairDevice', kind: 'info', code: 'unpaired', msg: `a kid phone was disconnected (${d.data().ua || (d.data().v === 2 ? '?' : 'joined by the old link')})${who.cls ? ' · group' : ''}` });
   return { ok: true };
 });
@@ -796,8 +817,8 @@ async function claimCall(admin, uid, famId, buildId) {
     if (buildId) {
       const ref = db.doc(`families/${famId}/builds/${buildId}`), bd = await tx.get(ref);
       const d = bd.data();
-      if (!bd.exists || d.status !== 'running' || Date.now() - d.at > BUILD_HOURS * 36e5) throw new HttpsError('failed-precondition', 'build_closed', { reason: 'build_closed' });
-      if (d.calls >= BUILD_CALLS) throw new HttpsError('resource-exhausted', 'build_calls', { reason: 'build_calls' });
+      if (!bd.exists || d.status !== 'running' || Date.now() - d.at > buildHours(d) * 36e5) throw new HttpsError('failed-precondition', 'build_closed', { reason: 'build_closed' });
+      if (d.calls >= (d.maxCalls || BUILD_CALLS)) throw new HttpsError('resource-exhausted', 'build_calls', { reason: 'build_calls' });
       tx.update(ref, { calls: FieldValue.increment(1) });
     } else {
       const ref = (await scopeOf(famId)).usage(), u = await tx.get(ref);
@@ -867,12 +888,14 @@ exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxIn
     .map(([k, v]) => [k, { usd: num(v.usd), calls: cnt(v.calls) }]));
   const m = (await db.doc(`meta/ai_spend_${month}`).get()).data() || {};
   const app = m.app && typeof m.app === 'object' ? { usd: num(m.app.usd), calls: cnt(m.app.calls), steps: steps(m.app.steps) } : null;
+  // updates of existing sets (settle's tag 'update'): a part of the month's total, kept apart
+  const upd = m.upd && typeof m.upd === 'object' ? { usd: num(m.upd.usd), calls: cnt(m.upd.calls), steps: steps(m.upd.steps) } : null;
   const days = (await db.collection('meta').where(FieldPath.documentId(), '>=', `ai_day_${month}-`).where(FieldPath.documentId(), '<', `ai_day_${month}-~`).get())
     .docs.map(d => ({ day: d.id.slice(7), usd: num(d.data().usd), calls: cnt(d.data().calls), alert: !!d.data().alert80 })).sort((a, b) => a.day < b.day ? -1 : 1);
   const today = month === now ? (days.find(d => d.day === dayKey()) || { day: dayKey(), usd: 0, calls: 0, alert: false }) : null;
   // every quota's usage this month (a collection-group query on usage.month – firestore.indexes.json)
   const Q = new Map();
-  const quota = (key, kind, owner) => Q.get(key) || (Q.set(key, { kind, owner, usd: 0, builds: 0, refunds: 0, light: 0, n: 0, done: 0, failed: 0, cancelled: 0, running: 0, admin: 0, paid: 0, busd: 0, bsteps: {}, list: [] }), Q.get(key));
+  const quota = (key, kind, owner) => Q.get(key) || (Q.set(key, { kind, owner, usd: 0, builds: 0, refunds: 0, light: 0, n: 0, done: 0, failed: 0, cancelled: 0, running: 0, admin: 0, paid: 0, upd: 0, busd: 0, bsteps: {}, list: [] }), Q.get(key));
   const keyOf = path => { const p = path.split('/');
     return p[0] === 'teachers' ? { key: 't:' + p[1] + (/-private$/.test(p[3]) ? ':p' : ''), kind: /-private$/.test(p[3]) ? 'private' : 'teacher', owner: p[1] } : { key: 'f:' + p[1], kind: 'family', owner: p[1] }; };
   for (const d of (await db.collectionGroup('usage').where('month', '==', month).get()).docs) {
@@ -888,9 +911,9 @@ exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxIn
     const famId = d.ref.parent.parent.id, sc = await scopeOf(famId).catch(() => null), x = d.data();
     const k = sc && sc.cls ? { key: 't:' + sc.owner + (sc.priv ? ':p' : ''), kind: sc.priv ? 'private' : 'teacher', owner: sc.owner } : { key: 'f:' + ((sc && sc.quotaFam) || famId), kind: 'family', owner: (sc && sc.quotaFam) || famId };
     const q = quota(k.key, k.kind, k.owner), st = ['done', 'failed', 'cancelled', 'running'].includes(x.status) ? x.status : 'failed';
-    q.n++; q[st]++; if (x.kind === 'admin') q.admin++; if (x.kind === 'paid') q.paid++; q.busd += +x.usd || 0;
+    q.n++; q[st]++; if (x.kind === 'admin') q.admin++; if (x.kind === 'paid') q.paid++; if (x.upd) q.upd++; q.busd += +x.usd || 0;
     for (const [s, v] of Object.entries(steps(x.steps))) { const e = q.bsteps[s] || (q.bsteps[s] = { usd: 0, calls: 0 }); e.usd += v.usd; e.calls += v.calls; }
-    q.list.push({ at: +x.at || 0, status: st, kind: ['free', 'paid', 'admin'].includes(x.kind) ? x.kind : '', usd: num(x.usd), calls: cnt(x.calls), refunded: !!x.refunded, subject: String(x.subject || '').slice(0, 40) });
+    q.list.push({ at: +x.at || 0, status: st, kind: ['free', 'paid', 'admin', 'upd'].includes(x.kind) ? x.kind : '', ...(x.upd ? { upd: true } : {}), usd: num(x.usd), calls: cnt(x.calls), refunded: !!x.refunded, subject: String(x.subject || '').slice(0, 40) });
   }
   // who: the owner's name and email (the same as adminUsers gives); a deleted account → empty
   const { getAuth } = require('firebase-admin/auth'), who = new Map(), owners = [...new Set([...Q.values()].map(q => q.owner))];
@@ -898,13 +921,13 @@ exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxIn
     try { (await getAuth().getUsers(owners.slice(i, i + 100).map(uid => ({ uid })))).users.forEach(u => who.set(u.uid, { name: u.displayName || '', email: u.email || '' })); } catch (_) {}
   }
   const fams = [...Q.values()].map(q => ({ kind: q.kind, ...(who.get(q.owner) || { name: '', email: '' }), usd: num(q.usd), builds: q.builds, refunds: q.refunds, light: q.light,
-    runs: { n: q.n, done: q.done, failed: q.failed, cancelled: q.cancelled, running: q.running, admin: q.admin, paid: q.paid, usd: num(q.busd) },
+    runs: { n: q.n, done: q.done, failed: q.failed, cancelled: q.cancelled, running: q.running, admin: q.admin, paid: q.paid, upd: q.upd, usd: num(q.busd) },
     steps: Object.fromEntries(Object.entries(q.bsteps).map(([k, v]) => [k, { usd: num(v.usd), calls: v.calls }])),
     list: q.list.sort((a, b) => b.at - a.at).slice(0, 40) })).sort((a, b) => b.usd - a.usd || b.runs.n - a.runs.n).slice(0, 300);
   return { month, months, now: month === now,
     caps: { day: DAILY_CAP_USD, alert: 0.8, family: FAMILY_CAP_USD, teacher: TEACHER_CAP_USD, month: Number.isFinite(MONTHLY_CAP_USD) ? MONTHLY_CAP_USD : null, refunds: REFUNDS_PER_MONTH, free: FREE_BUILDS },
     total: { usd: num(m.usd), calls: cnt(m.calls), fallbacks: cnt(m.fallbacks), held: num(liveRes(m).sum) },
-    steps: steps(m.steps), app, today, days, fams };
+    steps: steps(m.steps), app, upd, today, days, fams };
 });
 
 /* ---------- backups (app admins only) ----------
@@ -1104,12 +1127,29 @@ function fakeAnswer(step, d) {
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
   if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
     return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)),
-      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })) }; }
+      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })),
+      // "!vocab w1=t1, w2=t2…" in the pasted text: a word list
+      ...(/!vocab/.test(d.text || '') ? { kind: 'vocab', lang: 'ערבית', items: String(d.text).replace(/^.*!vocab/s, '').split(',').map(x => x.split('=')).filter(x => x[0] && x[0].trim()).map(([w, t]) => ({ w: w.trim(), t: String(t || '').trim() })) }
+        : { kind: 'exercises', lang: '', items: [] }) }; }
+  // a vocabulary chapter: two questions a word (the meaning, the word) – a word marked "*" is left out unless the build asks to fill
+  // (the right option ends with "✓" – the fake solve's mark of it)
+  if (step === 'gen' && Array.isArray(d.words) && d.words.length) { const out = [], tp = (d.chapter && d.chapter.topics && d.chapter.topics[0]) || topics[0] || 'מילים';
+    const mk = (question, a, wrong) => ({ topic: tp, question, options: [a + ' ✓', ...wrong].slice(0, 4), answer: 0, explanation: 'כך כתוב ברשימה', core: false, emoji: '📖', scene: [{ e: '📖', x: 50, y: 50, s: 30 }] });
+    for (const x of d.words) { if (/\*/.test(x.w) && !d.fill) continue;
+      const others = d.words.filter(y => y !== x), w3 = [0, 1, 2].map(j => (others[j] || { w: `מילה ${j}`, t: `פירוש ${j}` }));
+      out.push(mk(`מה פירוש ${x.w}?`, x.t || 'פירוש', w3.map(y => y.t || 'אחר')), mk(`איך אומרים "${x.t}"?`, x.w, w3.map(y => y.w))); }
+    return { title: '', set_name: d.chapter && d.chapter.i === 0 ? String(topics[0] || '').slice(0, 24) : '', questions: out }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     const sc = (ctx.scope || []).length ? ' · בחומר' : '';
-    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc; out.push(x); }
+    const fr = ctx.subject && !/^(אנגלית|מתמטיקה|עברית \/ לשון|מדעים|היסטוריה|אחר)$/.test(ctx.subject) ? ' · מקצוע: ' + ctx.subject : '';   // "אחר": the named subject reached the AI
+
+    for (const [t, n] of Object.entries(d.quota || {})) for (let j = 0; j < n; j++, k++) { const x = q(t, k, `${String(t).slice(0, 20)} · שאלה`); x.explanation += sc + fr; out.push(x); }
     // set_name (chapter 1): a topic of the set – or, with a "!badname" topic, a real place that is not in it (the code drops it)
     const ch0 = d.chapter && d.chapter.i === 0 && !d.nameIt, bn = topics.some(t => /!badname/.test(t));
+    // a part of one topic (11.12): part 1 and 4 get a name, part 2 none, part 3 part 1's name again (both → "· חלק K"); the parts mark the explanation
+    const pt = d.chapter && d.chapter.part, pn = pt ? ({ 1: ' – מה עושים', 3: ' – מה עושים', 4: ' – כלי עבודה' })[pt.k] : '';
+    if (pt) out.forEach(x => { x.question += ` (חלק ${pt.k} מתוך ${pt.m})`; });
+    if (pt) return { title: pn ? String((d.chapter.topics || [])[0] || '') + pn : '', set_name: ch0 ? String(topics[0] || '').slice(0, 24) : '', questions: out };
     return { title: d.nameIt ? 'מדפי העבודה' : '', set_name: ch0 ? (bn ? 'ירושלים והגליל' : String(topics[0] || '').slice(0, 24)) : '', questions: out }; }
   if (step === 'pics') return { items: (d.items || []).map(x => ({ i: x.i, scene: [{ e: '🍐', x: 50, y: 50, s: 30 }], question: x.question, options: x.options, explanation: 'כי זה נכון' })) };
   if (step === 'solve') return { results: (d.questions || []).map(x => ({ i: x.i, pick: (x.options || []).findIndex(o => /^נכון/.test(o) || /✓$/.test(o)), multiple_correct: false, problem: /!bad/.test(x.question) ? 'שאלה לא ברורה' : '' })) };
@@ -1146,9 +1186,15 @@ function filesContent(images, allowed) {
   return { content, pages };
 }
 
+// the most one call of a step can cost: input (system + data + files, estimated high) and max_tokens, at the dearest model it may run on
+function stepMaxUsd(name, textLen, nImages = 0, pages = 0) {
+  const model = STEPS[name].model, dear = [model, ...(FALLBACK_TO[model] || [])].map(priceOf).reduce((a, p) => p[1] > a[1] ? p : a);
+  const inTok = (SYSTEM.length + textLen) / 2 + nImages * 1800 + pages * 3000 + 500;
+  return (inTok * 1.25 * dear[0] + STEPS[name].max_tokens * dear[1]) / 1e6;
+}
 // One AI step: the step's checks, its most possible cost reserved, the call (or the emulator's fake), the real cost settled.
 // admin: no family limits · uid: the parent asking (null when the server's build runner asks – the build was checked when sent)
-async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [], fake = false }) {
+async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [], fake = false, tag = '' }) {
   const step = Object.prototype.hasOwnProperty.call(STEPS, name) ? STEPS[name] : null;
   if (!step) throw new HttpsError('invalid-argument', 'Unknown step.');
   if (!data || typeof data !== 'object') throw new HttpsError('invalid-argument', 'Missing data.');
@@ -1160,12 +1206,10 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
   content.push({ type: 'text', text });
 
   // the most this call can cost: input (system + data + files, estimated high) and max_tokens, at the dearest model it may run on
-  const model = step.model, dear = [model, ...(FALLBACK_TO[model] || [])].map(priceOf).reduce((a, p) => p[1] > a[1] ? p : a);
-  const inTok = (SYSTEM.length + text.length) / 2 + images.filter(i => i.type !== 'application/pdf').length * 1800 + pages * 3000 + 500;
-  const maxUsd = (inTok * 1.25 * dear[0] + step.max_tokens * dear[1]) / 1e6;
+  const model = step.model, maxUsd = stepMaxUsd(name, text.length, images.filter(i => i.type !== 'application/pdf').length, pages);
   const callId = db.collection('_').doc().id;
   await reserve(admin, famId, maxUsd, callId);                     // over a cap → refused before anything is counted
-  try { await claimCall(admin, uid, famId, buildId); } catch (e) { await settle(famId, callId, name, null, 0, false); throw e; }
+  try { await claimCall(admin, uid, famId, buildId); } catch (e) { await settle(famId, callId, name, null, 0, false, tag); throw e; }
 
   let msg;
   try {
@@ -1192,14 +1236,14 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
     }
   } catch (e) {
     // an API error before an answer is not billed; a request stopped for slowness may have been – counted at its most
-    if (e && e.aiSlow) await settle(famId, callId, name, buildId, maxUsd); else await settle(famId, callId, name, buildId, 0, false);
+    if (e && e.aiSlow) await settle(famId, callId, name, buildId, maxUsd, true, tag); else await settle(famId, callId, name, buildId, 0, false, tag);
     if (e && e.aiSlow || e instanceof Anthropic.APIConnectionTimeoutError) { console.error('Anthropic timeout', name); throw new HttpsError('deadline-exceeded', 'ai_slow', { reason: 'ai_slow', step: name }); }
     if (e instanceof Anthropic.RateLimitError) throw new HttpsError('resource-exhausted', 'rate_limited');
     if (e instanceof Anthropic.AuthenticationError) { console.error('Anthropic key rejected'); throw new HttpsError('internal', 'AI request failed (401).'); }
     if (e instanceof Anthropic.APIError) { console.error('Anthropic API error', e.status, String(e.message).slice(0, 300)); throw new HttpsError('internal', `AI request failed (${e.status}).`); }
     throw e;
   }
-  await settle(famId, callId, name, buildId, costOf(model, msg));
+  await settle(famId, callId, name, buildId, costOf(model, msg), true, tag);
   { const u = msg.usage || {}; console.log(`ask ${name} ${msg.model || model} in=${u.input_tokens || 0} out=${u.output_tokens || 0} cw=${u.cache_creation_input_tokens || 0} cr=${u.cache_read_input_tokens || 0} usd=${costOf(model, msg).toFixed(4)} ${msg.stop_reason}`); }
   if (msg.model && msg.model !== model) {   // the API answered on a fallback model
     await db.doc(`meta/ai_spend_${monthKey()}`).set({ fallbacks: FieldValue.increment(1) }, { merge: true }).catch(() => {});
@@ -1254,8 +1298,8 @@ const MAX_RUNS = BUILD_CALLS + 10;      // at least one new step per task – a 
 // errors that come back the same for the same data: written into the log (a replay gives the same answer), never retried by itself
 const SAME_AGAIN = new Set(['bad_input', 'refusal', 'too_long']);
 // errors that stop the build at once (no automatic retry); the parent may still try to go on unless it is closed for good
-const STOP_NOW = new Set(['budget', 'family_budget', 'build_calls', 'build_closed', 'replay_mismatch', 'bad_input', 'refusal', 'too_long']);
-const NOT_RESUMABLE = new Set(['build_calls', 'build_closed', 'replay_mismatch', 'bad_input']);
+const STOP_NOW = new Set(['budget', 'family_budget', 'build_calls', 'build_closed', 'replay_mismatch', 'bad_input', 'refusal', 'too_long', 'set_gone', 'too_big']);
+const NOT_RESUMABLE = new Set(['build_calls', 'build_closed', 'replay_mismatch', 'bad_input', 'set_gone', 'too_big']);   // set_gone / too_big: an update whose set was deleted / would pass 1 MB
 const reasonOf = e => String((e && e.details && e.details.reason) || (e && /^[a-z_]{3,30}$/.test(e.message || '') ? e.message : (e && e.code) || 'error'));
 const ctl = (code, e) => Object.assign(new Error((e && e.message) || code), { code, ctl: true });   // not swallowed by buildSet
 const buildRef = (famId, buildId) => db.doc(`families/${famId}/builds/${buildId}`);
@@ -1274,12 +1318,15 @@ function cleanInput(x) {
   if (!Array.isArray(x.chapters) || !x.chapters.length || x.chapters.length > 10) bad('chapters');
   const chapters = x.chapters.map(c => { if (!c || typeof c !== 'object' || !Array.isArray(c.topics)) bad('chapters');
     const tp = c.topics.map(t => str(t, 120, 'chapters')).filter(Boolean).slice(0, 30); if (!tp.length) bad('chapters');
-    return { title: str(c.title, 80, 'chapters'), topics: tp, count: int(c.count, 5, 20, 'chapters') }; });
+    // a vocabulary chapter: the words the parent confirmed (the scan found them) – each one is practised (build-core: cover)
+    const items = c.items == null ? [] : !Array.isArray(c.items) || c.items.length > 12 ? bad('chapters')
+      : c.items.map(i => (i && typeof i === 'object' ? { w: str(i.w, 60, 'chapters'), t: str(i.t, 80, 'chapters') } : bad('chapters'))).filter(i => i.w);
+    return { title: str(c.title, 80, 'chapters'), topics: tp, count: int(c.count, 5, 20, 'chapters'), ...(items.length ? { items } : {}) }; });
   const kidId = str(x.kidId, 40, 'kidId', true); if (!/^[A-Za-z0-9_-]+$/.test(kidId)) bad('kidId');
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
   return { name: str(x.name, 40, 'name') || 'הילד/ה', reinf: str(x.reinf, 60, 'reinf') || null, sname: str(x.sname, 40, 'sname').replace(/[<>]/g, ''), gi: core.gradeIx(int(x.gi, 0, 11, 'gi')),   // grades 1–8 only: an old form's higher grade is built as ח'
-    subject: str(x.subject, 60, 'subject', true),
+    subject: str(x.subject, 60, 'subject', true), other: core.otherName(str(x.other, 60, 'other')),   // "אחר": the subject the parent named
     topics, perRound: int(x.perRound, 5, 20, 'perRound'), kidId, chapters, text: str(x.text, 8000, 'text'), link: str(x.link, 300, 'link'),
     pages: str(x.pages, 200, 'pages'), examDate, dailyGoal: int(x.dailyGoal, 1, 10, 'dailyGoal'),
     // a focused build (reinf): the source set's own questions of the weak topics – the only words / facts it may ask about
@@ -1291,7 +1338,10 @@ function cleanInput(x) {
       : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
         scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
     // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
-    scope: core.cleanScope(x.scope) };
+    scope: core.cleanScope(x.scope),
+    // vocabulary (with chapters[].items): the direction and the words' language
+    vocab: x.vocab == null ? null : (typeof x.vocab !== 'object' || Array.isArray(x.vocab)) ? bad('vocab')
+      : { dir: ['from', 'to', 'both'].includes(x.vocab.dir) ? x.vocab.dir : 'both', lang: str(x.vocab.lang, 30, 'vocab') } };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)
@@ -1334,6 +1384,11 @@ async function closeBuild(famId, buildId, status, extra = {}) {
     const bd = await tx.get(ref);
     if (!bd.exists || bd.data().status !== 'running') return { refunded: false, closed: false };
     const d = bd.data(), sc = await scopeOf(famId), usageRef = sc.usage(d.month);
+    if (d.upd) {          // an update: never a build to give back – a failed / cancelled one is not counted among the set's updates
+      tx.update(ref, { status, endedAt: Date.now(), prog: bareProg(d.prog), ...extra });
+      if (status !== 'done' && d.upd.counted && setIdOk(d.upd.setId)) tx.set(db.doc(`families/${famId}/usage/${d.month}`), { updates: { [d.upd.setId]: FieldValue.increment(-1) } }, { merge: true });
+      return { refunded: false, closed: true, d };
+    }
     const refunds = (await tx.get(usageRef)).data()?.refunds || 0;
     const refund = status !== 'done' && d.calls <= 3 && d.kind !== 'admin' && refunds < REFUNDS_PER_MONTH;
     tx.update(ref, { status, endedAt: Date.now(), refunded: refund, prog: bareProg(d.prog), ...extra, ...(refund ? { resumable: false } : {}) });
@@ -1453,8 +1508,14 @@ exports.resumeBuild = onCall({ region: 'europe-west1', invoker: 'public', maxIns
   const ref = buildRef(famId, buildId);
   const run = await db.runTransaction(async tx => {
     const d = (await tx.get(ref)).data();
-    if (!d || !d.srv || d.status !== 'failed' || !d.resumable || d.refunded || Date.now() - d.at > BUILD_HOURS * 36e5 - 10 * 60e3) {
+    if (!d || !d.srv || d.status !== 'failed' || !d.resumable || d.refunded || Date.now() - d.at > buildHours(d) * 36e5 - 10 * 60e3) {
       throw new HttpsError('failed-precondition', 'build_closed', { reason: 'build_closed' });
+    }
+    // an update given back when it stopped (not counted) counts again when it goes on – within the month's limit
+    if (d.upd && d.upd.counted && setIdOk(d.upd.setId)) {
+      const uRef = db.doc(`families/${famId}/usage/${d.month}`), used = +(((await tx.get(uRef)).data() || {}).updates || {})[d.upd.setId] || 0;
+      if (used >= UPD_PER_MONTH) throw updErr('update_limit', { max: UPD_PER_MONTH }, 'resource-exhausted');
+      tx.set(uRef, { updates: { [d.upd.setId]: FieldValue.increment(1) } }, { merge: true });
     }
     tx.update(ref, { status: 'running', run: (d.run || 1) + 1, err: FieldValue.delete(), resumable: FieldValue.delete(), endedAt: FieldValue.delete() });
     return (d.run || 1) + 1;
@@ -1465,6 +1526,336 @@ exports.resumeBuild = onCall({ region: 'europe-west1', invoker: 'public', maxIns
   await runQueue(famId, buildId, run);
   return { ok: true };
 });
+
+/* ---------- an update of an existing practice set, built on the server (the owner's decisions 13.12) ----------
+   The parent collects every change in one screen and sends it once (submitUpdate): new topics (a new chapter each, at the END of
+   the road – existing chapter numbers never move), more questions for chapters (+6 / +12 / +18), chapters to remove, the test date,
+   and the pages already read on the phone (input.scan – the same scan as a new build; the files never come here). It runs as a
+   build of kind 'update' on the same machinery: runBuild (Cloud Tasks), the build's log (nothing asked twice, a failed task tried
+   again, a hand-over after YIELD_MS, "▶ להמשיך" – resumeBuild), builds/{id}.prog. The server reads the set itself – a copy taken
+   when the update is sent (builds/{id}/state/base) is what the AI sees; the questions a phone sends are never used.
+   At the end ONE transaction re-reads the set and merges onto it (writeUpdate) – a question the parent deleted or reported
+   meanwhile does not come back. A failed / cancelled update leaves the set exactly as it was and is not counted.
+   Not a build: never one of the month's builds or a credit; at most UPD_PER_MONTH updates a month for each set
+   (families/{f}/usage/{month}.updates.{setId} – counted when sent, given back when it fails or is cancelled). The money: the same
+   reserve / settle, the family's $8 a month and the app's $100 a day; recorded per step on the build and on the month apart
+   (meta/ai_spend_<month>.upd). Stopped by a cap: whatever was finished goes in (it counts as an update), the rest is in
+   builds/{id}.res.left, and the parent may keep it for later – families/{f}/setPend/{setId} (savePend / cancelPend), continued by
+   submitUpdate {cont: true} without counting again. */
+const UPD_PER_MONTH = 2;
+const UPD_MORE = [6, 12, 18];                 // more questions for a chapter: the counts the parent may pick
+const PEND_DAYS = 60;                         // a request kept for later (with what was read from the pages) – at most this long
+// a stopped update's leftovers are kept even when the parent never chose (saved: false = not chosen yet – the phone still offers
+// "לשמור לחודש הבא" / "לא צריך"; closing the app without choosing keeps it, the owner's decision 13.12)
+const PAY_ON = false;                         // "להוסיף עכשיו בתשלום" – not built yet: payUpdate refuses while this is off
+const UPD_CALL_USD = 0.1, UPD_MARGIN = 1.5;   // a unit is started only when the money left covers its calls (×margin) + one call at its most
+// Firestore's limit is 1,048,576 bytes a document. A catalog question is 270–680 bytes (median ~485, science sets ~670);
+// UPD_Q_BYTES is a new AI question's estimate – an update that would pass SET_MAX_BYTES is refused before it starts.
+const SET_MAX_BYTES = 950000, UPD_Q_BYTES = 700;
+// the owner's decision (13.12): new chapters go before a set's general review chapter, which gets review questions on them
+const UPD_REV_ON = true, UPD_REV_MAX = 12;
+// what the parent asked that needs no AI (removing chapters, the test's date) – sent back when nothing of the AI went in, for the
+// phone to do at once (the owner's decision 13.12, "b": the removals / date never wait for the money)
+const askNoAi = (U, base) => (U.del && U.del.length) || U.examDate !== undefined ? { ask: { del: (U.del || []).map(i => ({ i, title: chTitle(base.chapters[i]) })), ...(U.examDate !== undefined ? { examDate: U.examDate } : {}) } } : {};
+const pendRef = (famId, setId) => db.doc(`families/${famId}/setPend/${setId}`);
+const setIdOk = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(id);
+const updErr = (reason, extra = {}, code = 'failed-precondition') => new HttpsError(code, reason, { reason, ...extra });
+
+// an owner / admin of the family (never a helper, a tutor, a kid's phone or a stranger)
+async function fullAdult(auth, famId) {
+  await checkFamily(auth.uid, famId);
+  if (auth.uid === famId) return;
+  const f = await db.doc(`families/${famId}`).get();
+  if (f.exists && f.data().ownerUid === auth.uid && f.data().kind !== 'class') return;
+  const m = await db.doc(`families/${famId}/members/${auth.uid}`).get();
+  if (m.exists && m.data().role === 'admin') return;
+  throw updErr('not_admin', {}, 'permission-denied');
+}
+// only a family's own set: never the demo, a focused set, one in the bin, a group's / teacher's set or an assignment
+async function updatable(famId, set) {
+  if (!set || !Array.isArray(set.questions)) throw updErr('set_gone', {}, 'not-found');
+  if (set.demo) throw updErr('demo');
+  if (set.reinf) throw updErr('focused');
+  if (set.binAt) throw updErr('in_bin');
+  if (set.to || set.ass || set.grp || (await scopeOf(famId)).cls) throw updErr('group');
+}
+// the set's chapters as the app shows them (getChapters): its own list, or – a set from before chapters – rounds of perRound
+// questions (the same numbering the kid's history already has)
+function ensureChapters(set) {
+  const QS = set.questions.filter(q => q && q.lvl !== 2);
+  if (Array.isArray(set.chapters) && set.chapters.length && QS.some(q => q.ch != null)) return set;
+  const per = set.perRound || 10, n = Math.max(1, Math.ceil(QS.length / per)), C = [];
+  for (let i = 0; i < n; i++) { const part = QS.slice(i * per, (i + 1) * per), tp = [...new Set(part.map(q => q.topic))];
+    part.forEach(q => { q.ch = i; }); C.push({ title: tp.join(' + '), topics: tp, count: part.length }); }
+  set.chapters = C; return set;
+}
+const chTitle = c => String((c && c.title) || '').slice(0, 80);
+// the base's chapter numbers → the set's now (the parent may have removed a chapter on the phone meanwhile): the same place
+// when every title is still there in order, else by title; null = gone
+function chapterMap(baseC, liveC) {
+  if (baseC.length === liveC.length && baseC.every((c, i) => chTitle(c) === chTitle(liveC[i]))) return baseC.map((_, i) => i);
+  const used = new Set();
+  return baseC.map(c => { const j = liveC.findIndex((x, k) => !used.has(k) && chTitle(x) === chTitle(c)); if (j < 0) return null; used.add(j); return j; });
+}
+// the AI calls one unit may make (a new chapter, or more questions of one chapter) – the same counting as BUILD_CALLS: write 1,
+// pictures ≤ 2 rounds of 12, blind solve, review with the chapter (its questions in 40s), fix 1, re-solve, re-review
+const unitCalls = (n, ctxN = 0) => 1 + 2 * Math.ceil(n / 12) + Math.ceil(n / 40) + Math.ceil((n + ctxN) / 40) + 1 + Math.ceil(n / 40) + Math.ceil((n + ctxN) / 40);
+function updBudget(U, base) {
+  const ctxN = ch => base.questions.filter(q => q && q.lvl !== 2 && (q.ch ?? 0) === ch).length;
+  const units = core.updUnits(U), calls = units.reduce((a, u) => a + unitCalls(u.n, u.kind !== 'new' ? ctxN(u.ch) : 0), 0) + 10;
+  return { units: units.length, maxCalls: calls, hours: Math.max(BUILD_HOURS, Math.ceil(calls / 40)), questions: units.reduce((a, u) => a + u.n, 0) };
+}
+const setBytes = set => Buffer.byteLength(JSON.stringify({ set }));
+
+// the parent's request, checked against the set (its chapters as they are now)
+function cleanUpdate(x, base) {
+  const bad = f => { throw new HttpsError('invalid-argument', 'bad_input: ' + f, { reason: 'bad_input', field: f }); };
+  if (!x || typeof x !== 'object') bad('input');
+  const C = base.chapters, int = v => Number.isInteger(v) ? v : NaN;
+  const topics = x.topics == null ? [] : Array.isArray(x.topics) ? [...new Set(x.topics.map(t => typeof t === 'string' ? t.trim().slice(0, 120) : bad('topics')).filter(Boolean))] : bad('topics');
+  if (topics.length > 50) bad('topics');
+  const more = x.more == null ? [] : Array.isArray(x.more) ? x.more.map(m => { if (!m || typeof m !== 'object') bad('more'); const ch = int(m.ch), n = int(m.n);
+    if (!(ch >= 0 && ch < C.length) || !UPD_MORE.includes(n)) bad('more'); return { ch, n }; }) : bad('more');
+  if (new Set(more.map(m => m.ch)).size !== more.length) bad('more');
+  const del = x.del == null ? [] : Array.isArray(x.del) ? [...new Set(x.del.map(c => { c = int(c); if (!(c >= 0 && c < C.length)) bad('del'); return c; }))] : bad('del');
+  if (del.some(c => more.some(m => m.ch === c))) bad('del');
+  if (del.length >= C.length && !topics.length) bad('del');                  // never a set with no chapter left
+  if (!topics.length && !more.length) bad('nothing');                        // removing / the date alone: done on the phone (no AI)
+  let examDate;
+  if (x.examDate !== undefined) { if (x.examDate === null || x.examDate === '') examDate = ''; else if (typeof x.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.examDate)) examDate = x.examDate; else bad('examDate'); }
+  const s = x.scan;
+  const scan = s == null ? null : (typeof s !== 'object' || Array.isArray(s)) ? bad('scan')
+    : { detected_topics: (Array.isArray(s.detected_topics) ? s.detected_topics : []).filter(t => typeof t === 'string' && t.length <= 120).slice(0, 30),
+      styles: typeof s.styles === 'string' ? s.styles.trim().slice(0, 400) : '', difficulty: typeof s.difficulty === 'string' ? s.difficulty.trim().slice(0, 200) : '',
+      scope: core.cleanScope(s.scope), files: Number.isInteger(s.files) && s.files >= 0 && s.files <= MAX_IMAGES ? s.files : 0 };
+  return { topics, more, del, ...(examDate !== undefined ? { examDate } : {}), scan };
+}
+
+// is the money left enough for this unit? (logged by the caller – a replay asks nothing)
+async function affordUnit(famId, ref, admin, u, ctxN) {
+  const sc = await scopeOf(famId), [us, day, bd] = await Promise.all([sc.usage().get(), db.doc(`meta/ai_day_${dayKey()}`).get(), ref.get()]);
+  const b = bd.data() || {}, per = b.calls >= 3 && b.usd > 0 ? b.usd / b.calls : UPD_CALL_USD;
+  const need = unitCalls(u.n, ctxN) * per * UPD_MARGIN + stepMaxUsd('fix', 40000);
+  const left = (d, cap) => cap - ((d && d.usd) || 0) - liveRes(d).sum;
+  return left(day.data(), DAILY_CAP_USD) >= need && (admin || left(us.data(), sc.cap) >= need);
+}
+
+// open an update: the checks, the month's count (unless it continues a kept request), the build doc, its form and the set's copy
+async function openUpdate(auth, famId, setId, U, base, o) {
+  const adminUser = isAdminUser(auth), month = o.month || monthKey(), ref = db.collection(`families/${famId}/builds`).doc();
+  const setRef = db.doc(`families/${famId}/sets/${setId}`), usageRef = db.doc(`families/${famId}/usage/${month}`);
+  const B = updBudget(U, base), count = !o.cont && !adminUser;
+  // only one update of a set at a time
+  const running = (await db.collection(`families/${famId}/builds`).where('status', '==', 'running').get()).docs.some(d => d.data().upd && d.data().upd.setId === setId);
+  if (running) throw updErr('update_running');
+  const t = await db.runTransaction(async tx => {
+    const [s, u] = await Promise.all([tx.get(setRef), tx.get(usageRef)]);
+    await updatable(famId, s.exists ? s.data().set : null);
+    const used = +((u.data() || {}).updates || {})[setId] || 0;
+    if (count && used >= UPD_PER_MONTH) throw updErr('update_limit', { max: UPD_PER_MONTH }, 'resource-exhausted');
+    if (count) tx.set(usageRef, { updates: { [setId]: FieldValue.increment(1) } }, { merge: true });
+    tx.set(ref, { by: auth.uid, at: Date.now(), kind: adminUser ? 'admin' : o.paid ? 'paid' : 'upd', calls: 0, status: 'running', subject: String(base.subject || '').slice(0, 60), month,
+      srv: true, kidId: typeof base.kidId === 'string' ? base.kidId : '', run: 1, prog: {}, upd: { setId, ...(o.cont ? { cont: true } : {}), ...(count ? { counted: true } : {}) },
+      maxCalls: B.maxCalls, hours: B.hours, units: B.units, ...(o.extra || {}) });
+    return { buildId: ref.id, used: used + (count ? 1 : 0), max: UPD_PER_MONTH };
+  });
+  try {
+    await ref.collection('state').doc('input').set({ I: JSON.stringify(U) });
+    await ref.collection('state').doc('base').set({ S: JSON.stringify(base) });
+    if (U.files) await logSet(ref, 0, 'scan', { ...o.scan, missing_from_parent_list: [] });
+    await runQueue(famId, t.buildId, 1);
+  } catch (e) {
+    await closeBuild(famId, t.buildId, 'failed', { err: reasonOf(e), resumable: false });
+    await cleanBuild(ref);
+    throw e;
+  }
+  return t;
+}
+// what the parent asked, in names: topics as written, chapters as titled in the set
+const leftNames = (U, base) => ({ topics: U.topics.slice(), more: U.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) });
+// what was read from the pages, kept with a request for later (never the files)
+const scanKeep = s => s ? { detected_topics: s.detected_topics || [], styles: s.styles || '', difficulty: s.difficulty || '', scope: core.cleanScope(s.scope) } : null;
+
+// The phone sends an update of a set (or continues a kept request: cont)
+exports.submitUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function submitUpdate(request) {
+  const auth = parentOnly(request);
+  const { famId, setId, input, cont, fake, test } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  return startUpdate(auth, famId, setId, cont === true ? null : input, { cont: cont === true, fake, test });
+});
+// "להוסיף עכשיו בתשלום": continues a stopped update from where it stopped (only what is missing) with one paid credit – off for now
+exports.payUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function payUpdate(request) {
+  const auth = parentOnly(request);
+  const { famId, setId } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!PAY_ON) throw updErr('pay_off');
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  const billRef = db.doc(`families/${(await scopeOf(famId)).quotaFam || famId}/billing/main`);
+  await db.runTransaction(async tx => { const b = await tx.get(billRef); if (!((b.data() || {}).credits > 0)) throw updErr('no_credits', {}, 'resource-exhausted');
+    tx.set(billRef, { credits: FieldValue.increment(-1) }, { merge: true }); });
+  return startUpdate(auth, famId, setId, null, { cont: true, paid: true });
+});
+async function startUpdate(auth, famId, setId, input, o) {
+  const isFake = FAKE_OK() && o.fake === true, test = isFake && o.test && typeof o.test === 'object' ? JSON.parse(JSON.stringify(o.test)) : null;
+  const month = test && /^\d{4}-\d{2}$/.test(test.month || '') ? test.month : monthKey();
+  const snap = await db.doc(`families/${famId}/sets/${setId}`).get(), live = snap.exists ? snap.data().set : null;
+  await updatable(famId, live);
+  const base = ensureChapters(JSON.parse(JSON.stringify(live)));
+  let U, scan;
+  if (o.cont) {                                                          // a kept request: only what is still missing
+    const p = (await pendRef(famId, setId).get()).data();
+    if (!p) throw updErr('no_pending');
+    const more = (p.more || []).map(m => { let ch = Number.isInteger(m.ch) && base.chapters[m.ch] && chTitle(base.chapters[m.ch]) === m.title ? m.ch : base.chapters.findIndex(c => chTitle(c) === m.title);
+      return ch >= 0 && UPD_MORE.includes(m.n) ? { ch, n: m.n } : null; }).filter(Boolean);
+    const topics = (p.topics || []).filter(t => typeof t === 'string' && t.trim());
+    if (!topics.length && !more.length) { await pendRef(famId, setId).delete(); throw updErr('no_pending'); }
+    scan = p.scan ? { ...p.scan, files: 1 } : null;
+    U = { topics, more: more.filter((m, i, a) => a.findIndex(x => x.ch === m.ch) === i), del: [], scan };
+  } else U = cleanUpdate(input, base);
+  scan = U.scan; delete U.scan;
+  U.kind = 'update'; U.setId = setId; U.files = scan ? Math.max(1, scan.files || 0) : 0;
+  U.perRound = Math.max(5, Math.min(20, Number.isInteger(base.perRound) && base.perRound > 0 ? base.perRound : 10));
+  // a set with a general review chapter: review questions on the new topics too (a few each – core.revPer – at most UPD_REV_MAX)
+  const ri = core.revChapter(base);
+  if (UPD_REV_ON && ri >= 0 && U.topics.length && !U.del.includes(ri)) U.rev = { ch: ri, n: Math.min(UPD_REV_MAX, core.revPer(base) * U.topics.length) };
+  // Firestore's 1 MB a document: refused before anything is spent when the grown set could not be written
+  const B = updBudget(U, base), now = setBytes(live), grow = B.questions * UPD_Q_BYTES;
+  if (now + grow > SET_MAX_BYTES) throw updErr('too_big', { bytes: now, max: Math.max(0, Math.floor((SET_MAX_BYTES - now) / UPD_Q_BYTES)) });
+  const extra = isFake ? { fake: true, test } : {};
+  // the money: the app's day, and the family's month – reached already → nothing starts; everything is "left" (and may be kept)
+  const adminUser = isAdminUser(auth);
+  let capped = null;
+  try { await checkBudget(); if (!adminUser) await checkFamilyBudget(auth, famId); } catch (e) { if (e.code === 'resource-exhausted') capped = reasonOf(e); else throw e; }
+  if (capped) {
+    const ref = db.collection(`families/${famId}/builds`).doc(), res = { added: [], moreDone: [], removed: [], left: leftNames(U, base), reason: 'cap', ...askNoAi(U, base) };
+    await ref.set({ by: auth.uid, at: Date.now(), endedAt: Date.now(), kind: adminUser ? 'admin' : 'upd', calls: 0, status: 'failed', err: capped, resumable: false,
+      subject: String(base.subject || '').slice(0, 60), month, srv: true, kidId: typeof base.kidId === 'string' ? base.kidId : '', prog: {}, upd: { setId, ...(o.cont ? { cont: true } : {}) }, res, ...extra });
+    await keepLeft(famId, setId, ref.id, res.left, base.chapters.map((_, i) => i), scan, o.cont);
+    return { buildId: ref.id, status: 'failed', err: capped, res };
+  }
+  const t = await openUpdate(auth, famId, setId, U, base, { cont: o.cont, paid: o.paid, month, scan: scanKeep(scan), extra });
+  return { ...t, prog: { scan: { s: 'run', d: '' } } };
+}
+// what an update could not build (a cap stopped it), kept as a request for later – one per set (a newer one replaces it);
+// fin: a base chapter number → its number in the set after the update (removed chapters: null)
+async function keepLeft(famId, setId, buildId, left, fin, scan, cont) {
+  const ref = pendRef(famId, setId), old = (await ref.get()).data();
+  const more = left.more.map(m => fin[m.i] == null ? null : { ch: fin[m.i], n: m.n, title: m.ch }).filter(Boolean);
+  if (!left.topics.length && !more.length) return;
+  await ref.set({ topics: left.topics, more, ...(scan ? { scan: scanKeep(scan), scanAt: (cont && old && +old.scanAt) || Date.now() } : (cont && old && old.scanDropped) ? { scanDropped: true } : {}), at: Date.now(), from: buildId, saved: !!(cont && old && old.saved) });
+}
+// "לשמור לחודש הבא": the leftovers of a stopped update are kept (up to PEND_DAYS); "ביטול": gone, with what was read from the pages
+exports.savePend = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function savePend(request) {
+  const auth = parentOnly(request), { famId, setId } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  const ref = pendRef(famId, setId);
+  await db.runTransaction(async tx => { const p = await tx.get(ref); if (!p.exists) throw updErr('no_pending'); tx.update(ref, { saved: true }); });
+  return { ok: true };
+});
+// "למחוק עכשיו" (the owner, 13.12: the parent decides): what was read from the pages leaves the kept request at once; the topics /
+// more questions stay, and going on later works without the pages (the questions follow the set's own scope)
+exports.dropPendScan = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function dropPendScan(request) {
+  const auth = parentOnly(request), { famId, setId } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  const ref = pendRef(famId, setId);
+  await db.runTransaction(async tx => { const p = await tx.get(ref); if (!p.exists) throw updErr('no_pending');
+    if (p.data().scan) tx.update(ref, { scan: FieldValue.delete(), scanDropped: true }); });
+  return { ok: true };
+});
+exports.cancelPend = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function cancelPend(request) {
+  const auth = parentOnly(request), { famId, setId } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
+  await pendRef(famId, setId).delete();
+  return { ok: true };
+});
+// a set deleted (the phone, the bin's purge, anything) takes its kept request with it
+exports.setDeleted = require('firebase-functions/v2/firestore').onDocumentDeleted({ document: 'families/{famId}/sets/{setId}', region: 'europe-west1', maxInstances: 5, retry: false },
+  async ev => { await pendRef(ev.params.famId, ev.params.setId).delete().catch(() => {}); });
+// every night: a kept request older than PEND_DAYS, and one whose set is gone
+async function cleanPend(now) {
+  let n = 0, last = null;
+  for (;;) {
+    let q = db.collectionGroup('setPend').orderBy(FieldPath.documentId()).limit(300); if (last) q = q.startAfter(last);
+    const s = await q.get(); if (s.empty) break; last = s.docs[s.docs.length - 1];
+    for (const d of s.docs) {
+      const m = /^families\/([^/]+)\/setPend\/([^/]+)$/.exec(d.ref.path); if (!m) continue;
+      const x = d.data(), age = now - (+x.at || 0);
+      const gone = age > PEND_DAYS * 864e5 || !(await db.doc(`families/${m[1]}/sets/${m[2]}`).get()).exists;
+      if (gone) { await d.ref.delete(); n++; }
+      // the privacy policy: what was read from the pages is kept 60 days at most – also when a continued update was kept again
+      else if (x.scan && now - (+x.scanAt || +x.at || 0) > PEND_DAYS * 864e5) { await d.ref.update({ scan: FieldValue.delete(), scanAt: FieldValue.delete(), scanDropped: true }); n++; }
+    }
+    if (s.size < 300) break;
+  }
+  return n;
+}
+
+// The end of an update: ONE transaction – the set as it is NOW (re-read), the update merged onto it, and the kid's progress
+// when chapters go (their games' chapter numbers, the per-question memory of the removed questions)
+async function writeUpdate(famId, buildId, U, base, r) {
+  const setRef = db.doc(`families/${famId}/sets/${U.setId}`);
+  const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics.slice(), more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || null };
+  let fin = base.chapters.map((_, i) => i);
+  if (!(r.units.length)) return { res, fin };
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(setRef), cur = snap.exists ? snap.data().set : null;
+    if (!cur || cur.binAt || cur.demo || cur.reinf) throw ctl('set_gone');
+    const kid = typeof cur.kidId === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(cur.kidId) ? cur.kidId : null;
+    const pRef = kid ? db.doc(`families/${famId}/progress/${kid}`) : null, pSnap = pRef ? await tx.get(pRef) : null;
+    const set = ensureChapters(JSON.parse(JSON.stringify(cur))), map = chapterMap(base.chapters, set.chapters);
+    const live = new Set(set.questions.map(q => core.tkey(q.question)));
+    const fresh = qs => qs.filter(q => { const k = core.tkey(q.question); if (live.has(k)) return false; live.add(k); return true; });
+    const qa = set.qa && typeof set.qa === 'object' ? set.qa : (set.qa = { checked: 0, passed: 0, fixed: 0, dropped: 0, log: [] });
+    const addQa = x => ['checked', 'passed', 'fixed', 'dropped'].forEach(k => { qa[k] = (+qa[k] || 0) + (+x[k] || 0); });
+    // 1. more questions (and the review chapter's questions on the new topics), each into its chapter as it is now (one the
+    //    parent removed meanwhile: its questions are not added)
+    for (const u of r.units.filter(u => u.kind === 'more' || u.kind === 'rev')) {
+      const li = map[u.ch], name = chTitle(base.chapters[u.ch]);
+      if (li == null) { if (u.kind === 'more') res.left.more.push({ ch: name, i: u.ch, n: u.n, gone: true }); continue; }
+      const qs = fresh(u.qs).map(q => ({ ...q, ch: li }));
+      set.questions.push(...qs); set.chapters[li].count = (+set.chapters[li].count || 0) + qs.length; addQa(u.qa);
+      if (u.kind === 'more') res.moreDone.push({ ch: name, n: qs.length, asked: u.n }); else res.revAdded = qs.length;
+    }
+    // 2. chapters removed and new chapters (only when something of the update went in) – one change of the chapters
+    //    (core.chapterChange): new chapters before the general review chapter, set.chMap, the kid's games moved (core.chRemap)
+    const at = Math.max(Date.now(), (+cur.updated || 0) + 1), drop = U.del.map(c => map[c]).filter(x => x != null);
+    const add = [];
+    for (const u of r.units.filter(u => u.kind === 'new')) {
+      const qs = fresh(u.qs); res.added.push({ topic: u.topic, n: qs.length }); if (!qs.length) continue;
+      add.push({ title: u.topic, topics: [u.topic], qs });
+      set.coverage = { ...(set.coverage && typeof set.coverage === 'object' ? set.coverage : {}), [u.topic]: qs.length };
+      addQa(u.qa);
+    }
+    let cmap = set.chapters.map((_, i) => i);
+    if (r.units.length && (drop.length || add.length)) {
+      const before = set.chMap ? set.chMap.length : 0, ch = core.chapterChange(set, { del: drop, add, at });
+      cmap = ch.map; res.removed = ch.removed.map(t => String(t).slice(0, 80));
+      if (pSnap && pSnap.exists && (set.chMap || []).length > before) {
+        const P = pSnap.data() || {}, up = {};
+        if (Array.isArray(P.history) && P.history.some(h => h && h.setId === U.setId && Number.isInteger(h.ch) && h.ch >= 0)) {
+          let moved = false; const H = P.history.map(h => { if (!h || h.setId !== U.setId) return h; const c = { ...h }; if (core.chRemap(c, set)) moved = true; return c; });
+          if (moved) up.history = H; }
+        const S = P.mem && P.mem.s && P.mem.s[U.setId];
+        if (S && ch.gone.length) { const keys = new Set(ch.gone.map(q => core.tkey(q.question))); if (Object.keys(S).some(k => keys.has(k))) {
+          up.mem = { ...P.mem, s: { ...P.mem.s, [U.setId]: Object.fromEntries(Object.entries(S).filter(([k]) => !keys.has(k))) } }; } }
+        if (Object.keys(up).length) tx.update(pRef, up);
+      }
+    }
+    fin = base.chapters.map((_, i) => { const x = map[i] == null ? null : cmap[map[i]]; return x == null || x < 0 ? null : x; });
+    if (r.units.length) {
+      if (U.examDate !== undefined) { set.examDate = U.examDate; res.examDate = U.examDate; }
+      if (r.scope && r.scope.length) set.scope = r.scope;
+      set.edited = true; set.updated = at; set.uv = (+cur.uv || 0) + 1; set.uat = at;   // uv: an older copy on a phone is never pushed over it (rules)
+      if (setBytes(set) > SET_MAX_BYTES + 90000) throw ctl('too_big');          // Firestore's own limit is 1,048,576 bytes
+      tx.set(setRef, { set: JSON.parse(JSON.stringify(set)) });
+    }
+  });
+  return { res, fin };
+}
 
 // the ready chapters of the catalog that may fill a chapter of this build (public/share – the same files the app reads)
 async function readyChapters(I, gi, subject) {
@@ -1635,7 +2026,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
     if (!b || !b.srv) return;
     if (b.status === 'cancelled') { await cleanBuild(ref); return; }
     if (b.status !== 'running' || b.run !== run) return;          // done, stopped, or an older task of this build
-    if (run > MAX_RUNS) { await closeBuild(famId, buildId, 'failed', { err: 'build_calls', resumable: false }); return; }
+    if (run > (b.maxCalls ? b.maxCalls + (b.units || 0) + 10 : MAX_RUNS)) { await closeBuild(famId, buildId, 'failed', { err: 'build_calls', resumable: false }); return; }
     const t0 = Date.now(), lastTry = (req.retryCount || 0) >= RUN_ATTEMPTS - 1;
     const test = (b.fake && FAKE_OK() && b.test) || {};
     const yieldMs = test.yieldMs || YIELD_MS;
@@ -1655,7 +2046,8 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         let v;
         try { v = await make(); }
         catch (e) { const code = reasonOf(e);
-          if (SAME_AGAIN.has(code)) { await logSet(ref, k, step, null, code); throw Object.assign(new Error(code), { code }); }
+          // an update stopped by a cap goes on to write what it finished – kept in the log, so a replay stops at the same place
+          if (SAME_AGAIN.has(code) || (b.upd && core.UPD_CAP.has(code))) { await logSet(ref, k, step, null, code); throw Object.assign(new Error(code), { code }); }
           throw ctl(code, e); }
         await logSet(ref, k, step, v);
         return v;
@@ -1664,8 +2056,37 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         // tests only (the emulator's fake AI): a step that fails once – a network error, or one that stops the build
         if (test.failAt === step && !b.testFailed) { b.testFailed = true; await ref.update({ testFailed: true }); throw new HttpsError('internal', 'test: network'); }
         if (test.stopAt === step && !b.testStopped) { b.testStopped = true; await ref.update({ testStopped: true }); throw new HttpsError('failed-precondition', 'refusal', { reason: 'refusal' }); }
-        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: !!b.fake });
+        // tests only: the family's month reaches its cap in the middle of a unit of an update (test.spendAt {unit, step})
+        if (b.upd && test.spendAt && test.spendAt.step === step && test.spendAt.unit === curUnit && !b.testSpent) await testSpend();
+        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: !!b.fake, tag: b.upd ? 'update' : '' });
       });
+      let curUnit = -1;
+      const testSpend = async () => { b.testSpent = true; await ref.update({ testSpent: true }); const sc = await scopeOf(famId); await sc.usage().set({ usd: sc.cap }, { merge: true }); };
+      if (I.kind === 'update') {
+        const bs = (await ref.collection('state').doc('base').get()).data();
+        if (!bs) throw ctl('replay_mismatch');
+        const base = JSON.parse(bs.S);
+        const ctxN = u => u.kind !== 'new' ? base.questions.filter(q => q && q.lvl !== 2 && (q.ch ?? 0) === u.ch).length : 0;
+        const r = await core.updateSet(I, base, askB, { progress, afford: (k, u) => { curUnit = k; return next('~budget', async () => {
+          if (test.spendAt && test.spendAt.step == null && test.spendAt.unit === k && !b.testSpent) await testSpend();
+          return affordUnit(famId, ref, b.kind === 'admin', u, ctxN(u)); }); } });
+        await progress.flush();
+        if ((await ref.get()).data()?.status !== 'running') { await cleanBuild(ref); return; }     // cancelled at the last moment
+        const scan = I.files ? (log.find(e => e.step === 'scan' && e.v) || {}).v : null, scanV = scan ? JSON.parse(scan) : null;
+        if (!r.units.length) {                     // stopped before anything was finished: the set stays as it was, not counted
+          const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics, more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || 'cap', ...askNoAi(I, base) };
+          await keepLeft(famId, I.setId, buildId, res.left, base.chapters.map((_, i) => i), scanV, !!b.upd.cont);
+          await closeBuild(famId, buildId, 'failed', { err: 'family_budget', resumable: false, res, setId: I.setId });
+          await cleanBuild(ref);
+          return;
+        }
+        const w = await writeUpdate(famId, buildId, I, base, r);
+        if (r.stopped) await keepLeft(famId, I.setId, buildId, w.res.left, w.fin, scanV, !!b.upd.cont);
+        else await pendRef(famId, I.setId).delete();     // all of it went in: a request kept from before is done too (the phone's form held it)
+        await closeBuild(famId, buildId, 'done', { setId: I.setId, res: JSON.parse(JSON.stringify(w.res)) });
+        await cleanBuild(ref);
+        return;
+      }
       const set = await core.buildSet(I, askB, { progress, rand: seeded(buildId), pool: (kidId, gi, subject) => next('~pool', () => readyChapters(I, gi, subject)) });
       await progress.flush();
       if ((await ref.get()).data()?.status !== 'running') { await cleanBuild(ref); return; }     // cancelled at the last moment
@@ -1702,7 +2123,7 @@ async function cleanBuildLeftovers(now, page = 300) {
       const ref = d.ref.parent.parent;                                // only families/{f}/builds/{id}/state – never anything else
       if (!ref || ref.parent.id !== 'builds' || !/^families\/[^/]+\/builds\/[^/]+$/.test(ref.path) || seen.has(ref.path)) continue; seen.add(ref.path);
       const b = (await ref.get()).data(), famId = ref.parent.parent && ref.parent.parent.id;
-      const old = !b || now - (b.at || 0) > BUILD_HOURS * 36e5;
+      const old = !b || now - (b.at || 0) > buildHours(b) * 36e5;
       if (b && b.status === 'running' && !old) continue;
       if (b && b.status === 'running' && famId) await closeBuild(famId, ref.id, 'failed', { err: 'build_closed', resumable: false });
       if (!b || b.status !== 'failed' || old) { await cleanBuild(ref); n++; }
@@ -1810,6 +2231,7 @@ async function cleanBin(now) {
           if (P.mem && P.mem.s && P.mem.s[setId]) { const { [setId]: _, ...rest } = P.mem.s; up.mem = { ...P.mem, s: rest }; }
           if (Object.keys(up).length) tx.update(pRef, up); }
         tx.delete(d.ref);
+        tx.delete(pendRef(m[1], setId));                         // a request kept for later goes with its set
       });
       n++;
     }
@@ -1823,7 +2245,7 @@ async function deleteOlder(col, days, now) {
   for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
     const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
 }
-const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, bin: cleanBin, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page), push: now => PUSH().clean(now) };
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, bin: cleanBin, pend: cleanPend, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page), push: now => PUSH().clean(now) };
 async function cleanAll(now, only, o = {}) {
   const out = {};
   for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;

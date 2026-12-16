@@ -5016,5 +5016,717 @@
    ],
    "x": "Before a test → חרד = anxious"
   }
- ]
+ ],
+ "explain": {
+  "Present Perfect": [
+   {
+    "h": "0e5fd69e",
+    "he": [
+     "ב-Present Perfect מדברים על עבר שקשור להווה: have או has, ואחריו הצורה השלישית (V3).",
+     "אחרי he, she, it בא has: ⁦She has finished.⁩"
+    ],
+    "t": "The Present Perfect is about a past that is connected to now: have or has, and then the third form (V3).",
+    "n": "After he, she, it comes has: {She has finished.}"
+   },
+   {
+    "h": "2bc8ea9e",
+    "he": [
+     "אחרי I בא have",
+     "הצורה השלישית של see"
+    ],
+    "s": [
+     "After I comes have",
+     "The third form of see"
+    ]
+   },
+   {
+    "h": "29051847",
+    "he": [
+     "מילים שבאות עם Present Perfect: already, just, ever, never, yet, for, since.",
+     "אחרי for בא משך זמן, ואחרי since באה נקודת ההתחלה."
+    ],
+    "t": "Words that come with the Present Perfect: already, just, ever, never, yet, for, since.",
+    "n": "After for comes a length of time, and after since comes the starting point."
+   },
+   {
+    "h": "244ca6eb",
+    "he": [
+     "אחרי have או has בא V3, ולא צורת העבר הרגילה."
+    ],
+    "t": "After have or has comes V3, not the regular past form."
+   }
+  ],
+  "Past Simple or Present Perfect?": [
+   {
+    "h": "a03011c2",
+    "he": [
+     "כשכתוב מתי זה קרה (yesterday, last week, ago) משתמשים ב-Past Simple.",
+     "כשהזמן לא חשוב או לא ידוע, משתמשים ב-Present Perfect: ⁦I have seen him.⁩"
+    ],
+    "t": "When it says when it happened (yesterday, last week, ago) we use the Past Simple.",
+    "n": "When the time is not important or not known, we use the Present Perfect: {I have seen him.}"
+   },
+   {
+    "h": "208b2209",
+    "he": [
+     "יש זמן מדויק בעבר",
+     "לכן משתמשים ב-Past Simple"
+    ],
+    "s": [
+     "There is an exact time in the past",
+     "So we use the Past Simple"
+    ]
+   },
+   {
+    "h": "8d436052",
+    "he": [
+     "בשאלה עם When משתמשים ב-Past Simple, כי שואלים על זמן מסוים."
+    ],
+    "t": "In a question with When we use the Past Simple, because we ask about a certain time."
+   }
+  ],
+  "Past Progressive · when / while": [
+   {
+    "h": "f7fb5993",
+    "he": [
+     "ב-Past Progressive מתארים פעולה שנמשכה בזמן מסוים בעבר: was או were, ופועל עם ing."
+    ],
+    "t": "The Past Progressive is for an action that went on at a time in the past: was or were, and a verb with ing."
+   },
+   {
+    "h": "7a6f9c00",
+    "he": [
+     "הפעולה הארוכה, שנמשכה",
+     "הפעולה הקצרה, שקטעה אותה"
+    ],
+    "s": [
+     "The long action, which went on",
+     "The short action, which interrupted it"
+    ]
+   },
+   {
+    "h": "94341dc1",
+    "he": [
+     "אחרי while באה הפעולה הארוכה, עם ing. אחרי when באה בדרך כלל הפעולה הקצרה.",
+     "⁦when the phone rang⁩"
+    ],
+    "t": "After while comes the long action, with ing. After when usually comes the short action.",
+    "n": "{when the phone rang}"
+   },
+   {
+    "h": "7020ed66",
+    "he": [
+     "אחרי I, he, she, it בא was. אחרי you, we, they בא were."
+    ],
+    "t": "After I, he, she, it comes was. After you, we, they comes were."
+   }
+  ],
+  "Future: will · going to · plans": [
+   {
+    "h": "3fa71105",
+    "he": [
+     "המילה will מתאימה לניבוי ולהחלטה של הרגע. הצירוף going to מתאים לתוכנית שכבר הוחלט עליה.",
+     "⁦I think it will rain.⁩"
+    ],
+    "t": "The word will is for a prediction and for a decision made now. Going to is for a plan already decided.",
+    "n": "{I think it will rain.}"
+   },
+   {
+    "h": "71b774ed",
+    "he": [
+     "הוא כבר חסך כסף: זו תוכנית",
+     "אחרי he בא is"
+    ],
+    "s": [
+     "He has already saved money: it is a plan",
+     "After he comes is"
+    ]
+   },
+   {
+    "h": "f71b1701",
+    "he": [
+     "אחרי will בא פועל בצורת הבסיס, בלי to ובלי s."
+    ],
+    "t": "After will comes the base form of the verb, with no to and no s."
+   }
+  ],
+  "First conditional: If … will": [
+   {
+    "h": "6116de25",
+    "he": [
+     "במשפט תנאי, אחרי if בא Present Simple, ובחלק השני בא will.",
+     "⁦If it rains, I will stay home.⁩"
+    ],
+    "t": "In a conditional sentence, after if comes the Present Simple, and in the other part comes will.",
+    "n": "{If it rains, I will stay home.}"
+   },
+   {
+    "h": "9974dcc2",
+    "he": [
+     "משלימים את המשפט: ⁦If you (run), you (win).⁩",
+     "אחרי if: Present Simple",
+     "בחלק השני: will ופועל בצורת הבסיס"
+    ],
+    "t": "Complete the sentence: {If you (run), you (win).}",
+    "s": [
+     "After if: the Present Simple",
+     "In the other part: will and the base form"
+    ]
+   },
+   {
+    "h": "be846e15",
+    "he": [
+     "אחרי if לא שמים will, גם כשמדברים על העתיד."
+    ],
+    "t": "After if we do not put will, even when we talk about the future."
+   }
+  ],
+  "Comparatives & superlatives": [
+   {
+    "h": "c0409f97",
+    "he": [
+     "מילה קצרה מקבלת er בהשוואה ו-est בדרגה הגבוהה ביותר. מילה ארוכה מקבלת more ו-the most.",
+     "⁦more expensive⁩, ⁦the most expensive⁩"
+    ],
+    "t": "A short word gets er to compare and est for the highest degree. A long word gets more and the most.",
+    "n": "{more expensive}, {the most expensive}"
+   },
+   {
+    "h": "6f7debcd",
+    "he": [
+     "משווים בין שניים: יש than",
+     "במילה שנגמרת ב-y, ה-y הופך ל-i"
+    ],
+    "s": [
+     "Comparing two: there is than",
+     "In a word that ends in y, the y becomes i"
+    ]
+   },
+   {
+    "h": "d43f586b",
+    "he": [
+     "יש צורות יוצאות דופן שצריך לזכור:",
+     "⁦bad – worse – the worst⁩, ⁦many – more – the most⁩"
+    ],
+    "t": "There are irregular forms to remember:",
+    "n": "{bad – worse – the worst}, {many – more – the most}"
+   },
+   {
+    "h": "de89e345",
+    "he": [
+     "לא משתמשים ב-more וב-er יחד."
+    ],
+    "t": "We do not use more and er together."
+   }
+  ],
+  "Modals: must · have to · should · might": [
+   {
+    "h": "f2e99f6b",
+    "he": [
+     "הפעלים must ו-have to אומרים חובה, should אומר עצה, ו-might אומר אולי.",
+     "אחרי כל אלה בא פועל בצורת הבסיס: ⁦You should rest.⁩"
+    ],
+    "t": "The verbs must and have to mean a duty, should means advice, and might means maybe.",
+    "n": "After all of these comes the base form of the verb: {You should rest.}"
+   },
+   {
+    "h": "9ca079d1",
+    "he": [
+     "זה חוק, ואין ברירה",
+     "אחרי must בא פועל בצורת הבסיס"
+    ],
+    "s": [
+     "It is a law, and there is no choice",
+     "After must comes the base form"
+    ]
+   },
+   {
+    "h": "a83ba7f8",
+    "he": [
+     "הצירוף mustn't אומר אסור. הצירוף don't have to אומר לא חייב, אבל מותר."
+    ],
+    "t": "Mustn't means it is forbidden. Don't have to means it is not necessary, but allowed."
+   }
+  ],
+  "Quantifiers": [
+   {
+    "h": "3aa85c71",
+    "he": [
+     "עם דברים שאפשר לספור באים many ו-a few. עם דברים שאי אפשר לספור באים much ו-a little.",
+     "הצירופים ⁦a lot of⁩ ו-⁦plenty of⁩ מתאימים לשני הסוגים."
+    ],
+    "t": "With things we can count come many and a few. With things we cannot count come much and a little.",
+    "n": "{a lot of} and {plenty of} fit both kinds."
+   },
+   {
+    "h": "5d19add7",
+    "he": [
+     "סוכר הוא דבר שאי אפשר לספור",
+     "לכן much ולא many"
+    ],
+    "s": [
+     "Sugar is something we cannot count",
+     "So much, not many"
+    ]
+   },
+   {
+    "h": "784cfd56",
+    "he": [
+     "במשפט חיובי בא some, בשלילה ובשאלה בא any, והמילה no פירושה אפס.",
+     "⁦There is no milk.⁩ = ⁦There isn't any milk.⁩"
+    ],
+    "t": "In a positive sentence comes some, in a negative and a question comes any, and no means zero.",
+    "n": "{There is no milk.} = {There isn't any milk.}"
+   },
+   {
+    "h": "15d74b15",
+    "he": [
+     "מילים כמו information, advice, homework אינן נספרות: בלי s ובלי many."
+    ],
+    "t": "Words like information, advice, homework are not counted: no s and no many."
+   }
+  ],
+  "Relative pronouns: who · which · that": [
+   {
+    "h": "80c77a56",
+    "he": [
+     "המילה who מוסיפה מידע על אדם, ו-which על דבר או על בעל חיים. המילה that מתאימה לשניהם."
+    ],
+    "t": "The word who adds information about a person, and which about a thing or an animal. That fits both."
+   },
+   {
+    "h": "7d920c6f",
+    "he": [
+     "מחברים למשפט אחד: ⁦I know a girl. She speaks Chinese.⁩",
+     "על מי המידע? על אדם: a girl",
+     "מחליפים את She ב-who"
+    ],
+    "t": "Join into one sentence: {I know a girl. She speaks Chinese.}",
+    "s": [
+     "Who is it about? A person: a girl",
+     "Replace She with who"
+    ]
+   },
+   {
+    "h": "8cabe67b",
+    "he": [
+     "אחרי who או which לא חוזרים על he, she, it."
+    ],
+    "t": "After who or which we do not repeat he, she, it."
+   }
+  ],
+  "Passive: is made · was built": [
+   {
+    "h": "b4d0bf0e",
+    "he": [
+     "בסביל (Passive) חשוב מה נעשה, ולא מי עשה: am, is, are (או was, were), ואחריהם V3.",
+     "כשרוצים לומר מי עשה, מוסיפים by: ⁦It was painted by Dan.⁩"
+    ],
+    "t": "In the passive what was done matters, not who did it: am, is, are (or was, were), and then V3.",
+    "n": "To say who did it, add by: {It was painted by Dan.}"
+   },
+   {
+    "h": "9f5e881d",
+    "he": [
+     "המילה cars ברבים, והזמן הווה",
+     "הצורה השלישית של make"
+    ],
+    "s": [
+     "The word cars is plural, and the time is present",
+     "The third form of make"
+    ]
+   },
+   {
+    "h": "948c1374",
+    "he": [
+     "זה קרה בעבר, ביחיד",
+     "הצורה השלישית של build"
+    ],
+    "s": [
+     "It happened in the past, singular",
+     "The third form of build"
+    ]
+   },
+   {
+    "h": "3d502f89",
+    "he": [
+     "בסביל תמיד יש פועל עזר (is, are, was, were) לפני V3."
+    ],
+    "t": "The passive always has a helping verb (is, are, was, were) before V3."
+   }
+  ],
+  "used to": [
+   {
+    "h": "d728e675",
+    "he": [
+     "הצירוף used to מתאר הרגל או מצב שהיה בעבר, ועכשיו כבר לא.",
+     "⁦I used to live in Haifa.⁩ כלומר: גרתי פעם בחיפה, ועכשיו לא."
+    ],
+    "t": "Used to describes a habit or a state that was true in the past, and is not any more.",
+    "n": "{I used to live in Haifa.} That is: I lived in Haifa once, and now I don't."
+   },
+   {
+    "h": "84f57873",
+    "he": [
+     "פעם כן, היום לא",
+     "אחרי used to בא פועל בצורת הבסיס"
+    ],
+    "s": [
+     "Once yes, today no",
+     "After used to comes the base form"
+    ]
+   },
+   {
+    "h": "e0eebd95",
+    "he": [
+     "בשאלה ובשלילה, אחרי did כותבים use to בלי d."
+    ],
+    "t": "In a question and a negative, after did we write use to without d."
+   }
+  ],
+  "Paragraphs & connectors": [
+   {
+    "h": "6f53c581",
+    "he": [
+     "פסקה טובה בנויה משלושה חלקים: משפט פתיחה (topic sentence), משפטים תומכים ומשפט סיום.",
+     "משפט הפתיחה אומר מה הרעיון המרכזי של הפסקה."
+    ],
+    "t": "A good paragraph has three parts: a topic sentence, supporting sentences and a closing sentence.",
+    "n": "The topic sentence says what the main idea of the paragraph is."
+   },
+   {
+    "h": "b7c6133d",
+    "he": [
+     "מילות קישור: and ו-also להוספה, but ו-however לניגוד, because לסיבה, so לתוצאה.",
+     "הצירוף ⁦for example⁩ פותח דוגמה, והמילה ⁦although⁩ פירושה למרות ש."
+    ],
+    "t": "Connectors: and, also add. But, however contrast. Because gives a reason. So gives a result.",
+    "n": "{for example} opens an example, and {although} means in spite of the fact that."
+   },
+   {
+    "h": "81c394a5",
+    "he": [
+     "החלק השני הוא תוצאה של הראשון",
+     "מילת קישור של תוצאה"
+    ],
+    "s": [
+     "The second part is a result of the first",
+     "A connector of result"
+    ]
+   },
+   {
+    "h": "462d240b",
+    "he": [
+     "המילים although ו-but לא באות יחד באותו משפט.",
+     "נכון: ⁦Although it was cold, we swam.⁩ בלי but."
+    ],
+    "t": "The words although and but do not come together in one sentence.",
+    "n": "Correct: {Although it was cold, we swam.} Without but."
+   }
+  ],
+  "Words: environment & technology": [
+   {
+    "h": "9dc8a392",
+    "he": [
+     "שימו לב להבדל: invent פירושו להמציא דבר חדש, ו-discover פירושו לגלות דבר שכבר קיים."
+    ],
+    "t": "Notice: invent means to make something new, and discover means to find something that already exists."
+   },
+   {
+    "h": "be66da50",
+    "he": [
+     "הסביבה",
+     "בצורת",
+     "שיטפון, הצפה",
+     "נכחד",
+     "חיות בר",
+     "בית גידול",
+     "משאבים",
+     "מתחדש"
+    ],
+    "t": "The environment",
+    "s": [
+     "a long time with no rain",
+     "too much water covering the land",
+     "no longer alive anywhere",
+     "animals that live free in nature",
+     "the natural home of an animal",
+     "useful things like water, oil and trees",
+     "never runs out, like sun and wind"
+    ]
+   },
+   {
+    "h": "f7a8b068",
+    "he": [
+     "סביבה ומדע",
+     "אסון",
+     "להזיק",
+     "לשרוד",
+     "מחקר",
+     "לפתח"
+    ],
+    "t": "Environment and science",
+    "s": [
+     "a very bad event, like an earthquake",
+     "to hurt or damage",
+     "to stay alive",
+     "careful study to learn new facts",
+     "to make something grow or get better"
+    ]
+   },
+   {
+    "h": "e4b67bde",
+    "he": [
+     "טכנולוגיה",
+     "מקוון, באינטרנט",
+     "תוכנה",
+     "רובוט",
+     "להתחבר",
+     "יישומון"
+    ],
+    "t": "Technology",
+    "s": [
+     "on the internet",
+     "the programs a computer uses",
+     "a machine that does human jobs",
+     "to join to the internet",
+     "a small program on a phone"
+    ]
+   }
+  ],
+  "Words: health & travel": [
+   {
+    "h": "9121549d",
+    "he": [
+     "יש מילים עם שתי משמעויות: book הוא ספר, וגם להזמין מראש. rest הוא לנוח, וגם מנוחה."
+    ],
+    "t": "Some words have two meanings: book is also to order ahead, and rest is to relax and also a break."
+   },
+   {
+    "h": "d71ede82",
+    "he": [
+     "בריאות",
+     "בריא",
+     "תזונה",
+     "פעילות גופנית",
+     "תרופה",
+     "לנוח",
+     "מזיק",
+     "מחלה"
+    ],
+    "t": "Health",
+    "s": [
+     "well, not ill",
+     "the food you usually eat",
+     "moving your body to stay fit",
+     "something you take when you are ill",
+     "to stop and relax",
+     "bad for you",
+     "an illness"
+    ]
+   },
+   {
+    "h": "19e40242",
+    "he": [
+     "כשלא מרגישים טוב · בנסיעה לחו״ל",
+     "כאב ראש",
+     "חום גבוה",
+     "פצוע",
+     "הגעה",
+     "המראה, יציאה",
+     "גבול",
+     "זר, מארץ אחרת"
+    ],
+    "t": "Not feeling well · Going abroad",
+    "s": [
+     "a pain in your head",
+     "a high body temperature",
+     "hurt in an accident",
+     "coming to a place",
+     "leaving a place",
+     "the line between two countries",
+     "from another country"
+    ]
+   },
+   {
+    "h": "aaaeaf9d",
+    "he": [
+     "בטיול",
+     "להזמין מראש",
+     "מדריך",
+     "סיור באתרים",
+     "לחקור, לסייר",
+     "נוף",
+     "מקומי"
+    ],
+    "t": "On a trip",
+    "s": [
+     "to order a room or a ticket ahead",
+     "a person who shows you a place",
+     "visiting interesting places",
+     "to travel around and learn about a place",
+     "what you can see from a place",
+     "from this place"
+    ]
+   }
+  ],
+  "Words: media & feelings": [
+   {
+    "h": "fcf30214",
+    "he": [
+     "מילות רגש באות אחרי am, is, are או feel. הרבה מהן נגמרות ב-ed.",
+     "⁦annoyed⁩, ⁦satisfied⁩, ⁦shocked⁩, ⁦terrified⁩"
+    ],
+    "t": "Feeling words come after am, is, are or feel. Many of them end in ed.",
+    "n": "{annoyed}, {satisfied}, {shocked}, {terrified}"
+   },
+   {
+    "h": "64f700f3",
+    "he": [
+     "תקשורת",
+     "פרסומת",
+     "כתבה",
+     "ריאיון",
+     "כותרת ראשית",
+     "מגיש, מנחה",
+     "צופה",
+     "בשידור חי"
+    ],
+    "t": "Media",
+    "s": [
+     "a notice that tries to sell something",
+     "a piece of writing in a newspaper",
+     "a talk where someone answers questions",
+     "the title of a news story",
+     "a person who presents a TV show",
+     "a person who watches TV",
+     "shown at the moment it happens"
+    ]
+   },
+   {
+    "h": "4813b95c",
+    "he": [
+     "רגשות נעימים",
+     "מרגיש הקלה",
+     "מרוצה",
+     "עליז, שמח",
+     "סקרן"
+    ],
+    "t": "Pleasant feelings",
+    "s": [
+     "happy that a worry is over",
+     "pleased with what you got",
+     "happy and smiling",
+     "wanting to know more"
+    ]
+   },
+   {
+    "h": "8bb00b72",
+    "he": [
+     "רגשות קשים",
+     "מתוסכל",
+     "מעוצבן",
+     "מבוהל מאוד",
+     "מתבייש",
+     "חרד, מודאג",
+     "המום"
+    ],
+    "t": "Hard feelings",
+    "s": [
+     "upset because you can't do something",
+     "a little angry",
+     "very, very afraid",
+     "feeling bad about what you did",
+     "very worried",
+     "very surprised by bad news"
+    ]
+   }
+  ],
+  "Word building: un- · -ful · -tion": [
+   {
+    "h": "9831566b",
+    "he": [
+     "תחילית בתחילת מילה משנה את המשמעות: un ו-dis הופכות אותה להפך.",
+     "⁦dis + agree = disagree⁩"
+    ],
+    "t": "A prefix at the start of a word changes its meaning: un and dis turn it into the opposite.",
+    "n": "{dis + agree = disagree}"
+   },
+   {
+    "h": "bca36a73",
+    "he": [
+     "הסופית ful פירושה מלא ב..., ו-less פירושה בלי. הסופיות tion ו-ment יוצרות שם עצם.",
+     "⁦invent – invention⁩, ⁦enjoy – enjoyment⁩"
+    ],
+    "t": "The suffix ful means full of, and less means without. The suffixes tion and ment make a noun.",
+    "n": "{invent – invention}, {enjoy – enjoyment}"
+   },
+   {
+    "h": "7aba5f2a",
+    "he": [
+     "הסופית less פירושה בלי",
+     "מחברים למילה אחת"
+    ],
+    "s": [
+     "The suffix less means without",
+     "Join into one word"
+    ]
+   },
+   {
+    "h": "53d471c5",
+    "he": [
+     "לא כל מילה מקבלת un. יש מילים שמקבלות dis."
+    ],
+    "t": "Not every word takes un. Some words take dis."
+   }
+  ],
+  "Unseen": [
+   {
+    "h": "8643d387",
+    "he": [
+     "קוראים קודם את השאלות, ואז את הקטע. לכל שאלה מחפשים בקטע את המשפט המתאים.",
+     "בשאלה על הרעיון המרכזי קוראים את הכותרת ואת המשפט הראשון בכל פסקה."
+    ],
+    "t": "Read the questions first, and then the text. For each question, find the matching sentence in the text.",
+    "n": "For a main-idea question, read the title and the first sentence of each paragraph."
+   },
+   {
+    "h": "4ed8a15c",
+    "he": [
+     "בקטע כתוב: ⁦The road was closed, so we arrived late.⁩",
+     "מילת המפתח בשאלה",
+     "מוצאים אותה בקטע וקוראים את המשפט",
+     "הסיבה כתובה לפני so"
+    ],
+    "t": "The text says: {The road was closed, so we arrived late.}",
+    "s": [
+     "The key word in the question",
+     "Find it in the text and read the sentence",
+     "The reason is written before so"
+    ]
+   },
+   {
+    "h": "0a5344b1",
+    "he": [
+     "בקטע כתוב: ⁦The lake was enormous. We couldn't see the end.⁩",
+     "קוראים גם את המשפט שאחרי המילה",
+     "אם לא רואים את הסוף, האגם גדול מאוד"
+    ],
+    "t": "The text says: {The lake was enormous. We couldn't see the end.}",
+    "s": [
+     "Read the sentence after the word too",
+     "If you can't see the end, the lake is very big"
+    ]
+   },
+   {
+    "h": "a4eaa792",
+    "he": [
+     "התשובה נמצאת בקטע, לא בידע כללי.",
+     "מילים כמו might ו-may אומרות שהדבר רק אפשרי, ולא בטוח."
+    ],
+    "t": "The answer is in the text, not in general knowledge.",
+    "n": "Words like might and may say that something is only possible, not certain."
+   }
+  ]
+ }
 }

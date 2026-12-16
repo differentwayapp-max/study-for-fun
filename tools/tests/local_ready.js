@@ -56,7 +56,7 @@ const OUT = process.env.OUT || '';
       && JSON.stringify(r.words) === JSON.stringify(['פרק 3', 'פרק 3 ופרק 4', 'פרקים 3 עד 6'])
       && (lang === 'he' ? /מוכנות למבחן/.test(r.box) && /כדאי להאיץ/.test(r.box) && /היום פרק/.test(r.box) && /יוצאים/.test(r.box) && /עוד \d+ ימים/.test(r.box)
                           && /כדאי היום: \d+%/.test(r.sheet) && /היום: פרק/.test(r.sheet) && /עד המבחן: עוד \d+ פרקים/.test(r.sheet) && /כ-\d+ שאלות · כ-\d+ דקות ביום/.test(r.sheet) && /לחזק/.test(r.sheet) && /איך מחשבים/.test(r.sheet)
-                          && !/\d\s*[–-]\s*\d/.test((r.box + r.sheet).replace(/\d+\/\d+/g, '').replace(/\d+\.\d+/g, '')) && /מבחן ב-\d+\.\d+ · עוד \d+ ימים/.test(r.row || '') && /מוכנות/.test(r.row || '') && /כדאי להאיץ · היום פרק/.test(r.row || '')
+                          && !/\d\s*[–-]\s*\d/.test((r.box + r.sheet).replace(/\d+\/\d+/g, '').replace(/\d+\.\d+/g, '')) && /מבחן ב-\d+\.\d+ · עוד \d+ ימים/.test(r.row || '') && /מוכנות/.test(r.row || '') && /(כדאי להאיץ|כדי להספיק: \d+ ביום) · היום פרק/.test(r.row || '')
                         : /Test readiness/.test(r.box) && /Speed up a bit/.test(r.box) && /Let's go/.test(r.box) && /\d+ days left/.test(r.box)
                           && /Today's goal: \d+%/.test(r.sheet) && /Today: chapter/.test(r.sheet) && /Until the test: \d+ more chapters/.test(r.sheet) && /Strengthen/.test(r.sheet) && /How is it counted/.test(r.sheet)
                           && /Readiness/.test(r.row || '') && /Test on \d+\.\d+ · \d+ days left/.test(r.row || '') && !/[א-ת]/.test(r.box + r.sheet + (r.row || '')) && !r.missing.length);

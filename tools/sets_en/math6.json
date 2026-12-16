@@ -5585,5 +5585,722 @@
    ],
    "x": "In order: ⁦1, 3, 6, 8, 10⁩"
   }
- ]
+ ],
+ "explain": {
+  "כפל שברים ומספרים מעורבים": [
+   {
+    "h": "ab0ad0d3",
+    "he": [
+     "בכפל שברים כופלים מונה במונה ומכנה במכנה.",
+     "בסוף מצמצמים: ⁦6/20 = 3/10⁩."
+    ],
+    "t": "To multiply fractions, multiply numerator by numerator and denominator by denominator.",
+    "n": "At the end simplify: {6/20 = 3/10}."
+   },
+   {
+    "h": "a5798127",
+    "he": [
+     "הופכים את המספר המעורב לשבר",
+     "כופלים מונה במונה ומכנה במכנה",
+     "מצמצמים"
+    ],
+    "s": [
+     "Turn the mixed number into a fraction",
+     "Numerator by numerator, denominator by denominator",
+     "Simplify"
+    ]
+   },
+   {
+    "h": "6f22a2c8",
+    "he": [
+     "כפל בשבר שקטן מ-1 מקטין את המספר."
+    ],
+    "t": "Multiplying by a fraction smaller than 1 makes the number smaller."
+   }
+  ],
+  "חילוק שברים ומספרים מעורבים": [
+   {
+    "h": "c31c8ea2",
+    "he": [
+     "כדי לחלק בשבר, כופלים בשבר ההופכי שלו.",
+     "בשבר ההופכי המונה והמכנה מחליפים מקומות."
+    ],
+    "t": "To divide by a fraction, multiply by its reciprocal.",
+    "n": "In the reciprocal the numerator and the denominator swap places."
+   },
+   {
+    "h": "3d44e25d",
+    "he": [
+     "הופכים את המחלק",
+     "כופלים",
+     "מצמצמים"
+    ],
+    "s": [
+     "Flip the divisor",
+     "Multiply",
+     "Simplify"
+    ]
+   },
+   {
+    "h": "4da56c13",
+    "he": [
+     "הופכים רק את השבר השני, המחלק. הראשון נשאר כמו שהוא."
+    ],
+    "t": "Flip only the second fraction, the divisor. The first stays as it is."
+   }
+  ],
+  "כפל וחילוק עשרוניים ב-10, 100, 1000": [
+   {
+    "h": "83ec94b1",
+    "he": [
+     "בכפל ב-10, ב-100 או ב-1,000 הנקודה העשרונית זזה ימינה, מקום אחד לכל אפס.",
+     "בחילוק הנקודה זזה שמאלה: ⁦3.84 : 10 = 0.384⁩."
+    ],
+    "t": "Multiplying by 10, 100 or 1,000 moves the decimal point to the right, one place for each zero.",
+    "n": "In division the point moves left: {3.84 : 10 = 0.384}."
+   },
+   {
+    "h": "9c65e9a5",
+    "he": [
+     "כשנגמרות הספרות, מוסיפים אפס.",
+     "ב-1,000 יש שלושה אפסים",
+     "הנקודה זזה שלושה מקומות ימינה"
+    ],
+    "n": "When the digits run out, add a zero.",
+    "s": [
+     "1,000 has three zeros",
+     "The point moves three places to the right"
+    ]
+   },
+   {
+    "h": "736d3dfe",
+    "he": [
+     "כמה מטרים הם 4.2 ק״מ?",
+     "בקילומטר יש 1,000 מטר",
+     "כופלים ב-1,000"
+    ],
+    "t": "How many metres are 4.2 km?",
+    "s": [
+     "A kilometre has 1,000 metres",
+     "Multiply by 1,000"
+    ]
+   }
+  ],
+  "כפל וחילוק עשרוניים": [
+   {
+    "h": "30f51f19",
+    "he": [
+     "כופלים כמו במספרים שלמים, ובתוצאה סופרים ספרות אחרי הנקודה כמו בשני הגורמים יחד."
+    ],
+    "t": "Multiply as with whole numbers; the result has as many decimal places as both factors together."
+   },
+   {
+    "h": "4b504e8f",
+    "he": [
+     "כופלים בלי הנקודות",
+     "בשני הגורמים יחד שתי ספרות אחרי הנקודה",
+     "שמים את הנקודה בתוצאה"
+    ],
+    "s": [
+     "Multiply without the points",
+     "Both factors together have two decimal places",
+     "Put the point in the result"
+    ]
+   },
+   {
+    "h": "5928ca54",
+    "he": [
+     "בחילוק הופכים קודם את המחלק למספר שלם.",
+     "כופלים את שני המספרים ב-10",
+     "מחלקים"
+    ],
+    "t": "In division, first turn the divisor into a whole number.",
+    "s": [
+     "Multiply both numbers by 10",
+     "Divide"
+    ]
+   },
+   {
+    "h": "f4ee1030",
+    "he": [
+     "כפל במספר שקטן מ-1 מקטין, וחילוק במספר שקטן מ-1 מגדיל."
+    ],
+    "t": "Multiplying by a number smaller than 1 makes smaller. Dividing by a number smaller than 1 makes bigger."
+   }
+  ],
+  "שבר עשרוני ושבר פשוט": [
+   {
+    "h": "306c99af",
+    "he": [
+     "שבר עשרוני הוא שבר שהמכנה שלו 10, 100 או 1,000.",
+     "וגם ⁦0.25 = 25/100 = 1/4⁩."
+    ],
+    "t": "A decimal is a fraction whose denominator is 10, 100 or 1,000.",
+    "n": "And also {0.25 = 25/100 = 1/4}."
+   },
+   {
+    "h": "663ec6c2",
+    "he": [
+     "כותבים כשבר פשוט מצומצם.",
+     "ספרה אחת אחרי הנקודה: עשיריות",
+     "מצמצמים ב-2"
+    ],
+    "t": "Write as a simplified fraction.",
+    "s": [
+     "One digit after the point: tenths",
+     "Simplify by 2"
+    ]
+   },
+   {
+    "h": "ae332342",
+    "he": [
+     "כותבים כמספר עשרוני.",
+     "מרחיבים למכנה 100",
+     "כותבים כמספר עשרוני"
+    ],
+    "t": "Write as a decimal.",
+    "s": [
+     "Expand to a denominator of 100",
+     "Write as a decimal"
+    ]
+   },
+   {
+    "h": "f0e7ed25",
+    "he": [
+     "כדי להשוות שבר פשוט ומספר עשרוני, כותבים את שניהם באותה צורה."
+    ],
+    "t": "To compare a fraction and a decimal, write both in the same form."
+   }
+  ],
+  "אחוז מכמות; אחוז, שבר ועשרוני": [
+   {
+    "h": "aa354e78",
+    "he": [
+     "אחוז אחד הוא מאית: חלק אחד מתוך 100.",
+     "וגם ⁦20% = 1/5⁩ ו-⁦1% = 1/100⁩."
+    ],
+    "t": "One percent is a hundredth: one part out of 100.",
+    "n": "And also {20% = 1/5} and {1% = 1/100}."
+   },
+   {
+    "h": "a74719df",
+    "he": [
+     "מוצאים 10%: מחלקים ב-10",
+     "20% הם פעמיים 10%"
+    ],
+    "s": [
+     "Find 10%: divide by 10",
+     "20% is twice 10%"
+    ]
+   },
+   {
+    "h": "75ea132b",
+    "he": [
+     "מוצאים 1%: מחלקים ב-100",
+     "כופלים ב-3"
+    ],
+    "s": [
+     "Find 1%: divide by 100",
+     "Multiply by 3"
+    ]
+   },
+   {
+    "h": "559eb771",
+    "he": [
+     "אחוז גדול יותר איננו תמיד כמות גדולה יותר: זה תלוי מאיזה שלם."
+    ],
+    "t": "A bigger percent is not always a bigger amount: it depends on the whole."
+   }
+  ],
+  "מציאת האחוז, הנחות והתייקרויות": [
+   {
+    "h": "2fbeb8a6",
+    "he": [
+     "כדי למצוא כמה אחוז החלק מהשלם, כותבים שבר: החלק חלקי השלם, והופכים אותו לאחוז."
+    ],
+    "t": "To find what percent a part is of the whole, write a fraction, part over whole, and turn it into a percent."
+   },
+   {
+    "h": "a0b49863",
+    "he": [
+     "30 ילדים מתוך 50 הגיעו לטיול. כמה אחוז הגיעו?",
+     "כותבים שבר: החלק חלקי השלם",
+     "מרחיבים למכנה 100"
+    ],
+    "t": "30 children out of 50 came to the trip. What percent came?",
+    "s": [
+     "Write a fraction: the part over the whole",
+     "Expand to a denominator of 100"
+    ]
+   },
+   {
+    "h": "173430f2",
+    "he": [
+     "חולצה עלתה 80 ₪, ויש עליה 10% הנחה. מה המחיר עכשיו?",
+     "בהתייקרות מוסיפים למחיר במקום לחסר.",
+     "מחשבים את ההנחה: 10% מ-80",
+     "מחסרים מהמחיר"
+    ],
+    "t": "A shirt cost 80 ₪, and it has a 10% discount. What is the price now?",
+    "n": "When a price goes up, add instead of subtracting.",
+    "s": [
+     "Calculate the discount: 10% of 80",
+     "Subtract from the price"
+    ]
+   },
+   {
+    "h": "56294ee3",
+    "he": [
+     "את אחוז ההנחה מחשבים מהמחיר המקורי, לא מהמחיר החדש.",
+     "מ-100 ₪ ל-80 ₪: ההנחה 20 ₪ מתוך 100, כלומר 20%."
+    ],
+    "t": "The percent of a discount is calculated from the original price, not the new one.",
+    "n": "From 100 ₪ to 80 ₪: the discount is 20 ₪ out of 100, that is 20%."
+   }
+  ],
+  "יחס ויחסים שקולים": [
+   {
+    "h": "eafedb83",
+    "he": [
+     "יחס משווה בין שתי כמויות. הסדר חשוב: היחס ⁦2 : 3⁩ שונה מהיחס ⁦3 : 2⁩."
+    ],
+    "t": "A ratio compares two quantities. The order matters: the ratio {2 : 3} is different from {3 : 2}."
+   },
+   {
+    "h": "8b7b5698",
+    "he": [
+     "יחסים שקולים מתקבלים כשכופלים או מחלקים את שני המספרים באותו מספר."
+    ],
+    "t": "Equivalent ratios come from multiplying or dividing both numbers by the same number."
+   },
+   {
+    "h": "ac608a6e",
+    "he": [
+     "פי כמה גדל המספר השני?",
+     "מגדילים גם את הראשון פי 4"
+    ],
+    "s": [
+     "How many times bigger is the second number?",
+     "Make the first one 4 times bigger too"
+    ]
+   },
+   {
+    "h": "73bf0545",
+    "he": [
+     "3 עטים עולים 12 ₪. כמה עולים 5 עטים?",
+     "מוצאים מחיר של עט אחד",
+     "כופלים במספר העטים"
+    ],
+    "t": "3 pens cost 12 ₪. How much do 5 pens cost?",
+    "s": [
+     "Find the price of one pen",
+     "Multiply by the number of pens"
+    ]
+   }
+  ],
+  "חלוקה לפי יחס": [
+   {
+    "h": "2e5c5698",
+    "he": [
+     "כדי לחלק כמות לפי יחס, מחברים את חלקי היחס ומוצאים כמה שווה חלק אחד."
+    ],
+    "t": "To divide an amount by a ratio, add the parts of the ratio and find how much one part is worth."
+   },
+   {
+    "h": "1d24f61a",
+    "he": [
+     "מחלקים 30 גולות ביחס ⁦1 : 4⁩. כמה בכל חלק?",
+     "מחברים את חלקי היחס",
+     "מוצאים חלק אחד",
+     "החלק הקטן הוא חלק אחד",
+     "החלק הגדול הוא ארבעה חלקים"
+    ],
+    "t": "30 marbles are divided in the ratio {1 : 4}. How many in each part?",
+    "s": [
+     "Add the parts of the ratio",
+     "Find one part",
+     "The small share is one part",
+     "The big share is four parts"
+    ]
+   },
+   {
+    "h": "8a003d58",
+    "he": [
+     "לא מחלקים את הכמות במספרי היחס עצמם, אלא בסכום שלהם.",
+     "בסוף בודקים: שני החלקים יחד שווים לכמות כולה, ⁦6 + 24 = 30⁩."
+    ],
+    "t": "Do not divide the amount by the ratio's numbers themselves, but by their sum.",
+    "n": "At the end check: the two shares together equal the whole amount, {6 + 24 = 30}."
+   }
+  ],
+  "קנה מידה במפות ובשרטוטים": [
+   {
+    "h": "6d31ab8c",
+    "he": [
+     "קנה מידה אומר פי כמה המציאות גדולה מהשרטוט. ב-⁦1 : 100⁩, כל ס״מ בשרטוט הוא 100 ס״מ במציאות."
+    ],
+    "t": "A scale says how many times bigger reality is. In {1 : 100}, every cm in the drawing is 100 cm in reality."
+   },
+   {
+    "h": "e383ec51",
+    "he": [
+     "במפה בקנה מידה ⁦1 : 50,000⁩ המרחק 5 ס״מ. כמה ק״מ זה במציאות?",
+     "כופלים את המרחק במפה בקנה המידה",
+     "הופכים ס״מ למטרים: מחלקים ב-100",
+     "הופכים מטרים לק״מ: מחלקים ב-1,000"
+    ],
+    "t": "On a map with a scale of {1 : 50,000} the distance is 5 cm. How many km is it in reality?",
+    "s": [
+     "Multiply the map distance by the scale",
+     "Turn cm into metres: divide by 100",
+     "Turn metres into km: divide by 1,000"
+    ]
+   },
+   {
+    "h": "6dd3a84f",
+    "he": [
+     "מהמפה למציאות כופלים. מהמציאות למפה מחלקים.",
+     "ושמים לב ליחידות: במטר יש 100 ס״מ, ובק״מ יש 100,000 ס״מ."
+    ],
+    "t": "From the map to reality, multiply. From reality to the map, divide.",
+    "n": "And mind the units: a metre has 100 cm, and a km has 100,000 cm."
+   }
+  ],
+  "מהירות, דרך וזמן": [
+   {
+    "h": "8a6e0406",
+    "he": [
+     "מהירות אומרת כמה דרך עוברים בכל שעה. דרך שווה מהירות כפול זמן.",
+     "במהירות 80 קמ״ש עוברים בשעתיים 160 ק״מ."
+    ],
+    "t": "Speed says how much distance is covered each hour. Distance equals speed times time.",
+    "n": "At 80 km/h, in two hours we cover 160 km."
+   },
+   {
+    "h": "8d463c6d",
+    "he": [
+     "רכבת עברה 150 ק״מ ב-3 שעות. מה המהירות שלה?",
+     "המהירות: 50 קמ״ש.",
+     "מהירות היא דרך חלקי זמן",
+     "מחלקים"
+    ],
+    "t": "A train covered 150 km in 3 hours. What is its speed?",
+    "n": "The speed: 50 km/h.",
+    "s": [
+     "Speed is distance divided by time",
+     "Divide"
+    ]
+   },
+   {
+    "h": "957ccea5",
+    "he": [
+     "נוסעים 60 קמ״ש. כמה ק״מ עוברים ב-15 דקות?",
+     "15 דקות הן רבע שעה",
+     "ברבע שעה עוברים רבע מהדרך של שעה"
+    ],
+    "t": "Driving at 60 km/h. How many km are covered in 15 minutes?",
+    "s": [
+     "15 minutes are a quarter of an hour",
+     "In a quarter of an hour: a quarter of the distance"
+    ]
+   },
+   {
+    "h": "a4d3d664",
+    "he": [
+     "כשהזמן נתון בדקות והמהירות בקמ״ש, הופכים קודם את הדקות לחלק של שעה.",
+     "30 דקות הן חצי שעה, ו-20 דקות הן שליש שעה."
+    ],
+    "t": "When the time is in minutes and the speed in km/h, first turn the minutes into a part of an hour.",
+    "n": "30 minutes are half an hour, and 20 minutes are a third of an hour."
+   }
+  ],
+  "מעגל: רדיוס, קוטר והיקף": [
+   {
+    "h": "e4e775c3",
+    "he": [
+     "רדיוס הוא קטע ממרכז המעגל אל המעגל. קוטר עובר דרך המרכז, ואורכו שני רדיוסים."
+    ],
+    "t": "A radius goes from the centre to the circle. A diameter passes through the centre, and is two radii long."
+   },
+   {
+    "h": "bc52a1e9",
+    "he": [
+     "היקף המעגל שווה לקוטר כפול π. המספר π הוא בערך ⁦3.14⁩."
+    ],
+    "t": "The circumference of a circle equals the diameter times π. The number π is about {3.14}."
+   },
+   {
+    "h": "efef21be",
+    "he": [
+     "רדיוס המעגל 10 ס״מ. מה ההיקף?",
+     "מוצאים את הקוטר",
+     "כופלים ב-⁦3.14⁩"
+    ],
+    "t": "The radius of the circle is 10 cm. What is the circumference?",
+    "s": [
+     "Find the diameter",
+     "Multiply by {3.14}"
+    ]
+   },
+   {
+    "h": "7fde5ed3",
+    "he": [
+     "בהיקף כופלים את π בקוטר, לא ברדיוס."
+    ],
+    "t": "For the circumference, multiply π by the diameter, not by the radius."
+   }
+  ],
+  "שטח העיגול": [
+   {
+    "h": "d73ef733",
+    "he": [
+     "שטח העיגול שווה ל-π כפול הרדיוס כפול הרדיוס."
+    ],
+    "t": "The area of a circle equals π times the radius times the radius."
+   },
+   {
+    "h": "675a03bc",
+    "he": [
+     "רדיוס העיגול 3 ס״מ. מה השטח?",
+     "השטח: ⁦28.26⁩ סמ״ר.",
+     "כופלים את הרדיוס בעצמו",
+     "כופלים ב-⁦3.14⁩"
+    ],
+    "t": "The radius of the circle is 3 cm. What is the area?",
+    "n": "The area: {28.26} cm².",
+    "s": [
+     "Multiply the radius by itself",
+     "Multiply by {3.14}"
+    ]
+   },
+   {
+    "h": "35be2ce7",
+    "he": [
+     "כשנתון הקוטר, מוצאים קודם את הרדיוס: חצי מהקוטר."
+    ],
+    "t": "When the diameter is given, first find the radius: half the diameter."
+   },
+   {
+    "h": "a917252a",
+    "he": [
+     "היקף מודדים ביחידות אורך (ס״מ), ושטח ביחידות שטח (סמ״ר).",
+     "היקף: π כפול הקוטר. שטח: π כפול הרדיוס כפול הרדיוס."
+    ],
+    "t": "Circumference is measured in units of length (cm), and area in units of area (cm²).",
+    "n": "Circumference: π times the diameter. Area: π times the radius times the radius."
+   }
+  ],
+  "סכום הזוויות במשולש ובמרובע": [
+   {
+    "h": "7fbcc0eb",
+    "he": [
+     "סכום הזוויות בכל משולש הוא ⁦180°⁩, ובכל מרובע ⁦360°⁩."
+    ],
+    "t": "The sum of the angles in every triangle is {180°}, and in every quadrilateral {360°}."
+   },
+   {
+    "h": "3171887b",
+    "he": [
+     "במשולש זוויות של ⁦50°⁩ ושל ⁦70°⁩. מה הזווית השלישית?",
+     "מחברים את הזוויות הידועות",
+     "מחסרים מ-⁦180°⁩"
+    ],
+    "t": "A triangle has angles of {50°} and {70°}. What is the third angle?",
+    "s": [
+     "Add the known angles",
+     "Subtract from {180°}"
+    ]
+   },
+   {
+    "h": "4ed1be54",
+    "he": [
+     "במשולש שווה שוקיים זווית הראש ⁦80°⁩. מה גודל זווית הבסיס?",
+     "מחסרים את זווית הראש",
+     "מחלקים לשתי זוויות בסיס שוות"
+    ],
+    "t": "In an isosceles triangle the apex angle is {80°}. How big is a base angle?",
+    "s": [
+     "Subtract the apex angle",
+     "Divide into two equal base angles"
+    ]
+   },
+   {
+    "h": "ba55649e",
+    "he": [
+     "במקבילית ובמעוין, שתי זוויות סמוכות משלימות ל-⁦180°⁩, וזוויות נגדיות שוות."
+    ],
+    "t": "In a parallelogram and a rhombus, two neighbouring angles add up to {180°}, and opposite angles are equal."
+   }
+  ],
+  "נפח תיבה וקובייה; סמ״ק וליטר": [
+   {
+    "h": "f983348f",
+    "he": [
+     "נפח תיבה שווה לאורך כפול רוחב כפול גובה. בקובייה שלוש המידות שוות."
+    ],
+    "t": "The volume of a box equals length times width times height. In a cube the three measures are equal."
+   },
+   {
+    "h": "9f71b195",
+    "he": [
+     "תיבה שמידותיה 6, 2 ו-5 ס״מ. מה הנפח?",
+     "הנפח: 60 סמ״ק.",
+     "כופלים אורך ברוחב",
+     "כופלים בגובה"
+    ],
+    "t": "A box measuring 6, 2 and 5 cm. What is the volume?",
+    "n": "The volume: 60 cm³.",
+    "s": [
+     "Multiply length by width",
+     "Multiply by the height"
+    ]
+   },
+   {
+    "h": "8fc68ac5",
+    "he": [
+     "בליטר אחד יש 1,000 סמ״ק, ובמיליליטר אחד יש סמ״ק אחד.",
+     "לכן 2,000 סמ״ק הם 2 ליטר."
+    ],
+    "t": "One litre has 1,000 cm³, and one millilitre is one cm³.",
+    "n": "So 2,000 cm³ are 2 litres."
+   },
+   {
+    "h": "b1105bf8",
+    "he": [
+     "כשכל צלע של קובייה גדלה פי 3, הנפח גדל פי 27, כי כופלים שלוש פעמים."
+    ],
+    "t": "When every side of a cube grows 3 times, the volume grows 27 times, because we multiply three times."
+   }
+  ],
+  "שטח פנים של תיבה וקובייה": [
+   {
+    "h": "94386615",
+    "he": [
+     "שטח הפנים של גוף הוא סכום השטחים של כל הפאות שלו. לקובייה יש 6 פאות שוות."
+    ],
+    "t": "The surface area of a solid is the sum of the areas of all its faces. A cube has 6 equal faces."
+   },
+   {
+    "h": "29876dd7",
+    "he": [
+     "קובייה שצלעה 5 ס״מ. מה שטח הפנים?",
+     "שטח הפנים: 150 סמ״ר.",
+     "שטח של פאה אחת",
+     "כופלים ב-6 פאות"
+    ],
+    "t": "A cube with a side of 5 cm. What is the surface area?",
+    "n": "The surface area: 150 cm².",
+    "s": [
+     "The area of one face",
+     "Multiply by 6 faces"
+    ]
+   },
+   {
+    "h": "1a710f79",
+    "he": [
+     "תיבה שמידותיה 4, 3 ו-2 ס״מ. מה שטח הפנים?",
+     "שתי פאות של 4 על 3",
+     "שתי פאות של 4 על 2",
+     "שתי פאות של 3 על 2",
+     "מחברים"
+    ],
+    "t": "A box measuring 4, 3 and 2 cm. What is the surface area?",
+    "s": [
+     "Two faces of 4 by 3",
+     "Two faces of 4 by 2",
+     "Two faces of 3 by 2",
+     "Add"
+    ]
+   },
+   {
+    "h": "c473b1ba",
+    "he": [
+     "שטח פנים מודדים בסמ״ר, ונפח בסמ״ק. בקופסה בלי מכסה סופרים רק 5 פאות."
+    ],
+    "t": "Surface area is measured in cm², and volume in cm³. In a box with no lid count only 5 faces."
+   }
+  ],
+  "גופים ופריסות": [
+   {
+    "h": "b32f7cc2",
+    "he": [
+     "למנסרה שני בסיסים חופפים, והפאות שביניהם הן מלבנים. קוראים לה לפי צורת הבסיס.",
+     "לפירמידה בסיס אחד, והפאות האחרות הן משולשים שנפגשים בקודקוד."
+    ],
+    "t": "A prism has two congruent bases, and the faces between them are rectangles. It is named after its base.",
+    "n": "A pyramid has one base, and the other faces are triangles that meet at a vertex."
+   },
+   {
+    "h": "7693ba05",
+    "he": [
+     "כמה קודקודים יש למנסרה שהבסיס שלה מתומן?",
+     "מקצועות: שלוש פעמים מספר צלעות הבסיס, כלומר 24. פאות: 10.",
+     "לבסיס מתומן יש 8 קודקודים",
+     "יש שני בסיסים"
+    ],
+    "t": "How many vertices does a prism with an octagon base have?",
+    "n": "Edges: three times the number of the base's sides, that is 24. Faces: 10.",
+    "s": [
+     "An octagon base has 8 vertices",
+     "There are two bases"
+    ]
+   },
+   {
+    "h": "94f8a689",
+    "he": [
+     "פריסה היא הגוף כשהוא פתוח ושטוח. בפריסה של קובייה יש 6 ריבועים חופפים.",
+     "כשמקפלים, שתי פאות נגדיות אף פעם אינן צמודות זו לזו בפריסה."
+    ],
+    "t": "A net is the solid opened flat. The net of a cube has 6 congruent squares.",
+    "n": "When folding, two opposite faces are never next to each other in the net."
+   },
+   {
+    "h": "e8c0616d",
+    "he": [
+     "לא כל 6 ריבועים מחוברים הם פריסה של קובייה: שורה של 6 ריבועים לא מתקפלת לקובייה."
+    ],
+    "t": "Not every 6 joined squares are the net of a cube: a row of 6 squares does not fold into a cube."
+   }
+  ],
+  "ממוצע, חציון, שכיח וגרפים": [
+   {
+    "h": "4422ac45",
+    "he": [
+     "ממוצע: מחברים את כל המספרים ומחלקים במספרם."
+    ],
+    "t": "Mean: add all the numbers and divide by how many there are."
+   },
+   {
+    "h": "c2e9d177",
+    "he": [
+     "חציון הוא המספר האמצעי כשהמספרים מסודרים לפי הגודל. שכיח הוא המספר שמופיע הכי הרבה פעמים.",
+     "כאן החציון 3, וגם השכיח 3."
+    ],
+    "t": "The median is the middle number when the numbers are in order. The mode is the number that appears most.",
+    "n": "Here the median is 3, and the mode is 3 too."
+   },
+   {
+    "h": "344730dd",
+    "he": [
+     "מה החציון?",
+     "יש מספר זוגי של מספרים",
+     "לוקחים את שני האמצעיים",
+     "מחשבים את הממוצע שלהם"
+    ],
+    "t": "What is the median?",
+    "s": [
+     "There is an even number of numbers",
+     "Take the two middle ones",
+     "Calculate their mean"
+    ]
+   },
+   {
+    "h": "2b6fe8d9",
+    "he": [
+     "לפני שמוצאים חציון, מסדרים את המספרים מהקטן לגדול."
+    ],
+    "t": "Before finding the median, put the numbers in order from the smallest to the biggest."
+   }
+  ]
+ }
 }

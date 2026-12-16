@@ -1462,7 +1462,17 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 .linkbox input{direction:ltr;font-size:16px;text-overflow:ellipsis}
 
 /* the family league (docs/family-league-plan.md; the mockup's colours: ink, orange, the kid's own colour, purple for a challenge – never red) */
-.lgwrap{margin-top:14px}.lgwrap:empty{display:none}
+#kNav{grid-auto-columns:minmax(0,1fr)}#kNav button{white-space:nowrap}#kNav button i{font-style:normal}#kNav button span{position:relative}#kNav .kns{display:none}
+.kndot{position:absolute;top:1px;left:50%;margin-left:9px;width:10px;height:10px;border-radius:50%;background:#FF5C8A;border:2px solid #fff;box-sizing:content-box}
+@media(max-width:359px){#kNav.n4 .knl{display:none}#kNav.n4 .kns{display:inline}}
+.lgempty.card{padding:14px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink);text-align:center}.lgempty p{margin:0 0 10px;font-weight:600;line-height:1.35}.lgempty .btn{width:100%;justify-content:center;min-height:46px}
+.lgprev.card{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink);font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:48px}
+.lgprev>span:first-child{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.lgprev b{font-family:var(--display)}
+.lghow.card{padding:4px 14px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink)}.lghow summary{cursor:pointer;font-family:var(--display);font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.lghow summary::-webkit-details-marker{display:none}
+.lghow summary::after{content:'▾';margin-inline-start:auto;transition:transform .15s}.lghow[open] summary::after{transform:rotate(180deg)}
+.lghow ul{list-style:none;margin:0;padding:0 0 10px}.lghow li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #E6EAF4;font-size:.92em;line-height:1.3}.lghow li b{color:#0E8A5F;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lglink{display:flex;align-items:center;min-height:44px;margin-top:6px}.lgset{scroll-margin-top:calc(var(--hh,58px) + 12px)}
+button.lgflash{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:inherit;cursor:pointer}
 .lgcard,.lggoal.card,.lgchal.card{padding:14px;margin-bottom:12px;box-shadow:0 3px 0 var(--ink)}
 .lgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:1.05em}.lgh small{font-weight:400;font-size:.75em;color:var(--ink2);white-space:nowrap}
 .lgrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:10px}
@@ -1495,6 +1505,7 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
 .kegen{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}.kegb{display:flex;gap:6px}
 .lgpod>div{width:86px;text-align:center;display:grid;justify-items:center;gap:3px}
 .lgpnm{font-weight:700;font-size:.82em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgself .lgpnm{white-space:normal;overflow:visible}
 .lgst{width:100%;border-radius:10px 10px 0 0;background:#fff;color:var(--ink);display:grid;align-content:start;padding-top:6px}
 .lgst b{font-size:1.3em;font-family:var(--display)}.lgst small{font-size:.7em}
 .lgpod .first .lgst{background:var(--ink);color:#fff}.lgpod .first .lgst b{color:#FFD166}
@@ -1592,7 +1603,8 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
   <nav id="kNav" class="bnav" aria-label="ניווט">
     <button id="knHome" onclick="go('kid')"><span>🏠</span>הבית שלי</button>
     <button id="knMe" onclick="openMe()"><span>📊</span>מה אני יודע</button>
-    <button id="knParent" onclick="go('kids')"><span>👩</span>למסך ההורה</button>
+    <button id="knLeague" class="hidden" onclick="go('league')"><span>🏅<i id="knDot" class="kndot hidden" role="img" aria-label="יש חדש בליגה"></i></span><i id="knLgT">הליגה</i></button>
+    <button id="knParent" onclick="go('kids')"><span>👩</span><i class="knl">למסך ההורה</i><i class="kns">להורה</i></button>
   </nav>
   <nav id="pNav" class="tabs" style="display:inline-flex;margin-bottom:14px">
     <button id="pTabKids" class="on" onclick="go('kids')">👧 ילדים</button>
@@ -1935,8 +1947,10 @@ html.isadmin body:not(.locked) header .tabs[role=tablist]{display:inline-flex}
     <div class="carhead"><button class="arrow nx" onclick="carStep('subCar',1)" aria-label="הבא">›</button><div class="cardots" id="subCarDots"></div><button class="arrow pv" onclick="carStep('subCar',-1)" aria-label="הקודם">‹</button></div>
     <div class="car" id="subCar"></div>
     <div id="kidDone"></div>
-    <div id="kLeague" class="lgwrap"></div>
   </section>
+
+  <!-- KID: the family league / "my week" (its own tab, #knLeague) -->
+  <section id="vLeague" class="hidden"><div id="lgBody" class="lgwrap"></div></section>
 
   <!-- PARENT: the family – kids (their links) and the adults who help -->
   <section id="vFamily" class="hidden"><div id="famBody"></div></section>
@@ -3555,7 +3569,7 @@ function viewTitle(v){
   if(v==='vPlaces') return 'הקבוצות שלי';
   if(v==='vTStud') return 'תלמידים'; if(v==='vTAsg') return 'משימות'; if(v==='vTLes') return 'שיעורים';
   return ({vKids:'ילדים',vStats:'מעקב התקדמות',vFamily:'המשפחה והמבוגרים',vFams:'המשפחות שלי',vCat:'קטלוג תרגולים',vWizard:'תרגול חדש',vUpd:'עדכון התרגול',vBuild:'בונים תרגול',vAdmin:'ניהול',vUsers:'משתמשים',
-    vReview:curSet?`${setName(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?setName(rs):'',vMe:'מה אני יודע',vProfile:'הדמות שלי',
+    vReview:curSet?`${setName(curSet)} · ${kidOf(curSet)}`:'תרגול',vKid:(kidById(activeKid)||{}).name?kidName(kidById(activeKid)):'',vRoad:rs?setName(rs):'',vMe:'מה אני יודע',vLeague:v==='vLeague'?lgTabName(true):'',vProfile:'הדמות שלי',
     vModes:curSet?setName(curSet):'',vTopics:'נושאים'})[v]||'';
 }
 function chrome(v){
@@ -3572,7 +3586,8 @@ function chrome(v){
   [['bnTStud','vTStud'],['bnTAsg','vTAsg'],['bnTLes','vTLes']].forEach(([b,w])=>$(b)?.classList.toggle('on',v===w));
   document.body.classList.toggle('inplaces', v==='vPlaces');
   if(v==='vStats'&&!isClassMode()&&typeof ST!=='undefined'&&ST.kid) statsChrome();
-  [['bnKids','vKids'],['bnStats','vStats'],['bnFam','vFamily'],['knHome','vKid'],['knMe','vMe']].forEach(([b,w])=>$(b)?.classList.toggle('on',(NAV_STACK[0]===w&&NAV_STACK.length===1)||v===w));
+  [['bnKids','vKids'],['bnStats','vStats'],['bnFam','vFamily'],['knHome','vKid'],['knLeague','vLeague'],['knMe','vMe']].forEach(([b,w])=>$(b)?.classList.toggle('on',(NAV_STACK[0]===w&&NAV_STACK.length===1)||v===w));
+  lgNav();
 }
 function goBack(){
   NAV_BACK=true; setTimeout(()=>{ NAV_BACK=false; },0);
@@ -3598,7 +3613,8 @@ function ovPush(id){ try{ window.history.pushState({sffOv:id},''); }catch(e){} }
 function toastClear(){ document.querySelectorAll('.toast').forEach(t=>t.remove()); }
 function ovOpen(id, close){ toastClear(); ovDrop(id); OVL.push({id,close}); if(window.SFF_APP!=='teach'){ if(OVL_SKIP) OVL_PEND.push(id); else ovPush(id); } }   /* window.history: `history` here is the games' history */
 // closed from the app (✕, a tap outside): forget it, and take back its history entry
-function ovDrop(id){ const i=OVL.findIndex(o=>o.id===id); if(i<0) return; OVL.splice(i,1); OVL_PEND=OVL_PEND.filter(x=>x!==id);
+function ovDrop(id){ const i=OVL.findIndex(o=>o.id===id); if(i<0) return; OVL.splice(i,1); const pend=OVL_PEND.includes(id); OVL_PEND=OVL_PEND.filter(x=>x!==id);
+  if(pend) return;   /* its entry was never pushed (a back still on its way): nothing to take back – else that back and this one leave the app */
   if(window.SFF_APP!=='teach') try{ const H=window.history; if(H.state&&H.state.sffOv===id){ OVL_SKIP++; H.back(); } }catch(e){} }
 function ovBack(){ const o=OVL.pop(); if(!o) return false; try{ o.close(); }catch(e){} return true; }
 if(window.SFF_APP!=='teach') window.addEventListener('popstate',()=>{ if(OVL_SKIP){ OVL_SKIP--; if(!OVL_SKIP&&OVL_PEND.length){ const p=OVL_PEND; OVL_PEND=[]; p.forEach(id=>{ if(OVL.some(o=>o.id===id)) ovPush(id); }); } return; } ovBack(); });
@@ -3660,20 +3676,22 @@ if(window.SFF_PACKED) try{ window.Capacitor.Plugins.App.addListener('backButton'
 // a tab beside a tab only fades. It moves with `left` (not a transform: the buttons pinned to a bar stay where they are) and
 // is in place and clickable from the first frame – the screen before it is gone at once. No motion: reduced motion, shot=1.
 let NAV_BACK=false;
-const VIEWS=['vUpd','vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vFams','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
-const TAB_VIEWS=['vKids','vStats','vFamily','vKid','vAdmin','vPlaces','vTStud','vTAsg','vTLes'];
+const VIEWS=['vLeague','vUpd','vPlaces','vTStud','vTAsg','vTLes','vProfile','vTopics','vKids','vWizard','vBuild','vReview','vKid','vRoad','vMe','vCat','vFamily','vFams','vModes','vGame','vEnd','vAdmin','vStats','vUsers'];
+const TAB_VIEWS=['vKids','vStats','vFamily','vKid','vLeague','vMe','vAdmin','vPlaces','vTStud','vTAsg','vTLes'];
 function slideIn(el, how){ if(!el||REDUCED()) return; el.classList.remove('vin-f','vin-b','vin-t'); void el.offsetWidth; el.classList.add('vin-'+how);
   clearTimeout(el._vin); el._vin=setTimeout(()=>el.classList.remove('vin-'+how),260); }
 function show(v){
   try{ chrome(v); }catch(e){}
   const prev=VIEWS.find(x=>!$(x).classList.contains('hidden'));
   if(prev==='vUpd'&&v!=='vUpd') try{ updLeave(); }catch(e){}
+  if(prev==='vLeague'&&v!=='vLeague') ovDrop('league');
   VIEWS.forEach(x=>$(x).classList.toggle('hidden',x!==v)); $('worldBtn')?.classList.toggle('hidden',v!=='vRoad'); document.querySelector('header')?.classList.toggle('hasw',v==='vRoad');
   if(prev&&prev!==v&&document.body.classList.contains('ready')) slideIn($(v), TAB_VIEWS.includes(prev)&&TAB_VIEWS.includes(v)?'t':NAV_BACK?'b':'f');
   window.scrollTo(0,0); if(v==='vKids') fitCar();
 }
 function go(mode){
-  if(typeof locked==='function' && locked() && mode!=='kid') mode='kid';
+  if(typeof locked==='function' && locked() && mode!=='kid' && mode!=='league') mode='kid';
+  if(mode==='league'&&!lgShown()) mode='kid';
   if(mode==='admin' && !document.documentElement.classList.contains('isadmin')) mode='kids';
   const parentSide = mode==='parent'||mode==='stats'||mode==='kids'||mode==='family';
   $('tabParent').classList.toggle('on',parentSide);
@@ -3683,7 +3701,8 @@ function go(mode){
   $('pTabKids').classList.toggle('on',mode==='kids');
   $('pTabStats').classList.toggle('on',mode==='stats');
   document.body.classList.remove('young');
-  document.body.classList.toggle('kidside', mode==='kid');
+  document.body.classList.toggle('kidside', mode==='kid'||mode==='league');
+  if(mode==='league') return openLeague();
   if(mode==='kids'||mode==='parent'){ renderKids(); show('vKids'); }
   else if(mode==='stats'){ ST.kid=null; ST.sel=null; renderStats(); show('vStats'); }
   else if(mode==='family'){ show('vFamily'); renderFamily(); }
@@ -3750,6 +3769,8 @@ function toast(html,onclick){ if(document.getElementById('intro')){ TOAST_Q.push
 function toastLift(t){ let top=innerHeight; document.querySelectorAll('#sFocus:not(.hidden) .btn, #wNext, .pickgo, body.thapp.thgroup .thfab, #vKids:not(.hidden) .kidhero>.khadd').forEach(e=>{ if(!e.offsetParent) return; const r=e.getBoundingClientRect();
     if(r.height&&r.bottom>innerHeight*0.6&&r.top<innerHeight) top=Math.min(top,r.top); });
   if(top<innerHeight) t.style.bottom=Math.round(innerHeight-top+10)+'px'; }
+// a confirmation ("✓ …") belongs to the screen it was made on: a tap on a tab of the bottom bar takes it off – it never lies over the next screen's cards
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.bnav button')) document.querySelectorAll('body>.toast').forEach(t=>{ if(!t._cb&&/✓/.test(t.textContent)) t.remove(); }); },true);
 function toastHold(){ document.querySelectorAll('.toast').forEach(t=>{ TOAST_Q.push([t.innerHTML,t._cb]); t.remove(); }); }
 function toastFlush(){ if(document.getElementById('intro')) return; const q=TOAST_Q; TOAST_Q=[]; q.forEach(([h,c])=>toast(h,c)); }
 
@@ -4991,7 +5012,7 @@ function renderKidSets(){
   const mine = me ? kidSets(me) : locked() ? [] : sets;
   kidAsgBar(window.SFF_KID_DEVICE&&me?me:null);
   $('focusCard').innerHTML=focusCardFor(me); fillQuotaLines();
-  $('kLeague').innerHTML=leagueCardFor(me); if(me) setTimeout(()=>lgSummaryMaybe(kidById(activeKid)),400);   // the family league (and once a week its summary)
+  lgNav(); if(me) setTimeout(()=>lgSummaryMaybe(kidById(activeKid)),400);   // the league's tab (its own screen, #vLeague), and once a week its summary over the home
   // a kid's phone never shows the example: it says what is happening (and how far the connection got)
   if(!mine.length && locked()) kidKick();
   if(!mine.length && locked()){
@@ -6502,20 +6523,58 @@ function lgSelfNudge(S, k){ const {now,ghost,last}=S, p=now.pts;
 function lgLeft(){ const d=lgDay(lgNow()), n=7-lgWd(d); return n<=1?'היום האחרון':`נשארו ${n} ימים`; }
 const lgAva=(k,s=30)=>`<span class="lgava">${avatarHtml(k,s)}</span>`;
 const lgBar=(v,max,c,ghost)=>`<span class="lgbar" role="img" aria-label="${v}"><b style="width:${max?Math.min(100,v/max*100).toFixed(1):0}%;background:${c}"></b>${ghost!=null&&max?`<i class="lgghost" style="--ins:${Math.min(100,ghost/max*100).toFixed(1)}%;inset-inline-start:${Math.min(100,ghost/max*100).toFixed(1)}%"></i>`:''}</span>`;
-// the kid's home: the league card, the parent's challenge, the family goal
+/* the league's own screen (#vLeague, the kid's tab #knLeague – 16.12, the owner: on the home it lay under the practice card, never
+   seen): the cards as they are (leagueCardFor), last week's result (a tap opens its summary again) and how points are earned. The tab is
+   there exactly when the cards are: "הליגה" with 2+ kids, "השבוע שלי" for one. */
+const lgShown=()=>{ const k=kidById(activeKid); return !!k&&leagueKids().includes(k); };
+function lgTabName(title){ return leagueKids().length>1?(title?'הליגה המשפחתית':'הליגה'):'השבוע שלי'; }
+function lgNav(){ const b=$('knLeague'); if(!b) return; const on=document.body.classList.contains('kidside')&&lgShown();
+  b.classList.toggle('hidden',!on); $('kNav').classList.toggle('n4',on&&!document.body.classList.contains('locked'));
+  if(on){ const t=sffTx(lgTabName()), e=$('knLgT'); if(e.textContent!==t) e.textContent=t; }
+  $('knDot').classList.toggle('hidden',!(on&&lgDot(kidById(activeKid)))); }
+// the tab's dot – something new since the last visit, kept on this phone only (sff_lg_dot_<kid> = {w, up, ch, g}): a new challenge / a new
+// return round (ch), a kid who passed me (up = who was above me then), the goal reached this week (g). No storage → no dot.
+function lgDotNow(k){ const w=lgWeekOf(lgNow()), rows=lgRows(w), me=(rows.find(r=>r.k===k)||{w:{pts:0}}).w.pts, c=lgChalFor(k.id);
+  return {w, up:rows.filter(r=>r.w.pts>me).map(r=>r.k.id), ch:c?c.at+'|'+(c.back?c.back.at:0):'', g:rows.reduce((a,r)=>a+r.w.pts,0)>=lgGoal()?w:''}; }
+function lgDot(k){ if(!k||window.SFF_NO_STORAGE) return false;
+  const now=lgDotNow(k), key='sff_lg_dot_'+k.id; let s=null; try{ s=JSON.parse(lsGet(key)||'null'); }catch(e){}
+  if(!s||typeof s!=='object'||!Array.isArray(s.up)) return !!(now.ch||now.g);   // never been there
+  if(s.w!==now.w) s.up=[];   // a new season: everyone starts together
+  const up=s.up.filter(id=>now.up.includes(id)); if(up.length!==s.up.length){ s.up=up; s.w=now.w; lsSet(key,JSON.stringify(s)); }   // I passed them since – passing me again is news
+  return !!(now.ch&&now.ch!==s.ch)||!!(now.g&&now.g!==s.g)||now.up.some(id=>!up.includes(id)); }
+function lgDotSeen(k){ if(k&&!window.SFF_NO_STORAGE) lsSet('sff_lg_dot_'+k.id,JSON.stringify(lgDotNow(k))); }
+function openLeague(){ const was=!$('vLeague').classList.contains('hidden'); renderLeague(); if(was){ window.scrollTo(0,0); return; }
+  if(NAV_STACK[0]!=='vFamily'||NAV_STACK.length>1) NAV_STACK=['vKid'];   // back → the kid's home (the parent's "איך זה נראה לילדים": the family screen)
+  show('vLeague'); ovOpen('league',()=>goBack()); }
+function lgGo(id){ if(kidById(id)) activeKid=id; go('league'); }
+function lgPeek(){ const k=leagueKids()[0]; if(!k) return; NAV_STACK=['vFamily']; lgGo(k.id); }
+function lgToSettings(){ go('family'); const at=()=>$('lgSet')?.scrollIntoView({block:'start'}); setTimeout(at,60); setTimeout(()=>{ if(!$('vFamily').classList.contains('hidden')) at(); },500); }   // again once the adults' list above it has come
+// "לשחק": the set this kid played last, else the home
+function lgPlay(){ const k=kidById(activeKid), mine=k?kidSets(k).filter(s=>!s.demo):[], h=history.find(x=>x.kidId===activeKid&&mine.some(s=>s.id===x.setId)); if(h) openRoad(h.setId); else go('kid'); }
+function renderLeague(){ const me=kidById(activeKid), open=!!$('lgHow')?.open; if(!me) return;
+  $('lgBody').innerHTML=leagueCardFor(me)+lgPrevRow(me)+lgHowHtml(open); lgDotSeen(me); lgNav(); }
+function lgPrevRow(me){ const rows=lgRows(lgAdd(lgWeekOf(lgNow()),-7)), top=rows.length?rows[0].w.pts:0; if(!top) return '';
+  const my=rows.find(r=>r.k===me).w.pts, first=rows.filter(r=>r.w.pts===top);
+  const cr=rows.length<2?'':first.some(r=>r.k===me)?'<span class="hint">👑 הכתר שלך</span>':`<span class="hint">👑 <bdi translate="no">${first.map(r=>esc(kidName(r.k))).join(', ')}</bdi></span>`;
+  return `<button class="card lgprev" id="lgPrev" onclick="openLgSum('${esc(me.id)}')"><span><b>השבוע שעבר</b>${my?`<span class="hint">${lgPtsTxt(my)}</span>`:''}${cr}</span><span aria-hidden="true">›</span></button>`; }
+const LG_HOW={goal:'היעד היומי', station:'תחנה חדשה', fix:'שאלה שתוקנה בתרגול ממוקד', game:'משחק שסיימתי', again:'תחנה שעברתי ושיחקתי שוב', streak:'יום ברצף (מהשלישי)'};
+const lgHowHtml=open=>`<details class="card lghow" id="lgHow"${open?' open':''}><summary>איך צוברים נקודות?</summary><ul>${LG_KEYS.map(k=>`<li><span>${LG_HOW[k]}</span><b dir="ltr">+${LG_PTS[k]}</b></li>`).join('')}</ul></details>`;
+// nothing yet this week: one line and a button (the cards stay, with 0)
+const lgEmptyHtml=me=>`<div class="card lgempty" id="lgEmpty"><p>${gw(me,'שחקו משחק אחד כדי לפתוח את השבוע','שחקי משחק אחד כדי לפתוח את השבוע','שחק משחק אחד כדי לפתוח את השבוע')}</p><button class="btn sun" onclick="lgPlay()">▶ לשחק</button></div>`;
+// the league card, the parent's challenge, the family goal
 function leagueCardFor(me){
   const L=leagueKids(); if(!me||!L.includes(me)) return '';
-  const w=lgWeekOf(lgNow()); let html='';
-  if(L.length>1){ const rows=lgRows(w), max=Math.max(1,...rows.map(r=>r.w.pts))*1.08;
+  const w=lgWeekOf(lgNow()), none=!leagueWeek(me,w).pts; let html='';
+  if(L.length>1){ const rows=lgRows(w), nu=none&&rows.every(r=>!r.w.pts)?'':lgNudge(rows,me.id), max=Math.max(1,...rows.map(r=>r.w.pts))*1.08;
     html=`<div class="card lgcard"><h3 class="lgh"><span>🏅 הליגה המשפחתית</span><small>${lgLeft()}</small></h3>
       ${rows.map((r,j)=>`<div class="lgrow${r.k.id===me.id?' me':''}">${lgAva(r.k)}<div class="lgmid"><div class="lgnm">${j===0&&r.w.pts&&r.w.pts>((rows[1]||{w:{pts:-1}}).w.pts)?'<span class="lgcrown" aria-hidden="true">👑</span>':''}<bdi translate="no">${esc(kidName(r.k))}</bdi> <em>כיתה ${GRADES[gradeIx(r.k.grade)]}${r.w.streak>1?` · 🔥${r.w.streak}`:''}</em></div>${lgBar(r.w.pts,max,r.k.color||'#2F6BFF')}</div><b class="lgpts">${r.w.pts}</b></div>`).join('')}
-      <div class="lgnudge">${esc(lgNudge(rows,me.id))}</div></div>`; }
+      ${nu?`<div class="lgnudge">${esc(nu)}</div>`:''}</div>`; }   // (a season with no points at all: the line under the card says it – lgEmptyHtml)
   else { const S=lgSelf(me), max=Math.max(1,S.now.pts,S.last,S.ghost)*1.08;
     html=`<div class="card lgcard"><h3 class="lgh"><span>🏅 השבוע שלי</span><small>${lgLeft()}</small></h3>
       <div class="lgrow me">${lgAva(me)}<div class="lgmid"><div class="lgnm">השבוע${S.now.streak>1?` <em>🔥 ${S.now.streak} ימים ברצף</em>`:''}</div>${lgBar(S.now.pts,max,me.color||'#FF5C8A',S.last?S.ghost:null)}</div><b class="lgpts">${S.now.pts}</b></div>
       <div class="lgrow"><span class="lgava lgghosta" aria-hidden="true">👻</span><div class="lgmid"><div class="lgnm">השבוע שעבר <em>כולו</em></div>${lgBar(S.last,max,'#C9D2EA')}</div><b class="lgpts soft">${S.last}</b></div>
-      <div class="lgnudge">${esc(lgSelfNudge(S,me))}</div></div>`; }
-  return html+lgChalCard(me)+lgGoalCard(L.length>1); }
+      ${none&&!S.last?'':`<div class="lgnudge">${esc(lgSelfNudge(S,me))}</div>`}</div>`; }
+  return html+(none?lgEmptyHtml(me):'')+lgChalCard(me)+lgGoalCard(L.length>1); }
 function lgGoalCard(fam, week){ const w=week||lgWeekOf(lgNow()), tot=leagueKids().reduce((a,k)=>a+leagueWeek(k,w).pts,0), g=lgGoal(), done=tot>=g;
   const pz=LG.prize?`: <bdi translate="no">${esc(LG.prize)}</bdi>`:'';
   return `<div class="card lggoal"><h4>${LG.prize?'🎁':'🎯'} ${fam?'היעד המשפחתי':'היעד של השבוע'}${pz}</h4>${lgGoalBar(tot,g)}</div>`; }
@@ -6555,7 +6614,7 @@ function lgSettingsHtml(){ if(!canManage()||window.SFF_KID_DEVICE||isClassMode()
   return `<div class="card lgset" id="lgSet"><label class="lgsw"><input type="checkbox" id="lgOn" ${LG.on?'checked':''} onchange="lgWrite({on:this.checked});renderFamily()"><span><b>🏅 ליגה משפחתית</b><small class="hint">${kids.length>1?'כל הילדים, עונה חדשה בכל יום ראשון. נקודות על מאמץ – לא על אחוז הצלחה':'מול השבוע הקודם ואתגרים ממך. עונה חדשה בכל יום ראשון'}</small></span></label>
     ${LG.on?`<label for="lgPrize">${kids.length>1?'הפרס ליעד המשפחתי':'הפרס ליעד של השבוע'}</label><input id="lgPrize" type="text" maxlength="40" value="${esc(LG.prize)}" placeholder="למשל: ערב פיצה" onchange="lgWrite({prize:this.value})">
     <label for="lgGoal">יעד שבועי (נקודות)</label><input id="lgGoal" type="number" inputmode="numeric" min="10" max="99990" step="10" value="${LG.goal||''}" placeholder="${def}" onchange="lgWrite({goal:+this.value||0})">
-    <div class="lgchal lgchalp"><b>🎯 אתגר לילדים</b><p>משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.</p><button class="btn lgalt" id="lgChalGo" onclick="openChal()">לשחק ולקבוע אתגר</button></div>`:''}</div>`; }
+    <div class="lgchal lgchalp"><b>🎯 אתגר לילדים</b><p>משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.</p><button class="btn lgalt" id="lgChalGo" onclick="openChal()">לשחק ולקבוע אתגר</button></div>${leagueKids().length?`<button class="linkbtn lglink" id="lgPeek" onclick="lgPeek()">איך זה נראה לילדים ›</button>`:''}`:''}</div>`; }
 function lgSetSync(){ const a=$('lgPrize'), b=$('lgGoal'), c=$('lgOn'); if(c) c.checked=LG.on; if(a&&document.activeElement!==a) a.value=LG.prize; if(b&&document.activeElement!==b) b.value=LG.goal||''; }
 let CH=null;
 function openChal(){ if(window.SFF_KID_DEVICE||!canManage()) return; const K=kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length)); if(!K.length){ toast('👆 קודם מוסיפים תרגול לילד/ה'); return; }
@@ -6613,18 +6672,18 @@ function leagueEndHtml(h){ const k=h&&kidById(h.kidId), L=leagueKids(); if(!k||!
   let rows=lines.map(l=>`<div><span>${esc(LG_LINE[l.k](l.k==='fix'?l.p/LG_PTS.fix:l.n, A.streak))}</span><b dir="ltr">+${l.p}</b></div>`).join('');
   rows+= got>0?`<div class="lgtot"><span>קיבלת בסבב הזה</span><b dir="ltr">+${got}</b></div>`
     :`<div class="lgtot calm"><span>${(B.perDay[lgDay(h.at)]||0)>=LG_CAP.day?'הגעת לתקרה היומית – נתראה מחר!':h.part?'':'ממשיכים – המשחק הבא יזכה בנקודות'}</span></div>`;
-  let flash='', big=false;
+  let flash='', big=false, more=false;   // more: the "עוד N נקודות" line – a tap opens the league's screen
   if(L.length>1){ const rb=lgRows(w,{until:h.at-1}), ra=lgRows(w), ia=ra.findIndex(r=>r.k.id===k.id), ib=rb.findIndex(r=>r.k.id===k.id);
     const passed=rb.slice(0,ib).filter(r=>(ra.find(x=>x.k.id===r.k.id)||r).w.pts<A.pts).map(r=>r.k);
     if(got>0&&passed.length){ big=true; flash=ia===0&&A.pts>((ra[1]||{w:{pts:-1}}).w.pts)?gw(k,`👑 עקפת את ${kidName(passed[0])} – במקום הראשון!`,`👑 עקפת את ${kidName(passed[0])} – את במקום הראשון!`,`👑 עקפת את ${kidName(passed[0])} – אתה במקום הראשון!`):`עקפת את ${kidName(passed[0])}!`; }
-    else flash=lgNudge(ra,k.id); }
+    else { flash=lgNudge(ra,k.id); more=ra[0].w.pts>A.pts; } }
   else { const pw=lgAdd(w,-7), last=leagueWeek(k,pw).pts;
     if(last&&B.pts<=last&&A.pts>last){ big=true; flash='🎉 שברת את השיא של השבוע שעבר!'; }
     else if(last&&A.pts>last) flash=`🎉 שיא חדש: ${A.pts} · השבוע שעבר ${last}`;
-    else if(last) flash=gw(k,`עוד ${lgPtsTxt(last-A.pts+1)} לשבור את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואת שוברת את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואתה שובר את השיא!`); }
+    else if(last) more=true, flash=gw(k,`עוד ${lgPtsTxt(last-A.pts+1)} לשבור את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואת שוברת את השיא!`,`עוד ${lgPtsTxt(last-A.pts+1)} ואתה שובר את השיא!`); }
   const c=lgChalFor(k.id), cr=c&&h.setId===c.setId&&h.ch===c.ch&&h.at>c.at?lgChalRes(c):null;
   const cl=cr&&cr.at===h.at?(cr.st==='win'?`🎯 ניצחת את ${c.by||'ההורה'}! ${cr.r}/${cr.n} מול ${lgChalP(c).right}/${lgChalP(c).n}`:cr.st==='tie'?`🎯 השוויתם! ${cr.r}/${cr.n} מול ${lgChalP(c).right}/${lgChalP(c).n}`:''):'';
-  return `<div class="lgearn">${rows}</div>${cl?`<div class="lgflash${REDUCED()?'':' pop'}">${esc(cl)}</div>`:''}${flash?`<div class="lgflash${big?(REDUCED()?'':' pop'):' calm'}">${esc(flash)}</div>`:''}`; }
+  return `<div class="lgearn">${rows}</div>${cl?`<div class="lgflash${REDUCED()?'':' pop'}">${esc(cl)}</div>`:''}${flash&&more?`<button class="lgflash calm" id="eLgGo" onclick="lgGo('${esc(k.id)}')"><span>${esc(flash)}</span><span aria-hidden="true">›</span></button>`:flash?`<div class="lgflash${big?(REDUCED()?'':' pop'):' calm'}">${esc(flash)}</div>`:''}`; }
 /* the week's summary: once, at the first open of the kid's home in a new week (each kid, each of its phones – sff_lg_seen_<kid>_<week>);
    a week nobody played shows nothing. Every kid a different title; the family goal; "יוצאים לעונה חדשה". The parent opens it from מעקב. */
 const LG_TITLES=[['best','🔥','הכי הרבה ימים ברצף'],['fixed','🧹',k=>gw(k,'תיקן/ה הכי הרבה','תיקנה הכי הרבה','תיקן הכי הרבה')],['stations','🚀','הכי הרבה תחנות חדשות'],['days','📅','הכי הרבה ימי תרגול'],['games','⭐','הכי הרבה משחקים'],['pts','🏆','הכי הרבה נקודות']];
@@ -6647,17 +6706,19 @@ function lgSummaryHtml(meId){ const L=leagueKids(), pw=lgAdd(lgWeekOf(lgNow()),-
     body=`<div class="lgaw">${rows.map(r=>{ const a=A[r.k.id]; return `<div><span aria-hidden="true">${a.ico}</span><span><b><bdi translate="no">${esc(kidName(r.k))}</bdi></b> – ${esc(a.t)}${a.v!=null?` (${a.v})`:''}</span></div>`; }).join('')}</div>`; }
   else { const k=L[0], W=leagueWeek(k,pw), prev=leagueWeek(k,lgAdd(pw,-7)).pts, best=W.pts>prev;
     head=`<h3>${best&&prev?'שבוע שיא! 🏆':`השבוע של ${esc(kidName(k))}`}</h3><p>${sun?'שבוע חדש מתחיל היום':'שבוע חדש התחיל'}</p>
-      <div class="lgpod"><div class="${best?'':'first'}"><span class="lgava lgghosta" aria-hidden="true">👻</span><span class="lgpnm">שבוע לפני</span><span class="lgst" style="height:${best?60:90}px"><b>${prev}</b><small>נקודות</small></span></div>
+      <div class="lgpod lgself"><div class="${best?'':'first'}"><span class="lgava lgghosta" aria-hidden="true">👻</span><span class="lgpnm">לפני שבועיים</span><span class="lgst" style="height:${best?60:90}px"><b>${prev}</b><small>נקודות</small></span></div>
         <div class="${best?'first':''}">${best?'<span aria-hidden="true">👑</span>':''}${avatarHtml(k,40)}<span class="lgpnm">השבוע שעבר</span><span class="lgst" style="height:${best?90:60}px"><b>${W.pts}</b><small>נקודות</small></span></div></div>`;
     const c=LG.chal[k.id], cr=c&&c.at>=Date.parse(pw+'T00:00:00Z')-3*3600e3?lgChalRes(c):null, cw=cr&&cr.st==='win'&&lgWeekOf(cr.at)===pw;
     const F=[W.best>1?['🔥',`${W.best} ימים ברצף`]:null, W.stations?['🚀',W.stations===1?'תחנה חדשה אחת':`${W.stations} תחנות חדשות`]:null, W.fixed?['🧹',W.fixed===1?'תיקון אחד':`${W.fixed} תיקונים`]:null,
       cw?['🎯',`ניצחת את האתגר של ${c.by||'ההורה'}`]:null, ['📅',W.days===1?'יום תרגול אחד':`${W.days} ימי תרגול`]].filter(Boolean).slice(0,4);
     body=`<div class="lgaw">${F.map(([i,t])=>`<div><span aria-hidden="true">${i}</span><span>${esc(t)}</span></div>`).join('')}</div>`; }
-  return `<div class="lgsun">${head}</div><div class="lgsbody">${body}${goal}<button class="btn big" id="lgSumGo" onclick="closeLgSum()">${fam?'יוצאים לעונה חדשה':'יוצאים לשבוע חדש'}</button></div>`; }
+  return `<div class="lgsun">${head}</div><div class="lgsbody">${body}${goal}<button class="btn big" id="lgSumGo" onclick="lgSumGo('${esc(meId||'')}')">${fam?'יוצאים לעונה חדשה':'יוצאים לשבוע חדש'}</button></div>`; }
 function openLgSum(meId){ const h=lgSummaryHtml(meId); if(!h) return false; $('lgSum')?.remove();
   const el=document.createElement('div'); el.id='lgSum'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeLgSum(); };
   el.innerHTML=`<div class="rsheet lgsheet lgsumsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('סיכום השבוע'))}">${h}</div>`;
   document.body.appendChild(el); ovOpen('lgs',()=>closeLgSum(true)); if(!REDUCED()) setTimeout(burst,200); return true; }
+// its button: over the kid's home → on to the league's screen; opened to look again (the league's screen, מעקב) → only closes
+function lgSumGo(id){ const home=!$('vKid').classList.contains('hidden'); closeLgSum(); if(id&&home) lgGo(id); }
 function closeLgSum(fromBack){ const el=$('lgSum'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('lgs'); }
 // once a week a kid: on the kid's home, not over another sheet / the intro (automated browsers skip it unless SFF_LEAGUE_SUM)
 function lgSummaryMaybe(me){ if(!me||!leagueKids().includes(me)) return;
@@ -6674,7 +6735,8 @@ function leagueStatsHtml(){ const L=leagueKids(); if(!L.length) return '';
   return `<div class="card lgpar" id="lgPar"><h3 class="lgh"><span>🏅 ${L.length>1?'הליגה המשפחתית':'השבוע של '+esc(kidName(L[0]))} · השבוע</span><small>${lgLeft()}</small></h3>
     ${rows.map(r=>`<div class="lgprow">${lgAva(r.k,28)}<span class="lgpn"><bdi translate="no">${esc(kidName(r.k))}</bdi>${chal(r.k)}</span><b>${r.w.pts} נק׳${r.w.streak>1?` · 🔥${r.w.streak}`:''}</b></div>`).join('')}
     ${lgGoalCard(L.length>1).replace('card lggoal','lggoal')}
-    ${sun&&hadLast?`<button class="srow" id="lgParSum" onclick="openLgSum()"><b>סיכום השבוע שעבר</b><span aria-hidden="true">›</span></button>`:''}</div>`; }
+    ${sun&&hadLast?`<button class="srow" id="lgParSum" onclick="openLgSum()"><b>סיכום השבוע שעבר</b><span aria-hidden="true">›</span></button>`:''}
+    ${canManage()&&!window.SFF_KID_DEVICE?`<button class="linkbtn lglink" id="lgToSet" onclick="lgToSettings()">הגדרות הליגה ›</button>`:''}</div>`; }
 
 /* ---------- practice history & feedback ---------- */
 let history=[]; try{ history=JSON.parse(localStorage.getItem('sff_history')||'[]'); }catch(e){}
@@ -7718,8 +7780,10 @@ function kidRemindRow(k){ const r=KE.rem, nm=esc(k.name);   /* plain in the line
 function rerender(){
   if(!$('vKids').classList.contains('hidden')) renderKids();
   else if(!$('vKid').classList.contains('hidden')) renderKidSets();
+  else if(!$('vLeague').classList.contains('hidden')){ if(lgShown()) renderLeague(); else go('kid'); }
   else if(!$('vStats').classList.contains('hidden')){ renderStats(); }
   else if(!$('vBuild').classList.contains('hidden')&&CUR_BUILD&&CUR_BUILD!=='send') renderBuild();      // a finished build waits for its set
+  lgNav();
 }
 function showCloudErr(msg){
   if(!window.SFF_KID_DEVICE) return;
@@ -9593,7 +9657,7 @@ applyLock();
 function restoreView(){
   let st=null; try{ st=JSON.parse(sessionStorage.getItem('sff_view')||'null'); }catch(e){}
   if(!st||!st.v) return false;
-  const kidV=['vKid','vRoad','vMe','vProfile','vGame','vEnd','vModes'].includes(st.v);
+  const kidV=['vKid','vLeague','vRoad','vMe','vProfile','vGame','vEnd','vModes'].includes(st.v);
   if(locked()&&!kidV) return false;
   if(st.kid&&kidById(st.kid)) activeKid=st.kid;
   const set=st.set&&getSet(st.set), road=st.road&&getSet(st.road);
@@ -9607,6 +9671,7 @@ function restoreView(){
     case 'vReview': if(!set) return false; NAV_STACK=['vKids']; curSet=set; go('kids'); renderReview(set); show('vReview'); return true;
     case 'vCat': NAV_STACK=['vKids']; go('kids'); openCatalog(activeKid); return true;
     case 'vRoad': case 'vGame': case 'vEnd': case 'vModes': if(!road) return false; go('kid'); openRoad(road.id); return true;
+    case 'vLeague': go('kid'); go('league'); return true;
     case 'vMe': go('kid'); openMe(); return true;
     default: return false;
   }

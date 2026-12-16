@@ -16,6 +16,12 @@
   const T = {
     // the family league (docs/family-league-plan.md, 12.26) – names (kids, "אמא" of a challenge) are never translated
     'הליגה המשפחתית': 'Family league', 'השבוע שלי': 'My week', 'היום האחרון': 'Last day', 'השבוע שעבר': 'Last week', 'כולו': 'all of it',
+    // its own screen (the kid's tab, 16.12)
+    'הליגה': 'League', 'להורה': 'Parent', 'יש חדש בליגה': "There's something new in the league", 'לפני שבועיים': '2 weeks ago', '👑 הכתר שלך': '👑 The crown is yours',
+    'איך צוברים נקודות?': 'How do I earn points?', 'היעד היומי': 'The daily goal', 'תחנה חדשה': 'A new station', 'שאלה שתוקנה בתרגול ממוקד': 'A question fixed in focused practice', 'משחק שסיימתי': 'A game I finished',
+    'תחנה שעברתי ושיחקתי שוב': 'A station I passed and played again', 'יום ברצף (מהשלישי)': 'A day in a row (from the third)',
+    'שחקו משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week', 'שחקי משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week', 'שחק משחק אחד כדי לפתוח את השבוע': 'Play one game to start the week',
+    'הגדרות הליגה ›': 'League settings ›', 'איך זה נראה לילדים ›': 'How the kids see it ›',
     'עונה חדשה! משחק אחד וכבר יש נקודות': 'A new season! One game and you already have points', '👑 במקום הראשון!': '👑 In first place!', '👑 את במקום הראשון!': '👑 You\'re in first place!', '👑 אתה במקום הראשון!': '👑 You\'re in first place!',
     'תיקנה הכי הרבה': 'Fixed the most', 'תיקן הכי הרבה': 'Fixed the most', 'פונים אל הילד/ה בלשון': 'Address the kid as', 'בן': 'Boy', 'בת': 'Girl', 'לא לציין': 'Don\'t say',
     '✓ האתגר יופיע להורה בטלפון': '✓ Your parent will see the challenge on their phone', 'לנסות': 'Try it', 'הסבב לא הסתיים': 'The round wasn\'t finished', '🎯 תיקו!': '🎯 A tie!',
@@ -32,7 +38,7 @@
     'הכי הרבה ימים ברצף': 'Longest streak', 'תיקן/ה הכי הרבה': 'Fixed the most', 'הכי הרבה תחנות חדשות': 'Most new stations', 'הכי הרבה ימי תרגול': 'Most days of practice',
     'הכי הרבה משחקים': 'Most games', 'הכי הרבה נקודות': 'Most points', 'מתחילים מחדש השבוע': 'Starting fresh this week', 'העונה החדשה מחכה': 'The new season is waiting', 'השבוע הבא – יוצאים לדרך': 'Next week – off we go',
     'יוצאים לעונה חדשה': 'On to a new season', 'יוצאים לשבוע חדש': 'On to a new week', 'שבוע שיא': 'A record week', 'שבוע חדש מתחיל היום': 'A new week starts today', 'שבוע חדש התחיל': 'A new week has started',
-    'שבוע לפני': 'Week before', 'תחנה חדשה אחת': 'One new station', 'תיקון אחד': 'One fix', 'יום תרגול אחד': 'One day of practice',
+    'תחנה חדשה אחת': 'One new station', 'תיקון אחד': 'One fix', 'יום תרגול אחד': 'One day of practice',
     'ליגה משפחתית': 'Family league', 'כל הילדים, עונה חדשה בכל יום ראשון. נקודות על מאמץ – לא על אחוז הצלחה': 'All the kids, a new season every Sunday. Points for effort – not for the success rate',
     'מול השבוע הקודם ואתגרים ממך. עונה חדשה בכל יום ראשון': 'Against last week, and challenges from you. A new week every Sunday',
     'הפרס ליעד המשפחתי': 'The prize for the family goal', 'הפרס ליעד של השבוע': "The prize for this week's goal", 'למשל: ערב פיצה': 'e.g. pizza night', 'יעד שבועי (נקודות)': 'Weekly goal (points)',
@@ -158,7 +164,7 @@
     'השם שלי': 'My name', 'חזרה': 'Back', 'צליל': 'Sound', 'ביטול': 'Cancel', 'למי': 'Who', 'נושאים': 'Topics',
     'חומר': 'Material', 'סיכום': 'Summary', 'למי ובאיזה מקצוע': 'Who and which subject', 'ילד/ה חדש/ה': 'New kid',
     'מקצוע': 'Subject', 'אנגלית': 'English', 'מתמטיקה': 'Math', 'עברית / לשון': 'Hebrew', 'עברית': 'Hebrew', 'מדעים': 'Science',
-    'היסטוריה': 'History', '14 ימים אחרונים · הצלחה בכל יום': 'Last 14 days · success each day', 'לפני שבועיים': 'Two weeks ago', 'התאמה': 'Matching', 'תנ"ך': 'Bible', 'אחר': 'Other', 'תאריך המבחן': 'Test date', 'קוד שיתוף': 'Share code',
+    'היסטוריה': 'History', '14 ימים אחרונים · הצלחה בכל יום': 'Last 14 days · success each day', 'לפני שבועיים': '2 weeks ago', 'התאמה': 'Matching', 'תנ"ך': 'Bible', 'אחר': 'Other', 'תאריך המבחן': 'Test date', 'קוד שיתוף': 'Share code',
     'מילוי דוגמה': 'Fill in an example', 'המשך': 'Continue', 'הוספה': 'Add', 'ייבוא': 'Import',
     'נושאים למבחן': 'Test topics', 'נושא בכל שורה': 'One topic per line', 'דפי דוגמה': 'Sample pages', 'דף דוגמה': 'Sample page',
     'לא חובה': 'Optional', 'צילום': 'Camera', 'תמונות': 'Photos', 'קישור': 'Link', 'טקסט': 'Text',
@@ -561,6 +567,7 @@
     [/^✓ האתגר יופיע ל(.+) בטלפון$/, (m, n) => `✓ ${I(n)} will see the challenge on their phone`],
     [/^👑 במקום הראשון! (.+) במרחק (\d+)$/, (m, n, d) => `👑 In first place! ${I(n)} is ${d} behind`],
     [/^עוד (נקודה אחת|(\d+) נקודות) לעקוף את (.+)$/, (m, x, n, k) => `${n ? n + ' more points' : 'One more point'} to pass ${I(k)}`],
+    [/^(נקודה אחת|(\d+) נקודות)$/, (m, x, n) => n ? n + ' points' : 'One point'],
     [/^עוד (נקודה אחת|(\d+) נקודות) לשבור את השיא!$/, (m, x, n) => `${n ? n + ' more points' : 'One more point'} to break the record!`],
     [/^מקדימים את השבוע שעבר ב-(\d+) · עוד (\d+) לשיא$/, (m, a, b) => `${a} ahead of last week · ${b} more for a record`],
     [/^בדיוק כמו בשבוע שעבר · עוד (\d+) לשיא$/, (m, b) => `Just like last week · ${b} more for a record`],

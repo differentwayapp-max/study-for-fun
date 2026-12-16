@@ -71,10 +71,10 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     await K.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); window.SFF_LEAGUE_SUM = false; });
     if (mode === 'lockdown') await K.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
     const kuid = await openKid(K, 'http://localhost:8765/', fam, 'k1', 40000);
-    const seen = await K.waitForFunction(p => { const t = (document.getElementById('kLeague') || {}).textContent || ''; return /יואב/.test(t) && t.includes(p) && t; }, curPrize, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
-    const why = seen ? '' : await K.evaluate(() => JSON.stringify({ el: !!document.getElementById('kLeague'), txt: ((document.getElementById('kLeague') || {}).textContent || '').slice(0, 80), LG, lk: (typeof leagueKids === 'function') ? leagueKids().map(k => k.id) : null, kids: kids.map(k => k.id), sets: sets.map(s => s.kidId), view: [...document.querySelectorAll('.view:not(.hidden)')].map(v => v.id), stage: window.__sffStage }));
+    const seen = await K.waitForFunction(p => { if (document.getElementById('vLeague').classList.contains('hidden')) { const tab = document.getElementById('knLeague'); if (tab && !tab.classList.contains('hidden')) tab.click(); } const t = (document.getElementById('vLeague') || {}).textContent || ''; return /יואב/.test(t) && t.includes(p) && t; }, curPrize, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
+    const why = seen ? '' : await K.evaluate(() => JSON.stringify({ el: !!document.getElementById('vLeague'), txt: ((document.getElementById('vLeague') || {}).textContent || '').slice(0, 80), LG, lk: (typeof leagueKids === 'function') ? leagueKids().map(k => k.id) : null, kids: kids.map(k => k.id), sets: sets.map(s => s.kidId), view: [...document.querySelectorAll('.view:not(.hidden)')].map(v => v.id), stage: window.__sffStage }));
     ok(!!seen, `${mode}: the kid's card shows יואב in the league and the family's prize – ${String(seen).replace(/\s+/g, ' ').slice(0, 160)}${why}`);
-    const gen = await K.evaluate(() => ({ g: (kids.find(x => x.id === 'k1') || {}).g, nudge: (document.querySelector('#kLeague .lgnudge') || {}).textContent || '' }));
+    const gen = await K.evaluate(() => ({ g: (kids.find(x => x.id === 'k1') || {}).g, nudge: (document.querySelector('#vLeague .lgnudge') || {}).textContent || '' }));
     ok(gen.g === 'f' && /ואת עוקפת את יואב/.test(gen.nudge), `${mode}: the kid's phone speaks to her as a girl – "${gen.nudge}"`);
     const yoav = await K.evaluate(() => { const k = kids.find(x => x.id === 'k2'); return k ? leagueWeek(k, lgWeekOf(lgNow())).pts : -1; });
     ok(yoav >= 20, `${mode}: יואב's points come from his own progress (${yoav})`);
@@ -124,9 +124,16 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     await K.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); window.SFF_LEAGUE_SUM = false; });
     await openKid(K, 'http://localhost:8765/', fam, 'k1', 40000);
     await K.waitForFunction(() => LG.chal && LG.chal.k1, null, { timeout: 30000 });
+    // a new challenge: the tab's dot – until the league is opened; seen only on this phone, nothing written to the cloud
+    const dot = () => K.evaluate(() => [!document.getElementById('knLeague').classList.contains('hidden'), !document.getElementById('knDot').classList.contains('hidden'), localStorage.getItem('sff_lg_dot_k1')]);
+    const cloud = async () => JSON.stringify([await ownerGet(`families/${fam}/fam/league`), await ownerGet(`families/${fam}/progress/k1`), await ownerGet(`families/${fam}/fam/kids`)]);
+    await K.waitForFunction(() => !document.getElementById('knDot').classList.contains('hidden'), null, { timeout: 15000 }).catch(() => {});
+    const d1 = await dot(), c1 = await cloud(); await K.click('#knLeague'); await sleep(2500); const d2 = await dot(), c2 = await cloud();
+    ok(d1[0] && d1[1] && !d1[2] && !d2[1] && !!d2[2], 'a new challenge: the dot on the tab, gone once the league is opened – ' + JSON.stringify([d1, d2]));
+    ok(c1 === c2, 'the dot and the visit write nothing to the cloud');
     // the kid's game (as the kid's phone writes it: its own progress) – 9/10 on station 1, after the challenge
     await put(`families/${fam}/progress/k1`, { history: [{ at: Date.now() - 60000, kidId: 'k1', setId: 's1', ch: 0, right: 9, n: 10, mode: 'choice' }], profile: { nick: null, avatar: null } });
-    const card = await K.waitForFunction(() => { const e = document.querySelector('#kLeague .lgchal'); return e && /ניצחת את אמא/.test(e.textContent) && e.textContent; }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
+    const card = await K.waitForFunction(() => { const e = document.querySelector('#vLeague .lgchal'); return e && /ניצחת את אמא/.test(e.textContent) && e.textContent; }, null, { timeout: 30000 }).then(h => h.jsonValue()).catch(() => '');
     ok(!!card, 'the kid\'s card: "ניצחת את אמא!" + "לאתגר את אמא בחזרה" – ' + String(card).replace(/\s+/g, ' ').slice(0, 120));
     const before = JSON.stringify(await ownerGet(`families/${fam}/fam/league`));
     await K.evaluate(() => document.getElementById('lgChBack').click()); await sleep(2500);
@@ -139,7 +146,7 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     ok(!!back, 'the parent\'s return round is saved in fam/league (chal.k1.back)' + (back ? '' : ' ' + JSON.stringify(dbg)));
     const k1h = await ownerGet(`families/${fam}/progress/k1`); const hn = ((k1h.fields.history || {}).arrayValue || {}).values || [];
     ok(hn.length === 1, 'the parent\'s round is in no kid\'s progress (' + hn.length + ' game)');
-    const won = await K.waitForFunction(() => { const e = document.querySelector('#kLeague .lgchal'); return e && /הפעם הניצחון של אמא/.test(e.textContent); }, null, { timeout: 30000 }).then(() => true).catch(() => false);
+    const won = await K.waitForFunction(() => { const e = document.querySelector('#vLeague .lgchal'); return e && /הפעם הניצחון של אמא/.test(e.textContent); }, null, { timeout: 30000 }).then(() => true).catch(() => false);
     ok(won, 'the kid sees "הפעם הניצחון של אמא – אפשר לנסות שוב"');
     ok(!errs.length, 'kid: no page errors ' + errs.slice(0, 2).join(' | ')); await c.close(); }
   await b.close();

@@ -169,9 +169,15 @@ For practising with kids from two homes: you can open up to 5 families, each wit
 - The last family is not deleted here – delete the account instead.
 - The monthly build quota is one for all your families, and deleting does not reset it.
 
-## 🏅 Competition between the kids
+## 🏅 The family league
 
-In the practice set settings you can turn on **Competition between the kids**. Kids collect points for rounds and trophies, and see a leaderboard.
+A weekly league that starts again every Sunday. Points are for effort, not for the success rate.
+
+- **For the kid:** a **🏅 League** tab in the bottom bar (on the kid's phone, and when an adult views the kid's screen). In a family with one kid it is called **My week**, and the kid plays against their own last week.
+- **On the screen:** this week's table, a challenge from the parent (when there is one), the family goal and the prize, last week's result, and **How do I earn points?**.
+- **A dot on the tab** means something is new: a challenge, someone who passed you, or a goal that was reached.
+- **Once a week** the kid sees a summary of the week that ended. Tap **Last week** to see it again.
+- **For the parent:** in **Family & adults** you turn it on or off, set a prize and a goal, and play a round that becomes a challenge for the kid. **How the kids see it** opens the league screen. The progress screen shows this week's points, with a link to **League settings**.
 
 ## 🛠️ Common problems
 

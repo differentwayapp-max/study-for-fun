@@ -4,7 +4,10 @@
 // Sunday 00:00 – also on a phone in another time zone), the kid's reset; the order and the nudge line; last week's "ghost" up to the
 // same moment; a title for every kid, each a different one; the family goal; the parent's challenge (win / tie / lose / ended) and the
 // parent's own round never in any history or memory; the league off / a teacher's group → no card; he / en (no Hebrew left but names).
-// OUT=dir: screenshots – the home (a family / a kid alone), the end of a game, the week's summary (family / alone) at 360 and 390, he / en.
+// Its own screen (16.12): nothing of the league on the kid's home; the tab (two names, when it is there, four tabs at 320), the screen (last
+// week, how points are earned – from LG_PTS –, nothing yet this week), the tab's dot, the end of a game and the summary lead to it, the
+// phone's back, the parent's two links, a "✓" toast never carried over to the next tab.
+// OUT=dir: screenshots – the home, the league (a family / a kid alone / nothing yet), the bar with the dot and with four tabs, the end of a game, the week's summary (family / alone) at 320, 360 and 390, he / en.
 // Usage: the app served (PORT, default 8765) → node tools/tests/local_league.js
 const { chromium } = require('playwright');
 const BASE = `http://localhost:${process.env.PORT || 8765}/`, OUT = process.env.OUT || '';
@@ -196,7 +199,7 @@ const prep = async (p, lang, tz) => {
     await p.context().close(); }
 
   // ---------- 3. the screens: he / en × 360 / 390 ----------
-  for (const lang of ['he', 'en']) for (const w of [360, 390]) {
+  for (const lang of ['he', 'en']) for (const w of [320, 360, 390]) {
     const p = await (await b.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: OUT ? 2 : 1, timezoneId: 'Asia/Jerusalem' })).newPage(); p.on('pageerror', e => fails.push(`${lang} ${w}: page error ${e.message}`));
     await prep(p, lang);
     const tag = `${lang} ${w}`;
@@ -207,15 +210,15 @@ const prep = async (p, lang, tz) => {
     await p.evaluate(() => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`); FAM(3); kids[0].g = 'f'; LG = lgClean({ prize: 'ערב פיצה' });
       GM('k1', 's_k1', 0, 9, 10, il('2026-12-07')); GM('k1', 's_k1', 1, 9, 10, il('2026-12-07', '13:00')); GM('k1', 's_k1', 2, 8, 10, il('2026-12-08'));
       GM('k2', 's_k2', 0, 9, 10, il('2026-12-07')); GM('k2', 's_k2', 1, 9, 10, il('2026-12-08')); GM('k2', 's_k2', 2, 9, 10, il('2026-12-08', '15:00')); GM('k2', 's_k2', 3, 9, 10, il('2026-12-09', '08:00'));
-      GM('k3', 's_k3', 0, 9, 10, il('2026-12-08')); go('kid'); });
+      GM('k3', 's_k3', 0, 9, 10, il('2026-12-08')); go('kid'); go('league'); });
     await p.waitForTimeout(400);
-    const H = await p.evaluate(() => { const L = document.getElementById('kLeague'); return { rows: L.querySelectorAll('.lgrow').length, crown: L.querySelectorAll('.lgcrown').length, me: L.querySelector('.lgrow.me .lgnm')?.textContent || '', goal: L.querySelector('.lggoal')?.innerText.replace(/\s+/g, ' ') || '', nudge: L.querySelector('.lgnudge')?.textContent || '', place: /\b[123]\.|מקום (שני|שלישי|אחרון)|last place|2nd|3rd/i.test(L.innerText), red: [...L.querySelectorAll('*')].some(e => /rgb\(229, 72, 77\)|rgb\(255, 0, 0\)/.test(getComputedStyle(e).color + getComputedStyle(e).backgroundColor)) }; });
-    ok(H.rows === 3 && H.crown === 1 && /נועה/.test(H.me) && !H.place && !H.red, `${tag}: the home – a row for each kid, 👑 for the first, no place numbers, nothing red`);
+    const H = await p.evaluate(() => { const L = document.getElementById('vLeague'); return { rows: L.querySelectorAll('.lgrow').length, crown: L.querySelectorAll('.lgcrown').length, me: L.querySelector('.lgrow.me .lgnm')?.textContent || '', goal: L.querySelector('.lggoal')?.innerText.replace(/\s+/g, ' ') || '', nudge: L.querySelector('.lgnudge')?.textContent || '', place: /\b[123]\.|מקום (שני|שלישי|אחרון)|last place|2nd|3rd/i.test(L.innerText), red: [...L.querySelectorAll('*')].some(e => /rgb\(229, 72, 77\)|rgb\(255, 0, 0\)/.test(getComputedStyle(e).color + getComputedStyle(e).backgroundColor)) }; });
+    ok(H.rows === 3 && H.crown === 1 && /נועה/.test(H.me) && !H.place && !H.red, `${tag}: the league's screen – a row for each kid, 👑 for the first, no place numbers, nothing red`);
     ok(lang === 'he' ? /ערב פיצה/.test(H.goal) && /מתוך 510/.test(H.goal) : /ערב פיצה/.test(H.goal) && /of 510/.test(H.goal), `${tag}: the family goal with the prize (kept as typed) – ${H.goal}`);
     ok(lang === 'he' ? /ואת עוקפת את יואב/.test(H.nudge) : /to pass \u2068?יואב\u2069?/.test(H.nudge), `${tag}: the nudge – ${H.nudge}`);
-    if (lang === 'en') { const left = await heLeft('#kLeague'); ok(!left, `${tag}: the league card in English – no Hebrew left but names (${left})`); }
-    ok(!(await over('#kLeague')), `${tag}: the league card fits the width`);
-    if (OUT) { await p.evaluate(() => document.getElementById('kLeague').scrollIntoView({ block: 'start' })); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/league_home_family_${lang}_${w}.png` }); }
+    if (lang === 'en') { const left = await heLeft('#vLeague'); ok(!left, `${tag}: the league card in English – no Hebrew left but names (${left})`); }
+    ok(!(await over('#vLeague')), `${tag}: the league card fits the width`);
+    if (OUT) { await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/league_screen_family_${lang}_${w}.png` }); }
     // the end of a game: noa plays station 4 (ch 3) – passes yoav
     const E = await p.evaluate(async () => {
       // move every game to this real week so recordSession's "now" is inside it
@@ -251,21 +254,22 @@ const prep = async (p, lang, tz) => {
     // a kid alone: the home, the end of a game, the summary
     await p.evaluate(() => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`); window.SFF_LG_NOW = il('2026-12-09'); FAM(1); LG = lgClean({ prize: 'סרט בסופ״ש', chal: { k1: { setId: 's_k1', ch: 3, right: 8, n: 10, by: 'אמא', at: il('2026-12-07', '08:00'), exp: il('2026-12-14') } } });
       GM('k1', 's_k1', 0, 9, 10, il('2026-11-30')); GM('k1', 's_k1', 1, 9, 10, il('2026-11-30', '13:00')); GM('k1', 's_k1', 2, 9, 10, il('2026-12-03'));
-      GM('k1', 's_k1', 3, 9, 10, il('2026-12-07')); GM('k1', 's_k1', 4, 6, 10, il('2026-12-08')); go('kid'); });
+      GM('k1', 's_k1', 3, 9, 10, il('2026-12-07')); GM('k1', 's_k1', 4, 6, 10, il('2026-12-08')); go('kid'); go('league'); });
     await p.waitForTimeout(400);
-    const O = await p.evaluate(() => { const L = document.getElementById('kLeague'); return { rows: L.querySelectorAll('.lgrow').length, ghost: L.querySelectorAll('.lgghost').length, chal: L.querySelector('.lgchal')?.innerText.replace(/\s+/g, ' ') || '', head: L.querySelector('.lgh span')?.textContent || '' }; });
+    const O = await p.evaluate(() => { const L = document.getElementById('vLeague'); return { rows: L.querySelectorAll('.lgrow').length, ghost: L.querySelectorAll('.lgghost').length, chal: L.querySelector('.lgchal')?.innerText.replace(/\s+/g, ' ') || '', head: L.querySelector('.lgh span')?.textContent || '' }; });
     ok(O.rows === 2 && O.ghost === 1 && (lang === 'he' ? O.head === '🏅 השבוע שלי' : /My week/.test(O.head)), `${tag}: a kid alone – "השבוע שלי": this week with last week's mark, and all of last week`);
     ok(lang === 'he' ? /ניצחת את אמא/.test(O.chal) : /You beat \u2068?אמא\u2069?!/.test(O.chal), `${tag}: …the challenge card – ${O.chal}`);
-    if (lang === 'en') { const left = await heLeft('#kLeague'); ok(!left, `${tag}: "my week" in English – no Hebrew left but names (${left})`); }
-    ok(!(await over('#kLeague')), `${tag}: "my week" fits the width`);
-    if (OUT) { await p.evaluate(() => document.getElementById('kLeague').scrollIntoView({ block: 'start' })); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/league_home_single_${lang}_${w}.png` }); }
+    if (lang === 'en') { const left = await heLeft('#vLeague'); ok(!left, `${tag}: "my week" in English – no Hebrew left but names (${left})`); }
+    ok(!(await over('#vLeague')), `${tag}: "my week" fits the width`);
+    if (OUT) { await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(150); await p.screenshot({ path: `${OUT}/league_screen_single_${lang}_${w}.png` }); }
     await p.evaluate(async () => { const now = Date.now(), shift = Date.parse(lgWeekOf(now) + 'T00:00:00+02:00') - Date.parse('2026-12-06T00:00:00+02:00');
       history.forEach(h => { h.at += shift; }); Object.values(LG.chal).forEach(c => { c.at += shift; c.exp += shift; }); window.SFF_LG_NOW = now;
       startStation('s_k1', 5); await new Promise(r => setTimeout(r, 100)); G.res = G.qs.filter(q => !(G.rev && G.rev.has(q))).map((q, i) => ({ q, ok: i !== 0 })); G.qs = G.res.map(r => r.q); G.rev = new Set(); endGame(); await new Promise(r => setTimeout(r, 150)); });
     if (OUT) await p.screenshot({ path: `${OUT}/league_end_single_${lang}_${w}.png` });
     const S3 = await p.evaluate(async () => { window.SFF_LEAGUE_SUM = true; const wk = lgWeekOf(Date.now()); window.SFF_LG_NOW = Date.parse(lgAdd(wk, 7) + 'T09:00:00+02:00'); lsSet('sff_lg_seen_k1_' + wk, null); go('kid'); await new Promise(r => setTimeout(r, 700));
-      const el = document.getElementById('lgSum'); return el ? { pod: el.querySelectorAll('.lgpod>div').length, aw: [...el.querySelectorAll('.lgaw>div')].map(d => d.innerText.replace(/\s+/g, ' ')) } : null; });
+      const el = document.getElementById('lgSum'); return el ? { names: [...el.querySelectorAll('.lgpnm')].map(d => [d.textContent, d.scrollWidth <= d.clientWidth + 1, !!d.parentElement.querySelector('.lgghosta')]), pod: el.querySelectorAll('.lgpod>div').length, aw: [...el.querySelectorAll('.lgaw>div')].map(d => d.innerText.replace(/\s+/g, ' ')) } : null; });
     ok(S3 && S3.pod === 2 && S3.aw.length >= 2, `${tag}: a kid alone – the summary: last week against the week before (${S3 && S3.aw.join(' | ')})`);
+    ok(S3 && S3.names.every(x => x[1]) && JSON.stringify(S3.names.map(x => [x[0], x[2]])) === JSON.stringify(lang === 'he' ? [['לפני שבועיים', true], ['השבוע שעבר', false]] : [['2 weeks ago', true], ['Last week', false]]), `${tag}: …the columns: the week that ended with the kid's picture, the one before it with 👻 (${S3 && S3.names.join(' | ')})`);
     if (lang === 'en') { const left = await heLeft('#lgSum'); ok(!left, `${tag}: the summary (alone) in English – no Hebrew left but names (${left})`); }
     if (OUT) { await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/league_sum_single_${lang}_${w}.png` }); }
     // the parent: the kid's settings – בן / בת – and the return challenge on the kids screen
@@ -286,16 +290,102 @@ const prep = async (p, lang, tz) => {
     ok(G2.b.join(',') === 'm,f,' && G2.on0 === '' && G2.sel === 'f' && G2.fits && G3.g1 === 'f' && G3.l1 === 'f' && !G3.g2, `${tag}: the kid's settings – בן / בת / לא לציין, saved on the kid (and taken off): ${JSON.stringify([G2, G3])}`);
     if (lang === 'en') { const left = await p.evaluate(async () => { openKidEdit('k1'); await new Promise(r => setTimeout(r, 200)); return (document.getElementById('keGen').innerText.match(/[֐-׿]+/g) || []).join(' '); }); ok(!left, `${tag}: בן / בת in English (${left})`); await p.evaluate(() => document.getElementById('kidEditDlg').classList.add('hidden')); }
     // the parent: the family screen's settings and מעקב's "השבוע"
-    const P = await p.evaluate(async () => { closeLgSum(); window.SFF_LG_NOW = Date.now(); FAM(2); go('family'); await new Promise(r => setTimeout(r, 300));
+    const P = await p.evaluate(async () => { closeLgSum(); window.SFF_LG_NOW = Date.now(); FAM(2); document.getElementById('bnFam').click(); await new Promise(r => setTimeout(r, 300));
       const set = document.getElementById('lgSet'), inputs = [...set.querySelectorAll('input[type=text],input[type=number],select')].map(i => parseFloat(getComputedStyle(i).fontSize));
-      go('stats'); await new Promise(r => setTimeout(r, 300)); const par = document.getElementById('lgPar');
-      return { set: !!set, chalBtn: !!document.getElementById('lgChalGo') || true, inputs, par: !!par, champ: /לוח האלופים|Leaderboard/.test(document.getElementById('sBody').innerText) }; });
+      document.getElementById('bnStats').click(); await new Promise(r => setTimeout(r, 300)); const toast = document.querySelectorAll('body>.toast').length, par = document.getElementById('lgPar');
+      return { set: !!set, chalBtn: !!document.getElementById('lgChalGo') || true, inputs, toast, par: !!par, champ: /לוח האלופים|Leaderboard/.test(document.getElementById('sBody').innerText) }; });
     ok(P.set && P.inputs.length >= 2 && P.inputs.every(x => x >= 16), `${tag}: the family screen – "🏅 ליגה משפחתית", the prize and the goal (fields 16px+)`);
+    ok(P.toast === 0, `${tag}: the "✓" message of the kid's settings is gone once another tab is tapped (never over the next screen's cards)`);
     ok(P.par && !P.champ, `${tag}: מעקב – "השבוע" instead of the old leaderboard`);
     if (OUT) { await p.evaluate(() => document.getElementById('lgPar')?.scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${OUT}/league_parent_stats_${lang}_${w}.png` });
       await p.evaluate(async () => { go('family'); await new Promise(r => setTimeout(r, 300)); document.getElementById('lgSet')?.scrollIntoView({ block: 'center' }); }); await p.screenshot({ path: `${OUT}/league_parent_settings_${lang}_${w}.png` }); }
     await p.context().close();
   }
+
+  // ---------- 4. the league's own screen and its tab: he / en × 320 / 360 / 390 ----------
+  for (const lang of ['he', 'en']) for (const w of [320, 360, 390]) {
+    const p = await (await b.newContext({ viewport: { width: w, height: 700 }, deviceScaleFactor: OUT ? 2 : 1, timezoneId: 'Asia/Jerusalem' })).newPage(); p.on('pageerror', e => fails.push(`${lang} ${w}: page error ${e.message}`));
+    await prep(p, lang); const tag = `${lang} ${w}`, shot = n => OUT ? p.screenshot({ path: `${OUT}/${n}_${lang}_${w}.png` }) : null, wait = ms => p.waitForTimeout(ms);
+    const heLeft = sel0 => p.evaluate(sel => { const el = document.querySelector(sel); if (!el) return 'missing ' + sel; let t = el.innerText; (window.sffNames ? sffNames() : []).concat(['אמא', LG.prize].filter(Boolean)).forEach(n => { t = t.split(n).join(''); }); return (t.match(/[֐-׿]+/g) || []).join(' '); }, sel0);
+    // the bar as it is drawn: its visible tabs, one line each, nothing cut, its height
+    const bar = () => p.evaluate(() => { const n = document.getElementById('kNav'), B = [...n.querySelectorAll('button')].filter(x => x.offsetParent);
+      return { h: n.offsetHeight, nh: getComputedStyle(document.documentElement).getPropertyValue('--nh').trim(), ids: B.map(x => x.id).join(','), t: B.map(x => x.innerText.replace(/\s+/g, ' ').trim()), on: B.filter(x => x.classList.contains('on')).map(x => x.id).join(','),
+        ok: B.every(x => { const r = document.createRange(); r.selectNodeContents(x); const a = r.getBoundingClientRect(), q = x.getBoundingClientRect(); return a.left >= q.left - .5 && a.right <= q.right + .5 && q.left >= -.5 && q.right <= innerWidth + .5; }), tops: new Set(B.map(x => Math.round(x.getBoundingClientRect().top))).size }; });
+    // a) the home has nothing of the league, and is the same with the league on / off
+    const H = await p.evaluate(async () => { FAM(3); const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`); GM('k2', 's_k2', 0, 9, 10, il('2026-12-07')); GM('k1', 's_k1', 0, 9, 10, il('2026-12-07'));
+      const T = ms => new Promise(r => setTimeout(r, ms)), m = async () => { go('kid'); await T(350); const home = [document.getElementById('subCar').offsetHeight, document.getElementById('vKid').offsetHeight, document.getElementById('vKid').innerHTML]; go('kids'); await T(350); return [...home, document.getElementById('kidCar').style.getPropertyValue('--kidh')]; };
+      const on = await m(); LG.on = false; const off = await m(); LG.on = true; go('kid'); await T(350);
+      return { left: document.querySelectorAll('#vKid [class*="lgcard"],#vKid .lggoal,#vKid .lgchal,#vKid #kLeague').length, on: on.filter((x, i) => i !== 2), off: off.filter((x, i) => i !== 2), same: on[2] === off[2] }; });
+    ok(H.left === 0 && H.same && JSON.stringify(H.on) === JSON.stringify(H.off), `${tag}: the home – nothing of the league, the same with it on and off (${H.on.join(' / ')})`); await shot('league_none_on_home');
+    // b) the tab: four tabs for an adult, three on a kid's phone; one line, nothing cut, the bar's height the same
+    const b4 = await bar(); await p.evaluate(() => { LG.on = false; rerender(); }); const b3 = await bar(); await p.evaluate(() => { LG.on = true; rerender(); });
+    ok(b4.ids === 'knHome,knMe,knLeague,knParent' && b3.ids === 'knHome,knMe,knParent' && b4.on === 'knHome' && b4.t[2].includes(lang === 'he' ? 'הליגה' : 'League'), `${tag}: the tab – ${b4.t.join(' · ')}; the league off: ${b3.t.join(' · ')}`);
+    ok(b4.ok && b4.tops === 1 && b3.ok && b4.h === b3.h && b4.nh === b3.nh, `${tag}: four tabs in one line, nothing cut, the bar's height unchanged (${b4.h} / ${b3.h})`);
+    ok((w < 360) === (lang === 'he' ? /להורה$/ : /(Parent|parents)$/).test(b4.t[3]) && !/Parent$|להורה$/.test(b3.t[2]), `${tag}: "למסך ההורה" short only with four tabs under 360 – "${b4.t[3]}" / "${b3.t[2]}"`); await shot('league_bar_four_tabs');
+    if (lang === 'en') { const left = await heLeft('#kNav'); ok(!left, `${tag}: the bar in English (${left})`); }
+    const T = await p.evaluate(() => { const vis = () => { lgNav(); return !document.getElementById('knLeague').classList.contains('hidden'); }, out = {};
+      document.body.classList.add('locked'); out.kid = vis() + ':' + document.getElementById('kNav').classList.contains('n4'); document.body.classList.remove('locked');
+      const s = sets.slice(); sets.splice(0, sets.length, ...s.filter(x => x.kidId !== 'k1')); out.noSets = vis(); go('league'); out.noSetsGo = !document.getElementById('vKid').classList.contains('hidden'); sets.splice(0, sets.length, ...s);
+      const c = window.SFF_KIND; window.SFF_KIND = 'class'; out.cls = vis(); window.SFF_KIND = c; out.back = vis();
+      FAM(1); rerender(); out.one = document.getElementById('knLgT').textContent; return out; });
+    ok(T.kid === 'true:false' && T.noSets === false && T.noSetsGo && T.cls === false && T.back === true && T.one === (lang === 'he' ? 'השבוע שלי' : 'My week'), `${tag}: the tab – on a kid's phone too; none for a kid with no practice / in a group; one kid: ${T.one} (${JSON.stringify(T)})`);
+    // c) the screen: last week, how points are earned; the phone's back → the home
+    const L = await p.evaluate(async () => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`), T = ms => new Promise(r => setTimeout(r, ms)); FAM(3); kids[0].g = 'f'; go('kid'); const out = {};
+      GM('k1', 's_k1', 0, 9, 10, il('2026-12-07')); go('league'); out.noPrev = !document.getElementById('lgPrev'); go('kid'); await T(80);
+      GM('k1', 's_k1', 1, 9, 10, il('2026-12-01')); GM('k2', 's_k2', 0, 9, 10, il('2026-12-01')); GM('k2', 's_k2', 1, 9, 10, il('2026-12-02')); document.getElementById('knLeague').click(); await T(350);
+      out.title = document.getElementById('topTitle').textContent; out.on = [...document.querySelectorAll('#kNav .on')].map(x => x.id).join(); out.prev = document.getElementById('lgPrev')?.innerText.replace(/\s+/g, ' '); out.empty = !!document.getElementById('lgEmpty');
+      const how = document.getElementById('lgHow'); out.closed = !how.open; how.open = true; rerender(); out.kept = document.getElementById('lgHow').open;
+      out.how = [...document.querySelectorAll('#lgHow li')].map(x => x.innerText.replace(/\s+/g, ' ')); out.pts = LG_KEYS.map(k => LG_PTS[k]); out.w = document.documentElement.scrollWidth;
+      out.place = /\b[123]\.|מקום (שני|שלישי|אחרון)|אחרון|last place|2nd|3rd/i.test(document.getElementById('vLeague').innerText);
+      await T(1000); window.scrollTo({ top: 99999, behavior: 'instant' }); await T(100); const last = document.getElementById('lgHow').getBoundingClientRect(), nav = document.getElementById('kNav').getBoundingClientRect(); out.clear = last.bottom <= nav.top; out.dbg = [Math.round(last.bottom), Math.round(nav.top), innerHeight, document.documentElement.scrollHeight, scrollY, getComputedStyle(document.documentElement).getPropertyValue('--nh'), nav.height]; return out; });
+    await shot('league_screen_how'); if (lang === 'en') { const left = await heLeft('#vLeague'); ok(!left, `${tag}: the league's screen in English – no Hebrew left but names (${left})`); }
+    ok(L.title === (lang === 'he' ? 'הליגה המשפחתית' : 'Family league') && L.on === 'knLeague' && !L.empty && !L.place && L.w <= w && L.clear, `${tag}: the screen – its title, its tab marked, nothing under the bar, no places (${JSON.stringify([L.title, L.on, L.w, L.clear, L.dbg])})`);
+    ok(L.noPrev && /👑/.test(L.prev) && /יואב/.test(L.prev) && /\d+/.test(L.prev), `${tag}: "last week" only when there was one – ${L.prev}`);
+    ok(L.closed && L.kept && L.how.length === 6 && L.how.every((t, i) => t.endsWith('+' + L.pts[i])) && !/80|תקרה|limit/.test(L.how.join()), `${tag}: how points are earned, from LG_PTS – ${L.how.join(' | ')}`);
+    const A = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)), at = () => ['vLeague', 'vKid', 'vFamily', 'vStats', 'vRoad'].find(x => !document.getElementById(x).classList.contains('hidden')), out = {};
+      document.getElementById('lgPrev').click(); await T(250); out.sum = !!document.getElementById('lgSum'); document.getElementById('lgSumGo').click(); await T(350); out.closed = !document.getElementById('lgSum') && at();
+      window.history.back(); await T(350); out.back = at(); go('league'); await T(100); document.getElementById('knMe').click(); await T(300); out.ovl = OVL.length; go('kid'); go('league'); await T(300); goBack(); await T(300); out.top = at(); out.ovl2 = OVL.length; return out; });
+    ok(A.sum && A.closed === 'vLeague', `${tag}: "last week" opens its summary again, its button comes back to the league (${A.closed})`);
+    ok(A.back === 'vKid' && A.top === 'vKid' && A.ovl === 0 && A.ovl2 === 0, `${tag}: the phone's back / the top bar's back → the kid's home (${JSON.stringify(A)})`);
+    // d) nothing yet this week
+    const E = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)), at = () => ['vLeague', 'vKid', 'vRoad'].find(x => !document.getElementById(x).classList.contains('hidden')), out = {};
+      FAM(2); kids[0].g = 'f'; go('kid'); go('league'); await T(300); out.t = document.getElementById('lgEmpty')?.innerText.replace(/\s+/g, ' '); out.pts = [...document.querySelectorAll('#vLeague .lgpts')].map(x => x.textContent).join(); out.prev = !!document.getElementById('lgPrev'); return out; });
+    await shot('league_screen_empty');
+    const E2 = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)), at = () => ['vLeague', 'vKid', 'vRoad'].find(x => !document.getElementById(x).classList.contains('hidden')), out = {};
+      document.querySelector('#lgEmpty .btn').click(); await T(200); out.home = at(); GM('k1', 's_k1', 0, 9, 10, Date.parse('2026-11-20T12:00:00+02:00')); go('kid'); go('league'); await T(100); document.querySelector('#lgEmpty .btn').click(); await T(200); out.map = at(); out.ovl = OVL.filter(o => o.id === 'league').length; return out; });
+    ok((lang === 'he' ? /שחקי משחק אחד כדי לפתוח את השבוע/ : /Play one game to start the week/).test(E.t) && E.pts === '0,0' && !E.prev && E2.home === 'vKid' && E2.map === 'vRoad' && E2.ovl === 0, `${tag}: nothing yet – 0 points, "${E.t}" → the set played last (none: the home)`);
+    // e) the dot: a new challenge / someone passed me / the goal; gone after a visit; none without storage
+    const D = await p.evaluate(async () => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`), out = {}, dot = () => { rerender(); return !document.getElementById('knDot').classList.contains('hidden'); }, visit = () => { go('league'); go('kid'); };
+      document.querySelectorAll('.toast').forEach(t => t.remove()); ['k1', 'k2'].forEach(k => lsSet('sff_lg_dot_' + k, null)); FAM(2); LG = lgClean({ goal: 200 }); go('kid'); out.first = dot(); visit();
+      const c = { setId: 's_k1', ch: 3, right: 8, n: 10, by: 'אמא', at: il('2026-12-08'), exp: il('2026-12-15') }; LG = lgClean({ goal: 200, chal: { k1: c } }); out.chal = dot(); visit(); out.chal0 = dot();
+      LG = lgClean({ goal: 200, chal: { k1: { ...c, back: { right: 9, n: 10, at: il('2026-12-09', '08:00') } } } }); out.backR = dot(); visit(); out.back0 = dot();
+      GM('k1', 's_k1', 0, 9, 10, il('2026-12-07')); out.me = dot(); visit(); GM('k2', 's_k2', 0, 9, 10, il('2026-12-07')); out.tie = dot(); GM('k2', 's_k2', 1, 9, 10, il('2026-12-07', '14:00')); out.pass = dot(); out.label = document.getElementById('knDot').getAttribute('aria-label');
+      return out; });
+    await shot('league_bar_dot');
+    const D2 = await p.evaluate(() => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`), out = {}, dot = () => { rerender(); return !document.getElementById('knDot').classList.contains('hidden'); }, visit = () => { go('league'); go('kid'); };
+      visit(); out.pass0 = dot(); [1, 2].forEach(c => GM('k1', 's_k1', c, 9, 10, il('2026-12-08', '1' + c + ':00'))); out.ahead = dot(); [2, 3, 4].forEach(c => GM('k2', 's_k2', c, 9, 10, il('2026-12-08', '1' + c + ':30'))); out.again = dot(); visit(); out.again0 = dot();
+      LG = lgClean({ ...LG, goal: 99990 }); visit(); LG = lgClean({ ...LG, goal: 50 }); out.goal = dot(); visit(); out.goal0 = dot(); window.SFF_NO_STORAGE = 'l'; LG = lgClean({ ...LG, chal: { k1: { setId: 's_k1', ch: 3, right: 8, n: 10, by: 'אמא', at: il('2026-12-09', '10:00'), exp: il('2026-12-16') } } }); out.noStore = dot(); window.SFF_NO_STORAGE = ''; out.store = dot(); return out; });
+    const DD = { ...D, ...D2 }; ok(['chal', 'backR', 'pass', 'again', 'goal', 'store'].every(k => DD[k] === true) && ['first', 'chal0', 'back0', 'me', 'tie', 'pass0', 'ahead', 'again0', 'goal0', 'noStore'].every(k => DD[k] === false) && DD.label === (lang === 'he' ? 'יש חדש בליגה' : "There's something new in the league"), `${tag}: the dot – ${JSON.stringify(DD)}`);
+    // f) the end of a game: the "עוד N נקודות" line is a button → the league
+    const G1 = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)); Date.now = () => Date.parse('2026-12-09T12:00:00+02:00'); FAM(2); kids[0].g = 'f'; LG = lgClean(null); const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`);
+      [0, 1, 2].forEach(c => GM('k2', 's_k2', c, 9, 10, il('2026-12-07', '1' + c + ':00'))); GM('k2', 's_k2', 3, 9, 10, il('2026-12-08')); startStation('s_k1', 0); await T(100); G.res = G.qs.map(q => ({ q, ok: true })); endGame(); await T(200);
+      const e = document.getElementById('eLgGo'); e?.scrollIntoView({ block: 'center' }); return { t: e && e.innerText.replace(/\s+/g, ' '), tag: e && e.tagName, h: e && e.offsetHeight }; });
+    await shot('league_end_link'); const G2 = await p.evaluate(async () => { document.getElementById('eLgGo')?.click(); await new Promise(r => setTimeout(r, 300)); return [!document.getElementById('vLeague').classList.contains('hidden'), activeKid, document.body.classList.contains('ingame')].join(); });
+    ok(G1.tag === 'BUTTON' && /›/.test(G1.t) && G1.h >= 44 && (lang === 'he' ? /ואת עוקפת את יואב/ : /to pass/).test(G1.t) && G2 === 'true,k1,false', `${tag}: the end of a game – "${G1.t}" → the league (${G2})`);
+    // g) the week's summary over the home: its button → the league
+    const W = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)); window.SFF_LEAGUE_SUM = true; window.SFF_LG_NOW = Date.parse('2026-12-13T09:00:00+02:00'); lsSet('sff_lg_seen_k1_2026-12-06', null); go('kid'); await T(700); const o = !!document.getElementById('lgSum'); document.getElementById('lgSumGo')?.click(); await T(400);
+      const l = !document.getElementById('vLeague').classList.contains('hidden'); window.history.back(); await T(350); const h = !document.getElementById('vKid').classList.contains('hidden'); await T(500); const again = !!document.getElementById('lgSum'); window.SFF_LEAGUE_SUM = false; return [o, l, h, again].join(); });
+    ok(W === 'true,true,true,false', `${tag}: the summary opens once over the home, its button → the league, back → the home (${W})`);
+    // h) the parent's two links – only for an adult who manages
+    const P = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)), at = () => ['vLeague', 'vKid', 'vFamily', 'vStats'].find(x => !document.getElementById(x).classList.contains('hidden')), out = {}; window.SFF_LG_NOW = Date.parse('2026-12-09T12:00:00+02:00'); activeKid = 'k2';
+      go('stats'); await T(250); document.getElementById('lgToSet').click(); await T(700); const r = document.getElementById('lgSet').getBoundingClientRect(), hh = document.querySelector('header').offsetHeight; out.set = at(); out.seen = r.top >= hh - 1 && r.top < innerHeight - 120;
+      document.getElementById('lgPeek').click(); await T(350); out.peek = at() + ':' + activeKid; out.parentTab = !!document.getElementById('knParent').offsetParent; window.history.back(); await T(350); out.back = at(); out.side = document.body.classList.contains('kidside');
+      const cm = window.SFF_ROLE; window.SFF_ROLE = 'helper'; go('stats'); await T(250); out.helper = !!document.getElementById('lgToSet') || !!lgSettingsHtml(); window.SFF_ROLE = cm; return out; });
+    ok(P.set === 'vFamily' && P.seen && P.peek === 'vLeague:k1' && P.parentTab && P.back === 'vFamily' && !P.side && P.helper === false, `${tag}: the parent's links – "הגדרות הליגה" / "איך זה נראה לילדים" and back; none for a helper (${JSON.stringify(P)})`);
+    if (lang === 'en') { await p.evaluate(() => go('family')); await wait(300); const left = await heLeft('#lgSet'); ok(!left, `${tag}: the settings in English (${left})`); await p.evaluate(() => go('stats')); await wait(300); const l2 = await heLeft('#lgPar'); ok(!l2, `${tag}: מעקב's card in English (${l2})`); }
+    await p.context().close();
+  }
+
   console.log(JSON.stringify({ fails: fails.length })); if (fails.length) console.log(fails.join('\n'));
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

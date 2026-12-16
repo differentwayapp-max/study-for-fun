@@ -26,7 +26,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
   const seed = async (p, cid, plan, asg) => {
     const out = await p.evaluate(async ([plan, asg]) => {
       const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5);
-      const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))));
+      const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S);
       const chs = [...new Set(S.questions.map(q => q.ch))].filter(c => S.questions.filter(q => q.ch === c).length >= 6).slice(0, 3);
       const qs = S.questions.filter(q => chs.includes(q.ch)).map(q => ({ ...q, ch: chs.indexOf(q.ch) }));
       const now = Date.now(), day = 864e5, id = 'asg1';
@@ -40,7 +40,7 @@ const NAMES = ['נועה כהן', 'יונתן בר', 'מאיה שלו', 'אית�
             const pick = ok ? null : (q.answer + 1) % q.options.length; qr.push(i + '.' + (ok ? 1 : 0) + (pick == null ? '' : '.' + pick)); qk.push(tkey(q.question) + (pick == null ? '' : ':' + tkey(q.options[pick]))); });
           H.push({ at: Math.round(now - ago * day) - ki * 1000 - H.length * 7, kidId: kid, kid: '', subject: set.subject, grade: set.grade, setId: id, retry: false, topic: set.chapters[ch] && set.chapters[ch].title || '', ch, right, n: g.length, score: right * 10, mode: 'choice', qr, qk, topics: by }); });
         H.sort((a, b) => b.at - a.at); prog[kid] = { history: H, profile: {} }; });
-      return { set: setOut(set), prog, topic0: qs.find(q => q.ch === 0).topic };
+      return { set, prog, topic0: qs.find(q => q.ch === 0).topic };
     }, [plan, asg]);
     const kidsList = plan.map(([kid], i) => ({ id: kid, name: (plan[i][2] || NAMES[i % NAMES.length]), grade: 2, color: '#2F6BFF' }));
     await put(`families/${cid}/fam/kids`, { list: kidsList });

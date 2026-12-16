@@ -121,7 +121,7 @@ const HALF = (view) => { const v = document.getElementById(view), st = [...v.que
   await T.fill('#tsName', "ד'2 – אנגלית"); await T.click('#tsGo'); await T.waitForFunction(() => window.SFF_ROLE && window.SFF_KIND === 'class', null, { timeout: 25000 }); await T.waitForTimeout(1200);
   const cid = await T.evaluate(() => window.__sffFamily.famId), uid = await T.evaluate(() => window.SFF_UID);
   const KIDS = [['t1', 'נועה כ.'], ['t2', 'יונתן ב.'], ['t3', 'מאיה ש.'], ['t4', 'איתי ר.'], ['t5', 'אורי ל.'], ['t6', 'תמר ג.']];
-  const S = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); delete S.qa; delete S.v; return setOut(S); });
+  const S = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S); delete S.qa; delete S.v; return S; });
   await put(`families/${cid}/fam/kids`, { list: KIDS.map(([id, name]) => ({ id, name, grade: 2, color: '#2F6BFF' })) });
   for (const [id, name] of KIDS) { await put(`families/${cid}/consents/${id}`, { status: 'digital', letterV: '0.9', at: Date.now(), parentName: 'הורה של ' + name }); await put(`families/${cid}/kidpub/${id}`, { list: [{ id, name, grade: 2 }] }); }
   const due = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);

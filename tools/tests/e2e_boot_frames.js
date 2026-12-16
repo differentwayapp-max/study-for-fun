@@ -55,10 +55,10 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   const ks = [['a1', 'נועה'], ['a2', 'יונתן'], ['a3', 'מאיה']];
   await put(`families/${cid}/fam/kids`, { list: ks.map(([id, name]) => ({ id, name, grade: 2, color: '#2F6BFF' })) });
   for (const [id, name] of ks) { await put(`families/${cid}/consents/${id}`, { status: 'digital', letterV: '0.91', at: Date.now(), parentName: 'הורה' }); await put(`families/${cid}/kidpub/${id}`, { list: [{ id, name, grade: 2 }] }); }
-  const set = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0))));
+  const set = await T.evaluate(async () => { const t = (await (await fetch('/share/en3-0e3c80.txt')).text()).trim().slice(5); const S = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)))); fixExplain(S);
     const q = S.questions.filter(x => x.ch === 0).slice(0, 8).map(x => ({ ...x, ch: 0 })); const due = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
     return { ...S, id: 'asg1', questions: q, chapters: [S.chapters[0]], grp: 1, to: 'all', due, examDate: due, ass: { by: 'x', at: Date.now() }, title: 'Letters', cloud: true }; });
-  delete set.qa; delete set.v; await put(`families/${cid}/sets/asg1`, { set: await T.evaluate(s => setOut(s), set) });
+  delete set.qa; delete set.v; await put(`families/${cid}/sets/asg1`, { set });
   await T.waitForFunction(() => trStudents().length === 3 && sets.some(isAsg), null, { timeout: 30000 }).catch(() => {}); await T.waitForTimeout(1000); await T.close();
   const T2 = await tc.newPage(); const s1 = await record(T2, APP + 'teach', 'teacher_reopen', () => window.SFF_ROLE && document.querySelector('.thhome'));
   await T2.close();

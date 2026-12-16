@@ -83,9 +83,9 @@
       if(/cancel/i.test(String(e&&(e.code||e.message)))) x.name='AbortError'; throw x; }); }}); }catch(e){} }
 })();
 </script>
-<meta name="sff-ver" content="sff-v202">
-<script src="/i18n.js?v=sff-v202"></script>
-<script src="/build-core.js?v=sff-v202"></script>
+<meta name="sff-ver" content="sff-v203">
+<script src="/i18n.js?v=sff-v203"></script>
+<script src="/build-core.js?v=sff-v203"></script>
 <script>
 /* Math inside Hebrew ("מה חסר? _ + 20 = 90") is wrapped in Unicode isolates U+2066…U+2069. iPhone Safari ignores them and
    shows "90 = 20 + _", so every such run is drawn in a real left-to-right element instead. */
@@ -106,7 +106,7 @@
   document.addEventListener('DOMContentLoaded',()=>walk(document.body));
 })();
 </script>
-<script src="/kid-rest.js?v=sff-v202"></script>
+<script src="/kid-rest.js?v=sff-v203"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
@@ -152,11 +152,11 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
     /* a kid's phone that is not connected yet: the same wait until its barcode screen is up (never an empty app first) */
     if(!T&&kid&&!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1')) document.documentElement.classList.add('booting'); }catch(e){}
 }catch(e){} })();</script>
-<script src="/firebase-config.js?v=sff-v202"></script>
+<script src="/firebase-config.js?v=sff-v203"></script>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v202">   <!-- the fonts are the app's own (no request to Google Fonts) -->
+<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v203">   <!-- the fonts are the app's own (no request to Google Fonts) -->
 <style>
 :root{
   --ink:#1B2A4A; --ink2:#4A4870; --sky:#E4F1FF; --paper:#FFFFFF;
@@ -2993,6 +2993,12 @@ let sets = [];
 // test-level questions (lvl 2, the test window's stage 3) live in set.qs2, never in set.questions: every regular game, the review,
 // the review questions, focused practice, match / memory, "עברתי", the map and the readiness meter read set.questions only.
 // A set that arrives with them mixed in (an old copy, another phone) is split here – the regular list is the set as before them.
+// (here, not beside openExplain: store.load() below cleans a kept set's explanations while the page is still starting)
+const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
+// A step and an arrow are kept as {a, b}, never as [a, b]: Firestore refuses a list inside a list, and the whole set was then never
+// saved to the cloud (15.12). The share files still hold pairs – cleanExplain reads both and gives only {a, b}.
+const expPair=p=>Array.isArray(p)?p:p&&typeof p==='object'?[p.a,p.b]:null;
+const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function splitLvl(s){ if(!s||!Array.isArray(s.questions)||!s.questions.some(q=>q&&q.lvl===2)) return s;
   s.qs2=[...(Array.isArray(s.qs2)?s.qs2:[]),...s.questions.filter(q=>q&&q.lvl===2)]; s.questions=s.questions.filter(q=>!q||q.lvl!==2); return s; }
 let curSet = null;
@@ -3009,7 +3015,7 @@ const binGone = s => !!(s && s.binAt) && Date.now() - (+s.binAt || 0) > BIN_DAYS
 function splitBin(all){ BIN = all.filter(s => s && s.binAt && !binGone(s)); return all.filter(s => s && !s.binAt); }
 const store = {
   load(){ let all; try{ all = JSON.parse(localStorage.getItem('sff_sets')||'[]'); }catch(e){ all=[]; } if(!Array.isArray(all)) all=[];
-    sets = splitBin(all); sets.forEach(splitLvl); BIN.forEach(splitLvl); if(sets.map(setGrade).some(Boolean) || all.length!==sets.length+BIN.length) storeSaveLocal(); },
+    sets = splitBin(all); sets.forEach(splitLvl); BIN.forEach(splitLvl); sets.forEach(fixExplain); BIN.forEach(fixExplain); if(sets.map(setGrade).some(Boolean) || all.length!==sets.length+BIN.length) storeSaveLocal(); },
   save(){ storeSaveLocal(); if(typeof pushSets==='function') pushSets(); }
 };
 store.load();
@@ -4252,7 +4258,7 @@ async function loadShare(raw){
   const enOf=new Map(); all.forEach(q=>{ if(q&&q.en&&typeof q.en==='object') enOf.set(String(q.question).trim()+'\u0001'+(+q.answer), q.en); });   // clean() keeps only the Hebrew fields
   if(enOf.size) [...p.qs,...p.qs2].forEach(q=>{ const e=enOf.get(q.question+'\u0001'+q.answer); if(e) q.en=e; });
   if(p.en&&typeof p.en!=='object') delete p.en;
-  p.explain=cleanExplain(p.explain); if(!p.explain) delete p.explain;
+  fixExplain(p); if(!p.explain) delete p.explain;
   return p;
 }
 // add the practice set to a child (same source again → update in place, progress kept)
@@ -4421,8 +4427,9 @@ async function autoUpdateSets(){
     const e=cat.find(x=>x.id===String(s.src).replace(/_/g,'-')); if(!e||!e.ver) continue;
     // a copy this version of the set got from an app from before drawn shapes (its cleaner dropped them): brought once more
     const hk='sff_shp_'+s.id; let heal=false; try{ heal=e.ver===s.ver&&!!e.shapes&&!localStorage.getItem(hk)&&!(s.questions||[]).some(q=>sceneShape(q.scene)); }catch(_){}
-    // … or from an app from before the explanations (it kept the new version but dropped them): once more too
-    const xk='sff_exp_'+s.id; let healX=false; try{ healX=e.ver===s.ver&&!!e.explain&&!s.explain&&!localStorage.getItem(xk); }catch(_){}
+    // … or from an app from before the explanations (it kept the new version but dropped them), or a copy whose explanations never
+    // reached the cloud (before 15.12 – hence exp2): once more too
+    const xk='sff_exp2_'+s.id; let healX=false; try{ healX=e.ver===s.ver&&!!e.explain&&!s.explain&&!localStorage.getItem(xk); }catch(_){}
     if(healX){ heal=true; try{ localStorage.setItem(xk,'1'); }catch(_){} }
     if(e.ver===s.ver&&!heal) continue; if(heal) try{ localStorage.setItem(hk,'1'); }catch(_){}
     try{ const p=pickTopics(await loadShare(e.id), s.pick), k=kidById(s.kidId); if(!k) continue;
@@ -5344,27 +5351,20 @@ function startStation(setId, ch){ const set=getSet(setId); if(!set) return; star
    set.explain = {topic: [card…]} (a catalog set: EXPLAIN in its set file, checked by build_set.py; English: set.en.explain).
    Opened ONLY by a tap – the 📘 mark on a station of the map, "להסבר המלא" after a wrong answer, "מה אני יודע" – never by
    itself; never in "⭐ שלב מבחן". Nothing is counted (no readiness, no history). A focused set shows its source's. */
-const EXP_K=['rule','ex','warn','words'], EXP_C=new WeakMap();
-const expStr=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
-// Firestore keeps no array inside an array (15.12: every set with explanations failed its cloud write – the kid's phone and the other
-// adults never got it): a card's steps (s) and arcs (arc) go to the cloud as {a, b} pairs (setOut in pushSets); cleanExplain reads both
-const expPair=p=>Array.isArray(p)?p:(p&&typeof p==='object'&&'a' in p?[p.a,p.b]:null);
-const expPairOut=p=>Array.isArray(p)?{a:p[0],b:p[1]}:p;
-function expOut(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return x; const o={};
-  Object.keys(x).forEach(t=>{ o[t]=Array.isArray(x[t])?x[t].map(c=>c&&typeof c==='object'&&!Array.isArray(c)?{...c,...(Array.isArray(c.s)?{s:c.s.map(expPairOut)}:{}),...(Array.isArray(c.arc)?{arc:c.arc.map(expPairOut)}:{})}:c):x[t]; });
-  return o; }
-function setOut(b){ if(!b||(!b.explain&&!(b.en&&b.en.explain))) return b; const o={...b}; if(o.explain) o.explain=expOut(o.explain); if(o.en&&o.en.explain) o.en={...o.en, explain:expOut(o.en.explain)}; return o; }
 function cleanExplain(x){ if(!x||typeof x!=='object'||Array.isArray(x)) return null; const out={};
   Object.keys(x).slice(0,40).forEach(t=>{ if(t.length>120||!Array.isArray(x[t])) return;
     const L=x[t].slice(0,4).map(c=>{ if(!c||typeof c!=='object'||!EXP_K.includes(c.k)) return null; const o={k:c.k};
       [['t',140],['n',140],['m',30],['r',30],['ok',30],['bad',30]].forEach(([f,n])=>{ const v=expStr(c[f],n); if(v) o[f]=v; });
-      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(expPair).map(p=>p?[expStr(p[0],70),expStr(p[1],30)]:null).filter(p=>p&&p[0]); if(st.length) o.s=st; }
-      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(expPair).map(p=>p?[p[0]|0,p[1]|0]:null).filter(p=>p&&p[0]>=0&&p[1]>=0&&p[0]<n&&p[1]<n&&p[0]!==p[1]); if(a.length) o.arc=a; }
+      if(Array.isArray(c.s)){ const st=c.s.slice(0,c.k==='words'?7:4).map(expPair).map(p=>{ const a=p&&expStr(p[0],70), b=p&&expStr(p[1],30); return a?(b?{a,b}:{a}):null; }).filter(Boolean); if(st.length) o.s=st; }
+      if(Array.isArray(c.arc)&&o.m){ const n=[...o.m].length, a=c.arc.slice(0,3).map(expPair).map(p=>p&&{a:p[0]|0,b:p[1]|0}).filter(p=>p&&p.a>=0&&p.b>=0&&p.a<n&&p.b<n&&p.a!==p.b); if(a.length) o.arc=a; }
       const sh=c.shape?cleanShape(c.shape):null; if(sh) o.shape=sh;
       if(o.bad&&!o.ok) delete o.bad;
       return o.t||o.m||o.s?o:null; }).filter(Boolean);
     if(L.length) out[t]=L; });
   return Object.keys(out).length?out:null; }
+// a set's own explanations (Hebrew, and the English in set.en) in the form the cloud takes – an imported set, and a copy saved before 15.12
+function fixExplain(s){ if(!s) return s; if(s.explain){ const x=cleanExplain(s.explain); if(x) s.explain=x; else delete s.explain; }
+  if(s.en&&typeof s.en==='object'&&s.en.explain){ const {explain,...en}=s.en, x=cleanExplain(explain); s.en=x?{...en,explain:x}:en; } return s; }
 const expClean=x=>{ if(!x||typeof x!=='object') return null; if(!EXP_C.has(x)) EXP_C.set(x,cleanExplain(x)); return EXP_C.get(x); };
 function expSrc(s){ if(!s||isListen(s)) return null; if(expClean(s.explain)) return s; const src=s.reinf&&getSet(s.reinf); return src&&expClean(src.explain)?src:null; }
 // a topic's cards, in the app's language (the Hebrew topic is the key in both)
@@ -5390,7 +5390,7 @@ function xpCard(c){ const K={rule:['הכלל','xr'],ex:['דוגמה פתורה',
     ${c.t?`<p class="xpt" dir="auto" translate="no">${esc(c.t)}</p>`:''}
     ${c.shape?`<div class="xpshape" aria-hidden="true" translate="no"><div>${shapeSvg(c.shape)}</div></div>`:''}
     ${c.m?(c.arc?`<div class="xpm big xparc" dir="ltr" translate="no"><svg aria-hidden="true" focusable="false"></svg><span class="xpch">${[...c.m].map(ch=>`<i>${ch===' '?'&nbsp;':esc(ch)}</i>`).join('')}</span></div>`:M(c.m,'big')):''}
-    ${c.s?`<ol class="xpsteps">${c.s.map((p,i)=>`<li><i>${i+1}</i><span dir="auto" translate="no">${esc(p[0])}</span>${p[1]?`<b dir="ltr" translate="no">${esc(p[1])}</b>`:''}</li>`).join('')}</ol>`:''}
+    ${c.s?`<ol class="xpsteps">${c.s.map((p,i)=>`<li><i>${i+1}</i><span dir="auto" translate="no">${esc(p.a)}</span>${p.b?`<b dir="ltr" translate="no">${esc(p.b)}</b>`:''}</li>`).join('')}</ol>`:''}
     ${c.r?M(c.r,'res'):''}
     ${c.ok?`<div class="xpok"><span>נכון</span><b dir="ltr" translate="no">${esc(c.ok)}</b></div><div class="xpbad"><span>טעות נפוצה</span><b dir="ltr" translate="no">${esc(c.bad||'')}</b></div>`:''}
     ${c.n?`<p class="xpnote" dir="auto" translate="no">${esc(c.n)}</p>`:''}</div>`; }
@@ -5423,13 +5423,13 @@ function xpStep(d){ if(!XP) return; xpQuiet(); const n=(explainFor(XP.set,XP.top
 function xpArcDraw(c){ const box=document.querySelector('#xpBody .xparc'); if(!box||!c||!c.arc) return;
   const svg=box.querySelector('svg'), I=box.querySelectorAll('.xpch i'), b=box.getBoundingClientRect(), COL=['#1E4FD6','#B36B00','#1F8A62']; if(!b.width) return;
   svg.setAttribute('viewBox',`0 0 ${b.width.toFixed(1)} ${b.height.toFixed(1)}`);
-  svg.innerHTML=c.arc.map(([a,z],k)=>{ if(!I[a]||!I[z]) return ''; const ra=I[a].getBoundingClientRect(), rz=I[z].getBoundingClientRect();
+  svg.innerHTML=c.arc.map(({a,b:z},k)=>{ if(!I[a]||!I[z]) return ''; const ra=I[a].getBoundingClientRect(), rz=I[z].getBoundingClientRect();
     const x1=ra.left+ra.width/2-b.left+(k?2:-2), x2=rz.left+rz.width/2-b.left, y=Math.min(ra.top,rz.top)-b.top-3, h=Math.min(y-5,18+Math.abs(x2-x1)*.25);
     return `<path d="M${x1.toFixed(1)} ${y.toFixed(1)} C${x1.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${(y-h*1.3).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round"/><path d="M${(x2-4.5).toFixed(1)} ${(y-7).toFixed(1)} L${x2.toFixed(1)} ${y.toFixed(1)} L${(x2+4.5).toFixed(1)} ${(y-7).toFixed(1)}" fill="none" stroke="${COL[k%3]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`; }).join(''); }
 // "🔊": the card's sentences read aloud (the math lines are on the screen – a phone's voice reads them badly)
 function xpSay(){ if(!XP||XP.topic==null) return; if(XP.say) return xpQuiet(); if(mutedNote()) return;
   const c=(explainFor(XP.set,XP.topic)||[])[XP.i]; if(!c) return;
-  const t=(c.k==='words'?(c.s||[]).map(p=>p[1]):[c.t, ...(c.s||[]).map(p=>p[0]), c.n]).filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
+  const t=(c.k==='words'?(c.s||[]).map(p=>p.b):[c.t, ...(c.s||[]).map(p=>p.a), c.n]).filter(Boolean).join('. ').replace(/[⁦-⁩]/g,' ').replace(/\.\s*\./g,'.'); if(!t) return;
   try{ rdStop(); const u=new SpeechSynthesisUtterance(t); u.lang=/[֐-׿]/.test(t)?'he-IL':'en-US'; u.rate=.9; u.voice=bestVoice(u.lang);
     const me=XP; me.say=true; u.onend=u.onerror=()=>{ me.say=false; }; sayU(u); }catch(e){} }
 // the 📘 mark of a station on the map (inside the station's <g>, so a world's attractions keep away from it)
@@ -7620,7 +7620,7 @@ function pushKids(){ if(!DB||!IS_OWNER||!canManage()||isClassMode()) return;   /
 let pushT=null;
 function pushSets(now){ if(!DB||!IS_OWNER) return; clearTimeout(pushT); pushT=setTimeout(()=>{
   sets.concat(canManage()?BIN:[]).forEach(s=>{ const {order,pos,cloud,...body}=s; const j=JSON.stringify(body); if(sent['s:'+s.id]===j) return; sent['s:'+s.id]=j;
-    qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:setOut(body)}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
+    qwrite('s:'+s.id,()=>DB.collection('sets').doc(s.id).set({set:body}).then(()=>{ if(!s.cloud){ s.cloud=true; storeSaveLocal(); } })); });
   Object.keys(sent).filter(k=>k.startsWith('s:')&&!sets.some(s=>'s:'+s.id===k)&&!BIN.some(s=>'s:'+s.id===k)).forEach(k=>{ delete sent[k]; qwrite(k,()=>DB.collection('sets').doc(k.slice(2)).delete()); });
 },now?0:600); }
 // the world alone: an adult's phone writes only profile.world (a merge – never the kid's history, name or picture from this phone's copy);

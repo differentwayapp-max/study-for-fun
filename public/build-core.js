@@ -28,7 +28,8 @@ const isPool=q=>!!q.srcq;            // a ready, already-checked question (srcq 
 
 async function genChapter(askFn, ctx, o){
   const r=await askFn('gen', {ctx, chapter:{i:o.ci||0, n:o.n||1, title:o.title||'', topics:o.topics||[], ...(o.part?{part:o.part}:{})}, quota:o.quota, avoid:(o.avoid||[]).slice(-120),
-    styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
+    styles:o.styles||'', difficulty:o.difficulty||'', nameIt:!!o.nameIt, ...(o.mat&&o.mat.length?{mat:o.mat.slice(0,150)}:{}),
+    ...(o.words&&o.words.length?{words:o.words.slice(0,12), dir:o.dir||'both', wlang:o.wlang||'', ...(o.fill?{fill:true}:{})}:{})}, o.images&&o.images.length&&canImages?{images:o.images}:{});
   const tp=o.nameIt?Object.keys(o.quota):(o.topics||[]);
   return {title:String(r?.title||'').slice(0,40), setName:String(r?.set_name||'').slice(0,80), qs:clean(r?.questions, tp).map(q=>({...q,ch:o.ci||0}))};
 }
@@ -340,6 +341,12 @@ const tkey=t=>{ let h=2166136261; for(const c of String(t).replace(/[\s⁦-⁩]/
    progress(stepId, state, detail) – what the build screen shows · pool(kidId, gi, subject) – the ready chapters poolPick may
    use · rand – a random source (the server's is seeded by the build, so a build that goes on repeats the same choices).
    Errors marked ctl (a step that may go better later, a cancelled build, time to hand over) are not swallowed anywhere. */
+/* vocabulary (the scan found a word list, the parent confirmed it – chapters[].items): every word must be practised. A word is met
+   when it is in a question's text or its correct answer – without vowel marks (Hebrew niqqud, Arabic harakat, tatweel), case or
+   punctuation. */
+const vNorm=t=>' '+String(t||'').normalize('NFC').replace(/[\u0591-\u05C7\u064B-\u065F\u0670\u0640]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+function wordHits(qs, it){ const w=vNorm(it&&it.w); if(!w.trim()) return 0; return qs.filter(q=>vNorm(q.question+' '+q.options[q.answer]).includes(w)).length; }
+const vocabMat=items=>items.map(x=>`${x.w} ${x.t||''}`);
 const SCAN_NONE={detected_topics:[],styles:'',difficulty:'',missing_from_parent_list:[],scope:[]};
 async function buildSet(I, askB, env={}){
   const P=env.progress||(()=>{}), {gi, subject, topics}=I, chapters=(I.chapters||[]).map(c=>({...c})), parts=chParts(chapters);
@@ -360,15 +367,15 @@ async function buildSet(I, askB, env={}){
   let pool={}; if(!mat) try{ pool=await poolPick(askB, ctx, I, profile, env.pool||(async()=>[]), env.rand||Math.random); }catch(e){ if(e&&e.ctl) throw e; pool={}; }
   const gen=[]; let aiName='';
   for(let ci=0;ci<chapters.length;ci++){
-    const ch=chapters[ci], taken=pool[ci]||[]; P('gen','run',`פרק ${ci+1} מתוך ${chapters.length}…`);
+    const ch=chapters[ci], words=Array.isArray(ch.items)&&ch.items.length?ch.items:null, taken=words?[]:(pool[ci]||[]); P('gen','run',`פרק ${ci+1} מתוך ${chapters.length}…`);   // a word chapter: only its words, nothing from the pool, never "part K of M" (its title says which words)
     const need=Math.max(1,ch.count-taken.length), before=gen.flat().concat(taken);
-    const pt=parts[ci], key=[...new Set(ch.topics||[])].sort().join('\u0001'),
+    const pt=words?null:parts[ci], key=[...new Set(ch.topics||[])].sort().join('\u0001'),
       sibs=pt?chapters.filter((c,j)=>j<ci&&parts[j]&&[...new Set(c.topics||[])].sort().join('\u0001')===key).map(c=>c.title):[];
     const g=await genChapter(askB, ctx, {ci, n:chapters.length, title:ch.title, topics:ch.topics, quota:distribute(need, ch.topics),
-      avoid:before.map(q=>q.question).slice(-120), styles:profile.styles, difficulty:profile.difficulty, mat, ...(pt?{part:{k:pt.k, m:pt.m, others:sibs}}:{})});
+      avoid:before.map(q=>q.question).slice(-120), styles:profile.styles, difficulty:profile.difficulty, mat, ...(pt?{part:{k:pt.k, m:pt.m, others:sibs}}:{}), ...(words?{words, dir:I.vocab&&I.vocab.dir, wlang:I.vocab&&I.vocab.lang}:{})});
     if(pt){ const base=String(ch.title||'').replace(CH_PG,'').trim(), own=partTitle(g.title, base, chapters.filter((c,j)=>j!==ci).map(c=>c.title));
       ch.title=own||`${base} · חלק ${pt.k}`; }   // the part's own name, else "<topic> · חלק K"
-    gen[ci]=taken.map(q=>({...q,ch:ci})).concat(g.qs); if(ci===0) aiName=g.setName||'';
+    gen[ci]=taken.map(q=>({...q,ch:ci})).concat(words?matOnly(g.qs, vocabMat(words)):g.qs); if(ci===0) aiName=g.setName||'';
   }
   { const u=uniqTitles(chapters.map(c=>c.title)); chapters.forEach((c,i)=>{ c.title=u[i]; }); }   // never two chapters with one name
   let qs=gen.flat();
@@ -383,6 +390,13 @@ async function buildSet(I, askB, env={}){
     qs=qs.concat(g.qs);
   }
   if(mat) qs=matOnly(qs, mat);
+  // vocabulary: a word with no question yet gets its own (once, in its chapter – "fill"), so none of the confirmed words is left out
+  const allWords=chapters.flatMap(c=>Array.isArray(c.items)?c.items:[]);
+  if(allWords.length){ P('cover','run','📖 כל המילים…');
+    for(let ci=0;ci<chapters.length;ci++){ const it=(chapters[ci].items||[]).filter(x=>!wordHits(qs.filter(q=>q.ch===ci),x)); if(!it.length) continue;
+      const g=await genChapter(askB, ctx, {ci, n:chapters.length, title:chapters[ci].title, topics:chapters[ci].topics, quota:distribute(Math.min(40,it.length*2), chapters[ci].topics),
+        avoid:qs.map(q=>q.question).slice(-120), words:it, dir:I.vocab&&I.vocab.dir, wlang:I.vocab&&I.vocab.lang, fill:true});
+      qs=qs.concat(matOnly(g.qs, vocabMat(it))); } }
   const missingTopics=topics.filter(t=>!qs.some(q=>q.topic===t));
   /* pictures – only for questions that do not follow the picture rules yet */
   P('cover','run','🖼️ תמונות…');
@@ -395,10 +409,13 @@ async function buildSet(I, askB, env={}){
   P('qa','done',`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped}`);
 
   const coverage={}; topics.forEach(t=>coverage[t]=qs.filter(q=>q.topic===t).length);
+  // the words after the check (a fix may have rewritten a question): how many, and any still with no question
+  const wordsMissing=allWords.filter(x=>!wordHits(qs,x)).map(x=>x.w);
+  if(allWords.length) P('qa','done',`נבדקו ${qa.checked} · עברו ${qa.passed} · תוקנו ${qa.fixed} · הוסרו ${qa.dropped} · 📖 ${allWords.length-wordsMissing.length}/${allWords.length} מילים`);
   // the name: a focused build's is given ("חיזוק: <the source's name>"); else the AI's, checked; else the first two topics
   const sname=String(I.sname||'').trim().slice(0,40)||cleanSname(aiName, [subject, ...(other?[other]:[]), ...topics, ...chapters.map(c=>c.title), ...(profile.detected_topics||[]), ...qs.flatMap(q=>[q.question, ...(q.options||[]), q.explanation])], I.name)||snameBuild(topics, chapters.map(c=>c.title), other||subject);
   return {sname, ...(I.reinf?{reinf:I.reinf}:{}), name:I.name, grade:gi, subject:I.reinf?'🎯 '+subject:subject, ...(other?{other}:{}), topics, questions:qs, source:{link:I.link,pages:I.pages}, examDate:I.examDate, dailyGoal:I.dailyGoal, perRound:I.perRound, kidId:I.kidId, chapters,
-    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
+    qa:{checked:qa.checked,passed:qa.passed,fixed:qa.fixed,dropped:qa.dropped,log:qa.log}, coverage, ...(allWords.length?{vocab:{words:allWords.length, missing:wordsMissing.slice(0,40), ...(I.vocab||{})}}:{}), ...(scope.length?{scope}:{}), suggestions:(profile.missing_from_parent_list||[]).filter(t=>!topics.includes(t))};
 }
 
 /* Notifications – when a message may reach a phone (docs/notifications-plan.md §2, the owner's decisions 4.12): Israel time,
@@ -443,5 +460,5 @@ function pushNextOpen(t, who){
   return x;
 }
 
-if(typeof module!=='undefined' && module.exports) module.exports={GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, sceneFix, txBad, txW, txEm, txX, txBox, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
+if(typeof module!=='undefined' && module.exports) module.exports={wordHits, vNorm, GRADES, MAX_GRADE, gradeIx, otherName, aiSubj, SN_APP, snameBuild, chParts, uniqTitles, partTitle, SN_MAX, snameFrom, cleanSname, matOnly, aiCtx, cleanScope, setAiCtx, mathIso, mathIsoQ, pairSp, qSend, isPool, genChapter, poolPick, distribute, tooNew, cleanScene, sceneFix, txBad, txW, txEm, txX, txBox, cleanShape, sceneShape, SHAPE_KEYS, SHAPE_E, clean, words, needsPic,
   picturePass, codeChecks, qaSet, noPic, needOpts, PIC_CH, tkey, buildSet, ilAt, heHoliday, pushQuiet, pushNextOpen, PUSH_WIN};

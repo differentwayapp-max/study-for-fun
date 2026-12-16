@@ -86,7 +86,8 @@ const STEPS = {
   // 1. read the parent's material: what the test covers and how its questions look
   scan: { model: SONNET, effort: 'medium', max_tokens: 8000, images: true,
     schema: obj({ detected_topics: arr(str), styles: str, difficulty: str, missing_from_parent_list: arr(str),
-      scope: arr(obj({ topic: str, what: str, not_in: str, examples: arr(str) })) }),
+      scope: arr(obj({ topic: str, what: str, not_in: str, examples: arr(str) })),
+      kind: str, lang: str, items: arr(obj({ w: str, t: str })) }),
     build(d, n) {
       const c = ctxOf(d), text = S(d.text, 8000, 'text');
       return `You are preparing exam practice for a child. ${c.text}
@@ -96,7 +97,10 @@ Read it carefully and describe it:
 - "styles": Hebrew, 1-2 sentences: what kinds of questions appear, formats, wording style;
 - "difficulty": Hebrew, one sentence;
 - "missing_from_parent_list": topics clearly present in the material that the parent's list does not include ([] if none);
-- "scope": an EXACT description of what the material holds – one item per topic (at most 10): "topic"; "what" (Hebrew, max 2 sentences): the kinds of exercises, the kinds of numbers and their ranges (whole / negative / fractions / decimals – up to what), the operations and formats; "not_in" (Hebrew, one sentence): what a practice might add but the material does NOT have (e.g. "אין עשרוניים מתחת לשורש", "אין מספרים שליליים"); "examples": 2-4 exercises with the same STRUCTURE but other numbers, in your own words (never copied). Practice questions will be written only inside this scope.${text ? `\n\n<material>\n${text}\n</material>` : ''}`;
+- "scope": an EXACT description of what the material holds – one item per topic (at most 10): "topic"; "what" (Hebrew, max 2 sentences): the kinds of exercises, the kinds of numbers and their ranges (whole / negative / fractions / decimals – up to what), the operations and formats; "not_in" (Hebrew, one sentence): what a practice might add but the material does NOT have (e.g. "אין עשרוניים מתחת לשורש", "אין מספרים שליליים"); "examples": 2-4 exercises with the same STRUCTURE but other numbers, in your own words (never copied). Practice questions will be written only inside this scope.
+- "kind": what the material is for – exactly one of "vocab" (a word list / words to learn, usually a foreign language with translations), "grammar", "reading" (a passage with questions), "exercises" (math / exercises to solve), "concepts" (facts and concepts, e.g. science);
+- "lang": for "vocab" – the language of the words in Hebrew (e.g. "ערבית", "אנגלית"); else "";
+- "items": for "vocab" – EVERY word or short phrase the material teaches, in the material's order, none left out (up to 120), each {"w": the word exactly as written, with its vowel marks if the page has them, "t": its meaning in Hebrew, short – take it from the page when it is there}; else [].${text ? `\n\n<material>\n${text}\n</material>` : ''}`;
     } },
 
   // 2. write the questions of one chapter (a build, more questions for a chapter, a new chapter, suggested topics)
@@ -111,6 +115,10 @@ Read it carefully and describe it:
       const avoid = A(d.avoid, 120, 'avoid', q => S(q, 300, 'avoid'));
       const styles = S(d.styles, 400, 'styles'), difficulty = S(d.difficulty, 300, 'difficulty');
       const mat = A(d.mat, 150, 'mat', m => S(m, 200, 'mat'));
+      // a vocabulary chapter: EXACTLY these words (the parent confirmed the list the scan found) – each one practised
+      const words = A(d.words, 12, 'words', x => { if (!x || typeof x !== 'object') bad('words'); return { w: S(x.w, 60, 'word'), t: S(x.t, 80, 'meaning') }; }).filter(x => x.w);
+      const dir = { from: 'word → meaning (show the word, the answer is its Hebrew meaning)', to: 'meaning → word (show the Hebrew meaning, the answer is the word)', both: 'both directions, about half each' }[S(d.dir, 8, 'dir') || 'both'] || bad('dir');
+      const wlang = S(d.wlang, 30, 'language');
       const chI = d.chapter && d.chapter.i != null ? I(d.chapter.i, 0, 99, 'chapter') : 0, chN = d.chapter && d.chapter.n != null ? I(d.chapter.n, 1, 100, 'chapters') : 1;
       // one topic in several chapters (11.12): this chapter is part K of M – it gets its own focus and its own short name
       const pt = ch.part && typeof ch.part === 'object' && !B(d.nameIt) ? { k: I(ch.part.k, 1, 20, 'part'), m: I(ch.part.m, 2, 20, 'part'), others: A(ch.part.others, 20, 'part', x => S(x, 60, 'part')).filter(Boolean) } : null;
@@ -120,6 +128,9 @@ ${scopeBlock(c)}${styles ? 'Match the style of the sample material: ' + styles :
 ${n.images ? `The parent attached ${n.images} worksheet photo(s)/PDF(s): base the questions on the material, words and exercise types shown there (in your own words).\n` : ''}${B(d.nameIt) ? 'This is a NEW chapter built only from the attached worksheet(s): give it a short Hebrew "title" (2-4 words) that names the material.' : pt ? partTxt : `This is chapter ${chI + 1} of ${chN} (${JSON.stringify(title)}, topics: ${JSON.stringify(chTopics)}); "title": "".`}
 ${mat.length ? `FOCUSED PRACTICE of the test material: the child practises ONLY what was in the material – these questions and answers ("question → answer") from it: ${JSON.stringify(mat)}.
 Every question asks about one of these words / facts, and its correct answer is a word or fact from this list – NEVER a word, name or fact that is not in it (the child has not learnt it). Ask about them in new ways (another picture, another sentence, the other direction). Distractors: prefer other words from this list; otherwise very common words of the grade.
+` : ''}${words.length ? `VOCABULARY PRACTICE${wlang ? ' (' + wlang + ')' : ''}: this chapter practises EXACTLY these words, the ones the parent confirmed from the material ("w": the word, "t": its meaning): ${JSON.stringify(words)}.
+${B(d.fill) ? 'These words got no question yet: write questions for EVERY one of them.' : 'EVERY word of the list gets at least 2 questions, from different angles (its meaning, the word for a meaning, a short sentence with a gap, a picture of the thing) – no word left out.'}
+Direction: ${dir}. Write each word exactly as in the list (keep its vowel marks). The correct answer of every question is a word or a meaning from this list; distractors are other words / meanings from the list.
 ` : ''}Write NEW multiple-choice practice questions – do not repeat or rephrase these questions: ${JSON.stringify(avoid)}.
 Quota per topic: ${JSON.stringify(quota)}.
 Rules: exactly 4 options, exactly one correct; distractors plausible but clearly wrong; suited to grade ${c.grade}; no trick questions; vary positions of the correct answer.

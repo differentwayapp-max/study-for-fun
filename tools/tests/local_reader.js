@@ -13,6 +13,8 @@ const OUT = process.env.OUT || require('os').tmpdir();   // screenshots never la
         timer = setTimeout(step, 30); } } });
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } }); });
   await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(2000); await p.evaluate(() => document.getElementById('fbLogin')?.remove());
+  // the sign-in page and the splash may come up after that on a slow machine (the cloud's SDK loads late) – never over this test's taps
+  await p.addStyleTag({ content: '#fbLogin,#splash,#sffLoad,#intro{display:none!important;pointer-events:none!important}' });
   await p.evaluate(async () => { const s = await loadShare('en7-nov26'); s.id = 't1'; s.questions = s.qs; const ci = s.chapters.findIndex(c => c.text);
     const k = { id: 'k1', name: 'בן', grade: 6, color: '#2F6BFF' }; kids.push(k); s.kidId = 'k1'; sets.push(s);
     startGame(s, s.questions.filter(q => q.ch === ci), 'choice', ci); });

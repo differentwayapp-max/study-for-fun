@@ -112,6 +112,7 @@ The catalog also has a **💌 Invite friends with this practice set** button.
 - **Letter order** – put the letters of the answer in order (in English you also hear the word).
 
 Riddles and letter order are writing games, so they appear at one station only on the road – in a chapter whose answers are short words. When that station is played again, they take turns.
+- **Swiping between questions** – in multiple choice, riddles and letter order you can also swipe to the previous question (any time) or the next one (after answering) instead of tapping the buttons. A question you haven't answered can't be skipped.
 - **🎁 Memory** – a bonus. It doesn't count toward progress.
 - **📖 Reading passage** – in reading chapters you read a passage and answer questions about it. Tap 🔊 to hear the passage, pause ⏸ and go on from the same word. The word being read is highlighted, and tapping a word starts reading from there.
 

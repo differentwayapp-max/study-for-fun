@@ -1127,7 +1127,18 @@ function fakeAnswer(step, d) {
     explanation: 'כי זה נכון', core: false, emoji: '🍎', scene: [{ e: '🍎', x: 50, y: 50, s: 30 }] });
   if (step === 'scan') { const det = topics.length ? topics.concat(/!more/.test(d.text || '') ? ['נושא נוסף מהדפים'] : []) : ['חיבור עד 100', 'חיסור עד 100'];
     return { detected_topics: det, styles: 'שאלות בחירה קצרות', difficulty: 'רגיל', missing_from_parent_list: det.filter(t => !topics.includes(t)),
-      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })) }; }
+      scope: det.slice(0, 3).map(t => ({ topic: t, what: 'מספרים שלמים עד 100', not_in: 'אין עשרוניים', examples: ['12 + 7'] })),
+      // "!vocab w1=t1, w2=t2…" in the pasted text: a word list
+      ...(/!vocab/.test(d.text || '') ? { kind: 'vocab', lang: 'ערבית', items: String(d.text).replace(/^.*!vocab/s, '').split(',').map(x => x.split('=')).filter(x => x[0] && x[0].trim()).map(([w, t]) => ({ w: w.trim(), t: String(t || '').trim() })) }
+        : { kind: 'exercises', lang: '', items: [] }) }; }
+  // a vocabulary chapter: two questions a word (the meaning, the word) – a word marked "*" is left out unless the build asks to fill
+  // (the right option ends with "✓" – the fake solve's mark of it)
+  if (step === 'gen' && Array.isArray(d.words) && d.words.length) { const out = [], tp = (d.chapter && d.chapter.topics && d.chapter.topics[0]) || topics[0] || 'מילים';
+    const mk = (question, a, wrong) => ({ topic: tp, question, options: [a + ' ✓', ...wrong].slice(0, 4), answer: 0, explanation: 'כך כתוב ברשימה', core: false, emoji: '📖', scene: [{ e: '📖', x: 50, y: 50, s: 30 }] });
+    for (const x of d.words) { if (/\*/.test(x.w) && !d.fill) continue;
+      const others = d.words.filter(y => y !== x), w3 = [0, 1, 2].map(j => (others[j] || { w: `מילה ${j}`, t: `פירוש ${j}` }));
+      out.push(mk(`מה פירוש ${x.w}?`, x.t || 'פירוש', w3.map(y => y.t || 'אחר')), mk(`איך אומרים "${x.t}"?`, x.w, w3.map(y => y.w))); }
+    return { title: '', set_name: d.chapter && d.chapter.i === 0 ? String(topics[0] || '').slice(0, 24) : '', questions: out }; }
   if (step === 'gen') { const out = []; let k = Number(d.seed) || 0;
     const sc = (ctx.scope || []).length ? ' · בחומר' : '';
     const fr = ctx.subject && !/^(אנגלית|מתמטיקה|עברית \/ לשון|מדעים|היסטוריה|אחר)$/.test(ctx.subject) ? ' · מקצוע: ' + ctx.subject : '';   // "אחר": the named subject reached the AI
@@ -1307,7 +1318,10 @@ function cleanInput(x) {
   if (!Array.isArray(x.chapters) || !x.chapters.length || x.chapters.length > 10) bad('chapters');
   const chapters = x.chapters.map(c => { if (!c || typeof c !== 'object' || !Array.isArray(c.topics)) bad('chapters');
     const tp = c.topics.map(t => str(t, 120, 'chapters')).filter(Boolean).slice(0, 30); if (!tp.length) bad('chapters');
-    return { title: str(c.title, 80, 'chapters'), topics: tp, count: int(c.count, 5, 20, 'chapters') }; });
+    // a vocabulary chapter: the words the parent confirmed (the scan found them) – each one is practised (build-core: cover)
+    const items = c.items == null ? [] : !Array.isArray(c.items) || c.items.length > 12 ? bad('chapters')
+      : c.items.map(i => (i && typeof i === 'object' ? { w: str(i.w, 60, 'chapters'), t: str(i.t, 80, 'chapters') } : bad('chapters'))).filter(i => i.w);
+    return { title: str(c.title, 80, 'chapters'), topics: tp, count: int(c.count, 5, 20, 'chapters'), ...(items.length ? { items } : {}) }; });
   const kidId = str(x.kidId, 40, 'kidId', true); if (!/^[A-Za-z0-9_-]+$/.test(kidId)) bad('kidId');
   const examDate = str(x.examDate, 10, 'examDate'); if (examDate && !/^\d{4}-\d{2}-\d{2}$/.test(examDate)) bad('examDate');
   const sk = x.skip && typeof x.skip === 'object' ? x.skip : {};
@@ -1324,7 +1338,10 @@ function cleanInput(x) {
       : { detected_topics: list(x.scan.detected_topics, 30, 120, 'scan'), styles: str(x.scan.styles, 400, 'scan'), difficulty: str(x.scan.difficulty, 200, 'scan'),
         scope: core.cleanScope(x.scan.scope), files: int(x.scan.files == null ? 0 : x.scan.files, 0, MAX_IMAGES, 'scan') },
     // a focused build of a set built with material: the source set's scope (what its pages held – never the pages)
-    scope: core.cleanScope(x.scope) };
+    scope: core.cleanScope(x.scope),
+    // vocabulary (with chapters[].items): the direction and the words' language
+    vocab: x.vocab == null ? null : (typeof x.vocab !== 'object' || Array.isArray(x.vocab)) ? bad('vocab')
+      : { dir: ['from', 'to', 'both'].includes(x.vocab.dir) ? x.vocab.dir : 'both', lang: str(x.vocab.lang, 30, 'vocab') } };
 }
 
 // a new build: one of this month's free builds, or one paid credit (startBuild – the older app – and submitBuild)

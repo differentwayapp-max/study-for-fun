@@ -83,9 +83,9 @@
       if(/cancel/i.test(String(e&&(e.code||e.message)))) x.name='AbortError'; throw x; }); }}); }catch(e){} }
 })();
 </script>
-<meta name="sff-ver" content="sff-v201">
-<script src="/i18n.js?v=sff-v201"></script>
-<script src="/build-core.js?v=sff-v201"></script>
+<meta name="sff-ver" content="sff-v202">
+<script src="/i18n.js?v=sff-v202"></script>
+<script src="/build-core.js?v=sff-v202"></script>
 <script>
 /* Math inside Hebrew ("מה חסר? _ + 20 = 90") is wrapped in Unicode isolates U+2066…U+2069. iPhone Safari ignores them and
    shows "90 = 20 + _", so every such run is drawn in a real left-to-right element instead. */
@@ -106,7 +106,7 @@
   document.addEventListener('DOMContentLoaded',()=>walk(document.body));
 })();
 </script>
-<script src="/kid-rest.js?v=sff-v201"></script>
+<script src="/kid-rest.js?v=sff-v202"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
@@ -152,11 +152,11 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
     /* a kid's phone that is not connected yet: the same wait until its barcode screen is up (never an empty app first) */
     if(!T&&kid&&!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1')) document.documentElement.classList.add('booting'); }catch(e){}
 }catch(e){} })();</script>
-<script src="/firebase-config.js?v=sff-v201"></script>
+<script src="/firebase-config.js?v=sff-v202"></script>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v201">   <!-- the fonts are the app's own (no request to Google Fonts) -->
+<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v202">   <!-- the fonts are the app's own (no request to Google Fonts) -->
 <style>
 :root{
   --ink:#1B2A4A; --ink2:#4A4870; --sky:#E4F1FF; --paper:#FFFFFF;
@@ -1372,6 +1372,14 @@ body.updlock #vReview .rqact,body.updlock #rAdd{display:none}
 .scancard{border:var(--line);border-radius:18px;background:#F3F0FF;padding:12px 14px;margin:0 0 14px}
 .scancard>b{display:block;margin-bottom:2px}.scancard .hint{margin:2px 0 8px}
 .scanchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.scanchip.pick{cursor:pointer;border-color:#D5DEF2}.scanchip.pick.on{border-color:#2F6BFF;background:#EAF0FF;font-weight:700}
+.vocq{margin:10px 0 4px}.vocq>b{display:block;margin-bottom:6px}.vochr{border:0;border-top:1px solid #E3E9F5;margin:12px 0}
+.voclist{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.vocrow{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #E3E9F5;border-radius:14px;padding:2px 4px 2px 2px}
+.vocedit{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;font:inherit;color:var(--ink);text-align:start;padding:8px 10px;min-height:44px;cursor:pointer}
+.vocedit .vw{font-weight:700;font-size:1.08em}.vocedit .vt{color:var(--ink2);font-size:.92em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vocdel{flex:none;width:36px;height:36px;border:0;background:#F4F7FC;border-radius:50%;font:inherit;cursor:pointer;color:var(--ink)}
+.vocall{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;cursor:pointer;min-height:44px}.vocall input{width:22px;height:22px;flex:none}
 .scanchip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:.95em;color:var(--ink);max-width:100%}
 .scanchip button{border:0;background:none;font:inherit;color:var(--ink);padding:0 0 0 2px;cursor:pointer;min-width:24px;min-height:24px}
 .scanchip.add{border-style:dashed;cursor:pointer}
@@ -3379,7 +3387,8 @@ const matKey=(subject,grade,other)=>[subject,otherName(other||''),grade,$('fText
 async function matScan(grade, subject, own){
   const r=await ask('scan',{ctx:aiCtx(grade,subject,own),text:$('fText').value.trim().slice(0,8000)},{images:canImages?images.map(i=>i.blob):[]});
   return {detected:[...new Set(((r&&r.detected_topics)||[]).map(t=>String(t).trim().slice(0,120)).filter(Boolean))].slice(0,MAX_TOPICS),
-    styles:String((r&&r.styles)||'').slice(0,400), difficulty:String((r&&r.difficulty)||'').slice(0,200), scope:cleanScope(r&&r.scope), files:canImages?images.length:0}; }
+    styles:String((r&&r.styles)||'').slice(0,400), difficulty:String((r&&r.difficulty)||'').slice(0,200), scope:cleanScope(r&&r.scope), files:canImages?images.length:0,
+    kind:VOC_KINDS.some(([k])=>k===(r&&r.kind))?r.kind:'', lang:String((r&&r.lang)||'').replace(/[<>]/g,'').trim().slice(0,30), items:vocClean(r&&r.items)}; }
 const wizScanKey=()=>matKey(W.subject,(kidById(W.kidId)||{}).grade,W.other);
 const wizScanOk=()=>!!(W.scan&&W.scan.key===wizScanKey());
 async function wizToSummary(){ if(needNet()) return;
@@ -3391,6 +3400,7 @@ async function wizToSummary(){ if(needNet()) return;
     try{
       const sc=await matScan(k.grade,aiSubj(W.subject,W.other),own), det=sc.detected;
       W.scan={key:wizScanKey(),...sc,auto:!own.length};
+      W.voc={goal:W.scan.kind||'', all:true, dir:'both', open:false};
       if(!own.length){ if(!det.length){ W.scan.auto=false; return wizErr('לא מצאנו נושאים בדפים – כתבו אותם בשלב הקודם.'); } $('fTopics').value=det.join('\n'); }
     }catch(e){
       W.scan=null; logFail('scan:wizard',e,W.subject);
@@ -3401,9 +3411,43 @@ async function wizToSummary(){ if(needNet()) return;
   if(!wizTopics().length) return wizErr('כתבו לפחות נושא אחד בשלב הקודם.');
   W.step=4; wizRender(); window.scrollTo(0,0);
 }
+/* "מה מצאנו בדפים" (the owner's decision, 14.12 – stage 1: vocabulary): after the scan the parent sees what the pages are for
+   (chips, the scan's guess selected) and, for vocabulary, every word it found with its meaning – a word can be removed or its
+   meaning fixed, "לתרגל את כל המילים" is on, and the direction is chosen. Then the chapters are the words, ≤ 10 a chapter
+   (vocChapters), each word goes with its chapter to the build (chapters[].items) and the build checks every one got questions
+   (build-core: wordHits, "fill"). Math / science (kinds of exercise, concepts) come next on the same card. */
+const VOC_KINDS=[['vocab','אוצר מילים'],['grammar','דקדוק'],['reading','הבנת הנקרא'],['exercises','תרגילים'],['concepts','מושגים ועובדות']];
+const VOC_MAX=100, VOC_CH=10;
+function vocClean(a){ const out=[], seen=new Set(); (Array.isArray(a)?a:[]).forEach(x=>{ if(!x||typeof x!=='object') return;
+    const w=String(x.w||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60), t=String(x.t||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,80);
+    const k=w.normalize('NFC').replace(/[\u0591-\u05C7\u064B-\u065F\u0670\u0640]/g,'').toLowerCase(); if(!w||seen.has(k)) return; seen.add(k); out.push({w,t}); });
+  return out.slice(0,120); }
+const vocOn=()=>!!(wizScanOk()&&W.scan&&W.voc&&W.voc.goal==='vocab'&&W.voc.all&&(W.scan.items||[]).length>=3);
+// the words → chapters of ≤ 10 (evenly), 2 questions a word (5–20 a chapter); one chapter → "אוצר מילים"
+function vocChapters(topics){ const it=(W.scan.items||[]).slice(0,VOC_MAX), n=Math.max(1,Math.ceil(it.length/VOC_CH)), per=Math.ceil(it.length/n), tp=[topics[0]||'אוצר מילים'];
+  return Array.from({length:n},(_,k)=>{ const items=it.slice(k*per,(k+1)*per); return {title:n===1?'אוצר מילים':`אוצר מילים · חלק ${k+1}`, topics:tp, count:Math.max(5,Math.min(20,items.length*2)), items}; }).filter(c=>c.items.length); }
+const vocDirs=lang=>{ const L=lang||'השפה'; return [['from',`מ${L} לעברית`],['to',`מעברית ל${L}`],['both','שני הכיוונים']]; };
+function vocCardHtml(){ const sc=W.scan, v=W.voc||{}, it=sc.items||[];
+  const goal=`<div class="vocq"><b>מה המטרה של הדפים?</b><div class="scanchips">${VOC_KINDS.map(([k,t])=>`<button type="button" class="scanchip pick ${v.goal===k?'on':''}" aria-pressed="${v.goal===k}" onclick="vocGoal('${k}')">${t}</button>`).join('')}</div></div>`;
+  if(v.goal!=='vocab') return goal;
+  if(it.length<3) return goal+`<p class="hint">לא מצאנו בדפים רשימת מילים – התרגול ייבנה לפי הנושאים.</p>`;
+  const show=v.open?it:it.slice(0,8), more=it.length-show.length;
+  return goal+`<div class="vocq"><b>מצאנו ${it.length} מילים</b>${it.length>VOC_MAX?`<p class="hint">בתרגול אחד – ${VOC_MAX} המילים הראשונות.</p>`:''}
+    <div class="voclist" translate="no">${show.map((x,i)=>`<div class="vocrow"><button type="button" class="vocedit" onclick="vocEdit(${i})" aria-label="${esc(sffTx('תיקון הפירוש'))}"><bdi class="vw" dir="auto">${esc(x.w)}</bdi><bdi class="vt" dir="auto">${esc(x.t||'—')}</bdi></button>${it.length>3?`<button type="button" class="vocdel" onclick="vocDel(${i})" aria-label="הסרה">✕</button>`:''}</div>`).join('')}</div>
+    ${more>0?`<button type="button" class="linkbtn" onclick="W.voc.open=true;wizScanCard()">הצגת כל ${it.length} המילים</button>`:''}
+    <label class="vocall"><input type="checkbox" ${v.all?'checked':''} onchange="W.voc.all=this.checked;W.chapters=null;wizSummary()"> <span>לתרגל את כל המילים</span></label></div>
+    <div class="vocq"><b>באיזה כיוון?</b><div class="scanchips">${vocDirs(sc.lang).map(([k,t])=>`<button type="button" class="scanchip pick ${v.dir===k?'on':''}" aria-pressed="${v.dir===k}" onclick="W.voc.dir='${k}';wizScanCard()" dir="auto">${esc(t)}</button>`).join('')}</div></div>`; }
+function vocGoal(k){ if(!W.voc) return; W.voc.goal=k; W.chapters=null; wizSummary(); }
+function vocDel(i){ const it=W.scan&&W.scan.items; if(!it||it.length<=3) return; it.splice(i,1); W.chapters=null; wizSummary(); }
+async function vocEdit(i){ const x=W.scan&&W.scan.items&&W.scan.items[i]; if(!x) return;
+  const v=await askSure({ico:'✏️', title:x.w, text:'הפירוש בעברית', input:{value:x.t||'', max:80}, yes:'שמירה', no:'ביטול'}); if(v==null) return;
+  x.t=String(v).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,80); W.chapters=null; wizSummary(); }
+Object.assign(window,{vocGoal,vocDel,vocEdit});
 function wizScanCard(){
   const el=$('wScan'); if(!el) return; const sc=wizScanOk()&&W.scan, tp=wizTopics();
   if(!sc){ el.classList.add('hidden'); return; }
+  const voc=sc.kind||(sc.items||[]).length?`<b>🔎 מה מצאנו בדפים</b>${vocCardHtml()}`:'';
+  if(voc&&W.voc&&W.voc.goal==='vocab'){ el.innerHTML=voc; el.classList.remove('hidden'); return; }
   const more=sc.detected.filter(t=>!tp.includes(t)), auto=sc.auto&&[sc.detected.join('\n'),sc.list].includes(tp.join('\n'));   // edited in the text box: the parent's own list
   if(auto){
     el.innerHTML=`<b>🔎 הנושאים שזיהינו בדפים</b><p class="hint">מהם נבנים הפרקים. אפשר להסיר נושא, או לתקן ולהוסיף.</p>
@@ -3414,7 +3458,9 @@ function wizScanCard(){
   } else if(more.length){
     el.innerHTML=`<b>🔎 בדפים מצאנו גם</b><p class="hint">נושאים שלא ברשימה שלכם – להוסיף?</p>
       <div class="scanchips">${more.map(t=>`<button type="button" class="scanchip add" dir="auto" onclick='wizTopicAdd(${esc(JSON.stringify(t))})'>＋ ${esc(t)}</button>`).join('')}</div>`;
-  } else { el.classList.add('hidden'); return; }
+  } else if(voc){ el.innerHTML=voc; el.classList.remove('hidden'); return; }
+  else { el.classList.add('hidden'); return; }
+  if(voc) el.innerHTML=voc+'<hr class="vochr">'+el.innerHTML;
   el.classList.remove('hidden');
 }
 function wizTopicDel(i){ const tp=wizTopics(); if(tp.length<2) return; tp.splice(i,1); $('fTopics').value=tp.join('\n'); wizKeepAuto(); wizSummary(); }   // it comes back as "＋" (still found in the pages)
@@ -3445,8 +3491,9 @@ function wizSummary(){
   if(!W.edited.fRound) $('fRound').value=defRound(k.grade,W.subject);
   const round=+$('fRound').value||defRound(k.grade,W.subject);
   const key=topics.join('|');
-  if(!W.chapters || W.chKey!==key){ W.chapters=defChapters(topics,round); W.chKey=key; W.chEdited={}; }
-  W.chapters.forEach((ch,i)=>{ if(!W.chEdited[i]) ch.count=round; });
+  const vk=vocOn()?'voc|'+W.scan.items.map(x=>x.w+'='+x.t).join('|'):'';
+  if(!W.chapters || W.chKey!==key+vk){ W.chapters=vk?vocChapters(topics):defChapters(topics,round); W.chKey=key+vk; W.chEdited={}; }
+  W.chapters.forEach((ch,i)=>{ if(!W.chEdited[i]&&!ch.items) ch.count=round; });
   const count=W.chapters.reduce((a,ch)=>a+ch.count,0); $('fCount').value=count;
   const g=defGoalCh(W.chapters.length,exam);
   $('wChapters').innerHTML=W.chapters.map((ch,i)=>`<div class="chrow"><span class="no">${i+1}</span><span class="nm" dir="auto">${esc(ch.title)}</span>
@@ -3745,7 +3792,8 @@ async function build(){ if(needNet()) return;
   const gi=+$('fGrade').value, subject=$('fSubject').value, topics=$('fTopics').value.split('\n').map(s=>s.trim()).filter(Boolean);
   const perRound=Math.max(5,Math.min(20,+$('fRound').value||defRound(gi,subject)));
   const I={name:$('fName').value.trim()||'הילד/ה', reinf:W.reinf||null, ...(W.reinf&&getSet(W.reinf)?{sname:('חיזוק: '+setNameRaw(getSet(W.reinf))).slice(0,40)}:{}), gi, subject, ...(subject==='אחר'&&otherName(W.other)?{other:otherName(W.other)}:{}), topics, perRound, kidId:isClassMode()?'grp':W.kidId,   // a group's: no kid (the server drops it)
-    chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count))})),
+    chapters:(W.chapters||defChapters(topics,perRound)).map(c=>({title:c.title,topics:c.topics,count:Math.max(5,Math.min(20,c.count)),...(vocOn()&&c.items?{items:c.items.map(x=>({w:x.w,t:x.t}))}:{})})),
+    ...(vocOn()?{vocab:{dir:W.voc.dir, lang:W.scan.lang||''}}:{}),
     text:$('fText').value.trim().slice(0,8000), link:$('fLink').value.trim().slice(0,300), pages:$('fPages').value.trim().slice(0,200),
     examDate:$('fExam').value||'', dailyGoal:Math.max(1,Math.min(10,+$('fGoal').value||2))};
   const err=$('formErr'); err.className='notice err hidden'; err.style.background='';

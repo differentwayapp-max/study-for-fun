@@ -50,6 +50,7 @@
 ## צילומי מסך
 - **iPhone 6.9"** (1320 × 2868), 5 לפי הסדר: `store/apple/iphone69_1_main.png` … `iphone69_5_family.png`. באנגלית: `store/apple/en/`.
   נוצרים מצילומי גוגל פליי (`store/play/`): אחרי `node tools/store_shots.js` מריצים `python3 -I tools/apple_shots.py`.
+- **iPhone 6.3" (1206 × 2622)** – מה שאפל מבקשת עכשיו (12.26, "iPhone with Dynamic Island – medium display"): `store/apple/iphone63/` (+ `en/iphone63/`), מוקטנים מה-6.9 (RGB, בלי שקיפות).
 - iPad: לא צריך (האפליקציה לאייפון בלבד).
 - App icon: נכלל בתוך האפליקציה (1024, `apple/ios/App/App/Assets.xcassets/AppIcon.appiconset/`).
 

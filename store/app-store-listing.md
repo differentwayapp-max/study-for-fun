@@ -2,7 +2,7 @@
 
 החלטות (28.11): חשבון Apple Developer **אישי** עכשיו (העסק נרשם בינואר → העברת האפליקציה לחשבון העסקי, App Transfer).
 אפליקציית האייפון: `apple/` (Capacitor), נבנית בענן ב-**Codemagic** (`codemagic.yaml`: מפתח API Admin בשם `study-for-fun`, תעודה `study-for-fun-dist`, פרופיל `study-for-fun App Store`; ענף `claude/ecstatic-carson-6u7l7m` → workflow "iOS → TestFlight"). GitHub Actions (`.github/workflows/ios.yml`) – גיבוי, כשיש להם מחשבי Mac. אייפון בלבד, לאורך.
-הבנייה הראשונה (build 102) עלתה ל-App Store Connect ב-2.12.
+הבנייה הראשונה (build 102) עלתה ל-App Store Connect ב-2.12. **הוגש לבדיקה של אפל ב-17.12** (שחרור ידני אחרי האישור).
 
 ## לפני ההגשה – חובה
 1. ✅ `GoogleService-Info.plist` ב-`apple/` (28.11).

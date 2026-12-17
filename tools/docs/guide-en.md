@@ -173,11 +173,12 @@ For practising with kids from two homes: you can open up to 5 families, each wit
 
 A weekly league that starts again every Sunday. Points are for effort, not for the success rate.
 
-- **For the kid:** a **🏅 League** tab in the bottom bar (on the kid's phone, and when an adult views the kid's screen). In a family with one kid it is called **My week**, and the kid plays against their own last week.
+- **For the kid:** a **🏅 League** tab in the bottom bar, right after **My home** (on the kid's phone, and when an adult views the kid's screen). In a family with one kid it is called **My week**, and the kid plays against their own last week.
 - **On the screen:** this week's table, a challenge from the parent (when there is one), the family goal and the prize, last week's result, and **How do I earn points?**.
 - **A dot on the tab** means something is new: a challenge, someone who passed you, or a goal that was reached.
 - **Once a week** the kid sees a summary of the week that ended. Tap **Last week** to see it again.
-- **For the parent:** in **Family & adults** you turn it on or off, set a prize and a goal, and play a round that becomes a challenge for the kid. **How the kids see it** opens the league screen. The progress screen shows this week's points, with a link to **League settings**.
+- **For the parent:** in **Family & adults** you turn it on or off and set a prize and a goal. **How the kids see it** opens the league screen. The progress screen shows this week's points, with a link to **League settings**.
+- **🎯 A challenge for a kid:** the league settings have a row for each kid with its state: **No challenge**, **● Active** (and the days left), or **Your turn** – the kid beat you. **Challenge** – play one round of a station your kid practises, and your score becomes their challenge for the week. Tap a kid with a challenge to see the score, what happened, and **Try it** / **New challenge** / **Cancel the challenge**. Your game doesn't go into any kid's progress.
 
 ## 🛠️ Common problems
 

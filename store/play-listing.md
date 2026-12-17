@@ -96,6 +96,8 @@ Full: Study for fun turns test prep into a game. The parent picks a practice set
 - Google חותמים מחדש (Play App Signing): את ה-SHA-256 של "App signing key" (Play Console → Test and release → App integrity) להוסיף ל-`public/.well-known/assetlinks.json` ולפרוס – אחרת האפליקציה נפתחת עם שורת כתובת.
 
 ## בדיקה סגורה (Closed testing) – חשבון אישי
+**17.12: הוגשה בקשה לגישה לסביבת הייצור** (13 התקנות מוגנות ב-alpha, 1.0.3 / versionCode 4). אחרי האישור: Production release עם אותה גרסה – בלי בנייה חדשה.
+
 > ההחלטה (27.11): מתחילים בחשבון אישי, כי העסק נרשם רק בינואר. אחרי הרישום: D-U-N-S → חשבון עסקי ב-Play Console → העברת האפליקציה (App transfer) לחשבון העסקי. שם החבילה, המשתמשים והדירוגים נשארים.
 
 1. Testing → Closed testing → Create track.

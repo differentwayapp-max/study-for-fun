@@ -599,10 +599,10 @@
    "x": "Multiply the three measurements"
   },
   {
-   "he": "רוחב 2 מ', אורך 1 מ', גובה 3 מ'. נפח?",
+   "he": "רוחב 2 מ', אורך 1 מ', גובה 3 מ'. מה הנפח?",
    "a": "6 מ״ק",
-   "h": "13f77889",
-   "q": "Width 2 m, length 1 m, height 3 m. Volume?",
+   "h": "4008c828",
+   "q": "Width 2 m, length 1 m, height 3 m. What is the volume?",
    "o": [
     "6 m³",
     "6 m²",
@@ -757,10 +757,10 @@
    }
   },
   {
-   "he": "קופסה: אורך 10, רוחב 5, גובה 3 ס״מ. נפח?",
+   "he": "קופסה: אורך 10, רוחב 5, גובה 3 ס״מ. מה הנפח?",
    "a": "150 סמ״ק",
-   "h": "c2b5b52e",
-   "q": "A box: length 10, width 5, height 3 cm. Volume?",
+   "h": "b1e03486",
+   "q": "A box: length 10, width 5, height 3 cm. What is the volume?",
    "o": [
     "150 cm³",
     "18 cm³",
@@ -821,10 +821,10 @@
    }
   },
   {
-   "he": "נפח תיבה 24 סמ״ק, אורך 4, רוחב 3 ס״מ. גובה?",
+   "he": "נפח תיבה 24 סמ״ק, אורך 4, רוחב 3 ס״מ. מה הגובה?",
    "a": "2 ס״מ",
-   "h": "0e6c34a8",
-   "q": "A box's volume is 24 cm³; length 4, width 3 cm. Height?",
+   "h": "61e4f842",
+   "q": "A box's volume is 24 cm³; length 4, width 3 cm. What is the height?",
    "o": [
     "2 cm",
     "6 cm",
@@ -1106,10 +1106,10 @@
    }
   },
   {
-   "he": "שנתות כל 2 מ״ל. המים 3 שנתות מעל 20. נפח?",
+   "he": "שנתות כל 2 מ״ל. המים 3 שנתות מעל 20. מה הנפח?",
    "a": "26 מ״ל",
-   "h": "c4498742",
-   "q": "Marks every 2 mL. The water is 3 marks above 20. Volume?",
+   "h": "47644c41",
+   "q": "Marks every 2 mL. The water is 3 marks above 20. What is the volume?",
    "o": [
     "26 mL",
     "23 mL",
@@ -1282,10 +1282,10 @@
    }
   },
   {
-   "he": "מים ב-100 מ״ל. מכניסים מפתח של 8 סמ״ק. המפלס?",
+   "he": "מים ב-100 מ״ל. מכניסים מפתח של 8 סמ״ק. לאן יגיע המפלס?",
    "a": "108 מ״ל",
-   "h": "6ef683df",
-   "q": "Water at 100 mL. An 8 cm³ key goes in. The new level?",
+   "h": "aa5a0512",
+   "q": "Water at 100 mL. An 8 cm³ key goes in. Where will the level be?",
    "o": [
     "108 mL",
     "92 mL",
@@ -1515,10 +1515,10 @@
    "x": "Metal blocks whose mass is known in advance"
   },
   {
-   "he": "מאזניים מאוזנים: תפוח מול 100 גרם ו-50 גרם. מסת התפוח?",
+   "he": "מאזניים מאוזנים: תפוח מול 100 גרם ו-50 גרם. מה מסת התפוח?",
    "a": "150 גרם",
-   "h": "089bf0cb",
-   "q": "Balanced: an apple against 100 g and 50 g. The apple's mass?",
+   "h": "829d4626",
+   "q": "Balanced: an apple against 100 g and 50 g. What is the apple's mass?",
    "o": [
     "150 g",
     "100 g",
@@ -2376,9 +2376,9 @@
    }
   },
   {
-   "he": "מסת אבן 60 גרם. המים במשורה עלו מ-50 ל-70 מ״ל. צפיפותה?",
+   "he": "מסת אבן 60 גרם. המים במשורה עלו מ-50 ל-70 מ״ל. מה צפיפותה?",
    "a": "3 גרם לסמ״ק",
-   "h": "6798090c",
+   "h": "55bf3399",
    "q": "A stone's mass is 60 g. In the cylinder, water rose from 50 to 70 mL. Density?",
    "o": [
     "3 g/cm³",

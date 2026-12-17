@@ -4138,9 +4138,9 @@
    "x": "Not every triangle has a right angle"
   },
   {
-   "he": "צלעות המשולש: ⁦6⁩, ⁦6⁩, ⁦4⁩ ס״מ. איזה משולש זה לפי הצלעות?",
+   "he": "למשולש צלעות של ⁦6⁩, ⁦6⁩ ו-⁦4⁩ ס״מ. איזה משולש זה לפי הצלעות?",
    "a": "שווה שוקיים",
-   "h": "2ff51523",
+   "h": "c43da87b",
    "q": "A triangle's sides are 6, 6 and 4 cm. What kind is it by its sides?",
    "o": [
     "Isosceles triangle",
@@ -4151,9 +4151,9 @@
    "x": "Two equal sides – isosceles"
   },
   {
-   "he": "צלעות המשולש: ⁦3⁩, ⁦5⁩, ⁦6⁩ ס״מ. איזה משולש זה לפי הצלעות?",
+   "he": "למשולש צלעות של ⁦3⁩, ⁦5⁩ ו-⁦6⁩ ס״מ. איזה משולש זה לפי הצלעות?",
    "a": "שונה צלעות",
-   "h": "372cc98e",
+   "h": "b4b783be",
    "q": "A triangle's sides are 3, 5 and 6 cm. What kind is it by its sides?",
    "o": [
     "Scalene triangle",

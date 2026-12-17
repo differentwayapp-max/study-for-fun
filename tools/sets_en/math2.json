@@ -305,9 +305,9 @@
    "x": "No tens, so write 0 in the tens place"
   },
   {
-   "he": "איזה מספר: ⁦3⁩ מאות, בלי עשרות ואחדות?",
+   "he": "איזה מספר יש בו ⁦3⁩ מאות, בלי עשרות ואחדות?",
    "a": "⁦300⁩",
-   "h": "2f6dcbce",
+   "h": "e9e2a36a",
    "q": "Which number has 3 hundreds, no tens and no ones?",
    "o": [
     "⁦300⁩",
@@ -3007,10 +3007,10 @@
    }
   },
   {
-   "he": "הפרי שאוהבים בכיתה: כמה ילדים בחרו בננה?",
+   "he": "כמה ילדים בכיתה בחרו בננה?",
    "a": "⁦5⁩",
-   "h": "c25b83be",
-   "q": "Our class's favorite fruit: how many children chose banana?",
+   "h": "f9d4abf2",
+   "q": "How many children in the class chose banana?",
    "o": [
     "⁦5⁩",
     "⁦8⁩",
@@ -3091,10 +3091,10 @@
    }
   },
   {
-   "he": "ספרים שהושאלו בספרייה: כמה ביום שני?",
+   "he": "כמה ספרים הושאלו מהספרייה ביום שני?",
    "a": "⁦9⁩",
-   "h": "98a30775",
-   "q": "Books borrowed from the library: how many on Monday?",
+   "h": "6943b9c5",
+   "q": "How many books were borrowed from the library on Monday?",
    "o": [
     "⁦9⁩",
     "⁦12⁩",
@@ -3223,10 +3223,10 @@
    }
   },
   {
-   "he": "חיות בבית: כמה ילדים מגדלים חתול?",
+   "he": "כמה ילדים מגדלים חתול בבית?",
    "a": "⁦4⁩",
-   "h": "50b22ed8",
-   "q": "Pets at home: how many children have a cat?",
+   "h": "f383a61a",
+   "q": "How many children have a cat at home?",
    "o": [
     "⁦4⁩",
     "⁦6⁩",
@@ -3275,10 +3275,10 @@
    "x": "⁦6 − 2 = 4⁩"
   },
   {
-   "he": "מזג האוויר החודש: בכמה ימים ירד גשם?",
+   "he": "בכמה ימים ירד גשם החודש?",
    "a": "⁦3⁩",
-   "h": "b1ed4d28",
-   "q": "This month's weather: on how many days did it rain?",
+   "h": "24f2f824",
+   "q": "On how many days did it rain this month?",
    "o": [
     "⁦3⁩",
     "⁦5⁩",

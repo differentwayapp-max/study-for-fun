@@ -2678,9 +2678,9 @@
    "x": "You see the water through a transparent bottle"
   },
   {
-   "he": "כוס, ניילון, מים, קרש: מה לא שקוף?",
+   "he": "מה מאלה לא שקוף?",
    "a": "קרש עץ",
-   "h": "03dca866",
+   "h": "8a5da1e5",
    "q": "Which of these is not transparent?",
    "o": [
     "Wooden board",

@@ -101,71 +101,6 @@
    ]
   },
   {
-   "id": "math7",
-   "ver": "6da2879644",
-   "subject": "מתמטיקה",
-   "grade": 6,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
-   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
-   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
-   "tags": [
-    "מספרים מכוונים",
-    "ביטויים אלגבריים",
-    "כינוס איברים",
-    "חוק הפילוג",
-    "משוואות",
-    "בעיות מילוליות",
-    "מערכת צירים",
-    "פונקציות וגרפים",
-    "חזקות ושורשים",
-    "יחס",
-    "שטחים",
-    "זוויות"
-   ],
-   "questions": 338,
-   "chapters": 32,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
-     "e": "-6 ? -11",
-     "q_en": "Which is greater?"
-    },
-    {
-     "q": "⁦-4·(-6) = ?⁩",
-     "e": "-4·(-6)= ?",
-     "q_en": "-4·(-6) = ?"
-    },
-    {
-     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
-     "e": "2x + 1x = 3",
-     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
-    }
-   ],
-   "status": "ready",
-   "shapes": 19,
-   "explain": 16,
-   "name_en": "Math – Grade 7 – Full year",
-   "sname_en": "Math · Full year",
-   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
-   "tags_en": [
-    "Positive and negative numbers",
-    "Algebraic expressions",
-    "Combining like terms",
-    "The distributive law",
-    "Equations",
-    "Word problems",
-    "The coordinate plane",
-    "Functions and graphs",
-    "Powers and roots",
-    "Ratio",
-    "Area",
-    "Angles"
-   ]
-  },
-  {
    "id": "sci7",
    "ver": "c3a2784c48",
    "subject": "מדעים",
@@ -302,82 +237,6 @@
    ]
   },
   {
-   "id": "sci7-materials",
-   "ver": "b3f82aeabd",
-   "subject": "מדעים",
-   "grade": 6,
-   "sname": "חומר, נפח, מסה וצפיפות",
-   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
-   "desc": "חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
-   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
-   "tags": [
-    "חומר וגוף",
-    "נפח",
-    "חישוב נפח",
-    "משורה",
-    "מ״ל וליטר",
-    "מסה",
-    "מאזניים",
-    "גז",
-    "משקל",
-    "ניוטון",
-    "צפיפות",
-    "ציפה ושקיעה",
-    "מכשירי מדידה",
-    "המרות",
-    "מצבי צבירה",
-    "משתנים",
-    "תכנון ניסוי",
-    "גרפים וטבלאות"
-   ],
-   "questions": 305,
-   "chapters": 30,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
-     "e": "🌳💺",
-     "q_en": "A chair is made of wood. Which is the object here?"
-    },
-    {
-     "q": "הרכב, מקור ותכונות – כך מתארים…",
-     "e": "🔬",
-     "q_en": "Composition, source and properties – these describe…"
-    },
-    {
-     "q": "מה מהבאים מגדיר נפח?",
-     "e": "📦",
-     "q_en": "Which of these defines volume?"
-    }
-   ],
-   "status": "ready",
-   "explain": 14,
-   "name_en": "Science – Grade 7 – Materials, volume and mass",
-   "sname_en": "Matter, volume & density",
-   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
-   "tags_en": [
-    "Materials and objects",
-    "Volume",
-    "Calculating volume",
-    "Graduated cylinder",
-    "mL and liters",
-    "Mass",
-    "Balances",
-    "Gas",
-    "Weight",
-    "Newtons",
-    "Density",
-    "Floating and sinking",
-    "Measuring instruments",
-    "Conversions",
-    "States of matter",
-    "Variables",
-    "Planning an experiment",
-    "Graphs and tables"
-   ]
-  },
-  {
    "id": "en7-nov26",
    "ver": "27aa5bc8fe",
    "subject": "אנגלית",
@@ -427,131 +286,6 @@
     "Weather",
     "Nature",
     "Unseen"
-   ]
-  },
-  {
-   "id": "math7-nov26",
-   "ver": "8383364d19",
-   "subject": "מתמטיקה",
-   "grade": 6,
-   "sname": "צירים, מכוונים וזוויות",
-   "title": "מערכת צירים · מספרים מכוונים · זוויות",
-   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות",
-   "desc_en": "Coordinates, absolute value, signed numbers, angles",
-   "tags": [
-    "מערכת צירים",
-    "ציר המספרים",
-    "ערך מוחלט",
-    "שטח והיקף",
-    "סדר פעולות",
-    "זוויות",
-    "חוצה זווית"
-   ],
-   "questions": 124,
-   "chapters": 10,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "באיזה רביע הנקודה ⁦(3, 5)⁩?",
-     "e": "(3, 5)",
-     "q_en": "Which quadrant is the point (3, 5) in?"
-    },
-    {
-     "q": "איזה מהם הכי גדול?",
-     "e": "-2    -7-10    -15",
-     "q_en": "Which of these is the greatest?"
-    },
-    {
-     "q": "⁦|-5| = ?⁩",
-     "e": "|-5| = ?",
-     "q_en": "|-5| = ?"
-    }
-   ],
-   "status": "ready",
-   "explain": 8,
-   "name_en": "Math – Grade 7 – Algebra and Geometry",
-   "sname_en": "Axes, integers & angles",
-   "title_en": "The coordinate plane · Positive and negative numbers · Angles",
-   "tags_en": [
-    "The coordinate plane",
-    "The number line",
-    "Absolute value",
-    "Area and perimeter",
-    "Order of operations",
-    "Angles",
-    "Angle bisector"
-   ]
-  },
-  {
-   "id": "math8",
-   "ver": "3edf421088",
-   "subject": "מתמטיקה",
-   "grade": 7,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
-   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
-   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
-   "tags": [
-    "פונקציה קווית",
-    "שיפוע",
-    "כפל מקוצר",
-    "חוקי חזקות",
-    "אי-שוויונות",
-    "מערכת משוואות",
-    "פתרון גרפי",
-    "יחס ופרופורציה",
-    "אחוזים וריבית",
-    "הסתברות",
-    "חפיפת משולשים",
-    "שווה שוקיים",
-    "מרובעים מיוחדים",
-    "דמיון משולשים",
-    "פיתגורס"
-   ],
-   "questions": 422,
-   "chapters": 39,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה השיפוע של ⁦y=3x+2⁩?",
-     "e": "y = 3x + 2",
-     "q_en": "What is the slope of y=3x+2?"
-    },
-    {
-     "q": "שיפוע הישר דרך ⁦(0, 1)⁩ ו-⁦(2, 5)⁩?",
-     "e": "(0, 1)(2, 5)",
-     "q_en": "What is the slope of the line through (0, 1) and (2, 5)?"
-    },
-    {
-     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
-     "e": "y = 2x + 5",
-     "q_en": "y=2x+5 crosses the y-axis at the point…"
-    }
-   ],
-   "status": "ready",
-   "shapes": 32,
-   "explain": 19,
-   "name_en": "Math – Grade 8",
-   "sname_en": "Math · Full year",
-   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
-   "tags_en": [
-    "Linear functions",
-    "Slope",
-    "Special products",
-    "Laws of exponents",
-    "Inequalities",
-    "Systems of equations",
-    "Graphical solution",
-    "Ratio and proportion",
-    "Percent and interest",
-    "Probability",
-    "Congruent triangles",
-    "Isosceles triangles",
-    "Special quadrilaterals",
-    "Similar triangles",
-    "The Pythagorean theorem"
    ]
   },
   {
@@ -687,67 +421,6 @@
     "שם המספר",
     "פיסוק",
     "סמיכות"
-   ]
-  },
-  {
-   "id": "heb8",
-   "ver": "0e5a6c8c64",
-   "subject": "עברית / לשון",
-   "grade": 7,
-   "sname": "עברית · כל השנה",
-   "title": "הבנת הנקרא · סיכום ממזג · טיעון · תחביר ופסוקיות · פיסוק וציטוט · גזרות (גם פ״א ול״א) ובניינים · משקלים · שם המספר · משלב",
-   "desc": "חמישה קטעי קריאה (מאמר דעה, סיכום מחקר עם נתונים, טקסט מידעי ושני טקסטים להשוואה), סיכום ממזג, כתיבת טיעון ומילות קישור, חלקי המשפט ותיאורים, פסוקיות, גזרות, בניינים בכל הזמנים, משקלים, שם המספר, מילות יחס בנטייה, משלב, פיסוק (פסיק במשפט מאוחה ומורכב, ציטוט, סוגריים וקו מפריד) וגזרות פ״א ול״א",
-   "desc_en": "Five reading passages (op-eds, a research summary with data, an informational text and two texts to compare), merged summary, argument writing and connectors, sentence parts and adverbials, subordinate clauses, verb groups, binyanim in all tenses, noun patterns, number words, inflected prepositions, register, punctuation (commas in compound and complex sentences, quoting, brackets and the dash) and the פ״א / ל״א verb groups",
-   "tags": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "טיעון",
-    "תיאורים",
-    "פסוקיות",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "פ״א ול״א"
-   ],
-   "questions": 301,
-   "chapters": 29,
-   "reading": 5,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מהי ההכללה של הפעולות בכרטיס?",
-     "e": "🧳קנה כרטיס, ארז"
-    },
-    {
-     "q": "מהי סוגיה?",
-     "e": "📝🔍"
-    },
-    {
-     "q": "איזה יחס לוגי מבטא \"הואיל ו\"?",
-     "e": "🌦️הואיל והגשם פסק,"
-    }
-   ],
-   "status": "ready",
-   "explain": 14,
-   "name_en": "Hebrew Language – Grade 8",
-   "sname_en": "Hebrew · Full year",
-   "title_en": "Reading comprehension · Merged summary · Argument · Syntax and clauses · Punctuation and quoting · Verb groups and binyanim · Noun patterns · Number words · Register",
-   "tags_en": [
-    "טקסט טיעוני",
-    "טקסט מידעי",
-    "סיכום ממזג",
-    "טיעון",
-    "תיאורים",
-    "פסוקיות",
-    "גזרות",
-    "בניינים",
-    "משקלים",
-    "שם המספר",
-    "פיסוק",
-    "פ״א ול״א"
    ]
   },
   {
@@ -1152,68 +825,6 @@
    ]
   },
   {
-   "id": "sci5",
-   "ver": "6a33761d2c",
-   "subject": "מדעים",
-   "grade": 4,
-   "sname": "מדעים · כל השנה",
-   "title": "מתכות · תזונה · עיכול, נשימה ומחזור הדם · קרקע · מערכת השמש · תכנון מוצר",
-   "desc": "תכונות המתכות, בחירת חומרים ומיחזור, רכיבי המזון ותזונה נבונה, מערכת העיכול ומערכת הנשימה, הלב ומחזור הדם, קרקע וסלעים וסוגי הקרקע בישראל, סחיפה ושימור קרקע, מערכת השמש, הירח ומופעיו, ליקוי חמה וליקוי ירח, יום ולילה, שנה ועונות, ותהליך תכנון ובניית מוצר",
-   "desc_en": "Metals and their properties, choosing materials and recycling, nutrients and a balanced diet, the digestive and respiratory systems, the heart and blood circulation, soil and rocks and the soil types of Israel, erosion and soil conservation, the solar system, the Moon and its phases, solar and lunar eclipses, day and night, the year and seasons, and the design process",
-   "tags": [
-    "מתכות",
-    "מיחזור",
-    "תזונה",
-    "מערכת העיכול",
-    "מערכת הנשימה",
-    "הלב ומחזור הדם",
-    "קרקע וסלעים",
-    "מערכת השמש",
-    "הירח",
-    "יום ולילה ועונות",
-    "תכנון מוצר"
-   ],
-   "questions": 300,
-   "chapters": 29,
-   "reading": 2,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה מהבאים עשוי ממתכת?",
-     "e": "🔩✏️",
-     "q_en": "Which of these is made of metal?"
-    },
-    {
-     "q": "מה נוצר על ברזל שנשאר בחוץ בגשם?",
-     "e": "🔩🌧️",
-     "q_en": "What forms on iron left outside in the rain?"
-    },
-    {
-     "q": "סיר עשוי ממתכת כדי שהחום יעבור לאוכל. איזו תכונה זו?",
-     "e": "🍲🔥",
-     "q_en": "A pot is made of metal so heat reaches the food. Which property is this?"
-    }
-   ],
-   "status": "ready",
-   "explain": 13,
-   "name_en": "Science – Grade 5",
-   "sname_en": "Science · Full year",
-   "title_en": "Metals · Nutrition · Digestion, breathing and circulation · Soil · The solar system · Product design",
-   "tags_en": [
-    "Metals",
-    "Recycling",
-    "Nutrition",
-    "The digestive system",
-    "The respiratory system",
-    "The heart and circulation",
-    "Soil and rocks",
-    "The solar system",
-    "The Moon",
-    "Day, night and seasons",
-    "Product design"
-   ]
-  },
-  {
    "id": "en5",
    "ver": "48bab46888",
    "subject": "אנגלית",
@@ -1347,134 +958,6 @@
    ]
   },
   {
-   "id": "math4",
-   "ver": "fe4d3f8a0e",
-   "subject": "מתמטיקה",
-   "grade": 3,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "מספרים גדולים · כפל וחילוק · שברים · גאומטריה · מדידות · חקר נתונים",
-   "desc": "מספרים עד מיליונים, ארבע פעולות במאונך, כפל וחילוק ב-10, 100, 1,000, סדר פעולות, סימני התחלקות, שברים, מרובעים, משולשים, תיבה ופריסות, היקף ושטח, זמן ויחידות, טבלאות ודיאגרמות",
-   "desc_en": "Numbers to millions, the four operations (long multiplication and division), multiplying and dividing by 10, 100, 1,000, order of operations, divisibility, fractions, quadrilaterals, triangles, boxes and their nets, perimeter and area, time and units, tables and bar charts",
-   "tags": [
-    "מספרים גדולים",
-    "עיגול",
-    "כפל וחילוק ארוך",
-    "כפל וחילוק ב-10, 100, 1,000",
-    "סדר פעולות",
-    "סימני התחלקות",
-    "שברים",
-    "משולשים ומרובעים",
-    "תיבה ונפח",
-    "פריסות",
-    "היקף ושטח",
-    "זמן ויחידות",
-    "חקר נתונים"
-   ],
-   "questions": 380,
-   "chapters": 37,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה ערך הספרה 5 במספר ⁦352,184⁩?",
-     "e": "352,184",
-     "q_en": "What is the value of the digit 5 in 352,184?"
-    },
-    {
-     "q": "מה ערך הספרה 2 במספר ⁦2,050,000⁩?",
-     "e": "2,050,000",
-     "q_en": "What is the value of the digit 2 in 2,050,000?"
-    },
-    {
-     "q": "⁦87,654 ___ 87,564⁩",
-     "e": "87,654? 87,564",
-     "q_en": "87,654 ___ 87,564"
-    }
-   ],
-   "status": "ready",
-   "explain": 18,
-   "name_en": "Math – Grade 4",
-   "sname_en": "Math · Full year",
-   "title_en": "Large numbers · Multiplication and division · Fractions · Geometry · Measurement · Data handling",
-   "tags_en": [
-    "Large numbers",
-    "Rounding",
-    "Multiplication and long division",
-    "Multiplying and dividing by 10, 100, 1,000",
-    "Order of operations",
-    "Divisibility rules",
-    "Fractions",
-    "Triangles and quadrilaterals",
-    "Rectangular prisms and volume",
-    "Nets",
-    "Perimeter and area",
-    "Time and units",
-    "Data handling"
-   ]
-  },
-  {
-   "id": "sci4",
-   "ver": "0a5c3ed1fe",
-   "subject": "מדעים",
-   "grade": 3,
-   "sname": "מדעים · כל השנה",
-   "title": "חומרים · מים ואוויר · מעטפות כדור הארץ · גוף האדם · בעלי חיים · טכנולוגיה",
-   "desc": "נפח וכמות חומר, מצבי צבירה, מים ומחזור המים, אוויר, שלד ושרירים, העור ובריאות, אטמוספרה ומזג אוויר, ליתוספרה וביוספרה, בעלי חוליות וחסרי חוליות, מערכת טכנולוגית ומכונות פשוטות",
-   "desc_en": "Volume and mass, states of matter, water and the water cycle, air, skeleton and muscles, skin and health, atmosphere and weather, lithosphere and biosphere, vertebrates and invertebrates, technological systems and simple machines",
-   "tags": [
-    "נפח ומסה",
-    "מצבי צבירה",
-    "מחזור המים",
-    "אוויר",
-    "שלד ושרירים",
-    "העור",
-    "מזג אוויר",
-    "ליתוספרה וביוספרה",
-    "בעלי חיים",
-    "מפתח מיון",
-    "מכונות פשוטות"
-   ],
-   "questions": 279,
-   "chapters": 27,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מהו נפח?",
-     "e": "📦",
-     "q_en": "What is the volume of an object?"
-    },
-    {
-     "q": "מה מודדים במאזניים?",
-     "e": "⚖️",
-     "q_en": "What do we measure with a balance?"
-    },
-    {
-     "q": "לאיזה מצב צבירה יש צורה קבועה ונפח קבוע?",
-     "e": "🧱💧",
-     "q_en": "Which state of matter has a fixed shape and a fixed volume?"
-    }
-   ],
-   "status": "ready",
-   "explain": 13,
-   "name_en": "Science – Grade 4",
-   "sname_en": "Science · Full year",
-   "title_en": "Materials · Water and air · Earth's spheres · The human body · Animals · Technology",
-   "tags_en": [
-    "Volume and mass",
-    "States of matter",
-    "The water cycle",
-    "Air",
-    "Skeleton and muscles",
-    "The skin",
-    "Weather",
-    "Lithosphere and biosphere",
-    "Animals",
-    "Classification keys",
-    "Simple machines"
-   ]
-  },
-  {
    "id": "en4",
    "ver": "dc53a5f6e7",
    "subject": "אנגלית",
@@ -1603,139 +1086,6 @@
    ]
   },
   {
-   "id": "heb4",
-   "ver": "47352b4864",
-   "subject": "עברית / לשון",
-   "grade": 3,
-   "sname": "עברית · כל השנה",
-   "title": "הבנת הנקרא · סוגות · שורש · שם המספר · נושא ונשוא · סמיכות · פיסוק · מילון",
-   "desc": "חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה טקסט, שורש, חלקי דיבר, זמנים וגופים, התאמה, שם המספר (יסודי וסודר), נושא ונשוא, כינויי קניין, סמיכות, שם פועל ושם פעולה, ראשי תיבות, פיסוק, נרדפות והפכים, ביטויים ומילון",
-   "desc_en": "Five reading passages (story, information, argument, instructions, poem), genres, text structure, roots, parts of speech, tenses and persons, agreement, number names (cardinal and ordinal), subject and predicate, possessive suffixes, construct state, infinitive and action noun, acronyms, punctuation, synonyms and opposites, idioms, dictionary skills",
-   "tags": [
-    "הבנת הנקרא",
-    "סוגות",
-    "מבנה טקסט",
-    "שורש",
-    "חלקי דיבר",
-    "זמנים וגופים",
-    "זכר ונקבה",
-    "שם המספר",
-    "נושא ונשוא",
-    "כינויי קניין",
-    "סמיכות",
-    "שם פועל ושם פעולה",
-    "ראשי תיבות",
-    "פיסוק",
-    "נרדפות והפכים",
-    "מילון"
-   ],
-   "questions": 389,
-   "chapters": 38,
-   "reading": 5,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כותבים בו כל ערב, לעצמנו, מה קרה היום. מה זה?",
-     "e": "🌙✏️"
-    },
-    {
-     "q": "מאיזה סוג טקסט לקוח הקטע בכרטיס?",
-     "e": "🥣דרושים: 2 ביצים,"
-    },
-    {
-     "q": "מה מספרת הפתיחה שבכרטיס?",
-     "e": "📖לפני שנים רבות,"
-    }
-   ],
-   "status": "ready",
-   "explain": 18,
-   "name_en": "Hebrew – Grade 4",
-   "sname_en": "Hebrew · Full year",
-   "title_en": "Reading comprehension · Genres · Roots · Number words · Subject and predicate · Construct state · Punctuation · Dictionary",
-   "tags_en": [
-    "הבנת הנקרא",
-    "סוגות",
-    "מבנה טקסט",
-    "שורש",
-    "חלקי דיבר",
-    "זמנים וגופים",
-    "זכר ונקבה",
-    "שם המספר",
-    "נושא ונשוא",
-    "כינויי קניין",
-    "סמיכות",
-    "שם פועל ושם פעולה",
-    "ראשי תיבות",
-    "פיסוק",
-    "נרדפות והפכים",
-    "מילון"
-   ]
-  },
-  {
-   "id": "math3",
-   "ver": "e4e6b6fec4",
-   "subject": "מתמטיקה",
-   "grade": 2,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "מספרים עד 10,000 · ארבע פעולות · שברים · גאומטריה · מדידות",
-   "desc": "מספרים עד 10,000, עיגול ואומדן, חיבור וחיסור במאונך, לוח הכפל, כפל וחילוק בעשרות ובמאות, כפל דו-ספרתי, חילוק דו-ספרתי, פי כמה, חילוק עם שארית, סדר פעולות, חצי שליש ורבע, זוויות, ישרים מקבילים ומאונכים, משולשים ומרובעים, אורך, משקל, ליטר וזמן",
-   "desc_en": "Numbers to 10,000, rounding and estimating, column addition and subtraction, times tables, multiplying and dividing whole tens and hundreds, 2-digit by 1-digit multiplication and division, times-as-many problems, division with remainder, order of operations, halves, thirds and quarters, angles, parallel and perpendicular lines, triangles and quadrilaterals, length, weight, litres and time",
-   "tags": [
-    "מספרים עד 10,000",
-    "עיגול ואומדן",
-    "חיבור וחיסור במאונך",
-    "לוח הכפל",
-    "כפל וחילוק",
-    "פי כמה",
-    "חילוק עם שארית",
-    "סדר פעולות",
-    "שברים",
-    "זוויות",
-    "משולשים ומרובעים",
-    "מדידות וזמן"
-   ],
-   "questions": 378,
-   "chapters": 37,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "מה ערך הספרה 4 במספר ⁦4,725⁩?",
-     "e": "4,725",
-     "q_en": "What is the value of the digit 4 in 4,725?"
-    },
-    {
-     "q": "איזה מספר כתוב בכרטיס?",
-     "e": "2 אלפים3 מאות",
-     "q_en": "What number is on the card?"
-    },
-    {
-     "q": "איזה סימן מתאים? ⁦4,312 ___ 4,231⁩",
-     "e": "4,312 ? 4,231",
-     "q_en": "Which sign fits? 4,312 ___ 4,231"
-    }
-   ],
-   "status": "ready",
-   "explain": 18,
-   "name_en": "Math – Grade 3",
-   "sname_en": "Math · Full year",
-   "title_en": "Numbers to 10,000 · Four operations · Fractions · Geometry · Measurement",
-   "tags_en": [
-    "Numbers to 10,000",
-    "Rounding and estimating",
-    "Column addition and subtraction",
-    "Times tables",
-    "Multiplication and division",
-    "How many times as many",
-    "Division with remainder",
-    "Order of operations",
-    "Fractions",
-    "Angles",
-    "Triangles and quadrilaterals",
-    "Measurement and time"
-   ]
-  },
-  {
    "id": "sci3",
    "ver": "d2e6a994b6",
    "subject": "מדעים",
@@ -1861,137 +1211,6 @@
     "Vowel sounds",
     "Hello & my name",
     "Reading sentences"
-   ]
-  },
-  {
-   "id": "heb3",
-   "ver": "2adf551167",
-   "subject": "עברית / לשון",
-   "grade": 2,
-   "sname": "עברית · כל השנה",
-   "title": "הבנת הנקרא · סוגות · כתיבה · שורש · חלקי דיבר · זמנים · פיסוק · מילון",
-   "desc": "חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה סיפור, תיאור, מכתב ודיווח, שורש ומשפחת מילים, חלקי דיבר, זמנים וגופים, מילות קישור, התאמת שם תואר, שם הפועל, מילות יחס, פיסוק, נרדפות והפכים, ביטויים ומילון",
-   "desc_en": "Five reading passages (story, information, argument, instructions, poem), genres, story structure, description, letter and report, roots and word families, parts of speech, tenses and persons, joining words, noun–adjective agreement, the infinitive, prepositions of place, punctuation, synonyms and opposites, expressions, dictionary skills",
-   "tags": [
-    "הבנת הנקרא",
-    "סוגות",
-    "מבנה סיפור",
-    "כתיבה",
-    "שורש",
-    "חלקי דיבר",
-    "זמנים וגופים",
-    "מילות קישור",
-    "התאמה",
-    "שם הפועל",
-    "מילות יחס",
-    "פיסוק",
-    "נרדפות והפכים",
-    "מילון"
-   ],
-   "questions": 346,
-   "chapters": 34,
-   "reading": 5,
-   "words": 0,
-   "samples": [
-    {
-     "q": "בטקסט יש דמויות, בעיה ופתרון. איזה טקסט זה?",
-     "e": "📄דמויות • בעיה"
-    },
-    {
-     "q": "מאיזה טקסט לקוחה השורה?",
-     "e": "🐇היה היה פעם"
-    },
-    {
-     "q": "מה מספרים בפתיחה של סיפור?",
-     "e": "📖1️⃣"
-    }
-   ],
-   "status": "ready",
-   "explain": 16,
-   "name_en": "Hebrew – Grade 3",
-   "sname_en": "Hebrew · Full year",
-   "title_en": "Reading comprehension · Genres · Writing · Roots · Parts of speech · Tenses · Punctuation · Dictionary",
-   "tags_en": [
-    "הבנת הנקרא",
-    "סוגות",
-    "מבנה סיפור",
-    "כתיבה",
-    "שורש",
-    "חלקי דיבר",
-    "זמנים וגופים",
-    "מילות קישור",
-    "התאמה",
-    "שם הפועל",
-    "מילות יחס",
-    "פיסוק",
-    "נרדפות והפכים",
-    "מילון"
-   ]
-  },
-  {
-   "id": "math2",
-   "ver": "4cc5c4ab7c",
-   "subject": "מתמטיקה",
-   "grade": 1,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "מספרים עד 1,000 · חיבור וחיסור · לוח הכפל · מצולעים וגופים · שעון",
-   "desc": "מספרים עד 1,000 וישר המספרים, חיבור וחיסור עד 100 בראש ובמאונך, חיבור וחיסור מאות שלמות, מספר חסר, כפל וחילוק ולוח הכפל, חצי ורבע, טבלאות ודיאגרמות, מצולעים, גופים, שיקוף והזזה, אורך, שטח, משקל ושעון",
-   "desc_en": "Numbers to 1,000 and the number line, adding and subtracting to 100 (mental and vertical), adding and subtracting whole hundreds, missing numbers, multiplication, division and times tables, half and quarter, tables and bar charts, polygons, solids, reflection and translation, length, area, weight and the clock",
-   "tags": [
-    "מספרים עד 1,000",
-    "ישר המספרים",
-    "חיבור וחיסור עד 100",
-    "מאות שלמות",
-    "מספר חסר",
-    "לוח הכפל",
-    "חילוק",
-    "חצי ורבע",
-    "דיאגרמות",
-    "מצולעים",
-    "גופים",
-    "מדידות",
-    "שעון"
-   ],
-   "questions": 359,
-   "chapters": 35,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כמה בסך הכול?",
-     "e": "💯💯",
-     "q_en": "How many in all?"
-    },
-    {
-     "q": "כתבו בספרות: שלוש מאות ושבעים",
-     "e": "שלוש מאות ושבעים",
-     "q_en": "Write in digits: three hundred seventy"
-    },
-    {
-     "q": "מה חסר? ⁦100, 200, 300, _⁩",
-     "e": "100, 200, 300, ?",
-     "q_en": "What is missing? 100, 200, 300, _"
-    }
-   ],
-   "status": "ready",
-   "explain": 17,
-   "name_en": "Math – Grade 2",
-   "sname_en": "Math · Full year",
-   "title_en": "Numbers to 1,000 · Addition and subtraction · Times tables · Polygons and 3D shapes · Clock",
-   "tags_en": [
-    "Numbers to 1,000",
-    "The number line",
-    "Addition and subtraction to 100",
-    "Whole hundreds",
-    "Missing number",
-    "Times tables",
-    "Division",
-    "Halves and quarters",
-    "Charts",
-    "Polygons",
-    "3D shapes",
-    "Measurement",
-    "Clock"
    ]
   },
   {
@@ -2124,128 +1343,6 @@
    ]
   },
   {
-   "id": "math1",
-   "ver": "0b679b1cc8",
-   "subject": "מתמטיקה",
-   "grade": 0,
-   "sname": "מתמטיקה · כל השנה",
-   "title": "מספרים · חיבור וחיסור · צורות · נתונים · שעון",
-   "desc": "מספרים עד 100, מספרים סודרים, פירוקי 10, חיבור וחיסור עד 20, כפל ראשון, חצי, דיאגרמת תמונות, צורות, שיקוף, אורך ושעון",
-   "desc_en": "Numbers to 100, ordinal numbers, number bonds to 10, adding and subtracting to 20, first multiplication, half, picture graphs, shapes, mirror, length and clock",
-   "tags": [
-    "מספרים עד 100",
-    "מספרים סודרים",
-    "זוגי ואי-זוגי",
-    "פירוקי 10",
-    "חיבור וחיסור עד 20",
-    "כפל וחילוק ראשון",
-    "חצי",
-    "דיאגרמת תמונות",
-    "צורות",
-    "שעון"
-   ],
-   "questions": 377,
-   "chapters": 37,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "כמה תפוחים?",
-     "e": "🍎🍎",
-     "q_en": "How many apples?"
-    },
-    {
-     "q": "איזה מספר בא אחרי ⁦12⁩?",
-     "e": "12, ?",
-     "q_en": "What number comes after 12?"
-    },
-    {
-     "q": "כמה בסך הכול?",
-     "e": "🔟🔟",
-     "q_en": "How many in all?"
-    }
-   ],
-   "status": "ready",
-   "explain": 18,
-   "name_en": "Math – Grade 1",
-   "sname_en": "Math · Full year",
-   "title_en": "Numbers · Addition and subtraction · Shapes · Data · The clock",
-   "tags_en": [
-    "Numbers to 100",
-    "Ordinal numbers",
-    "Even and odd",
-    "Number bonds to 10",
-    "Addition and subtraction to 20",
-    "Multiplication and division – first steps",
-    "Half",
-    "Pictographs",
-    "Shapes",
-    "The clock"
-   ]
-  },
-  {
-   "id": "sci1",
-   "ver": "a003274df3",
-   "subject": "מדעים",
-   "grade": 0,
-   "sname": "מדעים · כל השנה",
-   "title": "מזג אוויר · חושים · צמחים ובעלי חיים · חי ודומם",
-   "desc": "מזג אוויר, אנרגיה, החושים, בריאות, עונות, יום ולילה, צמחים, בעלי חיים, חי ודומם, תכונות של חפצים (קשה ורך, שקוף ואטום) וטכנולוגיה",
-   "desc_en": "Weather, energy, the senses, health, seasons, day and night, plants, animals, living and non-living things, properties of objects (hard and soft, transparent and opaque) and technology",
-   "tags": [
-    "מזג אוויר",
-    "אנרגיה",
-    "החושים",
-    "בריאות",
-    "עונות השנה",
-    "יום ולילה",
-    "צמחים",
-    "בעלי חיים",
-    "חי ודומם",
-    "תכונות חפצים",
-    "טכנולוגיה"
-   ],
-   "questions": 234,
-   "chapters": 23,
-   "reading": 0,
-   "words": 0,
-   "samples": [
-    {
-     "q": "איך מזג האוויר בתמונה?",
-     "e": "🌧️",
-     "q_en": "What is the weather like in the picture?"
-    },
-    {
-     "q": "במה מודדים כמה חם בחוץ?",
-     "e": "☀️❄️",
-     "q_en": "What do we use to measure how hot it is?"
-    },
-    {
-     "q": "מה נותן לכדור הארץ אור וחום?",
-     "e": "🌍",
-     "q_en": "What gives the Earth light and heat?"
-    }
-   ],
-   "status": "ready",
-   "explain": 11,
-   "name_en": "Science – Grade 1",
-   "sname_en": "Science · Full year",
-   "title_en": "Weather · Senses · Plants and animals · Living and non-living",
-   "tags_en": [
-    "Weather",
-    "Energy",
-    "The senses",
-    "Health",
-    "Seasons",
-    "Day and night",
-    "Plants",
-    "Animals",
-    "Living and non-living",
-    "Properties of objects",
-    "Technology"
-   ]
-  },
-  {
    "id": "heb1",
    "ver": "fbf54c44c7",
    "subject": "עברית / לשון",
@@ -2306,6 +1403,909 @@
     "פיסוק",
     "איות",
     "הפכים"
+   ]
+  },
+  {
+   "id": "math2",
+   "ver": "a6fe5ef714",
+   "subject": "מתמטיקה",
+   "grade": 1,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "מספרים עד 1,000 · חיבור וחיסור · לוח הכפל · מצולעים וגופים · שעון",
+   "desc": "מספרים עד 1,000 וישר המספרים, חיבור וחיסור עד 100 בראש ובמאונך, חיבור וחיסור מאות שלמות, מספר חסר, כפל וחילוק ולוח הכפל, חצי ורבע, טבלאות ודיאגרמות, מצולעים, גופים, שיקוף והזזה, אורך, שטח, משקל ושעון",
+   "desc_en": "Numbers to 1,000 and the number line, adding and subtracting to 100 (mental and vertical), adding and subtracting whole hundreds, missing numbers, multiplication, division and times tables, half and quarter, tables and bar charts, polygons, solids, reflection and translation, length, area, weight and the clock",
+   "tags": [
+    "מספרים עד 1,000",
+    "ישר המספרים",
+    "חיבור וחיסור עד 100",
+    "מאות שלמות",
+    "מספר חסר",
+    "לוח הכפל",
+    "חילוק",
+    "חצי ורבע",
+    "דיאגרמות",
+    "מצולעים",
+    "גופים",
+    "מדידות",
+    "שעון"
+   ],
+   "questions": 359,
+   "chapters": 35,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כמה בסך הכול?",
+     "e": "💯💯",
+     "q_en": "How many in all?"
+    },
+    {
+     "q": "כתבו בספרות: שלוש מאות ושבעים",
+     "e": "שלוש מאות ושבעים",
+     "q_en": "Write in digits: three hundred seventy"
+    },
+    {
+     "q": "מה חסר? ⁦100, 200, 300, _⁩",
+     "e": "100, 200, 300, ?",
+     "q_en": "What is missing? 100, 200, 300, _"
+    }
+   ],
+   "status": "ready",
+   "explain": 17,
+   "name_en": "Math – Grade 2",
+   "sname_en": "Math · Full year",
+   "title_en": "Numbers to 1,000 · Addition and subtraction · Times tables · Polygons and 3D shapes · Clock",
+   "tags_en": [
+    "Numbers to 1,000",
+    "The number line",
+    "Addition and subtraction to 100",
+    "Whole hundreds",
+    "Missing number",
+    "Times tables",
+    "Division",
+    "Halves and quarters",
+    "Charts",
+    "Polygons",
+    "3D shapes",
+    "Measurement",
+    "Clock"
+   ]
+  },
+  {
+   "id": "math3",
+   "ver": "19d536c116",
+   "subject": "מתמטיקה",
+   "grade": 2,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "מספרים עד 10,000 · ארבע פעולות · שברים · גאומטריה · מדידות",
+   "desc": "מספרים עד 10,000, עיגול ואומדן, חיבור וחיסור במאונך, לוח הכפל, כפל וחילוק בעשרות ובמאות, כפל דו-ספרתי, חילוק דו-ספרתי, פי כמה, חילוק עם שארית, סדר פעולות, חצי שליש ורבע, זוויות, ישרים מקבילים ומאונכים, משולשים ומרובעים, אורך, משקל, ליטר וזמן",
+   "desc_en": "Numbers to 10,000, rounding and estimating, column addition and subtraction, times tables, multiplying and dividing whole tens and hundreds, 2-digit by 1-digit multiplication and division, times-as-many problems, division with remainder, order of operations, halves, thirds and quarters, angles, parallel and perpendicular lines, triangles and quadrilaterals, length, weight, litres and time",
+   "tags": [
+    "מספרים עד 10,000",
+    "עיגול ואומדן",
+    "חיבור וחיסור במאונך",
+    "לוח הכפל",
+    "כפל וחילוק",
+    "פי כמה",
+    "חילוק עם שארית",
+    "סדר פעולות",
+    "שברים",
+    "זוויות",
+    "משולשים ומרובעים",
+    "מדידות וזמן"
+   ],
+   "questions": 378,
+   "chapters": 37,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה ערך הספרה 4 במספר ⁦4,725⁩?",
+     "e": "4,725",
+     "q_en": "What is the value of the digit 4 in 4,725?"
+    },
+    {
+     "q": "איזה מספר כתוב בכרטיס?",
+     "e": "2 אלפים3 מאות",
+     "q_en": "What number is on the card?"
+    },
+    {
+     "q": "איזה סימן מתאים? ⁦4,312 ___ 4,231⁩",
+     "e": "4,312 ? 4,231",
+     "q_en": "Which sign fits? 4,312 ___ 4,231"
+    }
+   ],
+   "status": "ready",
+   "explain": 18,
+   "name_en": "Math – Grade 3",
+   "sname_en": "Math · Full year",
+   "title_en": "Numbers to 10,000 · Four operations · Fractions · Geometry · Measurement",
+   "tags_en": [
+    "Numbers to 10,000",
+    "Rounding and estimating",
+    "Column addition and subtraction",
+    "Times tables",
+    "Multiplication and division",
+    "How many times as many",
+    "Division with remainder",
+    "Order of operations",
+    "Fractions",
+    "Angles",
+    "Triangles and quadrilaterals",
+    "Measurement and time"
+   ]
+  },
+  {
+   "id": "math7",
+   "ver": "1936d71291",
+   "subject": "מתמטיקה",
+   "grade": 6,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "מספרים מכוונים · ביטויים · משוואות · צירים ופונקציות · חזקות · זוויות",
+   "desc": "כל שנת ז': מספרים מכוונים, ביטויים אלגבריים, פילוג, משוואות ובעיות, מערכת צירים, פונקציות וגרפים, חזקות, יחס, שטחים וזוויות",
+   "desc_en": "Signed numbers, algebraic expressions, like terms, the distributive law, equations and word problems, the coordinate plane, functions and graphs, powers and roots, ratio, areas, angles in triangles and polygons, parallel lines",
+   "tags": [
+    "מספרים מכוונים",
+    "ביטויים אלגבריים",
+    "כינוס איברים",
+    "חוק הפילוג",
+    "משוואות",
+    "בעיות מילוליות",
+    "מערכת צירים",
+    "פונקציות וגרפים",
+    "חזקות ושורשים",
+    "יחס",
+    "שטחים",
+    "זוויות"
+   ],
+   "questions": 338,
+   "chapters": 32,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מי גדול יותר: ⁦-6⁩ או ⁦-11⁩?",
+     "e": "-6 ? -11",
+     "q_en": "Which is greater?"
+    },
+    {
+     "q": "⁦-4·(-6) = ?⁩",
+     "e": "-4·(-6)= ?",
+     "q_en": "-4·(-6) = ?"
+    },
+    {
+     "q": "נציב ⁦x=3⁩ בביטוי ⁦2x+1⁩. מה מקבלים?",
+     "e": "2x + 1x = 3",
+     "q_en": "Substitute x=3 in the expression 2x+1. What do you get?"
+    }
+   ],
+   "status": "ready",
+   "shapes": 19,
+   "explain": 16,
+   "name_en": "Math – Grade 7 – Full year",
+   "sname_en": "Math · Full year",
+   "title_en": "Positive and negative numbers · Expressions · Equations · Coordinates and functions · Powers · Angles",
+   "tags_en": [
+    "Positive and negative numbers",
+    "Algebraic expressions",
+    "Combining like terms",
+    "The distributive law",
+    "Equations",
+    "Word problems",
+    "The coordinate plane",
+    "Functions and graphs",
+    "Powers and roots",
+    "Ratio",
+    "Area",
+    "Angles"
+   ]
+  },
+  {
+   "id": "math7-nov26",
+   "ver": "e86bd0eb32",
+   "subject": "מתמטיקה",
+   "grade": 6,
+   "sname": "צירים, מכוונים וזוויות",
+   "title": "מערכת צירים · מספרים מכוונים · זוויות",
+   "desc": "צירים, ערך מוחלט, סדר פעולות וזוויות",
+   "desc_en": "Coordinates, absolute value, signed numbers, angles",
+   "tags": [
+    "מערכת צירים",
+    "ציר המספרים",
+    "ערך מוחלט",
+    "שטח והיקף",
+    "סדר פעולות",
+    "זוויות",
+    "חוצה זווית"
+   ],
+   "questions": 124,
+   "chapters": 10,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "באיזה רביע הנקודה ⁦(3, 5)⁩?",
+     "e": "(3, 5)",
+     "q_en": "Which quadrant is the point (3, 5) in?"
+    },
+    {
+     "q": "איזה מהם הכי גדול?",
+     "e": "-2    -7-10    -15",
+     "q_en": "Which of these is the greatest?"
+    },
+    {
+     "q": "⁦|-5| = ?⁩",
+     "e": "|-5| = ?",
+     "q_en": "|-5| = ?"
+    }
+   ],
+   "status": "ready",
+   "explain": 8,
+   "name_en": "Math – Grade 7 – Algebra and Geometry",
+   "sname_en": "Axes, integers & angles",
+   "title_en": "The coordinate plane · Positive and negative numbers · Angles",
+   "tags_en": [
+    "The coordinate plane",
+    "The number line",
+    "Absolute value",
+    "Area and perimeter",
+    "Order of operations",
+    "Angles",
+    "Angle bisector"
+   ]
+  },
+  {
+   "id": "heb3",
+   "ver": "8ffd43bbc5",
+   "subject": "עברית / לשון",
+   "grade": 2,
+   "sname": "עברית · כל השנה",
+   "title": "הבנת הנקרא · סוגות · כתיבה · שורש · חלקי דיבר · זמנים · פיסוק · מילון",
+   "desc": "חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה סיפור, תיאור, מכתב ודיווח, שורש ומשפחת מילים, חלקי דיבר, זמנים וגופים, מילות קישור, התאמת שם תואר, שם הפועל, מילות יחס, פיסוק, נרדפות והפכים, ביטויים ומילון",
+   "desc_en": "Five reading passages (story, information, argument, instructions, poem), genres, story structure, description, letter and report, roots and word families, parts of speech, tenses and persons, joining words, noun–adjective agreement, the infinitive, prepositions of place, punctuation, synonyms and opposites, expressions, dictionary skills",
+   "tags": [
+    "הבנת הנקרא",
+    "סוגות",
+    "מבנה סיפור",
+    "כתיבה",
+    "שורש",
+    "חלקי דיבר",
+    "זמנים וגופים",
+    "מילות קישור",
+    "התאמה",
+    "שם הפועל",
+    "מילות יחס",
+    "פיסוק",
+    "נרדפות והפכים",
+    "מילון"
+   ],
+   "questions": 346,
+   "chapters": 34,
+   "reading": 5,
+   "words": 0,
+   "samples": [
+    {
+     "q": "בטקסט יש דמויות, בעיה ופתרון. איזה טקסט זה?",
+     "e": "📄דמויות • בעיה"
+    },
+    {
+     "q": "מאיזה טקסט לקוחה השורה?",
+     "e": "🐇היה היה פעם"
+    },
+    {
+     "q": "מה מספרים בפתיחה של סיפור?",
+     "e": "📖1️⃣"
+    }
+   ],
+   "status": "ready",
+   "explain": 16,
+   "name_en": "Hebrew – Grade 3",
+   "sname_en": "Hebrew · Full year",
+   "title_en": "Reading comprehension · Genres · Writing · Roots · Parts of speech · Tenses · Punctuation · Dictionary",
+   "tags_en": [
+    "הבנת הנקרא",
+    "סוגות",
+    "מבנה סיפור",
+    "כתיבה",
+    "שורש",
+    "חלקי דיבר",
+    "זמנים וגופים",
+    "מילות קישור",
+    "התאמה",
+    "שם הפועל",
+    "מילות יחס",
+    "פיסוק",
+    "נרדפות והפכים",
+    "מילון"
+   ]
+  },
+  {
+   "id": "heb8",
+   "ver": "7cdc792ec9",
+   "subject": "עברית / לשון",
+   "grade": 7,
+   "sname": "עברית · כל השנה",
+   "title": "הבנת הנקרא · סיכום ממזג · טיעון · תחביר ופסוקיות · פיסוק וציטוט · גזרות (גם פ״א ול״א) ובניינים · משקלים · שם המספר · משלב",
+   "desc": "חמישה קטעי קריאה (מאמר דעה, סיכום מחקר עם נתונים, טקסט מידעי ושני טקסטים להשוואה), סיכום ממזג, כתיבת טיעון ומילות קישור, חלקי המשפט ותיאורים, פסוקיות, גזרות, בניינים בכל הזמנים, משקלים, שם המספר, מילות יחס בנטייה, משלב, פיסוק (פסיק במשפט מאוחה ומורכב, ציטוט, סוגריים וקו מפריד) וגזרות פ״א ול״א",
+   "desc_en": "Five reading passages (op-eds, a research summary with data, an informational text and two texts to compare), merged summary, argument writing and connectors, sentence parts and adverbials, subordinate clauses, verb groups, binyanim in all tenses, noun patterns, number words, inflected prepositions, register, punctuation (commas in compound and complex sentences, quoting, brackets and the dash) and the פ״א / ל״א verb groups",
+   "tags": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "טיעון",
+    "תיאורים",
+    "פסוקיות",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "פ״א ול״א"
+   ],
+   "questions": 301,
+   "chapters": 29,
+   "reading": 5,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מהי ההכללה של הפעולות בכרטיס?",
+     "e": "🧳קנה כרטיס, ארז"
+    },
+    {
+     "q": "מהי סוגיה?",
+     "e": "📝🔍"
+    },
+    {
+     "q": "איזה יחס לוגי מבטא \"הואיל ו\"?",
+     "e": "🌦️הואיל והגשם פסק,"
+    }
+   ],
+   "status": "ready",
+   "explain": 14,
+   "name_en": "Hebrew Language – Grade 8",
+   "sname_en": "Hebrew · Full year",
+   "title_en": "Reading comprehension · Merged summary · Argument · Syntax and clauses · Punctuation and quoting · Verb groups and binyanim · Noun patterns · Number words · Register",
+   "tags_en": [
+    "טקסט טיעוני",
+    "טקסט מידעי",
+    "סיכום ממזג",
+    "טיעון",
+    "תיאורים",
+    "פסוקיות",
+    "גזרות",
+    "בניינים",
+    "משקלים",
+    "שם המספר",
+    "פיסוק",
+    "פ״א ול״א"
+   ]
+  },
+  {
+   "id": "sci1",
+   "ver": "9852418986",
+   "subject": "מדעים",
+   "grade": 0,
+   "sname": "מדעים · כל השנה",
+   "title": "מזג אוויר · חושים · צמחים ובעלי חיים · חי ודומם",
+   "desc": "מזג אוויר, אנרגיה, החושים, בריאות, עונות, יום ולילה, צמחים, בעלי חיים, חי ודומם, תכונות של חפצים (קשה ורך, שקוף ואטום) וטכנולוגיה",
+   "desc_en": "Weather, energy, the senses, health, seasons, day and night, plants, animals, living and non-living things, properties of objects (hard and soft, transparent and opaque) and technology",
+   "tags": [
+    "מזג אוויר",
+    "אנרגיה",
+    "החושים",
+    "בריאות",
+    "עונות השנה",
+    "יום ולילה",
+    "צמחים",
+    "בעלי חיים",
+    "חי ודומם",
+    "תכונות חפצים",
+    "טכנולוגיה"
+   ],
+   "questions": 234,
+   "chapters": 23,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "איך מזג האוויר בתמונה?",
+     "e": "🌧️",
+     "q_en": "What is the weather like in the picture?"
+    },
+    {
+     "q": "במה מודדים כמה חם בחוץ?",
+     "e": "☀️❄️",
+     "q_en": "What do we use to measure how hot it is?"
+    },
+    {
+     "q": "מה נותן לכדור הארץ אור וחום?",
+     "e": "🌍",
+     "q_en": "What gives the Earth light and heat?"
+    }
+   ],
+   "status": "ready",
+   "explain": 11,
+   "name_en": "Science – Grade 1",
+   "sname_en": "Science · Full year",
+   "title_en": "Weather · Senses · Plants and animals · Living and non-living",
+   "tags_en": [
+    "Weather",
+    "Energy",
+    "The senses",
+    "Health",
+    "Seasons",
+    "Day and night",
+    "Plants",
+    "Animals",
+    "Living and non-living",
+    "Properties of objects",
+    "Technology"
+   ]
+  },
+  {
+   "id": "sci5",
+   "ver": "d5061a6be2",
+   "subject": "מדעים",
+   "grade": 4,
+   "sname": "מדעים · כל השנה",
+   "title": "מתכות · תזונה · עיכול, נשימה ומחזור הדם · קרקע · מערכת השמש · תכנון מוצר",
+   "desc": "תכונות המתכות, בחירת חומרים ומיחזור, רכיבי המזון ותזונה נבונה, מערכת העיכול ומערכת הנשימה, הלב ומחזור הדם, קרקע וסלעים וסוגי הקרקע בישראל, סחיפה ושימור קרקע, מערכת השמש, הירח ומופעיו, ליקוי חמה וליקוי ירח, יום ולילה, שנה ועונות, ותהליך תכנון ובניית מוצר",
+   "desc_en": "Metals and their properties, choosing materials and recycling, nutrients and a balanced diet, the digestive and respiratory systems, the heart and blood circulation, soil and rocks and the soil types of Israel, erosion and soil conservation, the solar system, the Moon and its phases, solar and lunar eclipses, day and night, the year and seasons, and the design process",
+   "tags": [
+    "מתכות",
+    "מיחזור",
+    "תזונה",
+    "מערכת העיכול",
+    "מערכת הנשימה",
+    "הלב ומחזור הדם",
+    "קרקע וסלעים",
+    "מערכת השמש",
+    "הירח",
+    "יום ולילה ועונות",
+    "תכנון מוצר"
+   ],
+   "questions": 300,
+   "chapters": 29,
+   "reading": 2,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה מהבאים עשוי ממתכת?",
+     "e": "🔩✏️",
+     "q_en": "Which of these is made of metal?"
+    },
+    {
+     "q": "מה נוצר על ברזל שנשאר בחוץ בגשם?",
+     "e": "🔩🌧️",
+     "q_en": "What forms on iron left outside in the rain?"
+    },
+    {
+     "q": "סיר עשוי ממתכת כדי שהחום יעבור לאוכל. איזו תכונה זו?",
+     "e": "🍲🔥",
+     "q_en": "A pot is made of metal so heat reaches the food. Which property is this?"
+    }
+   ],
+   "status": "ready",
+   "explain": 13,
+   "name_en": "Science – Grade 5",
+   "sname_en": "Science · Full year",
+   "title_en": "Metals · Nutrition · Digestion, breathing and circulation · Soil · The solar system · Product design",
+   "tags_en": [
+    "Metals",
+    "Recycling",
+    "Nutrition",
+    "The digestive system",
+    "The respiratory system",
+    "The heart and circulation",
+    "Soil and rocks",
+    "The solar system",
+    "The Moon",
+    "Day, night and seasons",
+    "Product design"
+   ]
+  },
+  {
+   "id": "math4",
+   "ver": "647ff190db",
+   "subject": "מתמטיקה",
+   "grade": 3,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "מספרים גדולים · כפל וחילוק · שברים · גאומטריה · מדידות · חקר נתונים",
+   "desc": "מספרים עד מיליונים, ארבע פעולות במאונך, כפל וחילוק ב-10, 100, 1,000, סדר פעולות, סימני התחלקות, שברים, מרובעים, משולשים, תיבה ופריסות, היקף ושטח, זמן ויחידות, טבלאות ודיאגרמות",
+   "desc_en": "Numbers to millions, the four operations (long multiplication and division), multiplying and dividing by 10, 100, 1,000, order of operations, divisibility, fractions, quadrilaterals, triangles, boxes and their nets, perimeter and area, time and units, tables and bar charts",
+   "tags": [
+    "מספרים גדולים",
+    "עיגול",
+    "כפל וחילוק ארוך",
+    "כפל וחילוק ב-10, 100, 1,000",
+    "סדר פעולות",
+    "סימני התחלקות",
+    "שברים",
+    "משולשים ומרובעים",
+    "תיבה ונפח",
+    "פריסות",
+    "היקף ושטח",
+    "זמן ויחידות",
+    "חקר נתונים"
+   ],
+   "questions": 380,
+   "chapters": 37,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה ערך הספרה 5 במספר ⁦352,184⁩?",
+     "e": "352,184",
+     "q_en": "What is the value of the digit 5 in 352,184?"
+    },
+    {
+     "q": "מה ערך הספרה 2 במספר ⁦2,050,000⁩?",
+     "e": "2,050,000",
+     "q_en": "What is the value of the digit 2 in 2,050,000?"
+    },
+    {
+     "q": "⁦87,654 ___ 87,564⁩",
+     "e": "87,654? 87,564",
+     "q_en": "87,654 ___ 87,564"
+    }
+   ],
+   "status": "ready",
+   "explain": 18,
+   "name_en": "Math – Grade 4",
+   "sname_en": "Math · Full year",
+   "title_en": "Large numbers · Multiplication and division · Fractions · Geometry · Measurement · Data handling",
+   "tags_en": [
+    "Large numbers",
+    "Rounding",
+    "Multiplication and long division",
+    "Multiplying and dividing by 10, 100, 1,000",
+    "Order of operations",
+    "Divisibility rules",
+    "Fractions",
+    "Triangles and quadrilaterals",
+    "Rectangular prisms and volume",
+    "Nets",
+    "Perimeter and area",
+    "Time and units",
+    "Data handling"
+   ]
+  },
+  {
+   "id": "math8",
+   "ver": "fcd426ef16",
+   "subject": "מתמטיקה",
+   "grade": 7,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "פונקציה קווית · כפל מקוצר וחזקות · מערכות משוואות · אחוזים · הסתברות · גאומטריה",
+   "desc": "שיפוע ו-y=mx+b, ישרים מקבילים, כפל ביטויים ונוסחאות הכפל המקוצר, חוקי חזקות, אי-שוויונות, מערכת משוואות (גם פתרון גרפי) ובעיות, יחס ופרופורציה, אחוזים וריבית, הסתברות, חפיפת משולשים, משולש שווה שוקיים, מרובעים מיוחדים, דמיון משולשים, משפט פיתגורס",
+   "desc_en": "Linear functions (slope, y-intercept, y=mx+b, parallel lines), multiplying expressions and the short multiplication formulas, laws of exponents, linear inequalities, systems of equations (also solved graphically) and word problems, ratio and proportion, percent and interest, probability, congruent triangles, the isosceles triangle, special quadrilaterals, similar triangles, Pythagoras' theorem",
+   "tags": [
+    "פונקציה קווית",
+    "שיפוע",
+    "כפל מקוצר",
+    "חוקי חזקות",
+    "אי-שוויונות",
+    "מערכת משוואות",
+    "פתרון גרפי",
+    "יחס ופרופורציה",
+    "אחוזים וריבית",
+    "הסתברות",
+    "חפיפת משולשים",
+    "שווה שוקיים",
+    "מרובעים מיוחדים",
+    "דמיון משולשים",
+    "פיתגורס"
+   ],
+   "questions": 422,
+   "chapters": 39,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מה השיפוע של ⁦y=3x+2⁩?",
+     "e": "y = 3x + 2",
+     "q_en": "What is the slope of y=3x+2?"
+    },
+    {
+     "q": "שיפוע הישר דרך ⁦(0, 1)⁩ ו-⁦(2, 5)⁩?",
+     "e": "(0, 1)(2, 5)",
+     "q_en": "What is the slope of the line through (0, 1) and (2, 5)?"
+    },
+    {
+     "q": "⁦y=2x+5⁩ חותך את ציר y בנקודה…",
+     "e": "y = 2x + 5",
+     "q_en": "y=2x+5 crosses the y-axis at the point…"
+    }
+   ],
+   "status": "ready",
+   "shapes": 32,
+   "explain": 19,
+   "name_en": "Math – Grade 8",
+   "sname_en": "Math · Full year",
+   "title_en": "Linear functions · Special products and powers · Systems of equations · Percent · Probability · Geometry",
+   "tags_en": [
+    "Linear functions",
+    "Slope",
+    "Special products",
+    "Laws of exponents",
+    "Inequalities",
+    "Systems of equations",
+    "Graphical solution",
+    "Ratio and proportion",
+    "Percent and interest",
+    "Probability",
+    "Congruent triangles",
+    "Isosceles triangles",
+    "Special quadrilaterals",
+    "Similar triangles",
+    "The Pythagorean theorem"
+   ]
+  },
+  {
+   "id": "sci7-materials",
+   "ver": "2633c1bce1",
+   "subject": "מדעים",
+   "grade": 6,
+   "sname": "חומר, נפח, מסה וצפיפות",
+   "title": "חומר וגוף · נפח · מסה · משקל · צפיפות · מצבי צבירה · חקר",
+   "desc": "חומרים: חומר וגוף, נפח, מסה ומשקל, צפיפות, ציפה ושקיעה, מדידות והמרות, מצבי צבירה, משתנים, תכנון ניסוי וגרפים",
+   "desc_en": "Materials and bodies, volume, mass and weight, density, floating and sinking, measuring and unit conversions, states of matter, variables, planning an experiment, graphs and tables",
+   "tags": [
+    "חומר וגוף",
+    "נפח",
+    "חישוב נפח",
+    "משורה",
+    "מ״ל וליטר",
+    "מסה",
+    "מאזניים",
+    "גז",
+    "משקל",
+    "ניוטון",
+    "צפיפות",
+    "ציפה ושקיעה",
+    "מכשירי מדידה",
+    "המרות",
+    "מצבי צבירה",
+    "משתנים",
+    "תכנון ניסוי",
+    "גרפים וטבלאות"
+   ],
+   "questions": 305,
+   "chapters": 30,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כיסא עשוי מעץ. מה כאן הגוף?",
+     "e": "🌳💺",
+     "q_en": "A chair is made of wood. Which is the object here?"
+    },
+    {
+     "q": "הרכב, מקור ותכונות – כך מתארים…",
+     "e": "🔬",
+     "q_en": "Composition, source and properties – these describe…"
+    },
+    {
+     "q": "מה מהבאים מגדיר נפח?",
+     "e": "📦",
+     "q_en": "Which of these defines volume?"
+    }
+   ],
+   "status": "ready",
+   "explain": 14,
+   "name_en": "Science – Grade 7 – Materials, volume and mass",
+   "sname_en": "Matter, volume & density",
+   "title_en": "Materials and objects · Volume · Mass · Weight · Density · States of matter · Inquiry",
+   "tags_en": [
+    "Materials and objects",
+    "Volume",
+    "Calculating volume",
+    "Graduated cylinder",
+    "mL and liters",
+    "Mass",
+    "Balances",
+    "Gas",
+    "Weight",
+    "Newtons",
+    "Density",
+    "Floating and sinking",
+    "Measuring instruments",
+    "Conversions",
+    "States of matter",
+    "Variables",
+    "Planning an experiment",
+    "Graphs and tables"
+   ]
+  },
+  {
+   "id": "math1",
+   "ver": "4f72e8d048",
+   "subject": "מתמטיקה",
+   "grade": 0,
+   "sname": "מתמטיקה · כל השנה",
+   "title": "מספרים · חיבור וחיסור · צורות · נתונים · שעון",
+   "desc": "מספרים עד 100, מספרים סודרים, פירוקי 10, חיבור וחיסור עד 20, כפל ראשון, חצי, דיאגרמת תמונות, צורות, שיקוף, אורך ושעון",
+   "desc_en": "Numbers to 100, ordinal numbers, number bonds to 10, adding and subtracting to 20, first multiplication, half, picture graphs, shapes, mirror, length and clock",
+   "tags": [
+    "מספרים עד 100",
+    "מספרים סודרים",
+    "זוגי ואי-זוגי",
+    "פירוקי 10",
+    "חיבור וחיסור עד 20",
+    "כפל וחילוק ראשון",
+    "חצי",
+    "דיאגרמת תמונות",
+    "צורות",
+    "שעון"
+   ],
+   "questions": 377,
+   "chapters": 37,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כמה תפוחים?",
+     "e": "🍎🍎",
+     "q_en": "How many apples?"
+    },
+    {
+     "q": "איזה מספר בא אחרי ⁦12⁩?",
+     "e": "12, ?",
+     "q_en": "What number comes after 12?"
+    },
+    {
+     "q": "כמה בסך הכול?",
+     "e": "🔟🔟",
+     "q_en": "How many in all?"
+    }
+   ],
+   "status": "ready",
+   "explain": 18,
+   "name_en": "Math – Grade 1",
+   "sname_en": "Math · Full year",
+   "title_en": "Numbers · Addition and subtraction · Shapes · Data · The clock",
+   "tags_en": [
+    "Numbers to 100",
+    "Ordinal numbers",
+    "Even and odd",
+    "Number bonds to 10",
+    "Addition and subtraction to 20",
+    "Multiplication and division – first steps",
+    "Half",
+    "Pictographs",
+    "Shapes",
+    "The clock"
+   ]
+  },
+  {
+   "id": "heb4",
+   "ver": "7ed031c03b",
+   "subject": "עברית / לשון",
+   "grade": 3,
+   "sname": "עברית · כל השנה",
+   "title": "הבנת הנקרא · סוגות · שורש · שם המספר · נושא ונשוא · סמיכות · פיסוק · מילון",
+   "desc": "חמישה קטעי קריאה (סיפור, מידע, טיעון, הוראות, שיר), סוגות, מבנה טקסט, שורש, חלקי דיבר, זמנים וגופים, התאמה, שם המספר (יסודי וסודר), נושא ונשוא, כינויי קניין, סמיכות, שם פועל ושם פעולה, ראשי תיבות, פיסוק, נרדפות והפכים, ביטויים ומילון",
+   "desc_en": "Five reading passages (story, information, argument, instructions, poem), genres, text structure, roots, parts of speech, tenses and persons, agreement, number names (cardinal and ordinal), subject and predicate, possessive suffixes, construct state, infinitive and action noun, acronyms, punctuation, synonyms and opposites, idioms, dictionary skills",
+   "tags": [
+    "הבנת הנקרא",
+    "סוגות",
+    "מבנה טקסט",
+    "שורש",
+    "חלקי דיבר",
+    "זמנים וגופים",
+    "זכר ונקבה",
+    "שם המספר",
+    "נושא ונשוא",
+    "כינויי קניין",
+    "סמיכות",
+    "שם פועל ושם פעולה",
+    "ראשי תיבות",
+    "פיסוק",
+    "נרדפות והפכים",
+    "מילון"
+   ],
+   "questions": 389,
+   "chapters": 38,
+   "reading": 5,
+   "words": 0,
+   "samples": [
+    {
+     "q": "כותבים בו כל ערב, לעצמנו, מה קרה היום. מה זה?",
+     "e": "🌙✏️"
+    },
+    {
+     "q": "מאיזה סוג טקסט לקוח הקטע בכרטיס?",
+     "e": "🥣דרושים: 2 ביצים,"
+    },
+    {
+     "q": "מה מספרת הפתיחה שבכרטיס?",
+     "e": "📖לפני שנים רבות,"
+    }
+   ],
+   "status": "ready",
+   "explain": 18,
+   "name_en": "Hebrew – Grade 4",
+   "sname_en": "Hebrew · Full year",
+   "title_en": "Reading comprehension · Genres · Roots · Number words · Subject and predicate · Construct state · Punctuation · Dictionary",
+   "tags_en": [
+    "הבנת הנקרא",
+    "סוגות",
+    "מבנה טקסט",
+    "שורש",
+    "חלקי דיבר",
+    "זמנים וגופים",
+    "זכר ונקבה",
+    "שם המספר",
+    "נושא ונשוא",
+    "כינויי קניין",
+    "סמיכות",
+    "שם פועל ושם פעולה",
+    "ראשי תיבות",
+    "פיסוק",
+    "נרדפות והפכים",
+    "מילון"
+   ]
+  },
+  {
+   "id": "sci4",
+   "ver": "86db3a3e2c",
+   "subject": "מדעים",
+   "grade": 3,
+   "sname": "מדעים · כל השנה",
+   "title": "חומרים · מים ואוויר · מעטפות כדור הארץ · גוף האדם · בעלי חיים · טכנולוגיה",
+   "desc": "נפח וכמות חומר, מצבי צבירה, מים ומחזור המים, אוויר, שלד ושרירים, העור ובריאות, אטמוספרה ומזג אוויר, ליתוספרה וביוספרה, בעלי חוליות וחסרי חוליות, מערכת טכנולוגית ומכונות פשוטות",
+   "desc_en": "Volume and mass, states of matter, water and the water cycle, air, skeleton and muscles, skin and health, atmosphere and weather, lithosphere and biosphere, vertebrates and invertebrates, technological systems and simple machines",
+   "tags": [
+    "נפח ומסה",
+    "מצבי צבירה",
+    "מחזור המים",
+    "אוויר",
+    "שלד ושרירים",
+    "העור",
+    "מזג אוויר",
+    "ליתוספרה וביוספרה",
+    "בעלי חיים",
+    "מפתח מיון",
+    "מכונות פשוטות"
+   ],
+   "questions": 279,
+   "chapters": 27,
+   "reading": 0,
+   "words": 0,
+   "samples": [
+    {
+     "q": "מהו נפח?",
+     "e": "📦",
+     "q_en": "What is the volume of an object?"
+    },
+    {
+     "q": "מה מודדים במאזניים?",
+     "e": "⚖️",
+     "q_en": "What do we measure with a balance?"
+    },
+    {
+     "q": "לאיזה מצב צבירה יש צורה קבועה ונפח קבוע?",
+     "e": "🧱💧",
+     "q_en": "Which state of matter has a fixed shape and a fixed volume?"
+    }
+   ],
+   "status": "ready",
+   "explain": 13,
+   "name_en": "Science – Grade 4",
+   "sname_en": "Science · Full year",
+   "title_en": "Materials · Water and air · Earth's spheres · The human body · Animals · Technology",
+   "tags_en": [
+    "Volume and mass",
+    "States of matter",
+    "The water cycle",
+    "Air",
+    "Skeleton and muscles",
+    "The skin",
+    "Weather",
+    "Lithosphere and biosphere",
+    "Animals",
+    "Classification keys",
+    "Simple machines"
    ]
   }
  ]

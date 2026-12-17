@@ -27,6 +27,8 @@
 | Marketing URL | https://d-way-app.web.app/ |
 | Copyright | 2026 D-WAY |
 | Price | Free |
+| Availability | 174 מדינות – בלי סין (China mainland דורשת רישיון ICP) |
+| DSA (האיחוד האירופי) | Not a trader (17.12) – לשנות ל-Trader עם פרטי העסק כשייפתחו תשלומים / העסק יירשם |
 
 **Made for Kids (קטגוריית ילדים): לא.** האפליקציה מתאימה לילדים, אבל קטגוריית Kids של אפל אוסרת קישורים החוצה ושיתוף (וואטסאפ, הזמנת מבוגרים) בלי "שער הורים", וההורה מנהל בה הכול. מסמנים Education ודירוג 4+.
 
@@ -68,6 +70,11 @@
 | User Content → Other User Content (דיווח תקלה, הערות מורה, חתימת הסכמה) | App Functionality |
 | Usage Data → Product Interaction (תוצאות משחקים) | App Functionality |
 | Identifiers → User ID (מזהה החשבון) | App Functionality |
+| Contact Info → Other User Contact Info (פרטי קשר בבקשת הצטרפות לקבוצה, טלפון תלמיד אצל מורה פרטי) | App Functionality |
+| User Content → Customer Support (דיווחי תקלות, 180 יום) | App Functionality |
+| Usage Data → Other Usage Data (יומן תקלות של המשפחה) | App Functionality |
+
+כולם Linked to user, אף אחד לא Tracking. פורסם 17.12.
 
 צילומי החומר והקבצים **לא** מסומנים: אצל אפל "נאסף" = נשמר מעבר לטיפול בבקשה. הם נקראים בשרת ונמחקים מיד.
 

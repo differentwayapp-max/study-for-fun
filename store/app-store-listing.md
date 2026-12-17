@@ -87,6 +87,7 @@
 Parents sign in with Google or Apple (the phone's own sign-in sheet). Use the Google account above ("אני הורה" = I'm a parent): the family already has a kid with a practice set – tap the kid → the map → any station to play.
 Kids never sign in and have no account: on the kid's phone "אני ילד/ה" (I'm a kid) shows a barcode; the parent's phone scans it (kid → "חיבור טלפון" / Connect phone) and approves. The camera is used only for that scan and for photographing study pages for a new practice set.
 Native features: Sign in with Apple / Google, the camera (above), vibration in games, and a daily practice reminder (local notification) on a kid's phone.
+The interface is in Hebrew; English is available: menu ☰ → Language → English.
 No purchases, no ads, no tracking. Account deletion: menu ☰ → Account → Delete account.
 ```
 - Contact: השם, טלפון ו-differentway.app@gmail.com.

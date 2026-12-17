@@ -45,11 +45,11 @@ by D-WAY
 ## English (optional second language)
 Short: Playful learning in English, math, language and science – tailored to the test material and date.
 
-Full: Study for fun turns test prep into a game. The parent picks a practice set and the test date. The kid gets a map of every chapter until test day, with a different game at every station: picture questions, memory, matching and spelling with spoken English words. Chapters with 70%+ earn a star; the rest stay open for another try. "What I know" shows what to strengthen. Parents follow each kid's progress and can invite other adults – a partner or grandparents; siblings compete for stars on a friendly leaderboard.
+Full: Study for fun turns test prep into a game. The parent picks a practice set and the test date. The kid gets a map of every chapter until test day, with a different game at every station: picture questions, memory, matching and spelling with spoken English words. Chapters with 70%+ earn a star; the rest stay open for another try. "What I know" shows what to strengthen. Parents follow each kid's progress and can invite other adults – a partner or grandparents; a weekly family league gives points for effort, not just for being right.
 
 🎯 Focused practice – exactly what's missing: when a set is done, the app builds a practice set from the kid's mistakes only – free, in one tap. It waits for the kid first, and the parent sees what's fixed.
 
-🛡️ Safe for kids: no ads, ever, for any kid. No purchases on the kid's phone. Kids join with a personal link – no email and no password. Hebrew and English.
+🛡️ Safe for kids: no ads, ever, for any kid. No purchases on the kid's phone. The kid's phone connects when the parent scans a barcode – no email and no password. Hebrew and English.
 
 ---
 

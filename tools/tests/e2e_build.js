@@ -50,7 +50,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   await p.evaluate(() => { openWizard('k1'); W.subject = 'אנגלית'; wizRender(); });
   await p.waitForFunction(() => !document.getElementById('wReady').classList.contains('hidden'), null, { timeout: 10000 });
   const card = await p.textContent('#wReady');
-  ok(/יש לנו תרגול מוכן לאנגלית לכיתה ד'/.test(card) && /נבנה ונבדק בקפידה על ידי הצוות שלנו/.test(card) && /לא מנצלת אף אחת מ-3 הבניות החודשיות שלכם/.test(card), 'the card: ready practice, built and checked by the team, uses none of the 3 builds');
+  ok(/יש לנו תרגול מוכן לאנגלית לכיתה ד'/.test(card) && /נבנה ונבדק בקפידה על ידי הצוות שלנו/.test(card) && /לא מנצלת אף אחת מ-2 הבניות החודשיות שלכם/.test(card), 'the card: ready practice, built and checked by the team, uses none of the 2 builds');
   await p.screenshot({ path: `${OUT}/build_ready.png` });
   await p.click('#wReady .linkbtn'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('wReady').classList.contains('hidden')), '"build a new one" hides it');
@@ -63,7 +63,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   };
   const newSet = n => p.waitForFunction(n => sets.filter(s => s.kidId === 'k1' && !s.src).length >= n, n, { timeout: 180000 });
   const bdoc = id => get(`families/${fam}/builds/${id}`);
-  // more than this month's 3 free builds: paid credits
+  // more than this month's 2 free builds: paid credits
   await fetch(`${DOCS}/families/${fam}/billing/main`, { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { credits: { integerValue: '5' } } }) });
   const T5 = 'Rhymes & sounds\nShort vowels\nMagic e\nColors\nAnimals';
   const id1 = await runBuild(T5);

@@ -114,8 +114,8 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   ok(q && q.used === 1, 'the quota line reads the shared counter (' + JSON.stringify(q) + ')');
   await P.evaluate(() => window.__sffFamily.switchTo(window.SFF_UID)); await P.waitForTimeout(4000);
   await P.waitForFunction(() => window.SFF_ROLE && window.__sffFamily, null, { timeout: 25000 }); await P.waitForTimeout(1000);
-  const r2 = await P.evaluate(async () => { const o = []; for (let i = 0; i < 3; i++) { try { o.push(await window.__sffAI.start('אנגלית')); } catch (e) { o.push({ err: e.code }); } } return o; });
-  ok(r2[0].used === 2 && r2[1].used === 3 && r2[2].err === 'quota', 'back in the first family: 2, 3, then refused (3 a month for all)');
+  const r2 = await P.evaluate(async () => { const o = []; for (let i = 0; i < 2; i++) { try { o.push(await window.__sffAI.start('אנגלית')); } catch (e) { o.push({ err: e.code }); } } return o; });
+  ok(r2[0].used === 2 && r2[1].err === 'quota', 'back in the first family: 2, then refused (2 a month for all)');
 
   console.log('4. up to 5 families: three more, then no "＋" and the server refuses a 6th');
   for (const n of ['שלוש', 'ארבע', 'חמש']) await P.evaluate(async x => { await window.__sffFamily.newFamily(x); }, 'משפחה ' + n).catch(() => {}), await P.waitForTimeout(4000), await P.waitForFunction(() => window.SFF_ROLE && window.__sffFamily, null, { timeout: 25000 }).catch(() => {});
@@ -257,7 +257,7 @@ const authUsers = async ids => ((await (await fetch(`http://127.0.0.1:9099/ident
   await P.fill('#sureIn', 'המשפחה שלי'); await P.click('#sureYes'); await reloaded(P);
   const first = await adminGet(`families/${uid}`);
   ok(!!first && !!first.fields.emptied && !(await adminGet(`families/${uid}/fam/kids`)) && !(await adminGet(`families/${uid}/members/${uid}`)), 'families/{uid} stays, emptied (no kids, no members)');
-  ok(+(await adminGet(`families/${uid}/usage/${month}`)).fields.builds.integerValue === usageBefore && usageBefore === 3, 'usage kept: ' + usageBefore);
+  ok(+(await adminGet(`families/${uid}/usage/${month}`)).fields.builds.integerValue === usageBefore && usageBefore === 2, 'usage kept: ' + usageBefore);
   s = await st(P);
   ok(!s.fams.some(f => f.id === uid) && s.fam !== uid && s.n === 4 && s.can, 'hidden, the server\'s count unchanged (' + s.n + ')');
   sc = await screen(P);

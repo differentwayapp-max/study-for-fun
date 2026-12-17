@@ -54,12 +54,14 @@ const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 const { SYSTEM, STEPS, Bad } = require('./prompts');
 
 // ---- limits ------------------------------------------------------------------------------
-// Every family gets FREE_BUILDS new practice sets a month. More need a paid credit (PRICE_ILS each),
-// added to families/{f}/billing/main.credits by the payment provider's webhook once payments open.
+// Every family gets FREE_BUILDS new practice sets a month – the launch's free tier, meant to stay (the owner's decision,
+// 17.12: an app free for everyone, 2 builds a month; a family subscription comes later, once a build's real cost is
+// measured on ☰ → 🤖 שימוש ב-AI). More need a paid credit (PRICE_ILS each – a placeholder, never shown while payments are
+// off), added to families/{f}/billing/main.credits by the payment provider's webhook once payments open.
 // Small AI edits outside a build (fix a question, add pictures) are capped by LIGHT_CALLS a month.
 // The whole app stops calling the AI for the day once the day's estimated spend reaches DAILY_CAP_USD (no monthly cap for now:
 // MONTHLY_CAP_USD = Infinity; the month is still recorded in meta/ai_spend_<month>).
-const FREE_BUILDS = 3;
+const FREE_BUILDS = 2;
 const PRICE_ILS = 5;
 const LIGHT_CALLS = 40;
 // AI calls one build may make – counted for the largest build the wizard allows: 10 chapters (defChapters: 5-10) × 20
@@ -74,9 +76,11 @@ const BUILD_HOURS = 3;                        // a build token is valid this lon
 // an update of a set has its own call budget and time, from its size (builds/{id}.maxCalls / .hours – see updBudget)
 const buildHours = d => (d && Number.isFinite(d.hours) && d.hours > BUILD_HOURS) ? d.hours : BUILD_HOURS;
 const MONTHLY_CAP_USD = Infinity;            // no monthly cap for now (the owner's decision); the daily cap protects
-const DAILY_CAP_USD = 100;                    // the whole app, per day (Israel time)
-// One family may use at most this much of the month's AI budget (3 normal builds cost far less),
-// so a single account can never use up the whole app's budget. Admins have no family limit.
+const DAILY_CAP_USD = 30;                     // the whole app, per day (Israel time) – the launch's worst case ≈ $900 a month
+                                              // (17.12; was 100). Raise it with the families: past it builds wait for tomorrow.
+// One family may use at most this much of the month's AI budget, so a single account can never use up the whole app's
+// budget. Admins have no family limit. Kept at $8 with 2 builds (17.12): a large build may cost $3–4, each call reserves its
+// most possible cost first, and the family's 2 updates and small edits count here too – a lower cap would stop a build midway.
 const FAMILY_CAP_USD = 8;
 const REFUNDS_PER_MONTH = 2;
 // A teacher's quota is the teacher's – for all their groups together (teachers/{uid}/usage/{month}), never per group, and

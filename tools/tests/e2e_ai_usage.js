@@ -32,7 +32,7 @@ const PREV = (([y, m]) => m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padSta
   await put(`meta/ai_spend_${MONTH}`, { usd: 5.5, calls: 40, fallbacks: 1,
     steps: { gen: { usd: 3, calls: 10 }, review: { usd: 1.5, calls: 20 }, scan: { usd: 0.75, calls: 8 }, bank: { usd: 0.25, calls: 2 } },
     app: { usd: 0.25, calls: 2, steps: { bank: { usd: 0.25, calls: 2 } } } });
-  await put(`meta/ai_day_${TODAY}`, { usd: 85.5, calls: 30, alert80: now });
+  await put(`meta/ai_day_${TODAY}`, { usd: 25.5, calls: 30, alert80: now });
   await put(`meta/ai_spend_${PREV}`, { usd: 1, calls: 5, steps: { gen: { usd: 1, calls: 5 } } });
   await put(`families/${uid}/usage/${MONTH}`, { usd: 4.2, builds: 2, refunds: 1, light: 3, month: MONTH });
   await put(`families/${uid}/builds/b1`, { at: now - 36e5, month: MONTH, status: 'done', kind: 'free', usd: 3.1, calls: 20, subject: 'math', steps: { gen: { usd: 2, calls: 6 }, review: { usd: 1.1, calls: 14 } } });
@@ -44,7 +44,7 @@ const PREV = (([y, m]) => m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padSta
   await adm.waitForFunction(() => document.querySelectorAll('.aufam').length >= 2, null, { timeout: 20000 });
   const txt = id => adm.evaluate(id => (document.getElementById(id) || {}).innerText?.replace(/\s+/g, ' ') || '', id);
   const today = await txt('auToday'), mon = await txt('auMonthTot');
-  ok(today.includes('$85.50') && today.includes('$100.00') && today.includes('$80.00') && /ההתראה נשלחה היום/.test(today), 'today vs the daily cap, the 80% line, the alert: ' + today);
+  ok(today.includes('$25.50') && today.includes('$30.00') && today.includes('$24.00') && /ההתראה נשלחה היום/.test(today), 'today vs the daily cap, the 80% line, the alert: ' + today);
   ok(await adm.evaluate(() => document.querySelector('#auToday .aubar').classList.contains('hot')), 'today\'s bar is marked past the 80% line');
   ok(mon.includes('$5.50'), 'the month total: ' + mon);
   ok((await txt('uStats')).includes('40'), 'the month\'s calls');
@@ -60,7 +60,7 @@ const PREV = (([y, m]) => m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padSta
   const app = await txt('auApp');
   ok(app.includes('$0.25') && /2 קריאות/.test(app), 'the app\'s own cost apart: ' + app);
   ok(app.includes('$0.55'), 'what no family / teacher / the app holds (5.50 − 4.20 − 0.50 − 0.25): ' + app);
-  ok((await txt('auDays')).includes('$85.50'), 'the days list');
+  ok((await txt('auDays')).includes('$25.50'), 'the days list');
   const priv = await adm.evaluate(() => JSON.stringify(AU));
   ok(!priv.includes(uid) && !priv.includes('tch0000001') && !/"uid"|"owner"|"famId"/.test(priv), 'no uid / family id reaches the phone');
   ok(await adm.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll at 360 px');

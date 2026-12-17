@@ -1630,7 +1630,7 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
     <div class="card wiz">
       <div class="wizhead">
         <button class="btn ghost small" onclick="go('parent')">ביטול</button>
-        <div class="notice aioff"><b>🛠️ בניית תרגול חדש עם AI תיפתח בקרוב</b><div class="hint" style="margin-top:4px">בינתיים אפשר להוסיף תרגול מוכן עם 🔗 קוד שיתוף (בשלב הראשון)</div><div class="hint" style="margin-top:4px">🎁 כשהבנייה תיפתח: 3 תרגולים חדשים בחודש לכל משפחה בחינם, וכל תרגול נוסף 5 ₪.</div></div>
+        <div class="notice aioff"><b>🛠️ בניית תרגול חדש עם AI תיפתח בקרוב</b><div class="hint" style="margin-top:4px">בינתיים אפשר להוסיף תרגול מוכן עם 🔗 קוד שיתוף (בשלב הראשון)</div><div class="hint" style="margin-top:4px">🎁 כשהבנייה תיפתח: 2 תרגולים חדשים בחודש לכל משפחה, בחינם.</div></div>
         <ol class="wsteps" id="wSteps"><li>למי</li><li>נושאים</li><li>חומר</li><li>סיכום</li></ol>
       </div>
       <div id="quotaLine" class="quota hidden"></div>
@@ -3138,8 +3138,9 @@ async function readyCard(){
 }
 function toggleSrc(id){ $(id).classList.toggle('hidden'); wizRender(); }
 function quickAddKid(){ const n=$('qkName').value.trim(); if(!n) return; const k={id:'k'+Date.now(),name:n,grade:+$('qkGrade').value,color:KID_COLORS[kids.length%5]}; kids.push(k); saveKids(); W.kidId=k.id; $('qkName').value=''; $('wKidQuick').classList.add('hidden'); wizRender(); }
-/* ---------- monthly quota: 3 new practice sets per family, then 5 ₪ each (payments open later) ---------- */
-const QUOTA={free:3, price:5};
+/* ---------- monthly quota: 2 new practice sets per family (FREE_BUILDS in functions/index.js – the server's answer wins: showQuotaErr);
+   payments open later – no price is shown until then (the owner's decision, 17.12) ---------- */
+const QUOTA={free:2};
 const qFree=()=>isClassMode()?5:QUOTA.free;            // a teacher: TEACHER_FREE_BUILDS (functions/index.js), for all their groups together
 function monthKeyIL(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7); }catch(e){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); } }
 function nextMonthTxt(){ const d=new Date(); return `1.${(d.getMonth()+1)%12+1}`; }
@@ -3198,8 +3199,7 @@ function quotaHtml(q){
   const left=Math.max(0,QUOTA.free-q.used);
   if(left>0) return EN()?`🎁 <b>${left} of ${QUOTA.free}</b> free practice sets left this month${q.credits?` · plus ${q.credits} paid`:''}`:`🎁 נשארו לכם <b>${left} מתוך ${QUOTA.free}</b> תרגולים חינם החודש${q.credits?` · ועוד ${q.credits} ששולמו`:''}`;
   if(q.credits>0) return EN()?`🎟️ You've used the ${QUOTA.free} free sets. You have <b>${q.credits}</b> paid ones left.`:`🎟️ השתמשתם ב-${QUOTA.free} התרגולים החינמיים. יש לכם עוד <b>${q.credits}</b> ששולמו.`;
-  return `<b>השתמשתם ב-${QUOTA.free} התרגולים החינמיים של החודש.</b><div class="hint">תרגול נוסף: ${QUOTA.price} ₪ · התשלום באפליקציה ייפתח בקרוב · מתחדש ב-${nextMonthTxt()}</div>
-    <button class="btn small" disabled style="margin-top:8px;opacity:.6">💳 תרגול נוסף · ${QUOTA.price} ₪ (בקרוב)</button>`;
+  return `<b>השתמשתם ב-${QUOTA.free} התרגולים החינמיים של החודש.</b><div class="hint">מתחדש ב-${nextMonthTxt()} · בינתיים אפשר להוסיף בחינם תרגול מוכן מהקטלוג</div>`;
 }
 async function loadQuota(){ const el=$('quotaLine'); if(!sample){ el.classList.add('hidden'); return; }
   const q=await getQuota(); if(!q){ el.classList.add('hidden'); return; }
@@ -3209,7 +3209,7 @@ async function loadQuota(){ const el=$('quotaLine'); if(!sample){ el.classList.a
 function showQuotaErr(e){
   if(e?.code!=='quota') logFail('build:start', e, W.subject);
   W.step=4; wizRender();
-  if(e?.code==='quota'){ const el=$('quotaLine'); el.innerHTML=quotaHtml({used:e.used??qFree(), credits:e.credits||0}); el.className='quota out'; $('btnBuild').disabled=true; return; }
+  if(e?.code==='quota'){ if(!isClassMode()&&Number.isInteger(e.free)&&e.free>0) QUOTA.free=e.free; const el=$('quotaLine'); el.innerHTML=quotaHtml({used:e.used??qFree(), credits:e.credits||0}); el.className='quota out'; $('btnBuild').disabled=true; return; }
   if(e?.code==='need_students'){ wizErr(`כדי להמשיך לבנות, צריך לפחות ${e.min||3} תלמידים שהצטרפו. בינתיים אפשר לתת משימה מהקטלוג.`); return; }
   if(e?.code==='teacher_budget'){ wizErr('בניית תרגולים חדשים עצרה לחודש הזה. אפשר לתת משימה מהקטלוג.'); return; }
   wizErr(e?.code==='budget' ? 'בניית תרגולים חדשים עצרה להיום. אפשר להוסיף תרגול מוכן מהקטלוג, או לנסות שוב מחר.' : e?.code==='family_budget' ? 'בניית תרגולים חדשים עצרה לחודש הזה. אפשר להוסיף תרגול מוכן מהקטלוג.' : 'לא הצלחנו להתחיל את הבנייה: '+(e?.message||e));

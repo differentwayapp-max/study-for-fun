@@ -92,13 +92,15 @@ tools/deploy.sh --tested "מה השתנה"  ──►  ייצור, גרסה sff-
 
 ## חזרה לאחור (Rollback)
 
+המדריך המלא – סדר, `--force`, build-core.js, מה אי אפשר להחזיר (אייפון, נתונים): [`docs/rollback.md`](rollback.md).
+
 - **האתר:** Firebase console (ייצור) ← Hosting ← Release history ← על הגרסה הקודמת ← **Rollback**. מיידי.
 - **Functions / כללים:** לפרוס מחדש את התגית הקודמת:
   ```bash
   git checkout sff-v174
   ```
   ```bash
-  firebase deploy --project prod --only firestore,functions
+  firebase deploy --project prod --only firestore,functions --force
   ```
   ```bash
   git checkout main

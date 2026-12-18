@@ -145,7 +145,7 @@ const prep = async (p, lang, tz) => {
     ok(R.goalDef === 510 && R.goalSet === 400 && R.goalOne === 170, 'the family goal: 170 a kid (510 for 3), the parent\'s number wins (400), a kid alone 170');
     ok(R.cNone === 'none' && R.cBefore === 'none' && R.cLose === 'lose' && R.cTie === 'tie' && R.cWin === 'win 9/10', 'the challenge: before it – nothing, 7/10 – not yet, 8/10 – a tie, 9/10 – a win');
     ok(/ניצחת את אמא! 9\/10 מול 8\/10/.test(R.cardWin) && /לאתגר את אמא בחזרה/.test(R.cardWin), 'the challenge card: "ניצחת את אמא! 9/10 מול 8/10" + "לאתגר את אמא בחזרה"');
-    ok(/^🎯 נועה מאתגר\/ת אותך: 9\/10 בתחנה 4/.test(R.backNeutral) && /לנסות/.test(R.backNeutral) && /נועה מאתגרת אותך/.test(R.backF) && /נועה מאתגר אותך/.test(R.backM), 'the return challenge on the parent\'s phone: "' + R.backNeutral + '" (בת: מאתגרת, בן: מאתגר)');
+    ok(/^🎯 אתגר בחזרה מנועה: 9\/10 בתחנה 4/.test(R.backNeutral) && /לנסות/.test(R.backNeutral) && /נועה מאתגרת אותך/.test(R.backF) && /נועה מאתגר אותך/.test(R.backM), 'the return challenge on the parent\'s phone: "' + R.backNeutral + '" (בלי מגדר: "אתגר בחזרה מ…", בת: מאתגרת, בן: מאתגר)');
     ok(R.kidNoBack === null && /האתגר יופיע לאמא בטלפון/.test(R.kidTap) && !R.kidWrote, 'the kid\'s "challenge back": a message only, nothing written (' + R.kidTap + ')');
     ok(R.gF === 'עוד 21 נקודות ואת עוקפת את יואב' && /^👑 אתה במקום הראשון! נועה במרחק 20$/.test(R.gTopM) && /^עוד \d+ נקודות ואתה עוקף את נועה$/.test(R.gM) && /^👑 את במקום הראשון!/.test(R.gTopF), 'gender: ' + [R.gF, R.gTopM, R.gM, R.gTopF].join(' | '));
     ok(/^מקדימים את השבוע שעבר/.test(R.selfN) && /^את מקדימה את עצמך/.test(R.selfF) && /^אתה מקדים את עצמך/.test(R.selfM), 'gender – a kid alone: ' + [R.selfN, R.selfF, R.selfM].join(' | '));
@@ -177,7 +177,7 @@ const prep = async (p, lang, tz) => {
       window.SFF_KID_DEVICE = true; { const d = document.createElement('div'); d.innerHTML = lgChalCard(kidById('k1')); res.kidCard = d.textContent.replace(/\s+/g, ' ').trim(); } window.SFF_KID_DEVICE = undefined;
       GM('k1', 's_k1', 3, 10, 10, Date.now() + 1000); res.again = (lgBackFor(kidById('k1')) || {}).r ? lgChalRes(LG.chal.k1).st : null;
       return res; });
-    ok(B.other === null && /נועה מאתגר\/ת אותך: 9\/10 בתחנה 4/.test(B.row), 'the return challenge on the kids screen of the adult who set the challenge only: ' + B.row);
+    ok(B.other === null && /אתגר בחזרה מנועה: 9\/10 בתחנה 4/.test(B.row), 'the return challenge on the kids screen of the adult who set the challenge only: ' + B.row);
     ok(B.st === 'choice' && B.hist === 0 && B.mem && B.back === `${B.n}/${B.n}` && B.title === '🎯 ניצחת את נועה!' && B.res === 'lose' && B.noRow === null && B.after === 'kids', 'the parent plays it back: not recorded, saved in fam/league (chal.k1.back ' + B.back + '), "' + B.title + '", back to the kids screen');
     ok(/הפעם הניצחון של אמא: \d+\/\d+ מול 9\/10 בתחנה 4 – אפשר לנסות שוב/.test(B.kidCard) && /אני מנסה/.test(B.kidCard), 'the kid sees who won: ' + B.kidCard);
     ok(B.again === 'win' || B.again === 'tie', '…the kid beats it again → the return challenge is back on the parent\'s card (' + B.again + ')');
@@ -396,7 +396,7 @@ const prep = async (p, lang, tz) => {
     const heLeft = sel0 => p.evaluate(sel => { const el = document.querySelector(sel); if (!el) return 'missing ' + sel; let t = el.innerText; (window.sffNames ? sffNames() : []).concat(['אמא', 'אבא', 'מיכאלה־אלכסנדרה']).forEach(n => { t = t.split(n).join(''); }); return (t.match(/[֐-׿]+/g) || []).join(' '); }, sel0);
     // five kids: k1 no challenge · k2 mine, not played · k3 mine, the kid won → "תורך" · k4 another adult's, the kid won → "● פעיל" · k5 no practice set → not listed
     const rows = () => p.evaluate(() => [...document.querySelectorAll('#lgChBox .lgcrow')].map(r => { const m = r.querySelector('.lgcmid b'), e = r.querySelector('.lgcend'), rr = r.getBoundingClientRect();
-      return { id: r.id, st: r.dataset.st, name: m.innerText, line: r.querySelector('.lgcmid small').innerText, end: e.innerText.replace(/\s+/g, ' ').trim(), endH: e.offsetHeight, endW: e.scrollWidth <= e.clientWidth + 1, cut: m.scrollWidth > m.clientWidth + 1, fits: rr.left >= -1 && rr.right <= innerWidth + 1,
+      return { id: r.id, st: r.dataset.st, name: m.innerText, line: r.querySelector('.lgcmid small').innerText, end: e.innerText.replace(/\s+/g, ' ').trim(), endH: e.offsetHeight, endW: e.scrollWidth <= e.clientWidth + 1, cut: m.scrollWidth > m.clientWidth + 1, fits: rr.left >= -1 && rr.right <= innerWidth + 1, oneLine: (s => s.offsetHeight <= parseFloat(getComputedStyle(s).lineHeight) * 1.4 && s.scrollHeight <= s.clientHeight + 1)(r.querySelector('.lgcmid small')),
         red: [...r.querySelectorAll('*')].some(x => /rgb\((2[0-5]\d|1\d\d), ([0-6]?\d), ([0-6]?\d)\)/.test(getComputedStyle(x).color) && getComputedStyle(x).color !== 'rgb(0, 0, 0)') }; }));
     await p.evaluate(async () => { const il = (d, hm = '12:00') => Date.parse(`${d}T${hm}:00+02:00`); window.SFF_LG_NOW = il('2026-12-09'); window.SFF_UID = 'u_mom';
       FAM(5); kids[0].name = 'מיכאלה־אלכסנדרה'; kids[2].g = 'f'; sets.splice(sets.findIndex(s => s.kidId === 'k5'), 1); const at = il('2026-12-07', '08:00'), exp = at + 7 * 864e5;
@@ -410,8 +410,12 @@ const prep = async (p, lang, tz) => {
     ok(by.k1.st === 'none' && (lang === 'he' ? by.k1.line === 'אין אתגר' && by.k1.end === 'לאתגר' : by.k1.line === 'No challenge' && by.k1.end === 'Challenge'), `${tag}: no challenge – "${by.k1.line}" + "${by.k1.end}"`);
     ok(by.k2.st === 'on' && (lang === 'he' ? by.k2.line === 'נשארו 5 ימים' && by.k2.end === '● פעיל ›' : by.k2.line === '5 days left' && by.k2.end === '● Active ›'), `${tag}: a challenge not won yet – "${by.k2.line}" + "${by.k2.end}"`);
     ok(by.k3.st === 'turn' && (lang === 'he' ? by.k3.line === 'ניצחה אותך 9/10' && by.k3.end === 'תורך ›' : by.k3.line === 'Beat you 9/10' && by.k3.end === 'Your turn ›'), `${tag}: the kid beat me – "${by.k3.line}" + "${by.k3.end}"`);
-    ok(by.k4.st === 'on' && (lang === 'he' ? by.k4.line === 'ניצח/ה את אבא 9/10' : /^Beat ⁨?אבא⁩? 9\/10$/.test(by.k4.line)) && /●/.test(by.k4.end), `${tag}: another adult's challenge the kid beat – "${by.k4.line}" + "${by.k4.end}" (not "תורך")`);
+    ok(by.k4.st === 'on' && (lang === 'he' ? by.k4.line === 'ניצחון על אבא 9/10' : /^Beat ⁨?אבא⁩? 9\/10$/.test(by.k4.line)) && /●/.test(by.k4.end), `${tag}: another adult's challenge the kid beat – "${by.k4.line}" + "${by.k4.end}" (not "תורך")`);
     ok(R.every(r => r.endH < 42 && r.endW && r.fits && !r.red) && (w > 340 || by.k1.cut), `${tag}: every row fits, the label / button on one line, nothing red; the long name shortened with … at 320 (${R.map(r => [r.endH, r.endW, r.fits, r.cut, r.red].join(':')).join(' ')})`);
+    ok(R.every(r => r.oneLine), `${tag}: the small line under the name is one line high in every row (${R.map(r => r.oneLine).join()})`);
+    { const LN = await p.evaluate(async () => { const c = LG.chal.k4, keep = c.by; c.by = 'אבא־דוד־משה־אלכסנדרו'; lgSetSync(); await new Promise(r => setTimeout(r, 50)); const s = document.querySelector('#lgCh_k4 .lgcmid small');
+        const out = { len: c.by.length, h: s.offsetHeight, lh: parseFloat(getComputedStyle(s).lineHeight), cut: s.scrollWidth > s.clientWidth + 1, endH: document.querySelector('#lgCh_k4 .lgcend').offsetHeight }; c.by = keep; lgSetSync(); return out; });
+      ok(LN.len === 20 && LN.h <= LN.lh * 1.4 && LN.endH < 42, `${tag}: a 20-character setter name – still one line${LN.cut ? ', ending in …' : ''} (${JSON.stringify(LN)})`); }
     ok(box.sw === 0 && !box.old && box.how && box.peek && box.w <= w, `${tag}: no switch, no old button, "איך זה עובד?" and "איך זה נראה לילדים ›" (${JSON.stringify(box)})`);
     if (lang === 'en') { const left = await heLeft('#lgChBox'); ok(!left, `${tag}: the box in English – no Hebrew left but names (${left})`); }
     await shot('league_chal_box');
@@ -424,15 +428,33 @@ const prep = async (p, lang, tz) => {
     ok(HW.open && HW.li === 3 && (lang === 'he' ? /ניצח\? האתגר חוזר אליך/.test(HW.txt) && /המשחק שלך לא נכנס להתקדמות/.test(HW.txt) : /comes back to you/.test(HW.txt)) && HW2.gone && HW2.fam && HW2.ovl === 0, `${tag}: "איך זה עובד?" – three lines and a sentence, the phone's back closes it (${JSON.stringify(HW2)})`);
     // the kid's sheet: active (mine, not played) / "תורך" / another adult's
     const sheet = id => p.evaluate(async id => { document.getElementById('lgCh_' + id).click(); await new Promise(r => setTimeout(r, 250)); const d = document.getElementById('lgKidDlg'); if (!d) return null;
-      return { big: d.querySelector('.lgkbig').innerText, who: d.querySelector('.lgkwho').innerText.replace(/\s+/g, ' '), what: d.querySelector('.lgkwhat').innerText.replace(/\s+/g, ' '), head: d.querySelector('.rshead b').innerText, tryB: !!document.getElementById('lgKTry'), newB: !!document.getElementById('lgKNew'), del: !!document.getElementById('lgKDel'), fits: d.querySelector('.rsheet').scrollWidth <= d.querySelector('.rsheet').clientWidth + 1 }; }, id);
+      return { big: d.querySelector('.lgkbig').innerText, who: d.querySelector('.lgkwho').innerText.replace(/\s+/g, ' '), what: d.querySelector('.lgkwhat').innerText.replace(/\s+/g, ' '), head: d.querySelector('.rshead b').innerText, tryB: !!document.getElementById('lgKTry'), newB: !!document.getElementById('lgKNew'), del: !!document.getElementById('lgKDel'), fits: d.querySelector('.rsheet').scrollWidth <= d.querySelector('.rsheet').clientWidth + 1,
+        gap: Math.round(((document.getElementById('lgKNew') || document.getElementById('lgKTry')).getBoundingClientRect().top - d.querySelector('.lgkwhat').getBoundingClientRect().bottom) * 10) / 10 }; }, id);
     const closeSheet = () => p.evaluate(async () => { window.history.back(); await new Promise(r => setTimeout(r, 400)); return !document.getElementById('lgKidDlg') && OVL.length === 0 && !document.getElementById('vFamily').classList.contains('hidden'); });
     const S2 = await sheet('k2'); await shot('league_chal_sheet_active'); const left2 = lang === 'en' ? await heLeft('#lgKidDlg') : ''; const c2 = await closeSheet();
-    ok(S2 && S2.big === '8/10' && (lang === 'he' ? /^התוצאה שלך בתחנה 4 · /.test(S2.who) && S2.what === 'יואב עוד לא ניסה/תה · נשארו 5 ימים' && S2.head === '🎯 האתגר של יואב' : /^Your score at station 4 · /.test(S2.who) && /hasn't tried yet · 5 days left/.test(S2.what)) && S2.newB && !S2.tryB && S2.del && S2.fits && c2, `${tag}: the sheet (active) – ${S2 && [S2.head, S2.big, S2.who, S2.what].join(' | ')}; "אתגר חדש"; back closes it`);
+    ok(S2 && S2.big === '8/10' && (lang === 'he' ? /^התוצאה שלך בתחנה 4 · /.test(S2.who) && S2.what === 'עוד אין ניסיון של יואב · נשארו 5 ימים' && S2.head === '🎯 האתגר של יואב' : /^Your score at station 4 · /.test(S2.who) && /hasn't tried yet · 5 days left/.test(S2.what)) && S2.newB && !S2.tryB && S2.del && S2.fits && c2, `${tag}: the sheet (active) – ${S2 && [S2.head, S2.big, S2.who, S2.what].join(' | ')}; "אתגר חדש"; back closes it`);
     if (lang === 'en') ok(!left2, `${tag}: the sheet in English (${left2})`);
+    ok(S2 && S2.gap >= 14 && S2.gap <= 16, `${tag}: the sheet (active) – ${S2 && S2.gap}px between the status line and the button`);
     const S3 = await sheet('k3'); await shot('league_chal_sheet_turn'); const c3 = await closeSheet();
     ok(S3 && S3.big === '7/10' && (lang === 'he' ? /^ניצחה: 9\/10 · נשארו 5 ימים$/.test(S3.what) : /^Won: 9\/10 · 5 days left$/.test(S3.what)) && S3.tryB && !S3.newB && c3, `${tag}: the sheet ("תורך") – ${S3 && S3.what}; "לנסות"`);
+    ok(S3 && S3.gap >= 14 && S3.gap <= 16, `${tag}: the sheet ("תורך") – ${S3 && S3.gap}px between the status line and the button`);
     const S4 = await sheet('k4'); const c4 = await closeSheet();
     ok(S4 && S4.big === '6/10' && (lang === 'he' ? /^התוצאה של אבא בתחנה 3 · /.test(S4.who) : /^⁨?אבא⁩?'s score at station 3 · /.test(S4.who)) && S4.newB && !S4.tryB && c4, `${tag}: the sheet (another adult's) – ${S4 && S4.who}`);
+    // a kid with no gender: no "/" in any text of the challenge (but a score like 9/10); with a gender – the gendered wording (18.12)
+    const NG = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)), out = {};
+      const txt = id => { document.getElementById('lgCh_' + id).click(); return T(250).then(() => { const d = document.getElementById('lgKidDlg'); const t = d ? d.innerText.replace(/\s+/g, ' ') : ''; window.history.back(); return T(400).then(() => t); }); };
+      const row = id => (document.getElementById('lgCh_' + id) || {}).innerText || '';
+      const k3 = kidById('k3'), g3 = k3.g; delete k3.g; lgSetSync(); await T(150);
+      out.ng = [row('k2'), await txt('k2'), row('k3'), await txt('k3'), row('k4'), await txt('k4'), (typeof lgBackRowFor === 'function' ? (h => { const e = document.createElement('div'); e.innerHTML = h || ''; return e.innerText; })(lgBackRowFor(k3)) : '')].join(' ‖ ');
+      k3.g = g3; const k2 = kidById('k2'); k2.g = 'm'; lgSetSync(); await T(150);
+      out.m = await txt('k2'); delete k2.g; lgSetSync(); await T(150); out.f = await txt('k3');
+      return out; });
+    const slash = String(NG.ng).replace(/\d+\/\d+/g, '').match(/[^\s]*\/[^\s]*/g);
+    ok(!slash, `${tag}: a kid with no gender – no "/" in the box, the sheet or the challenge back${slash ? ': ' + slash.join(' ') : ''}`);
+    if (lang === 'he') ok(/עוד אין ניסיון של יואב/.test(NG.ng) && /ניצחון עליך 9\/10|ניצחון: 9\/10/.test(NG.ng) && /יואב עוד לא ניסה ·/.test(NG.m) && /ניצחה: 9\/10/.test(NG.f), `${tag}: no gender → "עוד אין ניסיון של יואב", "ניצחון"; a boy → "יואב עוד לא ניסה"; a girl → "ניצחה" (${NG.m.slice(0, 60)})`);
+    else ok(/hasn't tried yet/.test(NG.ng) && /Beat you 9\/10|Won: 9\/10/.test(NG.ng), `${tag}: English unchanged for a kid with no gender (${NG.ng.slice(0, 160)})`);
+    if (lang === 'he') { await p.evaluate(async () => { document.getElementById('lgCh_k2').click(); await new Promise(r => setTimeout(r, 300)); }); await shot('league_chal_sheet_nogender');
+      await p.evaluate(async () => { window.history.back(); await new Promise(r => setTimeout(r, 400)); }); }
     // "לאתגר": that kid, no picker → the round → back at the box, the row "● פעיל"
     const N = await p.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)); document.getElementById('lgCh_k1').click(); await T(200); const d = document.getElementById('lgChalDlg');
       const out = { open: !!d, picker: !!document.getElementById('lgChKids'), head: d ? d.querySelector('.rshead b').innerText : '', kid: CH && CH.kid, by: document.getElementById('lgChBy')?.value };

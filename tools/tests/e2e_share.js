@@ -86,7 +86,7 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
   for (const [lang, w] of [['he', 390], ['he', 320], ['en', 390], ['en', 320]]) {
     const C = await open('late' + lang + w, lang, w); await boot(C.p, APP + '?add=s-0123456789abcdef0123'); await C.p.waitForTimeout(800);
     const t = await C.p.evaluate(() => document.body.innerText);
-    ok(lang === 'he' ? /הקישור כבר לא בתוקף – בקשו קישור חדש/.test(t) : /This link has expired – ask for a new one/.test(t), `${lang} ${w}: the message`);
+    ok(lang === 'he' ? /הקישור כבר לא בתוקף/.test(t) && /בקשו ממי ששלח אותו קישור חדש/.test(t) : /This link has expired/.test(t) && /Ask whoever sent it for a new link/.test(t), `${lang} ${w}: the message`);
     ok(await C.p.evaluate(() => document.getElementById('addDlg').classList.contains('hidden')), `${lang} ${w}: no add window`);
     await shot(C.p, `share_gone_${lang}_${w}`); await C.c.close();
   }

@@ -458,7 +458,10 @@
     'יותר מדי בקשות ברצף. חכו דקה ונסו שוב.': 'Too many requests in a row. Wait a minute and try again.',
     'אין אינטרנט – התרגול ממשיך, השמירה תושלם כשהחיבור יחזור': 'No internet – practice goes on, it will be saved when the connection is back',
     'צריך אינטרנט בשביל זה': 'This needs the internet',
-    'הקישור כבר לא בתוקף': 'This link has expired', 'הקישור כבר לא בתוקף – בקשו קישור חדש.': 'This link has expired – ask for a new one.',
+    'החומר שהעלינו': 'The material we uploaded', '📄 החומר שהעלינו': '📄 The material we uploaded', 'דף אחד': 'One page', 'עמוד אחד': 'One page', 'דף': 'Page',
+    'רק מי שמנהל את המשפחה רואה את הדפים. הם נשמרים כל עוד התרגול קיים, ונמחקים איתו.': 'Only those who manage the family see the pages. They are kept as long as the practice set exists, and deleted with it.',
+    'הדף כבר לא זמין': 'This page is no longer available', 'לא הצלחנו לטעון – נסו שוב': "Couldn't load – try again", 'לא הצלחנו לטעון את הדף – נסו שוב': "We couldn't load the page – try again",
+    'הקישור כבר לא בתוקף': 'This link has expired', 'בקשו ממי ששלח אותו קישור חדש.': 'Ask whoever sent it for a new link.',
     'אין חיבור כרגע – נסו לפתוח את הקישור שוב כשהחיבור יחזור.': 'No connection right now – open the link again when the connection is back.',
     'שיתפתם הרבה תרגולים בשעה האחרונה – נסו שוב מאוחר יותר': "You've shared a lot of practice sets in the last hour – try again later", 'לא הצלחנו ליצור קישור – נסו שוב': "We couldn't make a link – try again",
     'אין חיבור כרגע. התרגול ממשיך גם בלי אינטרנט – נסו שוב כשהחיבור יחזור.': 'No connection right now. Practice goes on without the internet – try again when the connection is back.',
@@ -555,6 +558,7 @@
   });
   const P = [
     // updating a practice set (13.12)
+    [/^(\d+) דפים$/, (m, n) => `${n} pages`], [/^(\d+) עמודים$/, (m, n) => `${n} pages`],
     [/^נוספים (\d+) פרקים$/, (m, n) => `${n} new chapters`],
     [/^עוד (\d+) שאלות בפרק אחד$/, (m, n) => `${n} more questions in one chapter`],
     [/^עוד (\d+) שאלות ב-(\d+) פרקים$/, (m, n, c) => `${n} more questions in ${c} chapters`],

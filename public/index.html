@@ -1148,6 +1148,22 @@ input.tinyurl{font-size:16px;text-overflow:ellipsis;max-width:100%;box-sizing:bo
 .rmgo2{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;background:var(--ink);color:#fff;border:0;border-radius:14px;padding:8px 14px;font:inherit;font-weight:800;font-size:.92em;cursor:pointer}
 html[dir=ltr] .rmgo2 svg{transform:scaleX(-1)}
 .rsheet{width:100%;max-width:520px;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + var(--sab));display:flex;flex-direction:column;gap:12px;animation:fnup .25s ease-out;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;box-sizing:border-box}
+/* "📄 החומר שהעלינו" – the pages uploaded for a set (openPages) */
+.pgrow{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 14px;border:var(--line);border-radius:16px;background:#fff;color:var(--ink);font:inherit;text-align:start;cursor:pointer;box-sizing:border-box;min-height:48px}
+.pgrow .pgi{flex:none;font-size:20px}.pgrow .pgt{flex:1;min-width:0}.pgrow .pga{flex:none;font-size:20px;color:var(--ink2)}
+html[dir=ltr] .pgrow .pga{transform:scaleX(-1)}
+.pggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pgth{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;padding:0;height:0;padding-bottom:calc(var(--ar,1.35) * 100%);border:var(--line);border-radius:14px;background:#F4F6FB;overflow:hidden;cursor:pointer;font:inherit;color:var(--ink)}
+.pgth>*{position:absolute}.pgth img{top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.pgth .pgload{top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,#EEF1F7,#F8F9FC,#EEF1F7);background-size:200% 100%;animation:skShine 1.2s linear infinite}
+.pgth.pdf{height:auto;padding:16px 6px;min-height:120px}.pgth.pdf>*{position:static}.pgth.pdf .pgpdf{font-size:34px}
+.pgth.pgbad{padding:8px}.pgth.pgbad>*{position:static}
+.pgnote{margin:0}
+.pgbig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;background:#111;display:flex;flex-direction:column}
+.pgbar{display:flex;justify-content:flex-end;padding:calc(8px + var(--sat)) 10px 8px}
+.pgscroll{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y;padding-bottom:var(--sab)}
+.pgscroll img{width:100%;max-width:none;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.pgscroll.zoomed{display:block}
 /* הסברים – a topic's short lesson (openExplain): a sheet of 2–4 cards */
 .xps{min-height:62vh;gap:0}
 .xph{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -1908,6 +1924,7 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
       <div class="bigstats" id="rStats"></div>
       <div class="rplayrow"><button class="btn big" id="rPlay" onclick="openModes(curSet)">▶ לשחק</button><button class="btn big ghost hidden" id="rAdd" onclick="openUpd(curSet)">＋ להוסיף חומר</button></div>
       <div id="rUpd" class="hidden"></div>
+      <button type="button" id="rPages" class="pgrow hidden" onclick="openPages(curSet)"></button>
       <div id="rCover" style="margin-bottom:10px"></div>
       <details id="rWords" class="wordcov hidden"><summary></summary><div class="wchips"></div></details>
       <div id="rSuggest" class="hidden"></div>
@@ -2256,12 +2273,16 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
         catch (e) { const d = e.details || {}; throw { code: d.reason || 'error', ...d, message: e.message }; } },
       end: (buildId, ok, o = {}) => callEnd({ famId: W.__sffFamily?.famId, buildId, ok: !!ok, ...o }).then(r => r.data).catch(e => ({ error: String(e.message || e) })),
       // a new practice set, built on the server: the form and the files go once (the files are read there and then, never kept)
-      submit: async (input, blobs) => { const images = await Promise.all((blobs || []).slice(0, 6).map(toB64));
-        try { return (await callSubmit({ famId: W.__sffFamily?.famId, input, images, ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; }
+      // keepBlobs: the pages already read on the phone (input.scan), sent once more only to be kept with the set (functions keepPages)
+      submit: async (input, blobs, keepBlobs) => { const images = await Promise.all((blobs || []).slice(0, 6).map(toB64)), keep = images.length ? [] : await Promise.all((keepBlobs || []).slice(0, 6).map(toB64));
+        try { return (await callSubmit({ famId: W.__sffFamily?.famId, input, images, ...(keep.length ? { keep } : {}), ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; }
         catch (e) { throw buildErr(e); } },
       resume: async buildId => { try { return (await callResume({ famId: W.__sffFamily?.famId, buildId })).data; } catch (e) { throw buildErr(e); } },
       // an update of an existing set (functions/index.js submitUpdate): the form only – the pages were read on the phone (input.scan)
-      update: async ({ setId, input, cont }) => { try { return (await httpsCallable(fns, 'submitUpdate', { timeout: 120000 })({ famId: W.__sffFamily?.famId, setId, ...(cont ? { cont: true } : { input }), ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; } catch (e) { throw buildErr(e); } },
+      update: async ({ setId, input, cont, keepBlobs }) => { const keep = !cont && input && input.scan ? await Promise.all((keepBlobs || []).slice(0, 6).map(toB64)) : [];
+        try { return (await httpsCallable(fns, 'submitUpdate', { timeout: 120000 })({ famId: W.__sffFamily?.famId, setId, ...(cont ? { cont: true } : { input }), ...(keep.length ? { keep } : {}), ...(W.SFF_FAKE_AI ? { fake: true, test: W.SFF_BUILD_TEST || null } : {}) })).data; } catch (e) { throw buildErr(e); } },
+      // one page a parent uploaded for a set (functions setPage – an owner / admin only): {type, data (base64)}
+      page: async (setId, n) => { try { return (await httpsCallable(fns, 'setPage', { timeout: 120000 })({ famId: W.__sffFamily?.famId, setId, n })).data; } catch (e) { throw buildErr(e); } },
       savePend: async setId => { try { return (await httpsCallable(fns, 'savePend')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
       dropPendScan: async setId => { try { return (await httpsCallable(fns, 'dropPendScan')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
       cancelPend: async setId => { try { return (await httpsCallable(fns, 'cancelPend')({ famId: W.__sffFamily?.famId, setId })).data; } catch (e) { throw buildErr(e); } },
@@ -3862,7 +3883,7 @@ async function build(){ if(needNet()) return;
   $('lMascot').innerHTML=mascot('happy',(kidById(I.kidId)||{}).color||'#2F6BFF');
   CUR_BUILD='send'; show('vBuild'); wakeOn();
   let r;
-  try{ r=await window.__sffAI.submit(I, canImages&&!scanned?images.map(i=>i.blob):[]); netOk(); }   // the pages were read already: not sent again
+  try{ r=await window.__sffAI.submit(I, canImages&&!scanned?images.map(i=>i.blob):[], canImages&&scanned&&!isClassMode()?images.map(i=>i.blob):[]); netOk(); }   // the pages were read already: sent again only to be kept with the set (never a group's)
   catch(e){
     wakeOff(); netMark(e); if(CUR_BUILD!=='send') return; CUR_BUILD=null;
     if(['quota','budget','family_budget','teacher_budget','need_students'].includes(e?.code)){ show('vForm'); showQuotaErr(e); return; }
@@ -4147,7 +4168,7 @@ async function updGo(){ const set=updSet(); if(!set||!UPD) return; const C=getCh
     ...(updScanOk()?{scan:{detected_topics:UPD.scan.detected, styles:UPD.scan.styles, difficulty:UPD.scan.difficulty, scope:UPD.scan.scope||[], files:UPD.scan.files}}:{})};
   const form={topics:input.topics, more:Object.entries(UPD.more).map(([i,n])=>({t:chT(C[+i]), ch:stOrig(C,+i), n})), del:[...UPD.del].map(i=>chT(C[i])), ...(P.ex?{exam:UPD.exam}:{})};
   const b=$('uGo'), was=b.textContent; b.disabled=true; b.textContent='שולחים…';
-  try{ const r=await window.__sffAI.update({setId:set.id, input}); netOk(); updKeep(set.id, form);
+  try{ const r=await window.__sffAI.update({setId:set.id, input, keepBlobs:input.scan&&canImages?images.map(i=>i.blob):[]}); netOk(); updKeep(set.id, form);
     if(r&&r.buildId&&!UPDS.some(x=>x.id===r.buildId)) UPDS.push({id:r.buildId, srv:1, upd:{setId:set.id}, status:r.status||'running', err:r.err||null, res:r.res||null, at:Date.now(), prog:r.prog||{}});
     const id=set.id; goBack(); const s=getSet(id); if(s){ curSet=s; renderReview(s); } pushOffer().catch(()=>{}); }
   catch(e){ netMark(e); b.textContent=was; updSum();
@@ -4194,7 +4215,61 @@ function pendCard(set, P, b){ const res=b&&b.res, a=(res&&res.added||[]).filter(
   </div>`; }
 function renderUpdCard(set){ const el=$('rUpd'); if(!el) return; const h=updCardFor(set); el.innerHTML=h; el.classList.toggle('hidden',!h);
   const lock=!!updRun(set); document.body.classList.toggle('updlock',lock);
-  $('rAdd')?.classList.toggle('hidden',!updable(set)); if($('rAdd')) $('rAdd').disabled=lock; }
+  $('rAdd')?.classList.toggle('hidden',!updable(set)); if($('rAdd')) $('rAdd').disabled=lock; renderPagesRow(set); }
+/* ---------- "📄 החומר שהעלינו" – the pages a parent uploaded for this set (the owner's decision 18.12: kept as long as the set
+   exists; functions keepPages / movePages → set.pages = [{n, type, w?, h?, p?}], read back one by one through setPage).
+   Only an owner / admin of the family (the server checks the same – a helper, a tutor, a kid's phone never), never a group's
+   set; a set from before 18.12 has no set.pages and shows nothing. The sheet: the pages as thumbnails (a tap → the page big, pinch /
+   double-tap to zoom), a PDF opens in the phone's own viewer. One step of the phone's back each. Nothing is kept on the phone
+   but this session's copies in memory (PGC). */
+const pagesOf=s=>s&&!s.grp&&!s.to&&!s.ass&&!s.reinf&&!s.demo&&Array.isArray(s.pages)?s.pages.filter(x=>x&&Number.isInteger(x.n)&&x.n>=0):[];
+const pagesShown=s=>pagesOf(s).length>0&&!window.SFF_KID_DEVICE&&!isClassMode()&&['owner','admin'].includes(window.SFF_ROLE)&&!!(window.__sffAI&&window.__sffAI.page);
+const pagesN=s=>pagesOf(s).reduce((a,x)=>a+(x.type==='application/pdf'?Math.max(1,+x.p||1):1),0);
+const pagesTxt=n=>n===1?'דף אחד':`${n} דפים`;
+function renderPagesRow(set){ const b=$('rPages'); if(!b) return; const on=pagesShown(set); b.classList.toggle('hidden',!on); if(!on) return;
+  b.innerHTML=`<span class="pgi" aria-hidden="true">📄</span><span class="pgt"><b>החומר שהעלינו</b> · <span>${pagesTxt(pagesN(set))}</span></span><span class="pga" aria-hidden="true">›</span>`; }
+const PGC={};   // this session's pages: {famId|setId|n → {url, type}} (blob addresses, gone with the page)
+async function pageGet(set,n){ const k=[(window.__sffFamily||{}).famId,set.id,n].join('|'); if(PGC[k]) return PGC[k];
+  const r=await window.__sffAI.page(set.id,n), bin=atob(r.data), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  return PGC[k]={url:URL.createObjectURL(new Blob([u8],{type:r.type})), type:r.type}; }
+let PGS=null;
+function openPages(s){ const set=typeof s==='string'?getSet(s):(s||curSet); if(!pagesShown(set)) return; if(needNet()&&!pagesOf(set).every(x=>PGC[[(window.__sffFamily||{}).famId,set.id,x.n].join('|')])) return;
+  closePages(true); PGS={set};
+  const el=document.createElement('div'); el.id='pgSheet'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closePages(); };
+  el.innerHTML=`<div class="rsheet pgsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('החומר שהעלינו'))}"><span class="rsgrip" aria-hidden="true"></span>
+    <div class="rshead"><b>📄 החומר שהעלינו</b><button class="rsx" onclick="closePages()" aria-label="סגירה">✕</button></div>
+    <div class="hint pgname">${setNameHtml(set)} · <span>${pagesTxt(pagesN(set))}</span></div>
+    <div class="pggrid">${pagesOf(set).map((x,k)=>x.type==='application/pdf'
+      ?`<button type="button" class="pgth pdf" data-n="${x.n}" onclick="pageOpen(${x.n})"><span class="pgpdf" aria-hidden="true">📄</span><b>PDF</b><span class="hint">${x.p>1?`<span>${x.p} עמודים</span>`:'<span>עמוד אחד</span>'}</span></button>`
+      :`<button type="button" class="pgth" data-n="${x.n}" onclick="pageOpen(${x.n})" aria-label="${esc(sffTx('דף'))} ${k+1}" style="${x.w&&x.h?`--ar:${(x.h/x.w).toFixed(3)}`:''}"><span class="pgload" aria-hidden="true"></span></button>`).join('')}</div>
+    <p class="hint pgnote">רק מי שמנהל את המשפחה רואה את הדפים. הם נשמרים כל עוד התרגול קיים, ונמחקים איתו.</p></div>`;
+  document.body.appendChild(el); ovOpen('pages',()=>closePages(true));
+  pagesOf(set).filter(x=>x.type!=='application/pdf').forEach(x=>pageGet(set,x.n).then(r=>{ const b=document.querySelector(`#pgSheet .pgth[data-n="${x.n}"]`); if(b) b.innerHTML=`<img src="${r.url}" alt="">`; })
+    .catch(e=>{ netMark(e); const b=document.querySelector(`#pgSheet .pgth[data-n="${x.n}"]`); if(b){ b.classList.add('pgbad'); b.innerHTML=`<span class="hint">${e&&e.code==='page_gone'?'הדף כבר לא זמין':'לא הצלחנו לטעון – נסו שוב'}</span>`; } })); }
+function closePages(fromBack){ closePageBig(); const el=$('pgSheet'); if(!el) return; slideAway(el); el.remove(); PGS=null; if(!fromBack) ovDrop('pages'); }
+async function pageOpen(n){ if(!PGS) return; const set=PGS.set, x=pagesOf(set).find(p=>p.n===n); if(!x) return;
+  let r; try{ r=await pageGet(set,n); }catch(e){ netMark(e); toast(e&&e.code==='page_gone'?'הדף כבר לא זמין':'⚠️ לא הצלחנו לטעון את הדף – נסו שוב'); return; }
+  if(r.type==='application/pdf'){   // the phone's own PDF viewer (a phone's browser shows no PDF inside a page)
+    const a=document.createElement('a'); a.href=r.url; a.download=`${String(setNameRaw(set)||'pages').replace(/[\\/:*?"<>|]/g,'').slice(0,40)}-${n+1}.pdf`; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); return; }
+  pageBig(r.url); }
+/* the page big: fits the screen; pinch (two fingers) or a double tap zooms up to ×4, the page then scrolls inside */
+let PGZ=null;
+function pageBig(url){ closePageBig(true);
+  const el=document.createElement('div'); el.id='pgBig'; el.className='pgbig'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.innerHTML=`<div class="pgbar"><button class="rsx pgx" onclick="closePageBig()" aria-label="סגירה">✕</button></div><div class="pgscroll"><img src="${url}" alt=""></div>`;
+  document.body.appendChild(el); ovOpen('pagebig',()=>closePageBig(true));
+  const sc=el.querySelector('.pgscroll'), img=el.querySelector('img'); PGZ={z:1};
+  const zoom=(z,cx,cy)=>{ const r=sc.getBoundingClientRect(), fx=(sc.scrollLeft+(cx-r.left))/Math.max(1,sc.scrollWidth), fy=(sc.scrollTop+(cy-r.top))/Math.max(1,sc.scrollHeight);
+    PGZ.z=Math.max(1,Math.min(4,z)); img.style.width=(PGZ.z*100)+'%'; sc.classList.toggle('zoomed',PGZ.z>1.01);
+    sc.scrollLeft=fx*sc.scrollWidth-(cx-r.left); sc.scrollTop=fy*sc.scrollHeight-(cy-r.top); };
+  let d0=0, z0=1, last=0;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY), mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+  sc.addEventListener('touchstart',e=>{ if(e.touches.length===2){ d0=dist(e.touches); z0=PGZ.z; }
+    else if(e.touches.length===1){ const t=Date.now(); if(t-last<300){ zoom(PGZ.z>1.01?1:2.5,e.touches[0].clientX,e.touches[0].clientY); e.preventDefault(); } last=t; } },{passive:false});
+  sc.addEventListener('touchmove',e=>{ if(e.touches.length===2&&d0){ e.preventDefault(); const [x,y]=mid(e.touches); zoom(z0*dist(e.touches)/d0,x,y); } },{passive:false});
+  sc.addEventListener('touchend',e=>{ if(e.touches.length<2) d0=0; });
+  sc.addEventListener('dblclick',e=>zoom(PGZ.z>1.01?1:2.5,e.clientX,e.clientY)); }
+function closePageBig(fromBack){ const el=$('pgBig'); if(!el) return; el.remove(); PGZ=null; if(!fromBack) ovDrop('pagebig'); }
 const updSeen=b=>{ try{ return (JSON.parse(localStorage.getItem('sff_updseen')||'[]')).includes(b.id); }catch(e){ return false; } };
 function updDismiss(id){ try{ const L=JSON.parse(localStorage.getItem('sff_updseen')||'[]'); localStorage.setItem('sff_updseen',JSON.stringify(L.concat(id).slice(-40))); }catch(e){}
   const b=UPDS.find(x=>x.id===id); if(b) b.hidden=true; if(curSet) renderUpdCard(curSet); }
@@ -4339,7 +4414,7 @@ async function openPendingAdd(){
 }
 async function openAddDialog(a, kidId, pick){
   let p; try{ p=pickTopics(await loadShare(a), pick); }catch(e){
-    if(e&&e.code==='share_gone') sayMsg('הקישור כבר לא בתוקף','הקישור כבר לא בתוקף – בקשו קישור חדש.','⏳');
+    if(e&&e.code==='share_gone') sayMsg('הקישור כבר לא בתוקף','בקשו ממי ששלח אותו קישור חדש.','⏳');
     else if(e&&e.code==='network') sayMsg('צריך אינטרנט בשביל זה','אין חיבור כרגע – נסו לפתוח את הקישור שוב כשהחיבור יחזור.','📴');
     else toast('⚠️ הלינק לתרגול לא תקין'); return; }
   const k0=kidId || (kids.length===1?kids[0].id:null); ADD={p, kidIds: k0?[k0]:[], newKid: !kids.length};   // one practice set → one kid or several (twins)

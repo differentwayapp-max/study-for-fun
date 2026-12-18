@@ -298,6 +298,7 @@ exports.deleteFamily = onCall({ region: 'europe-west1', invoker: 'public', timeo
     await db.doc(`users/${uid}`).set({ fams: FieldValue.arrayRemove(id), ownFams: FieldValue.arrayRemove(id) }, { merge: true });
   }
   await deleteWhere('shares', 'fam', id);   // the links shared from it (shareSet)
+  await delPrefix(`families/${id}/`);       // the pages kept with its sets
   await PUSH().forget(null, [id]);   // its phones' notification tokens (went with the family) and its waiting messages
   await deleteAuthUsers(phones);
   for (const m of members) if (m !== uid) await db.doc(`users/${m}`).set({ fams: FieldValue.arrayRemove(id) }, { merge: true });
@@ -401,6 +402,7 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
   const own = db.doc(`families/${uid}`), ownPhones = await deviceUids(own.path);
   await db.recursiveDelete(own);
   await deleteAuthUsers(ownPhones); n.phones += ownPhones.length;
+  for (const f of [uid, ...added]) await delPrefix(`families/${f}/`);   // the pages kept with the sets of the families that went
   // 3. memberships in other families: the account's list of families, and every invitation this account used
   const u = await db.doc(`users/${uid}`).get(), fams = new Set(((u.exists && u.data().fams) || []).filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(x)));
   (await db.collectionGroup('invites').where('usedBy', '==', uid).get()).docs.forEach(d => fams.add(d.ref.parent.parent.id));
@@ -1197,6 +1199,69 @@ function filesContent(images, allowed) {
   return { content, pages };
 }
 
+/* ---------- the pages a parent uploaded for a set (the owner's decision 18.12: kept "as long as the set exists") ----------
+   A new build / an update with pages: the phone sends the files once more with the build (`keep` – the same files it sent to
+   the scan step, the same limits; or the build's own `images`). They wait in Cloud Storage beside the build
+   (families/{f}/builds/{b}/pages/{k} – cleanBuild deletes them), and when the set is written they move to the set
+   (families/{f}/sets/{s}/pages/{n}) and the set gets a small list, set.pages = [{n, type, w?, h?, p?}] (p: a PDF's pages) – never
+   an address. Never for a group's set. Read only through setPage (an owner / admin of the family – fullAdult; never a helper, a
+   tutor, a kid's phone or a stranger): the Storage bucket has no client access at all (storage.rules: closed), so no rules
+   mirror firestore.rules and no signed address can leak. Deleted with the set: setDeleted (any delete – the phone's "מחיקה
+   לצמיתות", removing a kid, cleanBin), and by prefix in cleanBin / deleteFamily / deleteAccount. Backups do not hold them. */
+const PAGES_ON = true;
+// the default bucket (the emulator: only with the Storage emulator running – never a real bucket from a test)
+const pagesOk = () => PAGES_ON && (!FAKE_OK() || !!process.env.FIREBASE_STORAGE_EMULATOR_HOST);
+const pagesBucket = () => require('firebase-admin/storage').getStorage().bucket();
+const PAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+// a picture's size from its header (JPEG / PNG – the phone sends JPEG); null when unknown
+function imgSize(buf, type) {
+  try {
+    if (type === 'image/png' && buf.length > 24 && buf.readUInt32BE(12) === 0x49484452) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    if (type === 'image/jpeg' && buf[0] === 0xFF && buf[1] === 0xD8) {
+      let i = 2;
+      while (i + 9 < buf.length) {
+        if (buf[i] !== 0xFF) { i++; continue; }
+        const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+        if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+        i += 2 + len;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+async function delPrefix(prefix) {
+  if (!pagesOk()) return 0;
+  try { const [files] = await pagesBucket().getFiles({ prefix }); await Promise.all(files.map(f => f.delete().catch(() => {}))); return files.length; }
+  catch (e) { console.warn('delPrefix', e.message); return 0; }
+}
+// the build's pages, kept beside it until the set is written (a failure never stops the build – logged, the set has none)
+async function keepPages(buildPath, files) {
+  if (!pagesOk() || !Array.isArray(files) || !files.length) return 0;
+  filesContent(files, true);                                       // the same limits as the scan's files
+  try {
+    const b = pagesBucket();
+    await Promise.all(files.map((f, k) => { const type = PAGE_TYPES.includes(f.type) ? f.type : 'image/jpeg', buf = Buffer.from(f.data, 'base64'), sz = imgSize(buf, type);
+      return b.file(`${buildPath}/pages/${k}`).save(buf, { contentType: type, resumable: false,
+        metadata: { metadata: { k: String(k), ...(sz ? { w: String(sz.w), h: String(sz.h) } : {}), ...(type === 'application/pdf' ? { p: String(pdfPages(f.data)) } : {}) } } }); }));
+    return files.length;
+  } catch (e) { await serverLog({ fn: 'keepPages', kind: 'error', code: 'storage', msg: String(e.message || e).slice(0, 200) }); return 0; }
+}
+// at the end of a build: the build's pages → the set's (numbered from `from`); their list for set.pages
+async function movePages(famId, buildId, setId, from = 0) {
+  if (!pagesOk()) return [];
+  try {
+    const b = pagesBucket(), [files] = await b.getFiles({ prefix: `families/${famId}/builds/${buildId}/pages/` }), out = [];
+    files.sort((x, y) => (+x.name.split('/').pop()) - (+y.name.split('/').pop()));
+    for (const f of files) {
+      const [m] = await f.getMetadata(), x = (m && m.metadata) || {}, n = from + out.length, type = PAGE_TYPES.includes(m.contentType) ? m.contentType : 'image/jpeg';
+      await f.copy(b.file(`families/${famId}/sets/${setId}/pages/${n}`));
+      out.push({ n, type, ...(+x.w > 0 && +x.h > 0 ? { w: +x.w, h: +x.h } : {}), ...(+x.p > 0 ? { p: +x.p } : {}) });
+    }
+    return out;
+  } catch (e) { await serverLog({ fn: 'movePages', kind: 'error', code: 'storage', msg: String(e.message || e).slice(0, 200) }); return []; }
+}
+const setPagesOf = set => (Array.isArray(set && set.pages) ? set.pages : []).filter(x => x && Number.isInteger(x.n) && x.n >= 0 && x.n < 1000);
+
 // the most one call of a step can cost: input (system + data + files, estimated high) and max_tokens, at the dearest model it may run on
 function stepMaxUsd(name, textLen, nImages = 0, pages = 0) {
   const model = STEPS[name].model, dear = [model, ...(FALLBACK_TO[model] || [])].map(priceOf).reduce((a, p) => p[1] > a[1] ? p : a);
@@ -1422,6 +1487,7 @@ async function closeBuild(famId, buildId, status, extra = {}) {
 const bareProg = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).map(([k, v]) => [k, { s: (v && v.s) || '' }]));
 // the form and the log of a build that is over (they hold the parent's pasted text and the questions on their way)
 async function cleanBuild(ref) {
+  await delPrefix(`${ref.path}/pages/`);                 // the pages that waited beside the build (moved to the set already, or not needed)
   await ref.get().then(b => b.exists && b.data().status !== 'running' && b.data().prog ? ref.update({ prog: bareProg(b.data().prog) }) : null).catch(() => {});
   for (const sub of ['log', 'state']) {
     const docs = (await ref.collection(sub).listDocuments().catch(() => []));
@@ -1475,7 +1541,7 @@ exports.endBuild = onCall({ region: 'europe-west1', invoker: 'public', maxInstan
 exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: '512MiB', maxInstances: 10 },
   async function submitBuild(request) {
     const auth = parentOnly(request);
-    const { famId, input, images = [], fake, test } = request.data || {};
+    const { famId, input, images = [], keep = [], fake, test } = request.data || {};
     await checkFamily(auth.uid, famId);
     const I = cleanInput(input);
     if (auth.uid !== famId && !isAdminUser(auth)) {                 // a tutor builds only for the kids of its invitation
@@ -1483,6 +1549,8 @@ exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secret
       if (m.role === 'tutor' && !(Array.isArray(m.kids) && m.kids.includes(I.kidId))) throw new HttpsError('permission-denied', 'Not this tutor\'s kid.');
     }
     filesContent(images, true);                                      // the files' limits, before anything is counted
+    if (!Array.isArray(keep) || (keep.length && images.length)) throw new HttpsError('invalid-argument', 'bad_input: keep', { reason: 'bad_input', field: 'keep' });
+    filesContent(keep, true);
     await checkBudget();
     await checkFamilyBudget(auth, famId);
     const isFake = FAKE_OK() && fake === true;
@@ -1495,6 +1563,7 @@ exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secret
     const ref = buildRef(famId, t.buildId);
     try {
       await ref.collection('state').doc('input').set({ I: JSON.stringify(I) });
+      if (!I.reinf && !(await scopeOf(famId)).cls) await keepPages(ref.path, images.length ? images : keep);   // the pages – kept with the set (never a group's or a focused set's)
       if (scanned) {
         const { files, ...v } = scanned;
         await logSet(ref, 0, 'scan', { ...v, missing_from_parent_list: v.detected_topics.filter(t => !I.topics.includes(t)) });
@@ -1675,6 +1744,7 @@ async function openUpdate(auth, famId, setId, U, base, o) {
   try {
     await ref.collection('state').doc('input').set({ I: JSON.stringify(U) });
     await ref.collection('state').doc('base').set({ S: JSON.stringify(base) });
+    await keepPages(ref.path, o.keep);
     if (U.files) await logSet(ref, 0, 'scan', { ...o.scan, missing_from_parent_list: [] });
     await runQueue(famId, t.buildId, 1);
   } catch (e) {
@@ -1692,10 +1762,12 @@ const scanKeep = s => s ? { detected_topics: s.detected_topics || [], styles: s.
 // The phone sends an update of a set (or continues a kept request: cont)
 exports.submitUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function submitUpdate(request) {
   const auth = parentOnly(request);
-  const { famId, setId, input, cont, fake, test } = request.data || {};
+  const { famId, setId, input, cont, fake, test, keep = [] } = request.data || {};
   await fullAdult(auth, famId);
   if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input: setId', { reason: 'bad_input', field: 'setId' });
-  return startUpdate(auth, famId, setId, cont === true ? null : input, { cont: cont === true, fake, test });
+  if (!Array.isArray(keep) || (keep.length && (cont === true || !(input && input.scan)))) throw new HttpsError('invalid-argument', 'bad_input: keep', { reason: 'bad_input', field: 'keep' });
+  filesContent(keep, true);
+  return startUpdate(auth, famId, setId, cont === true ? null : input, { cont: cont === true, fake, test, keep });
 });
 // "להוסיף עכשיו בתשלום": continues a stopped update from where it stopped (only what is missing) with one paid credit – off for now
 exports.payUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function payUpdate(request) {
@@ -1747,7 +1819,7 @@ async function startUpdate(auth, famId, setId, input, o) {
     await keepLeft(famId, setId, ref.id, res.left, base.chapters.map((_, i) => i), scan, o.cont);
     return { buildId: ref.id, status: 'failed', err: capped, res };
   }
-  const t = await openUpdate(auth, famId, setId, U, base, { cont: o.cont, paid: o.paid, month, scan: scanKeep(scan), extra });
+  const t = await openUpdate(auth, famId, setId, U, base, { cont: o.cont, paid: o.paid, month, scan: scanKeep(scan), extra, keep: scan ? o.keep : null });
   return { ...t, prog: { scan: { s: 'run', d: '' } } };
 }
 // what an update could not build (a cap stopped it), kept as a request for later – one per set (a newer one replaces it);
@@ -1845,9 +1917,21 @@ async function cleanShares(now) {
   return n;
 }
 
-// a set deleted (the phone, the bin's purge, anything) takes its kept request with it
+// one page of a set (its picture / PDF as base64): an owner / admin of the family only (fullAdult); never a group's set
+exports.setPage = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, memory: '512MiB' }, async function setPage(request) {
+  const auth = parentOnly(request), { famId, setId, n } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId) || !Number.isInteger(n) || n < 0) throw new HttpsError('invalid-argument', 'bad_input', { reason: 'bad_input' });
+  const s = (await db.doc(`families/${famId}/sets/${setId}`).get()).data(), set = s && s.set;
+  if (!set || set.grp || set.to || set.ass || !setPagesOf(set).some(x => x.n === n) || !pagesOk()) throw new HttpsError('not-found', 'page_gone', { reason: 'page_gone' });
+  try {
+    const f = pagesBucket().file(`families/${famId}/sets/${setId}/pages/${n}`), [m] = await f.getMetadata(), [buf] = await f.download();
+    return { type: PAGE_TYPES.includes(m.contentType) ? m.contentType : 'image/jpeg', data: buf.toString('base64') };
+  } catch (e) { if (e && (e.code === 404 || /No such object/i.test(e.message || ''))) throw new HttpsError('not-found', 'page_gone', { reason: 'page_gone' }); throw e; }
+});
+// a set deleted (the phone, the bin's purge, removing a kid, anything) takes its kept request and its pages with it
 exports.setDeleted = require('firebase-functions/v2/firestore').onDocumentDeleted({ document: 'families/{famId}/sets/{setId}', region: 'europe-west1', maxInstances: 5, retry: false },
-  async ev => { await pendRef(ev.params.famId, ev.params.setId).delete().catch(() => {}); });
+  async ev => { await pendRef(ev.params.famId, ev.params.setId).delete().catch(() => {}); await delPrefix(`families/${ev.params.famId}/sets/${ev.params.setId}/pages/`); });
 // every night: a kept request older than PEND_DAYS, and one whose set is gone
 async function cleanPend(now) {
   let n = 0, last = null;
@@ -1869,7 +1953,7 @@ async function cleanPend(now) {
 
 // The end of an update: ONE transaction – the set as it is NOW (re-read), the update merged onto it, and the kid's progress
 // when chapters go (their games' chapter numbers, the per-question memory of the removed questions)
-async function writeUpdate(famId, buildId, U, base, r) {
+async function writeUpdate(famId, buildId, U, base, r, pages = []) {
   const setRef = db.doc(`families/${famId}/sets/${U.setId}`);
   const res = { added: [], moreDone: [], removed: [], left: { topics: r.left.topics.slice(), more: r.left.more.map(m => ({ ch: chTitle(base.chapters[m.ch]), i: m.ch, n: m.n })) }, reason: r.stopped || null };
   let fin = base.chapters.map((_, i) => i);
@@ -1922,6 +2006,7 @@ async function writeUpdate(famId, buildId, U, base, r) {
     if (r.units.length) {
       if (U.examDate !== undefined) { set.examDate = U.examDate; res.examDate = U.examDate; }
       if (r.scope && r.scope.length) set.scope = r.scope;
+      if (pages.length) set.pages = [...setPagesOf(cur), ...pages].slice(0, 60);
       set.edited = true; set.updated = at; set.uv = (+cur.uv || 0) + 1; set.uat = at;   // uv: an older copy on a phone is never pushed over it (rules)
       if (setBytes(set) > SET_MAX_BYTES + 90000) throw ctl('too_big');          // Firestore's own limit is 1,048,576 bytes
       tx.set(setRef, { set: JSON.parse(JSON.stringify(set)) });
@@ -2156,7 +2241,11 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
           await cleanBuild(ref);
           return;
         }
-        const w = await writeUpdate(famId, buildId, I, base, r);
+        // the update's pages go on after the set's own (numbered after the highest), written with the update
+        const live = (await db.doc(`families/${famId}/sets/${I.setId}`).get()).data(), had = setPagesOf(live && live.set);
+        const pg = await movePages(famId, buildId, I.setId, had.reduce((a, x) => Math.max(a, x.n + 1), 0));
+        let w; try { w = await writeUpdate(famId, buildId, I, base, r, pg); }
+        catch (e) { for (const x of pg) await pagesBucket().file(`families/${famId}/sets/${I.setId}/pages/${x.n}`).delete().catch(() => {}); throw e; }
         if (r.stopped) await keepLeft(famId, I.setId, buildId, w.res.left, w.fin, scanV, !!b.upd.cont);
         else await pendRef(famId, I.setId).delete();     // all of it went in: a request kept from before is done too (the phone's form held it)
         await closeBuild(famId, buildId, 'done', { setId: I.setId, res: JSON.parse(JSON.stringify(w.res)) });
@@ -2168,6 +2257,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
       if ((await ref.get()).data()?.status !== 'running') { await cleanBuild(ref); return; }     // cancelled at the last moment
       const setId = 's' + b.at;
       if ((await scopeOf(famId)).cls) { delete set.kidId; delete set.name; set.grp = 1; }   // a group's: one shared set, given out as an assignment
+      else { const pg = await movePages(famId, buildId, setId); if (pg.length) set.pages = pg; }   // the uploaded pages, now the set's
       await db.doc(`families/${famId}/sets/${setId}`).set({ set: JSON.parse(JSON.stringify({ id: setId, ...set, created: Date.now() })) });
       await rememberPool(famId, I.kidId, set.questions);
       await closeBuild(famId, buildId, 'done', { setId });
@@ -2309,6 +2399,7 @@ async function cleanBin(now) {
         tx.delete(d.ref);
         tx.delete(pendRef(m[1], setId));                         // a request kept for later goes with its set
       });
+      if (!(await d.ref.get()).exists) await delPrefix(`families/${m[1]}/sets/${setId}/pages/`);   // its pages (setDeleted too)
       n++;
     }
   }

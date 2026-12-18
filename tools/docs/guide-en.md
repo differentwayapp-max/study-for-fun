@@ -70,6 +70,8 @@ You can build a practice set from the test material itself.
 - Upload a photo of worksheets or a PDF file. With no topics, the app reads the pages and finds the topics in them; the last screen shows them, and you can remove, add or edit.
 - Tap **Build the practice set**.
 
+The pages you uploaded are kept with the practice set: on the practice set's screen, tap **📄 The material we uploaded** to see them (pinch with two fingers to zoom in). Only those who manage the family see them, and they are deleted with the practice set.
+
 Building takes about 5–15 minutes. Wait only until the material is sent (a few seconds); then you can close the app and turn the screen off – the build goes on, and the practice set will appear on the kid's card when it is ready.
 
 **Limit:** up to 3 new practice sets a month per family. Adding from the catalog is not limited.

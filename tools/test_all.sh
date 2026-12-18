@@ -26,6 +26,7 @@ if [ "$F" != local ]; then
   for t in tools/tests/e2e_*.js; do n=$(basename "$t" .js)
     [ -n "$F" ] && [[ $n != *"$F"* ]] && continue
     only=firestore,auth; [[ $FN == *" $n.js "* ]] && only=functions,firestore,auth
+    grep -q "STORAGE_EMU" "$t" && only=$only,storage   # tests of the kept pages (Cloud Storage)
     run "$n" firebase emulators:exec --only "$only" --project "$PROJ" "node $t"
   done
 fi

@@ -1,0 +1,11 @@
+rules_version = '2';
+// Cloud Storage holds only what the server keeps (the pages a parent uploaded for a practice set – families/{f}/sets/{s}/pages/…,
+// and beside a build while it runs). No phone reads or writes it: the pages are read through the setPage function (an owner /
+// admin of the family), so nothing here mirrors firestore.rules. Everything is closed.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{all=**} {
+      allow read, write: if false;
+    }
+  }
+}

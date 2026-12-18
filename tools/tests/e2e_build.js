@@ -6,7 +6,10 @@
 // 4. the cost of every step is recorded on the build and in the month; no reservation is left behind;
 // 5. a build that stopped goes on from where it stopped (the steps already done are not asked again);
 // 6. a teacher builds in a group: one shared set (no kid's id or name), counted on the teacher, given out as an assignment. OUT=dir for screenshots.
+// 13. the pages (18.12): a build from pages keeps them (Storage), the set has set.pages, the parent sees "📄 החומר שהעלינו" and its
+//     sheet; an update's pages are added; a kid's phone, a stranger and the open bucket cannot read them. (STORAGE_EMU: the Storage emulator)
 const { chromium } = require('playwright');
+const STO = require('./_storage.js');
 const OUT = process.env.OUT || require('os').tmpdir();
 const PROJ = 'study-for-fun-7b03c', DOCS = `http://127.0.0.1:8080/v1/projects/${PROJ}/databases/(default)/documents`, H = { Authorization: 'Bearer owner' };
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
@@ -301,6 +304,82 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
       const el = document.getElementById('xpSheet'), t = el && el.innerText; closeExplain(true); return { open: !!el, t }; }, part.s.id);
     ok(sh.open && /הכלל של מספרים שלמים/.test(sh.t), 'the explanation sheet opens on the AI set\'s cards');
   }
+  console.log('13. the pages: kept with the set, shown to the parent only');
+  {
+    await p2.evaluate(() => go('kids'));
+    // two pages on the phone: a picture (JPEG, like the phone's own toB64) and a one-page PDF
+    await p2.evaluate(async pdf => { const c = document.createElement('canvas'); c.width = 600; c.height = 820; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 820);
+      g.fillStyle = '#123'; g.font = '40px sans-serif'; g.fillText('Colors worksheet', 60, 120); for (let i = 0; i < 12; i++) g.fillRect(60, 180 + i * 50, 480, 8);
+      const jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)), u8 = Uint8Array.from(atob(pdf), x => x.charCodeAt(0)), pb = new Blob([u8], { type: 'application/pdf' });
+      openWizard('k1'); W.subject = 'אנגלית'; $('fTopics').value = 'Colors'; canImages = true;
+      images.length = 0; images.push({ blob: jpg, url: URL.createObjectURL(jpg) }, { blob: pb, url: URL.createObjectURL(pb) }); W.step = 3; wizRender(); }, STO.PDF.toString('base64'));
+    await p2.evaluate(() => wizToSummary()); await p2.waitForFunction(() => W.step === 4 && wizScanOk(), null, { timeout: 60000 });
+    const n0 = await p2.evaluate(() => sets.length);
+    await p2.evaluate(() => build());
+    await p2.waitForFunction(() => CUR_BUILD && CUR_BUILD !== 'send', null, { timeout: 60000 }); const idP = await p2.evaluate(() => CUR_BUILD);
+    await p2.waitForFunction(n => sets.length > n && sets.some(s => Array.isArray(s.pages)), n0, { timeout: 180000 }).catch(() => {}); await p2.waitForTimeout(1200);
+    const bP = await bdoc(idP), sid = bP && bP.setId;
+    const cs = sid && (await get(`families/${fam}/sets/${sid}`)).set;
+    ok(bP && bP.status === 'done' && cs && Array.isArray(cs.pages) && cs.pages.length === 2, 'a build from pages: the set has set.pages ' + JSON.stringify(cs && cs.pages));
+    ok(cs && cs.pages[0].type === 'image/jpeg' && cs.pages[0].w === 600 && cs.pages[0].h === 820 && cs.pages[1].type === 'application/pdf' && cs.pages[1].p === 1 && !JSON.stringify(cs.pages).includes('http'),
+      'set.pages: the type, a picture\'s size, a PDF\'s pages – no address');
+    const objs = await STO.listObjects(`families/${fam}/sets/${sid}/pages/`), waits = await STO.listObjects(`families/${fam}/builds/`);
+    ok(objs.length === 2 && !waits.length, `Storage: 2 pages under the set, none left beside the build (${objs.join(', ')})`);
+    // the parent: the row and the sheet
+    await p2.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); }, sid); await p2.waitForTimeout(400);
+    const row = await p2.evaluate(() => { const b = document.getElementById('rPages'); return b && !b.classList.contains('hidden') ? b.innerText.replace(/\s+/g, ' ').trim() : ''; });
+    ok(/החומר שהעלינו · 2 דפים/.test(row), `the set screen: "${row}"`);
+    await p2.click('#rPages'); await p2.waitForFunction(() => { const i = document.querySelector('#pgSheet .pgth img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 }).catch(() => {});
+    const sh = await p2.evaluate(() => ({ th: document.querySelectorAll('#pgSheet .pgth').length, img: !!(document.querySelector('#pgSheet .pgth img') || {}).naturalWidth, pdf: !!document.querySelector('#pgSheet .pgth.pdf'),
+      wide: document.querySelector('#pgSheet .rsheet').scrollWidth <= document.querySelector('#pgSheet .rsheet').clientWidth + 1 }));
+    ok(sh.th === 2 && sh.img && sh.pdf && sh.wide, 'the sheet: the picture as a thumbnail, the PDF as a tile, nothing out of the sheet ' + JSON.stringify(sh));
+    await p2.waitForFunction(() => { const i = document.querySelector('#pgSheet .pgth img'); return i && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {}); await p2.waitForTimeout(500); await p2.screenshot({ path: `${OUT}/pages_sheet_he_390.png` });
+    await p2.click('#pgSheet .pgth:not(.pdf)'); await p2.waitForSelector('#pgBig img', { timeout: 10000 });
+    await p2.screenshot({ path: `${OUT}/pages_big_he_390.png` });
+    await p2.goBack(); await p2.waitForTimeout(500);
+    ok(await p2.evaluate(() => !document.getElementById('pgBig') && !!document.getElementById('pgSheet')), "the phone's back closes the big page – the sheet stays");
+    await p2.goBack(); await p2.waitForTimeout(500);
+    ok(await p2.evaluate(() => !document.getElementById('pgSheet') && !document.getElementById('vReview').classList.contains('hidden')), "the phone's back again closes the sheet – the set screen stays");
+    await p2.setViewportSize({ width: 320, height: 640 }); await p2.click('#rPages'); await p2.waitForSelector('#pgSheet .pgth img', { timeout: 20000 }).catch(() => {});
+    ok(await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('#pgSheet .rsheet').scrollWidth <= document.querySelector('#pgSheet .rsheet').clientWidth + 1), '320 px: no side scroll');
+    await p2.waitForFunction(() => { const i = document.querySelector('#pgSheet .pgth img'); return i && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {}); await p2.waitForTimeout(500); await p2.screenshot({ path: `${OUT}/pages_sheet_he_320.png` }); await p2.evaluate(() => closePages()); await p2.setViewportSize({ width: 390, height: 844 });
+    // an older set (no set.pages) shows no row
+    ok(await p2.evaluate(() => { const s = sets.find(x => !x.pages && !x.demo && !x.reinf); if (!s) return true; curSet = s; renderReview(s); return document.getElementById('rPages').classList.contains('hidden'); }), 'a set with no pages: no row');
+    // English
+    for (const w of [390, 320]) {
+      const ec = await b.newContext({ viewport: { width: w, height: 760 } }), e = await ec.newPage(); e.on('pageerror', x => errs.push('en: ' + x.message));
+      await ec.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_AI_ENABLED = true;
+        window.SFF_TEST_GOOGLE = { sub: 'bld1', email: 'bld1@t.local', email_verified: true, name: 'הורה' }; localStorage.setItem('sff_lang', 'en'); });
+      await e.goto('http://localhost:8765/', { waitUntil: 'load' }); await e.waitForTimeout(2500); if (await e.$('#fbGo')) await e.click('#fbGo');
+      await e.waitForFunction(id => window.SFF_ROLE && typeof sets !== 'undefined' && sets.some(s => s.id === id), sid, { timeout: 30000 });
+      await e.evaluate(id => { curSet = getSet(id); renderReview(curSet); show('vReview'); }, sid); await e.waitForTimeout(500);
+      const t = await e.evaluate(() => document.getElementById('rPages').innerText.replace(/\s+/g, ' ').trim());
+      await e.click('#rPages'); await e.waitForSelector('#pgSheet .pgth img', { timeout: 20000 }).catch(() => {});
+      const st = await e.evaluate(() => document.getElementById('pgSheet').innerText);
+      ok(/The material we uploaded · 2 pages/.test(t) && /Only those who manage the family see the pages/.test(st) && !/[\u0590-\u05FF]{3}/.test(st.replace(/[^\n]*\n/, '')), `en ${w}: "${t}"`);
+      await e.waitForFunction(() => { const i = document.querySelector('#pgSheet .pgth img'); return i && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {}); await e.waitForTimeout(500); await e.screenshot({ path: `${OUT}/pages_sheet_en_${w}.png` }); await ec.close();
+    }
+    // an update with pages: added after the set's own
+    const upd = await p2.evaluate(async id => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; c.getContext('2d').fillRect(0, 0, 50, 50);
+      const jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', .8));
+      try { return await window.__sffAI.update({ setId: id, input: { topics: ['Animals'], more: [], del: [], scan: { detected_topics: ['Animals'], styles: '', difficulty: '', scope: [], files: 1 } }, keepBlobs: [jpg] }); } catch (e) { return { err: e.code }; } }, sid);
+    let us = null; for (let k = 0; k < 120; k++) { await new Promise(r => setTimeout(r, 1500)); us = (await get(`families/${fam}/sets/${sid}`)).set; if (us && us.pages && us.pages.length === 3) break; }
+    ok(upd && upd.buildId && us && us.pages.length === 3 && us.pages[2].n === 2 && us.pages[2].w === 400 && (await STO.listObjects(`families/${fam}/sets/${sid}/pages/`)).length === 3,
+      'an update with pages: its page is added to the set\'s list (n 2) ' + JSON.stringify(upd && upd.err));
+    // who may read them
+    const mine = await p2.evaluate(async id => { try { const r = await window.__sffAI.page(id, 0); return r.type + ':' + (r.data.length > 100); } catch (e) { return 'err ' + e.code; } }, sid);
+    ok(mine === 'image/jpeg:true', 'the parent reads a page: ' + mine);
+    const anon = await (await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) })).json();
+    const kidTry = await (await fetch(`http://127.0.0.1:5001/${PROJ}/europe-west1/setPage`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + anon.idToken }, body: JSON.stringify({ data: { famId: fam, setId: sid, n: 0 } }) })).json();
+    ok(kidTry.error && /PERMISSION/.test(kidTry.error.status), "a kid's phone (an anonymous sign-in) is refused: " + (kidTry.error && kidTry.error.status));
+    const sc = await b.newContext(), sp = await sc.newPage();
+    await sc.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_TEST_GOOGLE = { sub: 'strg', email: 'strg@t.local', email_verified: true, name: 'זר' }; localStorage.setItem('sff_lang', 'he'); });
+    await sp.goto('http://localhost:8765/', { waitUntil: 'load' }); await sp.waitForTimeout(2500); if (await sp.$('#fbGo')) await sp.click('#fbGo'); await sp.waitForFunction(() => window.SFF_ROLE && window.__sffAI, null, { timeout: 30000 });
+    const strg = await sp.evaluate(async ([f, id]) => { const F = window.__sffFamily, was = F.famId; F.famId = f; try { await window.__sffAI.page(id, 0); return 'read'; } catch (e) { return e.code; } finally { F.famId = was; } }, [fam, sid]);
+    ok(strg !== 'read', 'a parent of another family is refused: ' + strg); await sc.close();
+    const open = await STO.openRead(`families/${fam}/sets/${sid}/pages/0`);
+    ok(open.every(c => c !== 200), 'the bucket itself is closed to a phone (storage.rules): ' + open.join(','));
+  }
   console.log("6. a build in a teacher's group");
   {
     const tc = await b.newContext({ viewport: { width: 390, height: 844 } }); const t = await tc.newPage(); t.on('pageerror', e => errs.push('teacher: ' + e.message));
@@ -317,6 +396,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
     await t.waitForFunction(() => sets.some(s => s.grp && !s.to), null, { timeout: 180000 }).catch(() => {});
     const g = (await list(`families/${cid}/sets`)).map(d => d.set).find(x => x && x.grp);
     ok(g && !('kidId' in g) && !('name' in g) && g.questions.length > 0, "the set is the group's: no kid's id or name, " + (g && g.questions.length) + ' questions');
+    ok(g && !g.pages && !(await STO.listObjects(`families/${cid}/`)).length, "a group's set keeps no pages");
     const tu = await get(`teachers/${uid}/usage/${mk}`);
     ok(tu && tu.builds === 1 && tu.usd > 0 && !(await get(`families/${cid}/usage/${mk}`)), `counted on the teacher: 1 build, $${tu && tu.usd && tu.usd.toFixed(3)} – nothing on the group`);
     await t.evaluate(id => asgOpen(id), g && g.id); await t.waitForSelector('#tDlg .aradio', { timeout: 5000 });

@@ -6,8 +6,9 @@
 // 5. a focused set in the bin; its source then has no focused practice
 // (10.12: the bin is in ☰ – one bin for the family, by kid; the kid's card has no row; it opens also empty)
 // 6. "מחיקה לצמיתות"; 7. after 30 days the nightly cleaning deletes it with its progress (testClean); 8. English
-// Usage: firebase emulators:exec --only functions,firestore,auth … "node tools/tests/e2e_bin.js"
-const { chromium } = require('playwright'); const { openKid } = require('./_pair.js');
+// 6–7 also: the pages kept with a set (18.12) go with it – "מחיקה לצמיתות" (setDeleted) and the nightly cleaning (STORAGE_EMU)
+// Usage: firebase emulators:exec --only functions,firestore,auth,storage … "node tools/tests/e2e_bin.js"
+const { chromium } = require('playwright'); const { openKid } = require('./_pair.js'); const STO = require('./_storage.js');
 const FS = 'http://127.0.0.1:8080', PROJ = 'study-for-fun-7b03c', DOCS = `${FS}/v1/projects/${PROJ}/databases/(default)/documents`, APP = 'http://localhost:8765/';
 const FN = `http://127.0.0.1:5001/${PROJ}/europe-west1`;
 const enc = x => x === null || x === undefined ? { nullValue: null } : typeof x === 'string' ? { stringValue: x } : typeof x === 'boolean' ? { booleanValue: x }
@@ -207,6 +208,8 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
   ok(fz.bin && !fz.has && !fz.focusFor && !fz.row && fz.binN === 1, `the focused set is in the bin; its source has no focused practice ${JSON.stringify(fz)}`);
 
   console.log('6. delete forever');
+  await STO.upload(`families/${fam}/sets/${focus}/pages/0`, STO.JPEG, 'image/jpeg');
+  ok((await STO.listObjects(`families/${fam}/sets/${focus}/pages/`)).length === 1, 'a page kept with the set (Storage)');
   await O.p.evaluate(() => go('kids')); await O.p.waitForTimeout(300); await openBinMenu(O.p);
   await O.p.click('#binSheet .bnkill'); await O.p.waitForTimeout(400);
   ok(/אי אפשר לבטל/.test(await O.p.evaluate(() => document.body.innerText)), 'one more question: "אי אפשר לבטל"');
@@ -215,17 +218,20 @@ const sheetFits = p => p.evaluate(() => { const d = document.querySelector('#bin
   ok(/^🗑 ?סל מחזור$/.test((await menuBin(O.p)).text), '☰: no number');
   await O.p.evaluate(() => closeBin());
   ok(await until(async () => !(await get(`families/${fam}/sets/${focus}`))), 'gone from the cloud');
+  ok(await until(async () => !(await STO.listObjects(`families/${fam}/sets/${focus}/pages/`)).length, 60000), 'its pages too (setDeleted)');
 
   console.log('7. after 30 days: the nightly cleaning');
   await O.p.evaluate(id => binSet(id), ids.sci); await until(async () => typeof (await get(`families/${fam}/sets/${ids.sci}`))?.set?.binAt === 'number');
   const pBefore = await get(`families/${fam}/progress/k1`);
   ok((pBefore.history || []).some(h => h.setId === ids.sci) && !!(pBefore.mem && pBefore.mem.s && pBefore.mem.s[ids.sci]), 'the cloud has its progress before');
   const clean = async now => (await (await fetch(`${FN}/testClean`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { now, only: ['bin'] } }) })).json()).result;
+  await STO.upload(`families/${fam}/sets/${ids.sci}/pages/0`, STO.JPEG, 'image/jpeg'); await STO.upload(`families/${fam}/sets/${ids.sci}/pages/1`, STO.PDF, 'application/pdf');
   const r29 = await clean(Date.now() + 29 * 864e5);
   ok(r29 && r29.bin === 0 && !!(await get(`families/${fam}/sets/${ids.sci}`)), `day 29: still there (${JSON.stringify(r29)})`);
   const r31 = await clean(Date.now() + 31 * 864e5);
   const pAfter = await get(`families/${fam}/progress/k1`);
   ok(r31 && r31.bin === 1 && !(await get(`families/${fam}/sets/${ids.sci}`)), `day 31: deleted (${JSON.stringify(r31)})`);
+  ok(await until(async () => !(await STO.listObjects(`families/${fam}/sets/${ids.sci}/pages/`)).length), 'its pages in Storage too');
   ok(!(pAfter.history || []).some(h => h.setId === ids.sci) && !(pAfter.mem && pAfter.mem.s && pAfter.mem.s[ids.sci]), 'its progress in the cloud too');
   ok(!!(await get(`families/${fam}/sets/${ids.math}`)), 'the other set is untouched');
   // the phone: an old bin entry is dropped from its own copy

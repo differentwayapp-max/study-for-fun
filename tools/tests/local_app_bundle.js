@@ -282,14 +282,16 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
     const ls = await p.evaluate(async () => { const before = (window.__n = 0); sayWord('apple'); await new Promise(r => setTimeout(r, 300)); return { can: typeof listenSay === 'function' }; });
     ok(calls('TTS', 'speak').some(n => /"text":"apple"/.test(n[2]) && /"rate":0\.85/.test(n[2])), 'the game\'s 🔊 (sayWord) reaches the phone');
 
-    // share
-    const sh = await p.evaluate(async () => { const out = { can: typeof CAN_SHARE !== 'undefined' && CAN_SHARE };
+    // WhatsApp (16.12, TestFlight): the packed app has no share menu – a wa.me link is opened by going to it (WA_NATIVE / waOpen:
+    // Capacitor opens it outside = WhatsApp) and the button still says WhatsApp; the navigation is caught here, never committed
+    let waWent = ''; await ctx.route(u => /^https:\/\/wa\.me\//.test(u.href), r => { waWent = r.request().url(); return r.fulfill({ status: 204, body: '' }); });   // 204: the page stays
+    const sh = await p.evaluate(async () => { const out = { can: typeof CAN_SHARE !== 'undefined' && CAN_SHARE, nat: typeof WA_NATIVE !== 'undefined' && WA_NATIVE };
       const a = document.createElement('a'); a.className = 'wa'; a.href = 'https://wa.me/?text=' + encodeURIComponent('שלום https://study-for-fun-staging.web.app/'); a.textContent = '💬 שליחה בוואטסאפ'; document.body.appendChild(a);
-      await new Promise(r => setTimeout(r, 120)); out.label = a.textContent; a.click(); await new Promise(r => setTimeout(r, 150));
-      window.__shareCancel = true; a.click(); await new Promise(r => setTimeout(r, 150)); a.remove(); return out; });
-    const shared = calls('Share', 'share').map(n => JSON.parse(n[2]));
-    ok(sh.can && /שיתוף/.test(sh.label) && shared.length === 2 && /^שלום https:\/\/study-for-fun-staging/.test(shared[0].text), 'a WhatsApp link with no number opens the phone\'s share menu with the same text (' + sh.label + ')');
-    ok(!log.native.some(n => n[0] === 'window'), 'closing the share menu opens nothing else');
+      await new Promise(r => setTimeout(r, 120)); out.label = a.textContent; a.click(); await new Promise(r => setTimeout(r, 300)); a.remove(); return out; }).catch(e => ({ err: String(e.message || e) }));
+    await p.waitForTimeout(300);
+    ok(!sh.err && sh.nat && !sh.can && /וואטסאפ/.test(sh.label) && !/שיתוף/.test(sh.label), 'a WhatsApp link stays "WhatsApp" in the packed app – no share menu (' + (sh.label || sh.err) + ')');
+    ok(/^https:\/\/wa\.me\/\?text=/.test(waWent) && decodeURIComponent(waWent).includes('שלום https://study-for-fun-staging') && !calls('Share', 'share').length, 'it goes to wa.me with the same text (opened outside by Capacitor), never the share plugin');
+    ok(!log.native.some(n => n[0] === 'window'), 'no window.open (the web view drops a new window quietly)');
 
     // the icon's shortcuts
     ok(calls('App', 'getLaunchUrl').length === 1 && log.native.some(n => n[0] === 'App' && n[2] === 'appUrlOpen'), 'the app asks Android which address opened it, and listens while open');

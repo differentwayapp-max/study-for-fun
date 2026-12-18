@@ -508,6 +508,9 @@
     'מאגר השאלות ושאר הקריאות של האפליקציה': "The question bank and the app's other calls", 'לא נרשם בנפרד בחודש הזה': 'Not recorded separately this month',
     'לא משויך לאף משפחה': 'Not tied to a family', '📅 לפי יום': '📅 By day', 'אין ימים עם קריאות': 'No days with calls', 'אין קריאות בחודש הזה': 'No calls this month',
     'הבניות נשמרות 90 יום – בחודש ישן יותר מופיעים רק הסכומים.': 'Builds are kept 90 days – an older month shows only the totals.',
+    '👪 משפחות': '👪 Families', 'משפחות': 'Families', 'סה״כ': 'total', 'מהם מורה אחד': 'of them one teacher', 'הגבוהות ביותר': 'Highest', 'חיפוש לפי שם או אימייל': 'Search by name or email',
+    'חיפוש': 'Search', 'כל המשפחות': 'All families', '👪 כל המשפחות': '👪 All families', 'שימוש ב-AI · משפחות': 'AI usage · Families', 'מיון': 'Sort', 'עלות': 'Cost', 'בניות': 'Builds',
+    'קרבה לתקרה': 'Closest to the cap', 'סינון': 'Filter', 'מעל 80%': 'Over 80%', 'עם החזרים': 'With refunds', 'אין תוצאות לחיפוש': 'No results for this search',
     'קריאת הדפים': 'Reading the pages', 'כתיבת שאלות': 'Writing questions', 'תמונות': 'Pictures', 'פתרון לבדיקה': 'Solving to check', 'בדיקת השאלות': 'Reviewing the questions',
     'תיקון שאלות': 'Fixing questions', 'בדיקת דיווח על שאלה': 'Checking a reported question', 'התאמת נושאים': 'Matching topics', 'בחירת שאלות': 'Choosing questions', 'סינון למאגר השאלות': 'Filtering for the question bank',
     'עלות החודש': "This month's cost", 'בניות שנספרו במכסה': 'Builds counted in the quota', 'החזרים על בניות שנכשלו': 'Refunds of failed builds',
@@ -552,6 +555,12 @@
   });
   const P = [
     // updating a practice set (13.12)
+    // the AI usage (admins, 18.12)
+    [/^(\d+) השתמשו החודש$/, (m, n) => `${n} used AI this month`],
+    [/^(\d+) השתמשו בחודש$/, (m, n) => `${n} used AI that month`],
+    [/^מהם (\d+) מורים$/, (m, n) => `of them ${n} teachers`],
+    [/^(\d+) מעל 80% מהתקרה$/, (m, n) => `${n} over 80% of their cap`],
+    [/^מוצגות (\d+) מתוך (\d+)$/, (m, a, b) => `Showing ${a} of ${b}`],
     [/^נוספים (\d+) פרקים$/, (m, n) => `${n} new chapters`],
     [/^עוד (\d+) שאלות בפרק אחד$/, (m, n) => `${n} more questions in one chapter`],
     [/^עוד (\d+) שאלות ב-(\d+) פרקים$/, (m, n, c) => `${n} more questions in ${c} chapters`],

@@ -874,19 +874,99 @@ exports.adminUsers = onCall({ region: 'europe-west1', invoker: 'public', maxInst
 
 /* Admin: the AI usage of a month (☰ → שימוש ב-AI) – only what the server already records: meta/ai_spend_<month> (total, calls,
    per step, fallbacks, the app's own calls), meta/ai_day_<date> (each day against DAILY_CAP_USD), every quota's usage/<month>
-   (a family's – on its first family, families/{owner uid} – or a teacher's) and the month's builds (count, status, kind, cost).
-   A family is shown by its owner's name and email (as adminUsers shows parents) – never a uid, a family id or a kid. */
+   (a family's – on its first family, families/{owner uid} – or a teacher's) and its builds (count, status, kind, cost).
+   A family is shown by its owner's name and email (as adminUsers shows parents) – never a uid, a family id or a kid.
+   Three kinds of call (18.12, the owner – hundreds of families pushed the steps and the days screens down, and every family
+   went to the phone at once):
+   - the main screen ({month}): the month as before + famStats (how many used AI, the sum, the average, how many past 80% of
+     their cap, teachers, with refunds) + top (the 5 dearest, with their builds for the details sheet);
+   - a page of the families' list ({month, list: {q, sort, filter, offset, limit ≤ 50}}): searched, sorted and filtered here over
+     every quota of the month, + total + the chips' numbers; names / emails only for the page's rows (all of them – from the sign-in
+     accounts, 100 a call, as adminUsers – only for a search);
+   - one family's details ({month, open: k}).
+   A row carries `k`, an opaque key (an HMAC of the month and the quota with a server-only secret, meta/auKey) – never an id; the
+   search text itself is never logged (it may be an email). */
+const AU_SORTS = ['usd', 'builds', 'cap'], AU_FILTERS = ['all', 'hot', 'teachers', 'refunds'];
+let AU_SECRET = null;
+async function auSecret() {
+  if (AU_SECRET) return AU_SECRET;
+  const ref = db.doc('meta/auKey');
+  AU_SECRET = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().k) return d.data().k;
+    const k = hex(32); tx.set(ref, { k, at: Date.now() }); return k; });
+  return AU_SECRET;
+}
 exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 3 }, async function adminAiUsage(request) {
   const auth = parentOnly(request);
   if (!isAdminUser(auth)) throw new HttpsError('permission-denied', 'Admins only.');
-  await serverLog({ fn: 'adminAiUsage', kind: 'admin', code: 'ok', msg: `the AI usage was read by admin ${auth.uid}` });   // every look is kept
-  const now = monthKey(), want = String((request.data && request.data.month) || now);
+  const D = (request.data && typeof request.data === 'object') ? request.data : {};
+  const L = D.list && typeof D.list === 'object' ? D.list : null, openK = typeof D.open === 'string' ? D.open.slice(0, 64) : '';
+  const q = L ? String(L.q || '').trim().toLowerCase().slice(0, 100) : '';
+  const sort = L && AU_SORTS.includes(L.sort) ? L.sort : 'usd', filter = L && AU_FILTERS.includes(L.filter) ? L.filter : 'all';
+  const offset = L ? Math.max(0, Math.min(1e5, Math.floor(+L.offset || 0))) : 0, limit = L ? Math.max(1, Math.min(50, Math.floor(+L.limit || 30))) : 0;
+  // every look is kept – the list's page and whether it searched, never the search itself
+  await serverLog({ fn: 'adminAiUsage', kind: 'admin', code: 'ok', msg: openK ? `a quota's AI usage was opened by admin ${auth.uid}`
+    : L ? `the AI usage list was read by admin ${auth.uid} (from ${offset}, ${sort}, ${filter}${q ? ', a search' : ''})` : `the AI usage was read by admin ${auth.uid}` });
+  const now = monthKey(), want = String(D.month || now);
   const month = /^\d{4}-\d{2}$/.test(want) ? want : now;
   const num = v => Math.round((+v || 0) * 1e4) / 1e4, cnt = v => Math.max(0, Math.round(+v || 0));
-  const ids = async (pre, end = '~') => (await db.collection('meta').where(FieldPath.documentId(), '>=', pre).where(FieldPath.documentId(), '<', pre + end).select().get()).docs.map(d => d.id);
-  const months = [...new Set([now, ...(await ids('ai_spend_')).map(x => x.slice(9))])].filter(x => /^\d{4}-\d{2}$/.test(x)).sort().reverse().slice(0, 24);
   const steps = o => Object.fromEntries(Object.entries((o && typeof o === 'object') ? o : {}).filter(([k, v]) => /^[a-z]{1,20}$/.test(k) && v && typeof v === 'object')
     .map(([k, v]) => [k, { usd: num(v.usd), calls: cnt(v.calls) }]));
+  const caps = { day: DAILY_CAP_USD, alert: 0.8, family: FAMILY_CAP_USD, teacher: TEACHER_CAP_USD, month: Number.isFinite(MONTHLY_CAP_USD) ? MONTHLY_CAP_USD : null, refunds: REFUNDS_PER_MONTH, free: FREE_BUILDS };
+  // every quota's usage this month (a collection-group query on usage.month – firestore.indexes.json): one read a quota
+  const Q = new Map();
+  for (const d of (await db.collectionGroup('usage').where('month', '==', month).get()).docs) {
+    if (d.id !== month && d.id !== month + '-private') continue;
+    const p = d.ref.path.split('/'), t = p[0] === 'teachers', priv = /-private$/.test(d.id);
+    const key = t ? 't:' + p[1] + (priv ? ':p' : '') : 'f:' + p[1];
+    const e = Q.get(key) || (Q.set(key, { key, kind: t ? (priv ? 'private' : 'teacher') : 'family', owner: p[1], usd: 0, builds: 0, refunds: 0, light: 0 }), Q.get(key));
+    const x = d.data(); e.usd += +x.usd || 0; e.builds += cnt(x.builds); e.refunds += cnt(x.refunds); e.light += cnt(x.light);
+  }
+  const sec = await auSecret(), kOf = e => require('crypto').createHmac('sha256', sec).update(month + '|' + e.key).digest('base64url').slice(0, 24);
+  const capOf = e => e.kind === 'family' ? FAMILY_CAP_USD : TEACHER_CAP_USD, hotOf = e => e.usd > 0 && e.usd >= capOf(e) * 0.8;
+  const { getAuth } = require('firebase-admin/auth');
+  const names = async list => { const who = new Map(), owners = [...new Set(list.map(e => e.owner))];
+    for (let i = 0; i < owners.length; i += 100) {
+      try { (await getAuth().getUsers(owners.slice(i, i + 100).map(uid => ({ uid })))).users.forEach(u => who.set(u.uid, { name: u.displayName || '', email: u.email || '' })); } catch (_) {}
+    }
+    list.forEach(e => Object.assign(e, who.get(e.owner) || { name: '', email: '' })); };
+  const row = e => ({ k: kOf(e), kind: e.kind, name: e.name || '', email: e.email || '', usd: num(e.usd), builds: e.builds, refunds: e.refunds, light: e.light });
+  // one quota's builds this month (a build's document stays 90 days – an older month shows none): its families only – a family →
+  // families/{owner} and the parent's added families, a teacher → the groups of that world
+  const [y, mo] = month.split('-').map(Number), from = Date.UTC(y, mo - 1, 1) - 2 * 864e5, to = Date.UTC(y, mo, 1) + 2 * 864e5;
+  const detail = async e => {
+    const fs = (await db.collection('families').where('ownerUid', '==', e.owner).select('kind', 'teach').get()).docs
+      .filter(f => e.kind === 'family' ? f.data().kind !== 'class' : f.data().kind === 'class' && (f.data().teach === 'private') === (e.kind === 'private')).map(f => f.id);
+    if (e.kind === 'family') fs.unshift(e.owner);
+    const r = { n: 0, done: 0, failed: 0, cancelled: 0, running: 0, admin: 0, paid: 0, upd: 0, usd: 0 }, bst = {}, list = [];
+    for (const f of [...new Set(fs)]) for (const d of (await db.collection(`families/${f}/builds`).where('at', '>=', from).where('at', '<', to).get()).docs) {
+      const x = d.data(); if (x.month !== month) continue;
+      const st = ['done', 'failed', 'cancelled', 'running'].includes(x.status) ? x.status : 'failed';
+      r.n++; r[st]++; if (x.kind === 'admin') r.admin++; if (x.kind === 'paid') r.paid++; if (x.upd) r.upd++; r.usd += +x.usd || 0;
+      for (const [s, v] of Object.entries(steps(x.steps))) { const t = bst[s] || (bst[s] = { usd: 0, calls: 0 }); t.usd += v.usd; t.calls += v.calls; }
+      list.push({ at: +x.at || 0, status: st, kind: ['free', 'paid', 'admin', 'upd'].includes(x.kind) ? x.kind : '', ...(x.upd ? { upd: true } : {}), usd: num(x.usd), calls: cnt(x.calls), refunded: !!x.refunded, subject: String(x.subject || '').slice(0, 40) });
+    }
+    r.usd = num(r.usd);
+    return { ...row(e), runs: r, steps: Object.fromEntries(Object.entries(bst).map(([k, v]) => [k, { usd: num(v.usd), calls: v.calls }])), list: list.sort((a, b) => b.at - a.at).slice(0, 40) };
+  };
+  const all = [...Q.values()];
+  if (openK) {
+    const e = all.find(x => kOf(x) === openK);
+    if (!e) throw new HttpsError('not-found', 'gone');
+    await names([e]);
+    return { month, caps, fam: await detail(e) };
+  }
+  const SORT = { usd: (a, b) => b.usd - a.usd || b.builds - a.builds, builds: (a, b) => b.builds - a.builds || b.usd - a.usd, cap: (a, b) => b.usd / capOf(b) - a.usd / capOf(a) || b.usd - a.usd };
+  if (L) {
+    let hits = all;
+    if (q) { await names(all); hits = all.filter(e => e.name.toLowerCase().includes(q) || e.email.toLowerCase().includes(q)); }
+    const counts = { all: hits.length, hot: hits.filter(hotOf).length, teachers: hits.filter(e => e.kind !== 'family').length, refunds: hits.filter(e => e.refunds > 0).length };
+    const F = { all: () => true, hot: hotOf, teachers: e => e.kind !== 'family', refunds: e => e.refunds > 0 }[filter];
+    const sorted = hits.filter(F).sort(SORT[sort]), page = sorted.slice(offset, offset + limit);
+    if (!q) await names(page);
+    return { month, caps, list: { rows: page.map(row), total: sorted.length, offset, counts, sort, filter } };
+  }
+  const ids = async (pre, end = '~') => (await db.collection('meta').where(FieldPath.documentId(), '>=', pre).where(FieldPath.documentId(), '<', pre + end).select().get()).docs.map(d => d.id);
+  const months = [...new Set([now, ...(await ids('ai_spend_')).map(x => x.slice(9))])].filter(x => /^\d{4}-\d{2}$/.test(x)).sort().reverse().slice(0, 24);
   const m = (await db.doc(`meta/ai_spend_${month}`).get()).data() || {};
   const app = m.app && typeof m.app === 'object' ? { usd: num(m.app.usd), calls: cnt(m.app.calls), steps: steps(m.app.steps) } : null;
   // updates of existing sets (settle's tag 'update'): a part of the month's total, kept apart
@@ -894,41 +974,14 @@ exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxIn
   const days = (await db.collection('meta').where(FieldPath.documentId(), '>=', `ai_day_${month}-`).where(FieldPath.documentId(), '<', `ai_day_${month}-~`).get())
     .docs.map(d => ({ day: d.id.slice(7), usd: num(d.data().usd), calls: cnt(d.data().calls), alert: !!d.data().alert80 })).sort((a, b) => a.day < b.day ? -1 : 1);
   const today = month === now ? (days.find(d => d.day === dayKey()) || { day: dayKey(), usd: 0, calls: 0, alert: false }) : null;
-  // every quota's usage this month (a collection-group query on usage.month – firestore.indexes.json)
-  const Q = new Map();
-  const quota = (key, kind, owner) => Q.get(key) || (Q.set(key, { kind, owner, usd: 0, builds: 0, refunds: 0, light: 0, n: 0, done: 0, failed: 0, cancelled: 0, running: 0, admin: 0, paid: 0, upd: 0, busd: 0, bsteps: {}, list: [] }), Q.get(key));
-  const keyOf = path => { const p = path.split('/');
-    return p[0] === 'teachers' ? { key: 't:' + p[1] + (/-private$/.test(p[3]) ? ':p' : ''), kind: /-private$/.test(p[3]) ? 'private' : 'teacher', owner: p[1] } : { key: 'f:' + p[1], kind: 'family', owner: p[1] }; };
-  for (const d of (await db.collectionGroup('usage').where('month', '==', month).get()).docs) {
-    if (d.id !== month && d.id !== month + '-private') continue;
-    const k = keyOf(d.ref.path), q = quota(k.key, k.kind, k.owner), x = d.data();
-    q.usd += +x.usd || 0; q.builds += cnt(x.builds); q.refunds += cnt(x.refunds); q.light += cnt(x.light);
-  }
-  // the month's builds (a build's document stays 90 days – an older month shows none): each on its quota (an added family →
-  // its owner's, a group → its teacher's)
-  const [y, mo] = month.split('-').map(Number), from = Date.UTC(y, mo - 1, 1) - 2 * 864e5, to = Date.UTC(y, mo, 1) + 2 * 864e5;
-  const bs = (await db.collectionGroup('builds').where('at', '>=', from).where('at', '<', to).get()).docs.filter(d => d.data().month === month && d.ref.parent.parent);
-  for (const d of bs) {
-    const famId = d.ref.parent.parent.id, sc = await scopeOf(famId).catch(() => null), x = d.data();
-    const k = sc && sc.cls ? { key: 't:' + sc.owner + (sc.priv ? ':p' : ''), kind: sc.priv ? 'private' : 'teacher', owner: sc.owner } : { key: 'f:' + ((sc && sc.quotaFam) || famId), kind: 'family', owner: (sc && sc.quotaFam) || famId };
-    const q = quota(k.key, k.kind, k.owner), st = ['done', 'failed', 'cancelled', 'running'].includes(x.status) ? x.status : 'failed';
-    q.n++; q[st]++; if (x.kind === 'admin') q.admin++; if (x.kind === 'paid') q.paid++; if (x.upd) q.upd++; q.busd += +x.usd || 0;
-    for (const [s, v] of Object.entries(steps(x.steps))) { const e = q.bsteps[s] || (q.bsteps[s] = { usd: 0, calls: 0 }); e.usd += v.usd; e.calls += v.calls; }
-    q.list.push({ at: +x.at || 0, status: st, kind: ['free', 'paid', 'admin', 'upd'].includes(x.kind) ? x.kind : '', ...(x.upd ? { upd: true } : {}), usd: num(x.usd), calls: cnt(x.calls), refunded: !!x.refunded, subject: String(x.subject || '').slice(0, 40) });
-  }
-  // who: the owner's name and email (the same as adminUsers gives); a deleted account → empty
-  const { getAuth } = require('firebase-admin/auth'), who = new Map(), owners = [...new Set([...Q.values()].map(q => q.owner))];
-  for (let i = 0; i < owners.length; i += 100) {
-    try { (await getAuth().getUsers(owners.slice(i, i + 100).map(uid => ({ uid })))).users.forEach(u => who.set(u.uid, { name: u.displayName || '', email: u.email || '' })); } catch (_) {}
-  }
-  const fams = [...Q.values()].map(q => ({ kind: q.kind, ...(who.get(q.owner) || { name: '', email: '' }), usd: num(q.usd), builds: q.builds, refunds: q.refunds, light: q.light,
-    runs: { n: q.n, done: q.done, failed: q.failed, cancelled: q.cancelled, running: q.running, admin: q.admin, paid: q.paid, upd: q.upd, usd: num(q.busd) },
-    steps: Object.fromEntries(Object.entries(q.bsteps).map(([k, v]) => [k, { usd: num(v.usd), calls: v.calls }])),
-    list: q.list.sort((a, b) => b.at - a.at).slice(0, 40) })).sort((a, b) => b.usd - a.usd || b.runs.n - a.runs.n).slice(0, 300);
-  return { month, months, now: month === now,
-    caps: { day: DAILY_CAP_USD, alert: 0.8, family: FAMILY_CAP_USD, teacher: TEACHER_CAP_USD, month: Number.isFinite(MONTHLY_CAP_USD) ? MONTHLY_CAP_USD : null, refunds: REFUNDS_PER_MONTH, free: FREE_BUILDS },
+  const sum = all.reduce((a, e) => a + e.usd, 0);
+  const famStats = { n: all.length, usd: num(sum), avg: num(all.length ? sum / all.length : 0), hot: all.filter(hotOf).length,
+    teachers: all.filter(e => e.kind !== 'family').length, refunds: all.filter(e => e.refunds > 0).length };
+  const top5 = all.slice().sort(SORT.usd).slice(0, 5); await names(top5);
+  const top = await Promise.all(top5.map(detail));
+  return { month, months, now: month === now, caps,
     total: { usd: num(m.usd), calls: cnt(m.calls), fallbacks: cnt(m.fallbacks), held: num(liveRes(m).sum) },
-    steps: steps(m.steps), app, upd, today, days, fams };
+    steps: steps(m.steps), app, upd, today, days, famStats, top };
 });
 
 /* ---------- backups (app admins only) ----------

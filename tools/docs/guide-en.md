@@ -64,6 +64,8 @@ When a catalog set is updated, the kid's copy updates by itself and progress is 
 
 You can build a practice set from the test material itself.
 
+Each family can build 2 new practice sets a month, free. The quota renews on the 1st of every month, and you can see how many are left under the build button. A ready set from the catalog doesn't count.
+
 - At the bottom of the catalog, tap **Build from your own material**.
 - Choose a kid and a subject, and add a test date if there is one.
 - Write the topics, one per line – or leave them empty if you have sample pages.

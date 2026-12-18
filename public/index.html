@@ -1030,6 +1030,7 @@ body:not(.thapp) #sBody.withfocus{padding-bottom:78px}
 .catpeek>div{border:1.5px solid #D9D4EA;border-radius:14px;padding:6px;text-align:center;font-size:.8em;background:#FAFBFF;line-height:1.25}
 .catpeek .e{font-size:1.9em;line-height:1.2}
 .aibox{border:2px dashed var(--sun);background:#FFFBEF;border-radius:18px;padding:12px 14px;text-align:center;margin-top:6px}
+.qcat:not(:empty){margin-top:6px}
 .demotag{display:inline-block;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:600;font-size:.85em;margin-top:4px}
 .rsec{margin:14px 2px 8px;font-size:1.08em}
 .cardcount{text-align:center;font-family:var(--display);font-weight:700;font-size:1.15em;margin-top:8px}
@@ -4407,8 +4408,8 @@ function renderCatalog(){
        return `<button class="subjtile ${mine.length?'':'off'}" onclick="CAT.subj=${esc(JSON.stringify(s))};renderCatalog();scrollTo(0,0)">${ico(s)}<b>${esc(s)}</b><span class="hint">${mine.length?`✓ ${mine.length===1?'תרגול מוכן':mine.length+' תרגולים מוכנים'}`:noProg?'לא נלמד כמקצוע':'בקרוב'}</span></button>`; }).join('')
      /* "אחר" (11.12, the owner): any other subject the parent names – built by the parent only (AI), no ready sets */
      +(sample&&!isClassMode()?`<button class="subjtile other" id="catOther" onclick="buildInSubject('אחר')">${ico('אחר')}<b>אחר</b><span class="hint">ספרדית, פיזיקה… · בנייה עצמית</span></button>`:'')+`</div>`
-     +`<div class="aibox">${sample?`<button class="btn" onclick="openWizard(${k?`'${k.id}'`:'null'})">✨ בנייה מהחומר שלכם</button>`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`;
-    return;
+     +`<div class="aibox">${sample?`<button class="btn" onclick="openWizard(${k?`'${k.id}'`:'null'})">✨ בנייה מהחומר שלכם</button>${isClassMode()?'':'<div class="hint qcat"></div>'}`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`;
+    catQuota(); return;
   }
   // 2) one subject: tick the topics of the test, then add
   const mine=catYearFirst(here.filter(x=>x.subject===sub)), noProg=sub==='אנגלית'&&g<2;
@@ -4429,10 +4430,18 @@ function renderCatalog(){
   $('catList').innerHTML=`<button class="linkbtn catback" onclick="CAT.subj='';renderCatalog()">‹ כל המקצועות</button>
     <div class="catsubh">${ico(sub)}<b>${esc(sub)} · כיתה ${GRADES[g]}</b></div>`
    +(mine.length?mine.map(block).join('')+currList(sub,false)
-      +`<div class="aibox">${sample?`<button class="btn" onclick="buildInSubject(${esc(JSON.stringify(sub))})">✨ בנייה מהחומר שלכם</button>`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`
+      +`<div class="aibox">${sample?`<button class="btn" onclick="buildInSubject(${esc(JSON.stringify(sub))})">✨ בנייה מהחומר שלכם</button>${isClassMode()?'':'<div class="hint qcat"></div>'}`:'🛠️ חסר תרגול? <b>בנייה עם AI מהחומר שלכם – בקרוב</b>'}</div>`
      :`<div class="card soonc">${noProg?`<p class="sub" style="margin:0">${esc((cur[sub]||[])[0]||'')}</p>`:`<p class="sub" style="margin:0 0 8px">עוד אין תרגול מוכן. מה לומדים בכיתה ${GRADES[g]}:</p><ul class="currl">${(cur[sub]||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-        ${sample&&!isClassMode()?`<button class="btn" style="margin-top:10px" onclick="buildFromCurriculum(${esc(JSON.stringify(sub))},${g})">✨ לבנות תרגול לפי הנושאים האלה</button>`:''}`}</div>`);
+        ${sample&&!isClassMode()?`<button class="btn" style="margin-top:10px" onclick="buildFromCurriculum(${esc(JSON.stringify(sub))},${g})">✨ לבנות תרגול לפי הנושאים האלה</button><div class="hint qcat"></div>`:''}`}</div>`);
+  catQuota();
 }
+/* the free builds, shown under "✨ בנייה מהחומר שלכם" before the builder opens (the owner, 18.12; an adult's catalog only –
+   never a kid's phone, never a teacher's group) */
+async function catQuota(){ const els=document.querySelectorAll('#catList .qcat'); if(!els.length||!sample||isClassMode()) return;
+  const q=await getQuota(); if(!q) return; const left=Math.max(0,QUOTA.free-q.used)+(q.credits||0), en=EN();
+  const t=left>0?(en?`${QUOTA.free} new practice sets a month, free · ${left} left`:`${QUOTA.free} תרגולים חדשים בחודש בחינם · נשארו לכם ${left}`)
+    :(en?`You've used this month's ${QUOTA.free} free practice sets · renews on ${nextMonthTxt()}`:`השתמשתם ב-${QUOTA.free} התרגולים החינמיים של החודש · מתחדש ב-${nextMonthTxt()}`);
+  els.forEach(e=>{ e.textContent=t; e.setAttribute('translate','no'); }); }
 // a subject with ready sets: the builder, with that subject already chosen
 function buildInSubject(sub){ const k=kidById(CAT.kid)||null; openWizard(k?k.id:null); if(SUBJECTS.includes(sub)) W.subject=sub; wizRender(); }
 // a subject with no ready set: open the builder with that grade's curriculum topics filled in

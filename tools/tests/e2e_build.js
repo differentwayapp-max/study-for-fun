@@ -55,6 +55,12 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   await p.click('#wReady .linkbtn'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('wReady').classList.contains('hidden')), '"build a new one" hides it');
 
+  // the free builds under "✨ בנייה מהחומר שלכם" in the catalog – before the builder opens (the owner, 18.12)
+  await p.evaluate(() => openCatalog('k1'));
+  await p.waitForFunction(() => /נשארו לכם 2/.test((document.querySelector('#catList .qcat') || {}).textContent || ''), null, { timeout: 10000 });
+  ok(/^2 תרגולים חדשים בחודש בחינם · נשארו לכם 2$/.test(await p.textContent('#catList .qcat')), 'the catalog: "2 new sets a month, free · 2 left" under the build button');
+  await p.evaluate(() => document.querySelector('#catList .aibox').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${OUT}/build_cat_quota.png` });
+
   console.log('3. a build – on the server');
   const runBuild = async (topics, test) => {
     await p.evaluate(([t, x]) => { window.SFF_BUILD_TEST = x; openWizard('k1'); W.subject = 'אנגלית'; $('fTopics').value = t; W.step = 4; wizRender(); build(); }, [topics, test || null]);

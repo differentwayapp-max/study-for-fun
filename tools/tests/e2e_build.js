@@ -50,7 +50,7 @@ const list = async path => ((await (await fetch(`${DOCS}/${path}?pageSize=100`, 
   await p.evaluate(() => { openWizard('k1'); W.subject = 'אנגלית'; wizRender(); });
   await p.waitForFunction(() => !document.getElementById('wReady').classList.contains('hidden'), null, { timeout: 10000 });
   const card = await p.textContent('#wReady');
-  ok(/יש לנו תרגול מוכן לאנגלית לכיתה ד'/.test(card) && /נבנה ונבדק בקפידה על ידי הצוות שלנו/.test(card) && /לא מנצלת אף אחת מ-2 הבניות החודשיות שלכם/.test(card), 'the card: ready practice, built and checked by the team, uses none of the 2 builds');
+  ok(/יש לנו תרגול מוכן לאנגלית לכיתה ד'/.test(card) && /נבנה ונבדק בקפידה על ידי הצוות שלנו/.test(card) && !/בני(י)?ות|בנייה|בניה/.test(card), 'the card: ready practice, built and checked by the team, never a word about builds');
   await p.screenshot({ path: `${OUT}/build_ready.png` });
   await p.click('#wReady .linkbtn'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('wReady').classList.contains('hidden')), '"build a new one" hides it');

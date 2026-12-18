@@ -3131,14 +3131,12 @@ async function readyCard(){
   const have=new Set(sets.filter(s=>s.kidId===k.id&&s.src).map(s=>String(s.src).replace(/_/g,'-')));
   const L=catYearFirst(READY_CAT.filter(x=>x.status==='ready'&&x.grade===k.grade&&x.subject===W.subject&&!have.has(x.id))).slice(0,3);
   if(!L.length){ el.classList.add('hidden'); return; }
-  const q=sample?await getQuota():null, left=q?Math.max(0,QUOTA.free-q.used)+(q.credits||0):QUOTA.free;
   if(t!==READY_T) return;                                  // the parent changed the kid or the subject meanwhile
   const en=EN(), T=x=>window.sffT?sffT(x):x, sub=en?T(W.subject):W.subject, gr=en?String(k.grade+1):GRADES[k.grade];
   el.innerHTML=`<b class="readyhd">${en?`💡 We have a ready-made ${esc(sub)} practice for grade ${gr}`:`💡 יש לנו תרגול מוכן ל${esc(sub)} לכיתה ${gr}`}</b>`
     +L.map(x=>`<div class="readyrow"><div><b dir="auto" translate="no">${esc(catName(x)||catTitle(x))}</b><div class="hint">${en?`${x.questions} questions · carefully built and checked by our team`:`${x.questions} שאלות · נבנה ונבדק בקפידה על ידי הצוות שלנו`}</div></div>
       <button class="btn small" onclick="openAddDialog('${esc(x.id)}','${k.id}')">${en?'✓ Add the ready practice':'✓ להוסיף את התרגול המוכן'}</button></div>`).join('')
-    +`<div class="hint">${en?`Adding it doesn't use any of your ${left} monthly builds.`:`הוספת התרגול לא מנצלת אף אחת מ-${left} הבניות החודשיות שלכם.`}</div>
-    <button class="linkbtn" onclick='W.noReady=(W.noReady||[]).concat(${esc(JSON.stringify(key))});readyCard()'>${en?'Build a new one':'להמשיך לבנות תרגול חדש'}</button>`;
+    +`<button class="linkbtn" onclick='W.noReady=(W.noReady||[]).concat(${esc(JSON.stringify(key))});readyCard()'>${en?'Build a new one':'להמשיך לבנות תרגול חדש'}</button>`;
   el.classList.remove('hidden');
 }
 function toggleSrc(id){ $(id).classList.toggle('hidden'); wizRender(); }

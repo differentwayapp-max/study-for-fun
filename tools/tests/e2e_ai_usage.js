@@ -121,8 +121,17 @@ const heOf = s => s.match(/[֐-׿][^\n]*/g) || [];
   await adm.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await adm.waitForTimeout(200);
   const yMain = await adm.evaluate(() => window.scrollY);
   await adm.click('#auAll'); await adm.waitForFunction(() => document.querySelectorAll('#aufList .aufrow').length === 30, null, { timeout: 20000 });
-  ok(await adm.evaluate(m => document.getElementById('topTitle').innerText.includes('שימוש ב-AI · משפחות') && document.getElementById('topTitle').innerText.includes(m), MONTH), 'the top bar: "שימוש ב-AI · משפחות" + the month');
+
   ok((await txt('aufCount')) === `מוצגות 30 מתוך ${SEED.length}` && !!(await adm.$('#aufMoreBtn')), 'the first 30, "עוד" and the count: ' + await txt('aufCount'));
+  // the top bar: only "שימוש ב-AI" (the card has "כל המשפחות" + the month), never cut; the search field as the users screen's
+  const titleFits = () => adm.evaluate(() => { const t = document.getElementById('topTitle'); return { txt: t.innerText, fits: t.scrollWidth <= t.clientWidth + 1 }; });
+  for (const w of [320, 360, 390]) { await adm.setViewportSize({ width: w, height: 760 }); await adm.waitForTimeout(250); const T = await titleFits();
+    ok(T.txt === 'שימוש ב-AI' && T.fits, `${w}px: the top bar "${T.txt}", not cut`); }
+  ok((await txt('vUsers')).includes('כל המשפחות') && (await txt('vUsers')).includes(MONTH), 'the card keeps "כל המשפחות" and the month');
+  const fieldOf = (sel, btn) => adm.evaluate(([sel, btn]) => { const e = document.querySelector(sel), cs = getComputedStyle(e), b = btn && document.querySelector(btn);
+    return { r: cs.borderTopLeftRadius, h: Math.round(e.getBoundingClientRect().height), fs: parseFloat(cs.fontSize), pad: cs.paddingTop + ' ' + cs.paddingInlineStart, bw: cs.borderTopWidth,
+      bh: b ? Math.round(b.getBoundingClientRect().height) : 0, line: b ? Math.abs(b.getBoundingClientRect().top - e.getBoundingClientRect().top) : 0 }; }, [sel, btn]);
+  const FL = await fieldOf('#aufQ', '#aufQ + button');
   const chips = await adm.evaluate(() => Object.fromEntries([...document.querySelectorAll('.auchip')].map(c => [c.dataset.f, +c.querySelector('b').innerText])));
   ok(JSON.stringify(chips) === JSON.stringify(EXP), 'every chip\'s number: ' + JSON.stringify(chips) + ' / ' + JSON.stringify(EXP));
   ok(await adm.evaluate(() => [...document.querySelectorAll('#aufList .aufrow')].every(r => r.offsetHeight < 60) && document.documentElement.scrollWidth <= innerWidth + 1), 'one line a row, no sideways scroll');
@@ -213,6 +222,15 @@ const heOf = s => s.match(/[֐-׿][^\n]*/g) || [];
   ok(od.includes('$0.90') && !/הבניות/.test(od), 'its sheet: the sums only, no builds');
   await adm.goBack(); await adm.waitForTimeout(400); await adm.goBack(); await adm.waitForTimeout(400);
 
+  // the search fields look like the users screen's (the same class and rule): radius, height, padding, 16px; as high as 🔍, on one line
+  await adm.evaluate(() => openAiUsage()); await adm.waitForFunction(() => !!document.getElementById('auQ'), null, { timeout: 15000 }); await adm.waitForTimeout(400);
+  const FM = await fieldOf('#auQ', '#auQ + button');
+  await adm.evaluate(() => openUsers()); await adm.waitForFunction(() => !!document.getElementById('uQ'), null, { timeout: 20000 });
+  const FU = await fieldOf('#uQ');
+  const same = (a, b) => a.r === b.r && a.h === b.h && a.pad === b.pad && a.bw === b.bw;
+  ok(same(FL, FU) && same(FM, FU) && parseFloat(FU.r) >= 8, `the search fields as the users screen's (${JSON.stringify(FU)} / list ${JSON.stringify(FL)} / main ${JSON.stringify(FM)})`);
+  ok([FL, FM, FU].every(f => f.fs >= 16), 'the search fields are 16px+');
+  ok([FL, FM].every(f => Math.abs(f.bh - f.h) <= 1 && f.line <= 1), `as high as 🔍 beside them, on one line (${FL.h}/${FL.bh}, ${FM.h}/${FM.bh})`);
   // 10. English: the main screen, the list and the sheet
   const en = await open('talia', 'differentway.app@gmail.com', 'Talia', 'en');
   await en.evaluate(() => { window.__i18nMissing && window.__i18nMissing.clear(); openAiUsage(); });
@@ -222,7 +240,11 @@ const heOf = s => s.match(/[֐-׿][^\n]*/g) || [];
   await en.evaluate(() => auFamsOpen({ filter: 'hot' })); await en.waitForFunction(() => document.querySelectorAll('#aufList .aufrow').length > 0, null, { timeout: 15000 }); await en.waitForTimeout(600);
   await en.click('#aufList .aufrow >> nth=0'); await en.waitForFunction(() => { const d = document.getElementById('auDlg'); return !!d && !d.classList.contains('hidden'); }, null, { timeout: 10000 }); await en.waitForTimeout(500);
   const enList = await en.evaluate(() => document.getElementById('vUsers').innerText + '\n' + document.getElementById('auDlg').innerText + '\n' + document.getElementById('topTitle').innerText);
-  ok(!heOf(enList).length && /Showing \d+ of \d+/.test(enList) && /Over 80%/.test(enList) && /AI usage · Families/.test(enList), 'English list + sheet: no Hebrew' + (heOf(enList).length ? ': ' + heOf(enList).slice(0, 4).join(' | ') : ''));
+  for (const w of [320, 360, 390]) { await en.setViewportSize({ width: w, height: 760 }); await en.waitForTimeout(250);
+    const T = await en.evaluate(() => { const t = document.getElementById('topTitle'); return { txt: t.innerText, fits: t.scrollWidth <= t.clientWidth + 1 }; });
+    ok(T.txt === 'AI usage' && T.fits, `English ${w}px: the top bar "${T.txt}", not cut`); }
+  await en.setViewportSize({ width: 360, height: 760 });
+  ok(!heOf(enList).length && /Showing \d+ of \d+/.test(enList) && /Over 80%/.test(enList) && /All families/.test(enList), 'English list + sheet: no Hebrew' + (heOf(enList).length ? ': ' + heOf(enList).slice(0, 4).join(' | ') : ''));
   await en.screenshot({ path: OUT + '/ai_usage_en.png' });
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

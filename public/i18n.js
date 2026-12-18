@@ -49,6 +49,15 @@
     'הפרס ליעד המשפחתי': 'The prize for the family goal', 'הפרס ליעד של השבוע': "The prize for this week's goal", 'למשל: ערב פיצה': 'e.g. pizza night', 'יעד שבועי (נקודות)': 'Weekly goal (points)',
     'אתגר לילדים': 'A challenge for the kids', 'משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.': 'Play one round of a station they practise, and your score becomes their challenge.',
     'לשחק ולקבוע אתגר': 'Play and set a challenge', 'משחקים סבב אחד של "בחירה מתשובות", והתוצאה הופכת לאתגר לשבוע. המשחק שלך לא נכנס להתקדמות של אף ילד.': 'Play one round of "multiple choice" and the score becomes a challenge for a week. Your game is not added to any kid\'s progress.',
+    // the challenge box: a row per kid, the kid's sheet, "how it works" (17.12)
+    'שחקו סבב אחד – התוצאה שלכם הופכת לאתגר של הילד לשבוע.': "Play one round – your score becomes the kid's challenge for the week.",
+    'אין אתגר': 'No challenge', 'לאתגר': 'Challenge', 'פעיל': 'Active', 'תורך': 'Your turn', 'איך זה עובד?': 'How does it work?',
+    'האתגר של': 'The challenge for', 'אתגר ל': 'A challenge for', 'עוד לא ניסה/תה': "hasn't tried yet", 'עוד לא ניסתה': "hasn't tried yet", 'עוד לא ניסה': "hasn't tried yet",
+    'ניצח/ה:': 'Won:', 'ניצחה:': 'Won:', 'ניצח:': 'Won:', 'ניסה/תה:': 'Tried:', 'ניסתה:': 'Tried:', 'ניסה:': 'Tried:', 'תיקו:': 'A tie:',
+    'אתגר חדש': 'New challenge', 'לבטל את האתגר': 'Cancel the challenge', 'לבטל את האתגר?': 'Cancel the challenge?', 'האתגר בוטל': 'The challenge was cancelled',
+    'משחקים סבב אחד בתחנה שהילד מתרגל.': 'Play one round of a station your kid practises.', 'התוצאה שלך הופכת לאתגר שלו לשבוע.': 'Your score becomes their challenge for the week.',
+    'ניצח? האתגר חוזר אליך.': 'They won? The challenge comes back to you.', 'המשחק שלך לא נכנס להתקדמות של אף ילד.': "Your game doesn't go into any kid's progress.",
+    'הנקודות שלי': 'My points',
     'תחנה': 'Station', 'איך הילדים קוראים לך?': 'What do the kids call you?', 'למשל: אמא': 'e.g. Mom', 'כתבו איך הילדים קוראים לך': 'Write what the kids call you',
     'קודם מוסיפים תרגול לילד/ה': 'First add a practice set for a kid', 'האתגר לא נקבע': 'The challenge was not set', 'האתגר נקבע!': 'The challenge is set!', '✓ סיום': '✓ Done',
     'סיכום השבוע שעבר': "Last week's summary", 'סיכום השבוע': "The week's summary",
@@ -606,6 +615,11 @@
     [/^(\d+) נק׳( · 🔥(\d+))?$/, (m, n, x, s) => `${n} pts${s ? ' · 🔥' + s : ''}`],
     [/^🎯 (\S+) מול (\S+) – (ניצחון!|תיקו|עוד לא)$/, (m, a, b, w) => `🎯 ${a} vs ${b} – ${{ 'ניצחון!': 'won!', 'תיקו': 'a tie', 'עוד לא': 'not yet' }[w]}`],
     [/^🎯 האתגר \((\S+)\) מחכה$/, (m, a) => `🎯 The challenge (${a}) is waiting`],
+    [/^(?:ניצח\/ה|ניצחה|ניצח) אותך (\d+\/\d+)$/, (m, a) => `Beat you ${a}`], [/^תיקו (\d+\/\d+)$/, (m, a) => `A tie ${a}`],
+    [/^(?:ניצח\/ה|ניצחה|ניצח) את (.+) (\d+\/\d+)$/, (m, n, a) => `Beat ${PN(n)} ${a}`], [/^תיקו עם (.+) (\d+\/\d+)$/, (m, n, a) => `A tie with ${PN(n)} ${a}`],
+    [/^התוצאה שלך בתחנה (\d+)$/, (m, s) => `Your score at station ${s}`],
+    [/^התוצאה של (.+) בתחנה (\d+)$/, (m, n, s) => `${n === 'ההורה' ? "Your parent's" : I(n) + "'s"} score at station ${s}`],
+    [/^האתגר ייעלם מהמסך של (.+)\.$/, (m, n) => `The challenge will disappear from ${I(n)}'s screen.`],
 
     // the words found in the pages (14.12)
     [/^מצאנו (\d+) מילים$/, (m, n) => `We found ${n} words`],

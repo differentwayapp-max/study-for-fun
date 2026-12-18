@@ -83,9 +83,9 @@
       if(/cancel/i.test(String(e&&(e.code||e.message)))) x.name='AbortError'; throw x; }); }}); }catch(e){} }
 })();
 </script>
-<meta name="sff-ver" content="sff-v205">
-<script src="/i18n.js?v=sff-v205"></script>
-<script src="/build-core.js?v=sff-v205"></script>
+<meta name="sff-ver" content="sff-v206">
+<script src="/i18n.js?v=sff-v206"></script>
+<script src="/build-core.js?v=sff-v206"></script>
 <script>
 /* Math inside Hebrew ("מה חסר? _ + 20 = 90") is wrapped in Unicode isolates U+2066…U+2069. iPhone Safari ignores them and
    shows "90 = 20 + _", so every such run is drawn in a real left-to-right element instead. */
@@ -106,7 +106,7 @@
   document.addEventListener('DOMContentLoaded',()=>walk(document.body));
 })();
 </script>
-<script src="/kid-rest.js?v=sff-v205"></script>
+<script src="/kid-rest.js?v=sff-v206"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* soft reload: the screen dims with a spinner instead of the white logo screen */
@@ -152,11 +152,11 @@ try{ if(/Android/i.test(navigator.userAgent)&&(String(document.referrer).indexOf
     /* a kid's phone that is not connected yet: the same wait until its barcode screen is up (never an empty app first) */
     if(!T&&kid&&!(LSx.getItem('sff_fam')&&LSx.getItem('sff_paired')==='1')) document.documentElement.classList.add('booting'); }catch(e){}
 }catch(e){} })();</script>
-<script src="/firebase-config.js?v=sff-v205"></script>
+<script src="/firebase-config.js?v=sff-v206"></script>
 <link rel="icon" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v205">   <!-- the fonts are the app's own (no request to Google Fonts) -->
+<link rel="stylesheet" href="/fonts/fonts.css?v=sff-v206">   <!-- the fonts are the app's own (no request to Google Fonts) -->
 <style>
 :root{
   --ink:#1B2A4A; --ink2:#4A4870; --sky:#E4F1FF; --paper:#FFFFFF;
@@ -1494,6 +1494,17 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
 .lggrow{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:var(--ink2);font-size:.8em}
 .lgchal{background:#F1ECFF;border:2px solid #6B5BD6;border-radius:18px;padding:12px}.lgchal p{margin:4px 0 10px;font-size:.9em;line-height:1.35}
 .lgchalp{margin-top:14px}
+.lgcrows{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
+.lgcrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 10px;background:#fff;border:1.5px solid #D9D0FA;border-radius:14px;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.lgcmid{display:flex;flex-direction:column;min-width:0}.lgcmid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgcmid small{color:var(--ink2);font-size:.8em;margin-top:1px;line-height:1.25;overflow-wrap:anywhere}
+.lgcend{display:flex;align-items:center;gap:4px;white-space:nowrap}.lgchev{color:var(--ink2);font-size:1.2em;line-height:1}
+.lgcgo{background:#6B5BD6;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85em;white-space:nowrap}
+.lgcst{border-radius:999px;padding:3px 10px;font-weight:700;font-size:.8em;white-space:nowrap}.lgcst.on{background:#DDF6EC;color:#13784F}.lgcst.turn{background:#FFE8CC;color:#9A4A00}
+@media(max-width:359px){.lgchalp{padding:10px}.lgcrow{gap:8px;padding:8px}.lgcgo{padding:7px 11px}}
+.lghowl{display:flex;align-items:center;min-height:40px;font-size:.85em;margin:0}
+.lgkbig{font-family:var(--display);font-size:2.6em;font-weight:800;text-align:center;line-height:1;margin:4px 0 0}
+.lgkwho,.lgkwhat{margin:0;text-align:center;font-size:.92em;line-height:1.4}.lgkwho{color:var(--ink2)}.lgkdel{align-self:center;min-height:44px}
+.lghowol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;line-height:1.4}
 .btn.lgalt{background:#6B5BD6;color:#fff;width:100%;justify-content:center;min-height:44px}
 .lgend{margin:-4px 0 14px;text-align:start}
 .lgearn{display:grid;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 12px}
@@ -1607,8 +1618,8 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
   </nav>
   <nav id="kNav" class="bnav" aria-label="ניווט">
     <button id="knHome" onclick="go('kid')"><span>🏠</span>הבית שלי</button>
-    <button id="knMe" onclick="openMe()"><span>📊</span>מה אני יודע</button>
     <button id="knLeague" class="hidden" onclick="go('league')"><span>🏅<i id="knDot" class="kndot hidden" role="img" aria-label="יש חדש בליגה"></i></span><i id="knLgT">הליגה</i></button>
+    <button id="knMe" onclick="openMe()"><span>📊</span>מה אני יודע</button>
     <button id="knParent" onclick="go('kids')"><span>👩</span><i class="knl">למסך ההורה</i><i class="kns">להורה</i></button>
   </nav>
   <nav id="pNav" class="tabs" style="display:inline-flex;margin-bottom:14px">
@@ -6570,7 +6581,7 @@ function lgToSettings(){ go('family'); const at=()=>$('lgSet')?.scrollIntoView({
 // "לשחק": the set this kid played last, else the home
 function lgPlay(){ const k=kidById(activeKid), mine=k?kidSets(k).filter(s=>!s.demo):[], h=history.find(x=>x.kidId===activeKid&&mine.some(s=>s.id===x.setId)); if(h) openRoad(h.setId); else go('kid'); }
 function renderLeague(){ const me=kidById(activeKid), open=!!$('lgHow')?.open; if(!me) return;
-  $('lgBody').innerHTML=leagueCardFor(me)+lgPrevRow(me)+lgHowHtml(open); lgDotSeen(me); lgNav(); }
+  $('lgBody').innerHTML=leagueCardFor(me,true)+lgPrevRow(me)+lgHowHtml(open); lgDotSeen(me); lgNav(); }
 function lgPrevRow(me){ const rows=lgRows(lgAdd(lgWeekOf(lgNow()),-7)), top=rows.length?rows[0].w.pts:0; if(!top) return '';
   const my=rows.find(r=>r.k===me).w.pts, first=rows.filter(r=>r.w.pts===top);
   const cr=rows.length<2?'':first.some(r=>r.k===me)?'<span class="hint">👑 הכתר שלך</span>':`<span class="hint">👑 <bdi translate="no">${first.map(r=>esc(kidName(r.k))).join(', ')}</bdi></span>`;
@@ -6579,16 +6590,17 @@ const LG_HOW={goal:'היעד היומי', station:'תחנה חדשה', fix:'שא
 const lgHowHtml=open=>`<details class="card lghow" id="lgHow"${open?' open':''}><summary>איך צוברים נקודות?</summary><ul>${LG_KEYS.map(k=>`<li><span>${LG_HOW[k]}</span><b dir="ltr">+${LG_PTS[k]}</b></li>`).join('')}</ul></details>`;
 // nothing yet this week: one line and a button (the cards stay, with 0)
 const lgEmptyHtml=me=>`<div class="card lgempty" id="lgEmpty"><p>${gw(me,'שחקו משחק אחד כדי לפתוח את השבוע','שחקי משחק אחד כדי לפתוח את השבוע','שחק משחק אחד כדי לפתוח את השבוע')}</p><button class="btn sun" onclick="lgPlay()">▶ לשחק</button></div>`;
-// the league card, the parent's challenge, the family goal
-function leagueCardFor(me){
+// the league card, the parent's challenge, the family goal. scr: on the league's own screen (17.12, the owner) the top bar already says
+// "הליגה המשפחתית" / "השבוע שלי" – the first card's title is then "🏅 השבוע" (a family) / "🏅 הנקודות שלי" (one kid)
+function leagueCardFor(me, scr){
   const L=leagueKids(); if(!me||!L.includes(me)) return '';
   const w=lgWeekOf(lgNow()), none=!leagueWeek(me,w).pts; let html='';
   if(L.length>1){ const rows=lgRows(w), nu=none&&rows.every(r=>!r.w.pts)?'':lgNudge(rows,me.id), max=Math.max(1,...rows.map(r=>r.w.pts))*1.08;
-    html=`<div class="card lgcard"><h3 class="lgh"><span>🏅 הליגה המשפחתית</span><small>${lgLeft()}</small></h3>
+    html=`<div class="card lgcard"><h3 class="lgh"><span>${scr?'🏅 השבוע':'🏅 הליגה המשפחתית'}</span><small>${lgLeft()}</small></h3>
       ${rows.map((r,j)=>`<div class="lgrow${r.k.id===me.id?' me':''}">${lgAva(r.k)}<div class="lgmid"><div class="lgnm">${j===0&&r.w.pts&&r.w.pts>((rows[1]||{w:{pts:-1}}).w.pts)?'<span class="lgcrown" aria-hidden="true">👑</span>':''}<bdi translate="no">${esc(kidName(r.k))}</bdi> <em>כיתה ${GRADES[gradeIx(r.k.grade)]}${r.w.streak>1?` · 🔥${r.w.streak}`:''}</em></div>${lgBar(r.w.pts,max,r.k.color||'#2F6BFF')}</div><b class="lgpts">${r.w.pts}</b></div>`).join('')}
       ${nu?`<div class="lgnudge">${esc(nu)}</div>`:''}</div>`; }   // (a season with no points at all: the line under the card says it – lgEmptyHtml)
   else { const S=lgSelf(me), max=Math.max(1,S.now.pts,S.last,S.ghost)*1.08;
-    html=`<div class="card lgcard"><h3 class="lgh"><span>🏅 השבוע שלי</span><small>${lgLeft()}</small></h3>
+    html=`<div class="card lgcard"><h3 class="lgh"><span>${scr?'🏅 הנקודות שלי':'🏅 השבוע שלי'}</span><small>${lgLeft()}</small></h3>
       <div class="lgrow me">${lgAva(me)}<div class="lgmid"><div class="lgnm">השבוע${S.now.streak>1?` <em>🔥 ${S.now.streak} ימים ברצף</em>`:''}</div>${lgBar(S.now.pts,max,me.color||'#FF5C8A',S.last?S.ghost:null)}</div><b class="lgpts">${S.now.pts}</b></div>
       <div class="lgrow"><span class="lgava lgghosta" aria-hidden="true">👻</span><div class="lgmid"><div class="lgnm">השבוע שעבר <em>כולו</em></div>${lgBar(S.last,max,'#C9D2EA')}</div><b class="lgpts soft">${S.last}</b></div>
       ${none&&!S.last?'':`<div class="lgnudge">${esc(lgSelfNudge(S,me))}</div>`}</div>`; }
@@ -6632,19 +6644,73 @@ function lgSettingsHtml(){ if(!canManage()||window.SFF_KID_DEVICE||isClassMode()
   return `<div class="card lgset" id="lgSet"><label class="lgsw"><input type="checkbox" id="lgOn" ${LG.on?'checked':''} onchange="lgWrite({on:this.checked});renderFamily()"><span><b>🏅 ליגה משפחתית</b><small class="hint">${kids.length>1?'כל הילדים, עונה חדשה בכל יום ראשון. נקודות על מאמץ – לא על אחוז הצלחה':'מול השבוע הקודם ואתגרים ממך. עונה חדשה בכל יום ראשון'}</small></span></label>
     ${LG.on?`<label for="lgPrize">${kids.length>1?'הפרס ליעד המשפחתי':'הפרס ליעד של השבוע'}</label><input id="lgPrize" type="text" maxlength="40" value="${esc(LG.prize)}" placeholder="למשל: ערב פיצה" onchange="lgWrite({prize:this.value})">
     <label for="lgGoal">יעד שבועי (נקודות)</label><input id="lgGoal" type="number" inputmode="numeric" min="10" max="99990" step="10" value="${LG.goal||''}" placeholder="${def}" onchange="lgWrite({goal:+this.value||0})">
-    <div class="lgchal lgchalp"><b>🎯 אתגר לילדים</b><p>משחקים סבב אחד בתחנה שהם מתרגלים, והתוצאה שלך הופכת לאתגר.</p><button class="btn lgalt" id="lgChalGo" onclick="openChal()">לשחק ולקבוע אתגר</button></div>${leagueKids().length?`<button class="linkbtn lglink" id="lgPeek" onclick="lgPeek()">איך זה נראה לילדים ›</button>`:''}`:''}</div>`; }
-function lgSetSync(){ const a=$('lgPrize'), b=$('lgGoal'), c=$('lgOn'); if(c) c.checked=LG.on; if(a&&document.activeElement!==a) a.value=LG.prize; if(b&&document.activeElement!==b) b.value=LG.goal||''; }
+    <div class="lgchal lgchalp" id="lgChBox">${lgChalBoxHtml()}</div>${leagueKids().length?`<button class="linkbtn lglink" id="lgPeek" onclick="lgPeek()">איך זה נראה לילדים ›</button>`:''}`:''}</div>`; }
+function lgSetSync(){ const a=$('lgPrize'), b=$('lgGoal'), c=$('lgOn'); if(c) c.checked=LG.on; if(a&&document.activeElement!==a) a.value=LG.prize; if(b&&document.activeElement!==b) b.value=LG.goal||'';
+  const x=$('lgChBox'); if(x){ const h=lgChalBoxHtml(); if(x._h!==h){ x._h=h; x.innerHTML=h; } }   // the rows only – never a field being typed in
+  if($('lgKidDlg')) renderChalKid(); }
+/* the parent's challenge box (17.12, the owner): a row per kid with a practice set – a state, never a switch. Its small line: no
+   challenge / the days left / the kid beat it; at its end "לאתגר", "● פעיל" or "תורך" (the kid beat the adult who set it – lgBackFor).
+   A tap: no challenge → openChal(kid); else the kid's sheet (openChalKid: the score to beat, what happened, "לנסות" / "אתגר חדש",
+   "לבטל את האתגר"). Green / orange / grey – red only for the cancel link. */
+const lgChalKids=()=>kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length));
+const lgChalMine=c=>!c.uid||!window.SFF_UID||c.uid===window.SFF_UID;
+function lgChalDays(c){ const d=Math.round((Date.parse(lgDay(c.exp)+'T00:00:00Z')-Date.parse(lgDay(lgNow())+'T00:00:00Z'))/864e5);
+  return d<=0?'עד היום':d===1?'נשאר יום אחד':`נשארו ${d} ימים`; }
+function lgChalState(k){ const c=lgChalFor(k.id); if(!c) return {st:'none', line:'אין אתגר'};
+  const r=lgChalRes(c), won=gw(k,'ניצח/ה','ניצחה','ניצח');
+  if(lgBackFor(k)) return {st:'turn', c, r, line:r.st==='tie'?`תיקו ${r.r}/${r.n}`:`${won} אותך ${r.r}/${r.n}`};
+  if(r.st==='win'||r.st==='tie'){ const by=c.by||'ההורה'; return {st:'on', c, r, line:r.st==='tie'?`תיקו עם ${by} ${r.r}/${r.n}`:`${won} את ${by} ${r.r}/${r.n}`}; }
+  return {st:'on', c, r, line:lgChalDays(c)}; }
+function lgChalBoxHtml(){ const K=lgChalKids();
+  const rows=K.map(k=>{ const S=lgChalState(k), id=esc(k.id);
+    const end=S.st==='none'?'<span class="lgcgo">לאתגר</span>':`<span class="lgcst ${S.st}">${S.st==='turn'?'תורך':'● פעיל'}</span><span class="lgchev" aria-hidden="true">›</span>`;
+    return `<button class="lgcrow" id="lgCh_${id}" data-st="${S.st}" onclick="lgChalTap('${id}')">${lgAva(k)}<span class="lgcmid"><b><bdi translate="no">${esc(kidName(k))}</bdi></b><small>${esc(S.line)}</small></span><span class="lgcend">${end}</span></button>`; }).join('');
+  return `<b>🎯 אתגר לילדים</b><p>שחקו סבב אחד – התוצאה שלכם הופכת לאתגר של הילד לשבוע.</p>${rows?`<div class="lgcrows">${rows}</div>`:''}<button class="linkbtn lghowl" id="lgChHow" onclick="openChalHow()">איך זה עובד?</button>`; }
+function lgChalTap(id){ if(lgChalFor(id)) openChalKid(id); else openChal(id); }
+// the kid's sheet: one step of the phone's back
+function openChalKid(id){ const k=kidById(id); if(!k||!lgChalFor(id)) return; $('lgKidDlg')?.remove();
+  const el=document.createElement('div'); el.id='lgKidDlg'; el.className='fnew'; el.dataset.kid=id; el.onclick=e=>{ if(e.target===el) closeChalKid(); };
+  el.innerHTML=`<div class="rsheet lgsheet lgksheet" role="dialog" aria-modal="true"><span class="rsgrip" aria-hidden="true"></span><div id="lgKidBody"></div></div>`;
+  document.body.appendChild(el); renderChalKid(); ovOpen('lgk',()=>closeChalKid(true)); }
+function renderChalKid(){ const el=$('lgKidDlg'), b=$('lgKidBody'); if(!el||!b) return; const id=el.dataset.kid, k=kidById(id), S=k?lgChalState(k):null;
+  if(!S||!S.c){ closeChalKid(); return; }   // cancelled / ended meanwhile (another phone)
+  const {c,r}=S, P=lgChalP(c), s=lgSetOf(c.setId), nm=esc(kidName(k)), eid=esc(id);
+  const who=lgChalMine(c)?`<span>התוצאה שלך בתחנה ${c.ch+1}</span>`:`<span>${esc(`התוצאה של ${c.by||'ההורה'} בתחנה ${c.ch+1}`)}</span>`;
+  const what=r.st==='none'?`<bdi translate="no">${nm}</bdi> <span>${gw(k,'עוד לא ניסה/תה','עוד לא ניסתה','עוד לא ניסה')}</span>`
+    :`<span>${r.st==='win'?gw(k,'ניצח/ה','ניצחה','ניצח'):r.st==='tie'?'תיקו':gw(k,'ניסה/תה','ניסתה','ניסה')}:</span> <b dir="ltr">${r.r}/${r.n}</b>`;
+  const h=`<div class="rshead"><b>🎯 האתגר של <bdi translate="no">${nm}</bdi></b><button class="btn ghost small" onclick="closeChalKid()" aria-label="סגירה">✕</button></div>
+    <div class="lgkbig" dir="ltr">${P.right}/${P.n}</div>
+    <p class="lgkwho">${who} · <bdi translate="no">${esc(s?setNameShort(s):'')}</bdi></p>
+    <p class="lgkwhat">${what} · <span>${lgChalDays(c)}</span></p>
+    ${S.st==='turn'?`<button class="btn big lgalt" id="lgKTry" onclick="closeChalKid();chalBackPlay('${eid}')">לנסות</button>`:`<button class="btn big lgalt" id="lgKNew" onclick="closeChalKid();openChal('${eid}')">אתגר חדש</button>`}
+    <button class="linkbtn danger lgkdel" id="lgKDel" onclick="lgChalCancel('${eid}')">לבטל את האתגר</button>`;
+  if(b._h!==h){ b._h=h; b.innerHTML=h; } }
+function closeChalKid(fromBack){ const el=$('lgKidDlg'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('lgk'); }
+// cancel: an admin only (like every write to fam/league) – also a challenge another adult set; the kid's card and the kids screen's row go with it
+async function lgChalCancel(id){ const k=kidById(id); if(!k||!canManage()||window.SFF_KID_DEVICE) return;
+  const yes=await askSure({ico:'🎯', title:'לבטל את האתגר?', text:`האתגר ייעלם מהמסך של ${kidName(k)}.`, yes:'לבטל את האתגר', no:'לא', danger:true}); if(!yes) return;
+  closeChalKid(); const chal={...LG.chal}; delete chal[id]; lgWrite({chal}); lgSetSync(); toast('✓ האתגר בוטל'); }
+// "איך זה עובד?" – three lines and a sentence
+function openChalHow(){ $('lgHowDlg')?.remove(); const el=document.createElement('div'); el.id='lgHowDlg'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeChalHow(); };
+  el.innerHTML=`<div class="rsheet lgsheet" role="dialog" aria-modal="true"><span class="rsgrip" aria-hidden="true"></span><div class="rshead"><b>🎯 איך זה עובד?</b><button class="btn ghost small" onclick="closeChalHow()" aria-label="סגירה">✕</button></div>
+    <ol class="lghowol"><li>משחקים סבב אחד בתחנה שהילד מתרגל.</li><li>התוצאה שלך הופכת לאתגר שלו לשבוע.</li><li>ניצח? האתגר חוזר אליך.</li></ol>
+    <p class="hint" style="margin:0">המשחק שלך לא נכנס להתקדמות של אף ילד.</p><button class="btn big" onclick="closeChalHow()">הבנתי</button></div>`;
+  document.body.appendChild(el); ovOpen('lgh',()=>closeChalHow(true)); }
+function closeChalHow(fromBack){ const el=$('lgHowDlg'); if(!el) return; slideAway(el); el.remove(); if(!fromBack) ovDrop('lgh'); }
+// back on the family screen after a challenge round: at the box, its row already "● פעיל"
+function lgToBox(){ const at=()=>{ lgSetSync(); $('lgChBox')?.scrollIntoView({block:'center'}); }; setTimeout(at,60); setTimeout(()=>{ if(!$('vFamily').classList.contains('hidden')) at(); },500); }
 let CH=null;
-function openChal(){ if(window.SFF_KID_DEVICE||!canManage()) return; const K=kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length)); if(!K.length){ toast('👆 קודם מוסיפים תרגול לילד/ה'); return; }
-  CH={kid:(CH&&K.some(k=>k.id===CH.kid)?CH.kid:K[0].id), set:null, ch:0}; $('lgChalDlg')?.remove();
+function openChal(kid){ if(window.SFF_KID_DEVICE||!canManage()) return; const K=lgChalKids(); if(!K.length){ toast('👆 קודם מוסיפים תרגול לילד/ה'); return; }
+  const one=K.some(k=>k.id===kid);   // from a kid's row: that kid, no picker
+  CH={kid:one?kid:(CH&&K.some(k=>k.id===CH.kid)?CH.kid:K[0].id), one, set:null, ch:0}; $('lgChalDlg')?.remove();
   const el=document.createElement('div'); el.id='lgChalDlg'; el.className='fnew'; el.onclick=e=>{ if(e.target===el) closeChal(); };
   el.innerHTML=`<div class="rsheet lgsheet" role="dialog" aria-modal="true" aria-label="${esc(sffTx('🎯 אתגר לילדים'))}"><span class="rsgrip" aria-hidden="true"></span><div id="lgChalBody"></div></div>`;
   document.body.appendChild(el); renderChal(); ovOpen('lgc',()=>closeChal(true)); }
-function renderChal(){ const b=$('lgChalBody'); if(!b||!CH) return; const K=kids.filter(k=>kidSets(k).some(s=>!s.demo&&getChapters(s).length));
+function renderChal(){ const b=$('lgChalBody'); if(!b||!CH) return; const K=CH.one?[]:lgChalKids();
   const k=kidById(CH.kid), S=k?kidSets(k).filter(s=>!s.demo&&getChapters(s).length):[]; if(!S.some(s=>s.id===CH.set)){ CH.set=S[0]?.id||null; CH.ch=-1; }
   const s=getSet(CH.set), C=s?getChapters(s):[]; if(!(CH.ch>=0&&CH.ch<C.length)){ const nx=s?nextChapter(s):-1; CH.ch=nx>0?nx-1:0; }
   const my=LG.names[window.SFF_UID||'']||'';
-  b.innerHTML=`<div class="rshead"><b>🎯 אתגר לילדים</b><button class="btn ghost small" onclick="closeChal()" aria-label="סגירה">✕</button></div>
+  b.innerHTML=`<div class="rshead"><b>${CH.one&&k?`🎯 אתגר ל<bdi translate="no">${esc(kidName(k))}</bdi>`:'🎯 אתגר לילדים'}</b><button class="btn ghost small" onclick="closeChal()" aria-label="סגירה">✕</button></div>
     <p class="hint" style="margin:0">משחקים סבב אחד של "בחירה מתשובות", והתוצאה הופכת לאתגר לשבוע. המשחק שלך לא נכנס להתקדמות של אף ילד.</p>
     ${K.length>1?`<div class="chipsel" id="lgChKids">${K.map(x=>`<button class="${x.id===CH.kid?'on':''}" onclick="CH.kid='${esc(x.id)}';CH.set=null;renderChal()"><bdi translate="no">${esc(kidName(x))}</bdi></button>`).join('')}</div>`:''}
     ${S.length>1?`<label for="lgChSet">תרגול</label><select id="lgChSet" onchange="CH.set=this.value;CH.ch=-1;renderChal()">${S.map(x=>`<option value="${esc(x.id)}" translate="no" ${x.id===CH.set?'selected':''}>${esc(setNameShort(x))}</option>`).join('')}</select>`:''}
@@ -6662,7 +6728,7 @@ function chalPlay(){ const by=($('lgChBy')?.value||'').replace(/[<>]/g,'').trim(
   G.qs=G.qs.filter(q=>!(G.rev&&G.rev.has(q))); G.rev=new Set(); G.chal={kid, setId:s.id, ch, by}; hud(); }
 // the end of the parent's challenge round: nothing recorded anywhere but fam/league
 function chalEnd(){ const C=G.chal, right=G.res.filter(r=>r.ok).length, n=G.res.length;
-  if(G.quit&&n<G.qs.length){ const back=!!C.back; toast(back?'הסבב לא הסתיים':'האתגר לא נקבע'); G=null; go(back?'kids':'family'); return; }
+  if(G.quit&&n<G.qs.length){ const back=!!C.back; toast(back?'הסבב לא הסתיים':'האתגר לא נקבע'); G=null; go(back?'kids':'family'); if(!back) lgToBox(); return; }
   const at=Date.now(), uid=window.SFF_UID||'';
   if(C.back) return chalBackEnd(C, right, n, at);
   lgWrite({chal:{...LG.chal,[C.kid]:{setId:C.setId, ch:C.ch, right, n, by:C.by, at, exp:at+LG_CHAL_DAYS*864e5, ...(uid?{uid}:{})}}, names:uid?{...LG.names,[uid]:C.by}:LG.names});
@@ -6680,7 +6746,7 @@ function chalBackEnd(C, right, n, at){ const c=LG.chal[C.kid], k=kidById(C.kid),
   const ec=$('eComp'); ec.classList.remove('hidden'); ec.innerHTML=`<div class="lgflash calm">${esc(won?`האתגר חוזר ל${nm}: ${right}/${n} בתחנה ${C.ch+1}`:'אפשר לנסות שוב מהכרטיס של הילד/ה')}</div>`;
   ['eCont','eRetry','eBonus','eMap','eHome'].forEach(id=>$(id)?.classList.add('hidden')); $('eDone')?.classList.remove('hidden');
   show('vEnd'); }
-function chalDone(){ const back=!!(G&&G.chal&&G.chal.back); $('eDone')?.classList.add('hidden'); ['eMap','eHome'].forEach(id=>$(id)?.classList.remove('hidden')); G=null; go(back?'kids':'family'); }
+function chalDone(){ const back=!!(G&&G.chal&&G.chal.back); $('eDone')?.classList.add('hidden'); ['eMap','eHome'].forEach(id=>$(id)?.classList.remove('hidden')); G=null; go(back?'kids':'family'); if(!back) lgToBox(); }
 // the end of a kid's game: what this game added to the week, and a big line on passing someone / a record
 const LG_LINE={goal:()=>'עמדת ביעד היומי', station:n=>n>1?`${n} תחנות חדשות – פעם ראשונה`:'תחנה חדשה – פעם ראשונה', fix:n=>n===1?'תיקנת שאלה בתרגול ממוקד':`תיקנת ${n} שאלות בתרגול ממוקד`,
   game:()=>'סיימת משחק', again:()=>'משחק על תחנה שכבר עברת', streak:(n,s)=>`${s} ימים ברצף`};
@@ -7825,6 +7891,7 @@ function rerender(){
   else if(!$('vLeague').classList.contains('hidden')){ if(lgShown()) renderLeague(); else go('kid'); }
   else if(!$('vStats').classList.contains('hidden')){ renderStats(); }
   else if(!$('vBuild').classList.contains('hidden')&&CUR_BUILD&&CUR_BUILD!=='send') renderBuild();      // a finished build waits for its set
+  else if(!$('vFamily').classList.contains('hidden')) lgSetSync();   // the challenge rows (a kid's game, a cloud change)
   lgNav();
 }
 function showCloudErr(msg){

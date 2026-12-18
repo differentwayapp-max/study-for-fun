@@ -3,6 +3,8 @@
 //  2. a kid's phone sees its sibling's points (the sibling's progress) and fam/league – live –, but cannot write fam/league
 //  3. an invited admin may write fam/league; a helper reads it but cannot write; a tutor neither reads nor writes it
 //  4. the same on a kid's phone with the module script blocked (Lockdown Mode: kid-rest.js)
+//  5. the challenge box (17.12): a row per kid; cancel – the owner in the app, an admin by the rules; a helper / tutor / kid phone cannot;
+//     the kid's phones (SDK and kid-rest.js) stop showing a cancelled challenge
 // Usage: firebase emulators:exec --only firestore,auth --project study-for-fun-7b03c "node tools/tests/e2e_league.js"
 const { chromium } = require('playwright'); const fs = require('fs');
 const { openKid, put } = require('./_pair.js');
@@ -149,5 +151,42 @@ const LEAGUE = { on: true, goal: 200, prize: 'ערב פיצה', chal: {}, names:
     const won = await K.waitForFunction(() => { const e = document.querySelector('#vLeague .lgchal'); return e && /הפעם הניצחון של אמא/.test(e.textContent); }, null, { timeout: 30000 }).then(() => true).catch(() => false);
     ok(won, 'the kid sees "הפעם הניצחון של אמא – אפשר לנסות שוב"');
     ok(!errs.length, 'kid: no page errors ' + errs.slice(0, 2).join(' | ')); await c.close(); }
+  console.log('5. the challenge box: cancel – only an admin; the kid\'s phones stop showing it');
+  { const uid = await P.evaluate(() => window.SFF_UID || ''), at = Date.now() - 600e3, C = (setId, by, u) => ({ setId, ch: 0, right: 6, n: 10, by, at, exp: at + 7 * 864e5, ...(u ? { uid: u } : {}) });
+    await P.evaluate(([a, b]) => lgWrite({ chal: { k1: a, k2: b } }), [C('s1', 'אמא', uid), C('s2', 'אבא', 'someone-else')]);
+    let w = null; for (let t = 0; t < 20 && !w; t++) { await sleep(600); const d = await ownerGet(`families/${fam}/fam/league`); const f = d.fields && d.fields.chal && d.fields.chal.mapValue.fields; w = f && f.k1 && f.k2 && !f.k1.mapValue.fields.back; }
+    ok(!!w, 'two challenges in fam/league (k1 mine, k2 another adult\'s)');
+    // the kid's phones: the SDK and kid-rest.js – both show k1's card
+    const phones = [];
+    for (const mode of ['sdk', 'lockdown']) {
+      const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...(mode === 'lockdown' ? { serviceWorkers: 'block' } : {}) }), K = await c.newPage(); const errs = []; K.on('pageerror', e => errs.push(e.message));
+      await K.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'he'); window.SFF_LEAGUE_SUM = false; });
+      if (mode === 'lockdown') await K.route('http://localhost:8765/**', async r => { if (r.request().resourceType() !== 'document') return r.continue(); const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('<script type="module">', '<script type="text/x-blocked">') }); });
+      await openKid(K, 'http://localhost:8765/', fam, 'k1', 40000);
+      const card = await K.waitForFunction(() => { if (document.getElementById('vLeague').classList.contains('hidden')) { const t = document.getElementById('knLeague'); if (t && !t.classList.contains('hidden')) t.click(); }
+        const e = document.querySelector('#vLeague .lgchal'); return e && /אמא/.test(e.textContent) && !/הפעם הניצחון/.test(e.textContent); }, null, { timeout: mode === 'lockdown' ? 60000 : 30000 }).then(() => true).catch(() => false);
+      ok(card, `${mode}: the kid's phone shows the challenge card`);
+      ok(await K.evaluate(() => !document.getElementById('lgChBox') && !lgSettingsHtml() && (lgChalCancel('k1'), true)), `${mode}: no challenge box on a kid's phone (its cancel does nothing)`);
+      phones.push({ mode, c, K, errs }); }
+    // the rules: a helper / a tutor cannot cancel (a write of fam/league), an admin can (checked last – it cancels k2)
+    const L2 = { ...LEAGUE, chal: { k2: C('s2', 'אבא', 'someone-else') } };
+    ok(await write(H, `families/${fam}/fam/league`, L2) === 403 && await write(T, `families/${fam}/fam/league`, L2) === 403 && await write(kp, `families/${fam}/fam/league`, L2) === 403, 'a helper, a tutor and a kid phone cannot cancel (fam/league refused)');
+    // the app: a helper / a tutor sees no box
+    ok(await P.evaluate(() => { const r = window.SFF_ROLE, out = []; for (const x of ['helper', 'tutor']) { window.SFF_ROLE = x; out.push(!!lgSettingsHtml()); } window.SFF_ROLE = r; return out.every(x => !x); }), 'the app: no challenge box for a helper or a tutor');
+    // the owner cancels k1 in the app: the row, the sheet, askSure
+    await P.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)); go('family'); await T(500); });
+    const rows = await P.waitForFunction(() => { const r = [...document.querySelectorAll('#lgChBox .lgcrow')].map(x => x.id + ':' + x.dataset.st); return r.length === 2 && r.join(); }, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => '');
+    ok(rows === 'lgCh_k1:turn,lgCh_k2:on', `the owner's family screen: a row per kid – k1 "תורך" (her 9/10 of §4 beats my 6/10), k2 another adult's "● פעיל" (${rows})`);
+    await P.evaluate(async () => { const T = ms => new Promise(r => setTimeout(r, ms)); document.getElementById('lgCh_k1').click(); await T(300); document.getElementById('lgKDel').click(); await T(200); document.getElementById('sureYes').click(); await T(300); });
+    let gone = false; for (let t = 0; t < 20 && !gone; t++) { await sleep(600); const d = await ownerGet(`families/${fam}/fam/league`); const f = (d.fields && d.fields.chal && d.fields.chal.mapValue.fields) || {}; gone = !f.k1 && !!f.k2; }
+    ok(gone, 'the owner cancels k1 in the app → fam/league without k1 (k2 kept)');
+    ok(await P.evaluate(() => document.getElementById('lgCh_k1')?.dataset.st === 'none'), '…the row shows "אין אתגר"');
+    for (const { mode, K, errs, c } of phones) {
+      const off = await K.waitForFunction(() => !document.querySelector('#vLeague .lgchal') && !(LG.chal && LG.chal.k1), null, { timeout: mode === 'lockdown' ? 70000 : 30000 }).then(() => true).catch(() => false);   // kid-rest.js polls every 45 s
+      ok(off, `${mode}: the kid's phone stops showing the cancelled challenge`);
+      ok(!errs.length, `${mode}: no page errors ${errs.slice(0, 2).join(' | ')}`); await c.close(); }
+    // an invited admin cancels another adult's challenge (k2) – the owner's app follows
+    ok(await write(A, `families/${fam}/fam/league`, { ...LEAGUE, chal: {} }) === 200, 'an invited admin may cancel (fam/league written)');
+    ok(await P.waitForFunction(() => document.getElementById('lgCh_k2')?.dataset.st === 'none', null, { timeout: 20000 }).then(() => true).catch(() => false), '…the owner\'s box follows by itself: k2 "אין אתגר"'); }
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

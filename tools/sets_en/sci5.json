@@ -785,9 +785,9 @@
    "x": "In the sun, the skin makes vitamin D"
   },
   {
-   "he": "בטבלה: רכיבים ב-⁦100⁩ מ״ל חלב. מה יש הכי הרבה?",
+   "he": "הטבלה מראה רכיבים ב-⁦100⁩ מ״ל חלב. מה יש הכי הרבה?",
    "a": "פחמימות",
-   "h": "40a1ddc5",
+   "h": "e3e3bffc",
    "q": "The table shows nutrients in 100 mL of milk. Which nutrient is there the most of?",
    "o": [
     "Carbohydrates",
@@ -1009,9 +1009,9 @@
    "x": "A sandwich and fruit – varied nutrients, little sugar"
   },
   {
-   "he": "בטבלה: סוכר ב-⁦100⁩ גרם דגני בוקר. מה בריא יותר?",
+   "he": "הטבלה מראה סוכר ב-⁦100⁩ גרם דגני בוקר. מה בריא יותר?",
    "a": "דגנים א'",
-   "h": "b16b447e",
+   "h": "7b3424ae",
    "q": "The table shows sugar in 100 g of cereal. Which is healthier?",
    "o": [
     "Cereal A",
@@ -3884,10 +3884,10 @@
    "x": "You check whether the bridge meets the requirement"
   },
   {
-   "he": "הדרישה: הגשר יחזיק ⁦1⁩ ק״ג. הוא החזיק ⁦2⁩ ק״ג. מה נכון?",
+   "he": "דרשו שהגשר יחזיק ⁦1⁩ ק״ג. הוא החזיק ⁦2⁩ ק״ג. מה נכון?",
    "a": "עומד בדרישה",
-   "h": "d8a9dbf8",
-   "q": "The bridge had to hold 1 kg. It held 2 kg. What is true?",
+   "h": "ca0f46e9",
+   "q": "They required the bridge to hold 1 kg. It held 2 kg. What is true?",
    "o": [
     "It meets the requirement",
     "It failed the test",

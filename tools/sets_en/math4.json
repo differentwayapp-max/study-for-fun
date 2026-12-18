@@ -3365,9 +3365,9 @@
    "x": "All three sides are equal"
   },
   {
-   "he": "צלעות המשולש: ⁦5⁩, ⁦5⁩, ⁦3⁩ ס״מ. איזה משולש?",
+   "he": "למשולש צלעות של ⁦5⁩, ⁦5⁩ ו-⁦3⁩ ס״מ. איזה משולש זה?",
    "a": "שווה שוקיים",
-   "h": "5e33e2f7",
+   "h": "a4f3b8a2",
    "q": "A triangle's sides are 5, 5 and 3 cm. What kind of triangle is it?",
    "o": [
     "Isosceles",
@@ -3378,9 +3378,9 @@
    "x": "Two sides are equal"
   },
   {
-   "he": "צלעות המשולש: ⁦4⁩, ⁦6⁩, ⁦7⁩ ס״מ. איזה משולש?",
+   "he": "למשולש צלעות של ⁦4⁩, ⁦6⁩ ו-⁦7⁩ ס״מ. איזה משולש זה?",
    "a": "שונה צלעות",
-   "h": "c5decb13",
+   "h": "4282a442",
    "q": "A triangle's sides are 4, 6 and 7 cm. What kind of triangle is it?",
    "o": [
     "Scalene",
@@ -3391,9 +3391,9 @@
    "x": "All the sides are different"
   },
   {
-   "he": "צלעות המשולש: ⁦8⁩, ⁦8⁩, ⁦8⁩ ס״מ. מה השם המדויק שלו?",
+   "he": "למשולש צלעות של ⁦8⁩, ⁦8⁩ ו-⁦8⁩ ס״מ. מה השם המדויק שלו?",
    "a": "שווה צלעות",
-   "h": "16f29bcb",
+   "h": "6cf3a181",
    "q": "A triangle's sides are 8, 8 and 8 cm. What is its exact name?",
    "o": [
     "Equilateral",
@@ -3433,9 +3433,9 @@
    "x": "9 ÷ 3 = 3"
   },
   {
-   "he": "משולש שווה שוקיים: שוק ⁦6⁩ ס״מ, בסיס ⁦4⁩ ס״מ. מה היקפו?",
+   "he": "במשולש שווה שוקיים השוק ⁦6⁩ ס״מ והבסיס ⁦4⁩ ס״מ. מה היקפו?",
    "a": "16 ס״מ",
-   "h": "ed8aa9f6",
+   "h": "2febd6c1",
    "q": "An isosceles triangle has legs of 6 cm and a base of 4 cm. What is its perimeter?",
    "o": [
     "16 cm",
@@ -3472,9 +3472,9 @@
    "x": "Each has 3: 5 × 3 = 15"
   },
   {
-   "he": "צלעות המשולש: ⁦7⁩, ⁦3⁩, ⁦7⁩ ס״מ. איזה משולש?",
+   "he": "למשולש צלעות של ⁦7⁩, ⁦3⁩ ו-⁦7⁩ ס״מ. איזה משולש זה?",
    "a": "שווה שוקיים",
-   "h": "10f191ac",
+   "h": "bda2ca3d",
    "q": "A triangle's sides are 7, 3 and 7 cm. What kind of triangle is it?",
    "o": [
     "Isosceles",
@@ -3485,9 +3485,9 @@
    "x": "Two sides of 7 – the legs"
   },
   {
-   "he": "זוויות המשולש: ⁦90⁩, ⁦60⁩, ⁦30⁩ מעלות. מה סוגו לפי הזוויות?",
+   "he": "זוויות המשולש הן ⁦90⁩, ⁦60⁩ ו-⁦30⁩ מעלות. מה סוגו לפי הזוויות?",
    "a": "ישר זווית",
-   "h": "72daec47",
+   "h": "9e6da406",
    "q": "A triangle's angles are 90°, 60° and 30°. What kind is it by its angles?",
    "o": [
     "Right",
@@ -3764,10 +3764,10 @@
    "x": "All 6 faces of a cube are squares"
   },
   {
-   "he": "כמה קוביות בתיבה: ⁦12⁩ לאורך, ⁦5⁩ לרוחב, שכבה אחת?",
+   "he": "בתיבה שכבה אחת: ⁦12⁩ קוביות לאורך ו-⁦5⁩ לרוחב. כמה קוביות בה?",
    "a": "⁦60⁩",
-   "h": "f06a660f",
-   "q": "A rectangular prism is one layer of cubes, 12 long and 5 wide. How many cubes?",
+   "h": "5a5a17d5",
+   "q": "A rectangular prism has one layer: 12 cubes long and 5 wide. How many cubes are in it?",
    "o": [
     "⁦60⁩",
     "⁦17⁩",
@@ -3829,10 +3829,10 @@
    "x": "10 × 5 = 50"
   },
   {
-   "he": "תיבה: אורך ⁦5⁩, רוחב ⁦2⁩, גובה ⁦3⁩ ס״מ. כמה סמ״ק נפחה?",
+   "he": "לתיבה אורך ⁦5⁩, רוחב ⁦2⁩ וגובה ⁦3⁩ ס״מ. כמה סמ״ק נפחה?",
    "a": "⁦30⁩",
-   "h": "73ef7ea7",
-   "q": "A rectangular prism: length 5, width 2, height 3 cm. What is its volume in cm³?",
+   "h": "357339df",
+   "q": "A rectangular prism is 5 long, 2 wide and 3 cm high. What is its volume in cm³?",
    "o": [
     "⁦30⁩",
     "⁦10⁩",
@@ -4153,10 +4153,10 @@
    "x": "6 identical square faces – a cube"
   },
   {
-   "he": "פריסה: ⁦2⁩ ריבועים ו-⁦4⁩ מלבנים זהים. של איזה גוף?",
+   "he": "בפריסה ⁦2⁩ ריבועים ו-⁦4⁩ מלבנים זהים. של איזה גוף היא?",
    "a": "תיבה",
-   "h": "4233d477",
-   "q": "A net: 2 squares and 4 identical rectangles. Which solid is it?",
+   "h": "5f5d388a",
+   "q": "A net has 2 squares and 4 identical rectangles. Which solid is it?",
    "o": [
     "Rectangular prism",
     "Cube",
@@ -4435,10 +4435,10 @@
    }
   },
   {
-   "he": "צורה בנויה משני מלבנים: ⁦12⁩ סמ״ר ו-⁦8⁩ סמ״ר. כמה סמ״ר שטחה?",
+   "he": "צורה בנויה ממלבן של ⁦12⁩ סמ״ר ומלבן של ⁦8⁩. כמה סמ״ר שטחה?",
    "a": "⁦20⁩",
-   "h": "7c1a2ab9",
-   "q": "A shape is made of two rectangles: 12 cm² and 8 cm². What is its area in cm²?",
+   "h": "db0ab45c",
+   "q": "A shape is made of rectangles of 12 cm² and 8 cm². What is its area in cm²?",
    "o": [
     "⁦20⁩",
     "⁦96⁩",
@@ -5330,9 +5330,9 @@
    "x": "In a rectangle, only opposite sides are equal"
   },
   {
-   "he": "צלעות המשולש: ⁦6⁩, ⁦9⁩, ⁦6⁩ ס״מ. איזה משולש?",
+   "he": "למשולש צלעות של ⁦6⁩, ⁦9⁩ ו-⁦6⁩ ס״מ. איזה משולש זה?",
    "a": "שווה שוקיים",
-   "h": "274ecc6e",
+   "h": "00f44b0b",
    "q": "A triangle's sides are 6, 9 and 6 cm. What kind of triangle is it?",
    "o": [
     "Isosceles",

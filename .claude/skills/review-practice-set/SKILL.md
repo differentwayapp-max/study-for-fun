@@ -25,7 +25,7 @@ The rules are the ones in `.claude/skills/build-practice-set/SKILL.md` (read it 
 1. **Correct:** the marked answer is right (recompute math; check facts, Hebrew grammar and spelling, English grammar).
 2. **One correct option:** no distractor is also correct, including odd-but-grammatical sentences, synonyms and looser true statements.
 3. **Distractors in the same form** as the answer (pair ↔ pairs, tool ↔ tools, same gender/number/tense) and plausible for the grade.
-4. **Question text** does not contain or hint the answer; fits `MAX_Q_WORDS`; clear without the options unless it is an "איזה מהם / Which of these" question.
+4. **Question text** does not contain or hint the answer; fits `MAX_Q_WORDS`; clear without the options unless it is an "איזה מהם / Which of these" question; a whole, natural sentence as a teacher says it aloud – no heading with a colon in front of the question ("ממיינים לטבלה: כמה תפוחים?") and no question without a verb or a subject ("אורכו?", "השעה?", "כמה יחד?"); an instruction ("השלימו:", "פתרו:") is fine. Severity: קל (ודאי in grades 1–2, where 🔊 reads it). Rewording one: the English (`tools/sets_en`) must follow, and `tools/core_facts.json` if it is listed there.
 5. **Picture:**
    - gives the answer away? (the right option alone, or the answer + one distractor, or a text card that is the answer, or – in an option row – the answer always in the same place);
    - misleading / unrelated? (🐸 for "jump", 🥛 for glass, a picture that shows a distractor);

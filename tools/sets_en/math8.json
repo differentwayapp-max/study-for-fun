@@ -395,9 +395,9 @@
    "x": "No constant term → the line passes through the origin"
   },
   {
-   "he": "שיפוע 4, חיתוך עם ציר y ב-⁦(0, -1)⁩. הכלל?",
+   "he": "שיפוע 4, חיתוך עם ציר y ב-⁦(0, -1)⁩. מה הכלל?",
    "a": "⁦y=4x-1⁩",
-   "h": "3e1a9754",
+   "h": "4f284bb0",
    "q": "Slope 4, y-intercept at (0, -1). What is the rule?",
    "o": [
     "⁦y=4x-1⁩",
@@ -421,9 +421,9 @@
    "x": "Passes through the origin → b=0"
   },
   {
-   "he": "ישר מקביל לציר x עובר ב-⁦(3, -5)⁩. הכלל?",
+   "he": "ישר מקביל לציר x עובר ב-⁦(3, -5)⁩. מה הכלל?",
    "a": "⁦y=-5⁩",
-   "h": "e7a8ae28",
+   "h": "a5fca330",
    "q": "A line parallel to the x-axis passes through (3, -5). What is the rule?",
    "o": [
     "⁦y=-5⁩",
@@ -839,9 +839,9 @@
    "x": "Parallel → the same slope, a different b"
   },
   {
-   "he": "ישר מקביל ל-⁦y=4x-1⁩ עובר ב-⁦(0, 3)⁩. הכלל?",
+   "he": "ישר מקביל ל-⁦y=4x-1⁩ עובר ב-⁦(0, 3)⁩. מה הכלל?",
    "a": "⁦y=4x+3⁩",
-   "h": "bee33c0a",
+   "h": "e3187faf",
    "q": "A line parallel to y=4x-1 passes through (0, 3). What is the rule?",
    "o": [
     "⁦y=4x+3⁩",
@@ -852,9 +852,9 @@
    "x": "Slope 4 like the original line, b=3"
   },
   {
-   "he": "ישר מקביל ל-⁦y=-x+2⁩ עובר בראשית. הכלל?",
+   "he": "ישר מקביל ל-⁦y=-x+2⁩ עובר בראשית. מה הכלל?",
    "a": "⁦y=-x⁩",
-   "h": "e7a02879",
+   "h": "5c619b41",
    "q": "A line parallel to y=-x+2 passes through the origin. What is the rule?",
    "o": [
     "⁦y=-x⁩",
@@ -2301,9 +2301,9 @@
    "x": "x+y=20, x-y=6 → 2x=26"
   },
   {
-   "he": "סכום שני מספרים 15. אחד גדול פי 2 מהשני. הקטן?",
+   "he": "סכום שני מספרים 15. אחד גדול פי 2 מהשני. מהו הקטן?",
    "a": "⁦5⁩",
-   "h": "3f7c4810",
+   "h": "90caa45f",
    "q": "The sum of two numbers is 15. One is twice the other. What is the smaller one?",
    "o": [
     "⁦5⁩",
@@ -2330,9 +2330,9 @@
    }
   },
   {
-   "he": "2 עטים ומחברת: 14 ₪. עט ומחברת: 10 ₪. מחיר עט?",
+   "he": "2 עטים ומחברת: 14 ₪. עט ומחברת: 10 ₪. מה מחיר עט?",
    "a": "⁦4 ₪⁩",
-   "h": "f57356ea",
+   "h": "cb72cd54",
    "q": "2 pens and a notebook: 14 ₪. A pen and a notebook: 10 ₪. Price of a pen?",
    "o": [
     "⁦4 ₪⁩",
@@ -2484,9 +2484,9 @@
    }
   },
   {
-   "he": "2 גלידות ו-3 סוכריות: 24 ₪. גלידה וסוכרייה: 10 ₪. סוכרייה?",
+   "he": "2 גלידות ו-3 סוכריות: 24 ₪. גלידה וסוכרייה: 10 ₪. מחיר סוכרייה?",
    "a": "⁦4 ₪⁩",
-   "h": "77e4e4a3",
+   "h": "046bfd73",
    "q": "2 ice creams and 3 candies: 24 ₪. An ice cream and a candy: 10 ₪. A candy?",
    "o": [
     "⁦4 ₪⁩",
@@ -2569,9 +2569,9 @@
    "x": "The numbers are 15 and 10 → 15·10=150"
   },
   {
-   "he": "בקבוק ומכסה: 11 ₪. הבקבוק יקר מהמכסה ב-10 ₪. המכסה?",
+   "he": "בקבוק ומכסה: 11 ₪. הבקבוק יקר מהמכסה ב-10 ₪. כמה עולה המכסה?",
    "a": "⁦0.5 ₪⁩",
-   "h": "1d06bbdf",
+   "h": "056b1a9c",
    "q": "A bottle and a cap: 11 ₪. The bottle costs 10 ₪ more than the cap. The cap?",
    "o": [
     "⁦0.5 ₪⁩",
@@ -3711,9 +3711,9 @@
    "x": "100%-40% = 60%"
   },
   {
-   "he": "בכיתה בנים ובנות. ההסתברות לבחור בן 0.45. ולבת?",
+   "he": "בכיתה בנים ובנות. ההסתברות לבחור בן 0.45. ומה ההסתברות לבחור בת?",
    "a": "⁦0.55⁩",
-   "h": "f43baa6d",
+   "h": "31339ee7",
    "q": "A class has boys and girls. The probability of picking a boy is 0.45. And a girl?",
    "o": [
     "⁦0.55⁩",
@@ -3928,10 +3928,10 @@
    "x": "B matches L"
   },
   {
-   "he": "משולש בצלעות 3, 4, 5 ומשולש בצלעות 5, 3, 4. חופפים?",
+   "he": "המשולשים בצלעות 3, 4, 5 ו-5, 3, 4 – האם הם חופפים?",
    "a": "כן, צ.צ.צ",
-   "h": "abb0f1b2",
-   "q": "A triangle with sides 3, 4, 5 and a triangle with sides 5, 3, 4. Congruent?",
+   "h": "8b75f6be",
+   "q": "Triangles with sides 3, 4, 5 and 5, 3, 4 – are they congruent?",
    "o": [
     "Yes, SSS",
     "Yes, ASA",
@@ -4819,10 +4819,10 @@
    "x": "All the angles are 60° in both"
   },
   {
-   "he": "צלעות משולש 5, 6, 7 ס״מ. בדומה לו הקצרה 10 ס״מ. הארוכה?",
+   "he": "צלעות משולש 5, 6, 7 ס״מ. בדומה לו הקצרה 10. מה הארוכה?",
    "a": "14 ס״מ",
-   "h": "d8201888",
-   "q": "Triangle sides: 5, 6, 7 cm. A similar one's shortest is 10 cm. Its longest?",
+   "h": "3b6b0a40",
+   "q": "Triangle sides: 5, 6, 7 cm. A similar one's shortest is 10 cm. What is its longest?",
    "o": [
     "14 cm",
     "12 cm",

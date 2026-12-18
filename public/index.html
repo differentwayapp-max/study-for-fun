@@ -2181,7 +2181,7 @@ const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Ema
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
 const TERMS_VERSION = '2026-11-21';   // the date in tools/docs/terms-*.md (terms.html) – change both together; a new one is approved again
-const PRIVACY_VERSION = '2026-12-13'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
+const PRIVACY_VERSION = '2026-12-18'; // the date at the top of privacy.html – recorded with every approval (a change alone asks nothing again)
 window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an approval of an older version is marked)
   W.__sffStage = 'module';
   // kid's phone: if the Firebase library can't run here (Lockdown Mode) or doesn't start in time → backup connection
@@ -2246,6 +2246,11 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     W.__sffBackup = async d => { try { return (await callBackup(d)).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error'), message: e.message }; } };   // app admins only (the server checks)
     if (W.SFF_REST_EMU) W.__sffAskRaw = d => callAsk(d).then(r => r.data);   // tests only (local emulators): a raw call, to see the server refuse it
     // a new practice set = one build: this month's free builds, then paid credits (see functions/index.js)
+    // a short link for a shared practice set (functions/index.js shareSet / getShare): the server keeps a copy for 30 days
+    const shareErr = e => { const d = e.details || {}, c = String(e.code || ''); return { code: d.reason || (c.includes('not-found') ? 'share_gone' : c.includes('unavailable') || c.includes('deadline') || /network|fetch|load failed|internet/i.test(e.message || '') ? 'network' : 'error'), message: e.message }; };
+    W.__sffShare = {
+      make: async (setId, payload) => { try { return (await httpsCallable(fns, 'shareSet')({ famId: W.__sffFamily?.famId, setId, payload })).data; } catch (e) { throw shareErr(e); } },
+      get: async id => { try { return (await httpsCallable(fns, 'getShare')({ id })).data; } catch (e) { throw shareErr(e); } } };
     W.__sffAI = {
       start: async subject => { try { return (await callStart({ famId: W.__sffFamily?.famId, subject })).data; }
         catch (e) { const d = e.details || {}; throw { code: d.reason || 'error', ...d, message: e.message }; } },
@@ -4268,7 +4273,7 @@ async function fixPictures(){
 function delQ(i){ if(updRun(curSet)) return; const q=curSet.questions[i]; if(q) edLog(curSet,'delQ',{key:tkey(q.question)}); curSet.questions.splice(i,1); markEdited(curSet); renderReview(curSet); }
 
 /* ---------- sharing ---------- */
-function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,...(s.other?{other:otherName(s.other)}:{}),topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),...(cleanExplain(s.explain)?{explain:cleanExplain(s.explain)}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
+function setPayload(s){ return {v:1,src:s.src||'',words:s.words||[],name:'',sname:s.reinf?'':setNameRaw(s),grade:s.grade,subject:s.subject,...(s.other?{other:otherName(s.other)}:{}),topics:s.topics,examDate:'',dailyGoal:s.dailyGoal||2,perRound:s.perRound||0,chapters:s.chapters||null,...(s.listen?{listen:true}:{}),...(s.enrich?{enrich:true}:{}),...(cleanExplain(s.explain)?{explain:cleanExplain(s.explain)}:{}),...(cleanScope(s.scope).length?{scope:cleanScope(s.scope)}:{}),questions:[...s.questions,...(Array.isArray(s.qs2)?s.qs2:[])].map(({topic,question,options,answer,explanation,emoji,scene,ch,lvl})=>({topic,question,options,answer,explanation,emoji,scene,ch,...(lvl===2?{lvl:2}:{})})),qa:{checked:s.qa.checked,passed:s.qa.passed,fixed:s.qa.fixed,dropped:s.qa.dropped}}; }
 const codeOf=payload=>'SFF1:'+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 function openShare(){
   const s=curSet;
@@ -4287,10 +4292,13 @@ async function copyShare(){
 async function loadShare(raw){
   raw=String(raw||'').trim();
   const short=raw.match(/^(?:SFF1@)?([A-Za-z0-9-]{3,60})$/);
-  if(short && /^fs-/.test(short[1]) && window.__sffRoot){ const d=await window.__sffRoot.get('catalogCode', short[1].slice(3)); raw=d&&d.code?String(d.code):''; }
+  let p=null;
+  if(short && SHARE_RE.test(short[1])){   // a shared set (shareSet): the server's copy – gone after 30 days
+    if(!window.__sffShare) throw {code:'network'};
+    p=JSON.parse((await window.__sffShare.get(short[1].slice(2))).p); }
+  else if(short && /^fs-/.test(short[1]) && window.__sffRoot){ const d=await window.__sffRoot.get('catalogCode', short[1].slice(3)); raw=d&&d.code?String(d.code):''; }
   else if(short && !raw.startsWith('SFF1:')){ const r=await netGet(`/share/${short[1]}.txt?t=${Date.now()}`); raw=r.ok?(await r.text()).trim():''; }
-  if(!raw.startsWith('SFF1:')) throw 0;
-  const p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));
+  if(!p){ if(!raw.startsWith('SFF1:')) throw 0; p=JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))); }
   // test-level questions (lvl 2) are kept apart from the start – clean() drops the field, and a regular game must never get them
   const all=Array.isArray(p.questions)?p.questions:[];
   p.qs=clean(all.filter(q=>!q||q.lvl!==2),p.topics); p.qs2=clean(all.filter(q=>q&&q.lvl===2),p.topics).map(q=>({...q,lvl:2})); if(!p.qs.length) throw 0;
@@ -4307,9 +4315,9 @@ function applyImport(p, ik){
   const qa={...(p.qa||{checked:qs.length,passed:qs.length,fixed:0,dropped:0}),log:[]};
   const old=sets.find(x=>x.kidId===ik.id && x.shared && (p.src ? (x.src===p.src || (!x.src && x.subject===p.subject && x.examDate===(p.examDate||''))) : false));
   const sn=String(p.sname||'').replace(/[<>]/g,'').trim().slice(0,40);   // a catalog set's short name (never over the parent's own)
-  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; if(p.explain) old.explain=p.explain; else delete old.explain; Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:updNow(old)});
+  if(old){ if(!old.snameP){ if(sn) old.sname=sn; else if(p.part) delete old.sname; } if(p.part) old.part=true; else delete old.part; if(p.explain) old.explain=p.explain; else delete old.explain; if(cleanScope(p.scope).length) old.scope=cleanScope(p.scope); Object.assign(old,{grade,src:p.src,ver:p.ver||'',pick:p.pick||null,topics:p.topics,questions:qs,qs2:p.qs2||[],chapters:p.chapters||null,en:p.en||null,listen:!!p.listen,enrich:!!p.enrich,words,examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,perRound:p.perRound||0,qa,updated:updNow(old)});
     delete old.order; delete old.pos; store.save(); return {set:old, msg:`עודכן: ${old.subject} · ${qs.length} שאלות ✓ (ההתקדמות נשמרה)`}; }
-  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',...(p.subject==='אחר'&&otherName(p.other)?{other:otherName(p.other)}:{}),topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),...(p.explain?{explain:p.explain}:{}),
+  const set={id:'s'+Date.now(),kidId:ik.id,name:ik.name,...(sn?{sname:sn}:{}),grade,perRound:p.perRound||0,subject:p.subject||'',...(p.subject==='אחר'&&otherName(p.other)?{other:otherName(p.other)}:{}),topics:p.topics,questions:qs,qs2:p.qs2||[],examDate:p.examDate||'',dailyGoal:p.dailyGoal||2,chapters:p.chapters||null,en:p.en||null,...(p.listen?{listen:true}:{}),...(p.enrich?{enrich:true}:{}),...(p.explain?{explain:p.explain}:{}),...(cleanScope(p.scope).length?{scope:cleanScope(p.scope)}:{}),
     qa,coverage:{},suggestions:[],created:Date.now(),shared:true,src:p.src||'',ver:p.ver||'',pick:p.pick||null,words,...(p.part?{part:true}:{})};
   sets.unshift(set); store.save(); return {set, msg:`נוסף: ${set.subject} · ${qs.length} שאלות ✓`};
 }
@@ -4330,7 +4338,10 @@ async function openPendingAdd(){
   openAddDialog(a);
 }
 async function openAddDialog(a, kidId, pick){
-  let p; try{ p=pickTopics(await loadShare(a), pick); }catch(e){ toast('⚠️ הלינק לתרגול לא תקין'); return; }
+  let p; try{ p=pickTopics(await loadShare(a), pick); }catch(e){
+    if(e&&e.code==='share_gone') sayMsg('הקישור כבר לא בתוקף','הקישור כבר לא בתוקף – בקשו קישור חדש.','⏳');
+    else if(e&&e.code==='network') sayMsg('צריך אינטרנט בשביל זה','אין חיבור כרגע – נסו לפתוח את הקישור שוב כשהחיבור יחזור.','📴');
+    else toast('⚠️ הלינק לתרגול לא תקין'); return; }
   const k0=kidId || (kids.length===1?kids[0].id:null); ADD={p, kidIds: k0?[k0]:[], newKid: !kids.length};   // one practice set → one kid or several (twins)
   $('adExam').value = p.examDate && daysLeft(p.examDate)>=0 ? p.examDate : ''; examFieldRefresh('adExam');
   $('adGrade').innerHTML=GRADES.slice(0,MAX_GRADE+1).map((g,i)=>`<option value="${i}">כיתה ${g}</option>`).join(''); $('adGrade').value=String(gradeIx(p.grade));
@@ -8242,18 +8253,24 @@ window.addEventListener('offline',netShow); window.addEventListener('online',()=
 if(navigator.onLine===false) setTimeout(netShow,0);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&SURE_RES) sureAns(false); });
 async function leaveFamily(){ if(await askSure({ico:'🚪',title:'לצאת מהמשפחה הזו?',text:'לא תראו יותר את הילדים והתרגולים של המשפחה. אפשר לחזור רק עם הזמנה חדשה.',yes:'לצאת',danger:true})) window.__sffFamily.leave(); }
-// a ready practice set for another family: a link (catalog sets) or a code
-function openPracticeShare(set){
-  const code=set.src?String(set.src).replace(/_/g,'-'):'';
-  let url;
+// a ready practice set for another family: a link – a catalog set's /?add=<id>, any other set a short link to the server's copy
+// (shareSet: /?add=s-<id>, 30 days); the long SFF1: code only when the server cannot be reached (offline / a network failure)
+const SHARE_RE=/^s-[a-f0-9]{20}$/;
+async function openPracticeShare(set){
+  let code=set.src?String(set.src).replace(/_/g,'-'):'', url, isCode=false;
   if(code) url=pubUrl(`/?add=${encodeURIComponent(code)}`);
-  else { curSet=set; openShare(); url=$('shareCode').value; $('shareBox').classList.add('hidden'); }
+  else {
+    let r=null;
+    if(navigator.onLine!==false && window.__sffShare && set.id){ toast('⏳'); try{ r=await window.__sffShare.make(set.id, setPayload(set)); }catch(e){ netMark(e); if(e&&e.code!=='network'){ toastClear(); toast(e&&e.code==='too_many'?'⚠️ שיתפתם הרבה תרגולים בשעה האחרונה – נסו שוב מאוחר יותר':'⚠️ לא הצלחנו ליצור קישור – נסו שוב'); return; } } toastClear(); }
+    if(r&&r.id){ code='s-'+r.id; url=pubUrl(`/?add=${code}`); }
+    else { curSet=set; openShare(); url=$('shareCode').value; $('shareBox').classList.add('hidden'); isCode=true; }
+  }
   const [c,ico]=subjStyle(set.subject); $('shIco').textContent=ico; $('shIco').style.background=c;
   $('shWhat').textContent=`${set.subject} · כיתה ${GRADES[set.grade]}`;
   $('shUrl').value=url; $('shMsg').textContent='';
   const subj=String(set.subject).replace(/^🎯\s*/,''), msg=EN()
-    ? `Hi 😊 We use Study for fun – an app where kids practise by playing, and parents follow their progress.\nYou're invited to try it! Here's a ready practice set: ${window.sffT?sffT(subj):subj}, grade ${set.grade+1} 🎁\n${code?url:'Practice code: '+url}`
-    : `היי 😊 אנחנו משתמשים ב-Study for fun – אפליקציה שבה הילדים מתרגלים דרך משחק, וההורים רואים את ההתקדמות.\nמזמינים אתכם לנסות! מצרפים תרגול מוכן: ${subj} לכיתה ${GRADES[set.grade]} 🎁\n${code?url:'קוד התרגול: '+url}`;
+    ? `Hi 😊 We use Study for fun – an app where kids practise by playing, and parents follow their progress.\nYou're invited to try it! Here's a ready practice set: ${window.sffT?sffT(subj):subj}, grade ${set.grade+1} 🎁\n${isCode?'Practice code: '+url:url}`
+    : `היי 😊 אנחנו משתמשים ב-Study for fun – אפליקציה שבה הילדים מתרגלים דרך משחק, וההורים רואים את ההתקדמות.\nמזמינים אתכם לנסות! מצרפים תרגול מוכן: ${subj} לכיתה ${GRADES[set.grade]} 🎁\n${isCode?'קוד התרגול: '+url:url}`;
   $('shWa').href='https://wa.me/?text='+encodeURIComponent(msg); $('shDlg').dataset.msg=msg;
   $('shDlg').classList.remove('hidden');
 }

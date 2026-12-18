@@ -289,6 +289,10 @@ service cloud.firestore {
     match /pairCodes/{id} { allow read, write: if false; }
     match /pairLimits/{id} { allow read, write: if false; }
 
+    // a shared practice set (/?add=s-<id>): only the server writes and reads it (shareSet / getShare – `by` / `fam` never reach a phone)
+    match /shares/{id} { allow read, write: if false; }
+    match /shareLimits/{id} { allow read, write: if false; }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

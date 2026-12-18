@@ -297,6 +297,7 @@ exports.deleteFamily = onCall({ region: 'europe-west1', invoker: 'public', timeo
     await db.recursiveDelete(ref);
     await db.doc(`users/${uid}`).set({ fams: FieldValue.arrayRemove(id), ownFams: FieldValue.arrayRemove(id) }, { merge: true });
   }
+  await deleteWhere('shares', 'fam', id);   // the links shared from it (shareSet)
   await PUSH().forget(null, [id]);   // its phones' notification tokens (went with the family) and its waiting messages
   await deleteAuthUsers(phones);
   for (const m of members) if (m !== uid) await db.doc(`users/${m}`).set({ fams: FieldValue.arrayRemove(id) }, { merge: true });
@@ -412,6 +413,9 @@ exports.deleteAccount = onCall({ region: 'europe-west1', invoker: 'public', time
   await db.recursiveDelete(db.doc(`users/${uid}`));
   await Promise.all([db.doc(`bugLimits/${uid}`).delete(), db.doc(`joinLimits/${uid}`).delete()]);
   n.reports = await deleteWhere('bugReports', 'by', uid) + await deleteWhere('catalogSuggestions', 'by', uid);
+  // the links this adult shared, those shared from the families that went (shareSet), and the share limits
+  n.shares = await deleteWhere('shares', 'by', uid); for (const f of [uid, ...added]) n.shares += await deleteWhere('shares', 'fam', f);
+  for (const k of ['share', 'read']) await db.doc(`shareLimits/${uid}_${k}`).delete();
   // 5. last: the sign-in account
   const { getAuth } = require('firebase-admin/auth');
   await getAuth().deleteUser(uid);
@@ -1781,6 +1785,66 @@ exports.cancelPend = onCall({ region: 'europe-west1', invoker: 'public', maxInst
   await pendRef(famId, setId).delete();
   return { ok: true };
 });
+/* ---------- a short link for sharing a practice set (the owner, 18.12: a set built with AI was shared as a long SFF1: code) ----------
+   shareSet keeps a COPY of the set's share payload (what setPayload sends: questions, chapters, name, explanations, scope – never
+   a kid's id or name, history, mem, the family, the pages) in shares/{random id} for SHARE_DAYS; the link is /?add=s-<id>.
+   getShare gives back only that payload (any signed-in phone that has the link – the id is 20 random hex characters), so `by` /
+   `fam` (kept for deleteAccount / deleteFamily) never reach a phone. Rules: shares is closed to every phone; dailyClean deletes
+   expired ones. The same set shared again unchanged gets the same link back. */
+const SHARE_DAYS = 30, SHARE_PER_HOUR = 30, SHARE_READS_PER_HOUR = 120;
+const shareIdOk = id => typeof id === 'string' && /^[a-f0-9]{20}$/.test(id);
+const SHARE_Q = ['topic', 'question', 'options', 'answer', 'explanation', 'emoji', 'scene', 'ch', 'lvl', 'en'];
+const SHARE_TOP = ['v', 'src', 'words', 'sname', 'grade', 'subject', 'other', 'topics', 'dailyGoal', 'perRound', 'chapters', 'listen', 'enrich', 'explain', 'scope', 'questions', 'qa'];
+// only the fields of a share payload (a whitelist – anything else the phone sent is dropped), questions field by field
+function sharePayload(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.questions) || !p.questions.length || p.questions.length > 3000) throw new HttpsError('invalid-argument', 'bad_input', { reason: 'bad_input' });
+  const out = {};
+  for (const k of SHARE_TOP) if (p[k] !== undefined && p[k] !== null) out[k] = p[k];
+  out.questions = p.questions.filter(q => q && typeof q === 'object').map(q => Object.fromEntries(SHARE_Q.filter(k => q[k] !== undefined).map(k => [k, q[k]])));
+  if (out.qa && typeof out.qa === 'object') out.qa = Object.fromEntries(['checked', 'passed', 'fixed', 'dropped'].map(k => [k, +out.qa[k] || 0]));
+  out.name = ''; out.examDate = '';
+  for (const k of ['sname', 'subject', 'other', 'src']) if (out[k] !== undefined) out[k] = String(out[k]).replace(/[<>]/g, '').slice(0, k === 'src' ? 60 : 80);
+  return out;
+}
+async function shareLimit(uid, kind, max) {
+  const ref = db.doc(`shareLimits/${uid}_${kind}`);
+  await db.runTransaction(async tx => { const l = await tx.get(ref), now = Date.now(), t = ((l.exists && l.data().t) || []).filter(x => now - x < 36e5);
+    if (t.length >= max) throw new HttpsError('resource-exhausted', 'too_many', { reason: 'too_many' });
+    tx.set(ref, { t: [...t, now] }); });
+}
+exports.shareSet = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 5 }, async function shareSet(request) {
+  const auth = parentOnly(request), { famId, setId, payload } = request.data || {};
+  await fullAdult(auth, famId);
+  if (!setIdOk(setId)) throw new HttpsError('invalid-argument', 'bad_input', { reason: 'bad_input' });
+  const P = sharePayload(payload), json = JSON.stringify(P);
+  if (Buffer.byteLength(json) > SET_MAX_BYTES) throw new HttpsError('invalid-argument', 'too_big', { reason: 'too_big' });
+  const key = sha(`${famId}|${setId}|${sha(json)}`), now = Date.now();
+  const same = (await db.collection('shares').where('key', '==', key).limit(5).get()).docs.find(d => (+d.data().exp || 0) > now + 7 * 864e5);
+  if (same) return { id: same.id, exp: same.data().exp };          // the same set, unchanged: the same link (a week or more still to go)
+  await shareLimit(auth.uid, 'share', SHARE_PER_HOUR);
+  const id = hex(10), exp = now + SHARE_DAYS * 864e5;
+  await db.doc(`shares/${id}`).set({ p: json, key, by: auth.uid, fam: famId, at: now, exp });
+  return { id, exp };
+});
+exports.getShare = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function getShare(request) {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'sign_in', { reason: 'sign_in' });
+  const { id } = request.data || {};
+  if (!shareIdOk(id)) throw new HttpsError('not-found', 'share_gone', { reason: 'share_gone' });
+  await shareLimit(request.auth.uid, 'read', SHARE_READS_PER_HOUR);
+  const d = await db.doc(`shares/${id}`).get();
+  if (!d.exists || !((+d.data().exp || 0) > Date.now())) throw new HttpsError('not-found', 'share_gone', { reason: 'share_gone' });
+  return { p: d.data().p };
+});
+// every night: shares past their date, and the hour limits that are over
+async function cleanShares(now) {
+  let n = 0;
+  for (;;) { const q = await db.collection('shares').where('exp', '<', now).limit(300).get(); if (q.empty) break;
+    const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) break; }
+  const lim = await db.collection('shareLimits').get(), b = db.batch(); let k = 0;
+  lim.docs.forEach(d => { if (!((d.data().t || []).some(x => now - x < 36e5))) { b.delete(d.ref); k++; } }); if (k) await b.commit();
+  return n;
+}
+
 // a set deleted (the phone, the bin's purge, anything) takes its kept request with it
 exports.setDeleted = require('firebase-functions/v2/firestore').onDocumentDeleted({ document: 'families/{famId}/sets/{setId}', region: 'europe-west1', maxInstances: 5, retry: false },
   async ev => { await pendRef(ev.params.famId, ev.params.setId).delete().catch(() => {}); });
@@ -2257,7 +2321,7 @@ async function deleteOlder(col, days, now) {
   for (;;) { const q = await db.collection(col).where('at', '<', now - days * 864e5).limit(300).get(); if (q.empty) return n;
     const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); n += q.size; if (q.size < 300) return n; }
 }
-const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, bin: cleanBin, pend: cleanPend, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page), push: now => PUSH().clean(now) };
+const CLEANERS = { bugReports: now => deleteOlder('bugReports', BUGREPORT_DAYS, now), serverLog: now => deleteOlder('serverLog', SERVERLOG_DAYS, now), joinReqs: cleanJoinReqs, pairing: cleanPairing, schoolYear: cleanSchoolYear, builds: cleanOldBuilds, bin: cleanBin, pend: cleanPend, shares: cleanShares, buildLeftovers: (now, o) => cleanBuildLeftovers(now, o.page), push: now => PUSH().clean(now) };
 async function cleanAll(now, only, o = {}) {
   const out = {};
   for (const [k, f] of Object.entries(CLEANERS)) { if (only && !only.includes(k)) continue;

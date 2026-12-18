@@ -34,7 +34,7 @@ const user = async (email, sub) => {
 const IL = (d, h, m = 0) => Date.UTC(2026, 11, d, h - 2, m);
 const ADMIN = 'differentway.app@gmail.com';            // in functions/.env ADMIN_EMAILS (as in e2e_users.js)
 const phone = (fam, h, o) => put(`families/${fam}/push/${h}`, { kind: 'adult', platform: 'android', lang: 'he', at: 1, last: 1, ...o });
-const logLine = (at, kind, msg = 'x', code = 'c') => call('testAdminAlerts', { log: { at, kind, fn: 'runBuild', code, msg } });
+const logLine = (at, kind, msg = 'x', code = 'c', pushed) => call('testAdminAlerts', { log: { at, kind, fn: 'runBuild', code, msg, ...(pushed ? { pushed: true } : {}) } });
 const run = (now, admins = [ADMIN]) => call('testAdminAlerts', { now, admins });
 const clearLog = async () => { for (const r of await list('serverLog')) await del(`serverLog/${r.id}`); };
 const msgs = fam => list(`families/${fam}/pushTest`);
@@ -65,6 +65,15 @@ const clearMsgs = async fam => { for (const m of await msgs(fam)) await del(`fam
   console.log('2. never twice');
   r = await run(IL(7, 10, 5)); ok(r.sent === 0 && (await msgs(FA)).length === 2, 'the same lines are not told again');
   r = await run(IL(7, 11)); ok(r.sent === 0, 'an hour with nothing new: nothing');
+
+  console.log('2b. a line its own code already pushed (pushed: true – the spend steps) is not pushed again');
+  await clearMsgs(FA);
+  await logLine(IL(7, 11, 10), 'budget', 'AI spend today: 50%', '50%', true);
+  r = await run(IL(7, 11, 15)); ok(r.sent === 0 && (await msgs(FA)).length === 0, `a pushed budget line: no second push (${r.why})`);
+  await logLine(IL(7, 11, 20), 'budget', 'AI spend today: 80%', '80%');
+  r = await run(IL(7, 11, 25)); m = await msgs(FA);
+  ok(r.sent === 2 && m.length === 2 && m.find(x => x.lang === 'he').body === 'יומן שרת: הוצאות AI 80%', `a budget line nobody pushed yet is pushed at once (${m.length ? m[0].body : r.why})`);
+  await clearMsgs(FA);
 
   console.log('3. the night');
   await clearMsgs(FA);

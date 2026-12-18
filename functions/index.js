@@ -2322,7 +2322,7 @@ exports.adminAlertStatus = onCall({ region: 'europe-west1', invoker: 'public', m
 exports.testAdminAlerts = onCall({ region: 'europe-west1', invoker: 'public' }, async function testAdminAlerts(request) {
   if (!FAKE_OK()) throw new HttpsError('permission-denied', 'emulator only');
   const d = request.data || {};
-  if (d.log) { await db.collection('serverLog').add({ at: Number(d.log.at) || Date.now(), fn: String(d.log.fn || 'test'), kind: String(d.log.kind || 'error'), code: String(d.log.code || 'x'), msg: String(d.log.msg || '') }); return { ok: true }; }
+  if (d.log) { await db.collection('serverLog').add({ at: Number(d.log.at) || Date.now(), fn: String(d.log.fn || 'test'), kind: String(d.log.kind || 'error'), code: String(d.log.code || 'x'), msg: String(d.log.msg || ''), ...(d.log.pushed === true ? { pushed: true } : {}) }); return { ok: true }; }
   return PUSH().adminAlerts(Number.isFinite(d.now) ? d.now : Date.now(), Array.isArray(d.admins) ? d.admins : adminList());
 });
 

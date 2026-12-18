@@ -119,7 +119,9 @@ module.exports = function makePush({ db, core, fake, site, log }) {
   async function adminAlerts(now = Date.now(), emails = []) {
     const mark = db.doc('meta/alertpush'), M = (await mark.get()).data() || {};
     const last = Number(M.last) || (now - 3600e3), urgentMark = Math.max(Number(M.urgent) || 0, last);
-    const { rows, last: readTo } = await readAlerts(last, now);
+    // a line already pushed to the admins by the code that wrote it (`pushed: true` – e.g. the spend steps that tell the admins at
+    // once, claude/modest-brown spendNotify) stays in the log and the mail but is not pushed a second time here
+    const { rows: all, last: readTo } = await readAlerts(last, now), rows = all.filter(r => r.pushed !== true);
     const a = core.ilAt(now), day = a.min >= ADMIN_WIN[0] && a.min < ADMIN_WIN[1];
     const fresh = r => !(URGENT.includes(r.kind) && r.at <= urgentMark);          // an urgent line already told is not told again
     const pick = day ? rows.filter(fresh) : rows.filter(r => URGENT.includes(r.kind) && r.at > urgentMark);

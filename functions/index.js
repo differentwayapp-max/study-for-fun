@@ -78,6 +78,16 @@ const buildHours = d => (d && Number.isFinite(d.hours) && d.hours > BUILD_HOURS)
 const MONTHLY_CAP_USD = Infinity;            // no monthly cap for now (the owner's decision); the daily cap protects
 const DAILY_CAP_USD = 30;                     // the whole app, per day (Israel time) – the launch's worst case ≈ $900 a month
                                               // (17.12; was 100). Raise it with the families: past it builds wait for tomorrow.
+// The app admins change the daily cap from the app, with no deploy (18.12, the owner: decide BEFORE parents are stopped):
+// ☰ → ⚙️ הגדרות מנהל → adminConfig/main.dailyCapUsd (CAP_MIN–CAP_MAX dollars; anything else → DAILY_CAP_USD). Read at most once a minute.
+const CAP_MIN = 5, CAP_MAX = 1000;
+let CAP_ = { v: DAILY_CAP_USD, at: 0 };
+const capOf = c => { const n = Number(c && c.dailyCapUsd); return Number.isFinite(n) && n >= CAP_MIN && n <= CAP_MAX ? n : DAILY_CAP_USD; };
+async function dailyCap() {
+  if (!FAKE_OK() && Date.now() - CAP_.at < 60e3) return CAP_.v;   // the emulator reads it every time (the tests change it)
+  try { CAP_ = { v: capOf((await db.doc('adminConfig/main').get()).data()), at: Date.now() }; } catch (_) { return CAP_.v; }
+  return CAP_.v;
+}
 // One family may use at most this much of the month's AI budget, so a single account can never use up the whole app's
 // budget. Admins have no family limit. Kept at $8 with 2 builds (17.12): a large build may cost $3–4, each call reserves its
 // most possible cost first, and the family's 2 updates and small edits count here too – a lower cap would stop a build midway.
@@ -130,8 +140,9 @@ async function checkFamily(uid, famId) {
 }
 async function checkBudget() {
   const g = await db.doc(`meta/ai_spend_${monthKey()}`).get();
-  const day = await db.doc(`meta/ai_day_${dayKey()}`).get();
-  if ((g.data()?.usd || 0) >= MONTHLY_CAP_USD || (day.data()?.usd || 0) >= DAILY_CAP_USD) throw new HttpsError('resource-exhausted', 'budget', { reason: 'budget' });
+  const day = await db.doc(`meta/ai_day_${dayKey()}`).get(), cap = await dailyCap();
+  if ((day.data()?.usd || 0) >= cap) { await capHit(cap); throw new HttpsError('resource-exhausted', 'budget', { reason: 'budget' }); }
+  if ((g.data()?.usd || 0) >= MONTHLY_CAP_USD) throw new HttpsError('resource-exhausted', 'budget', { reason: 'budget' });
 }
 // this family's share of the month's AI spend (checked after checkFamily, so famId is valid)
 async function checkFamilyBudget(auth, famId) {
@@ -139,12 +150,42 @@ async function checkFamilyBudget(auth, famId) {
   const sc = await scopeOf(famId), u = await sc.usage().get();
   if ((u.data()?.usd || 0) >= sc.cap) throw new HttpsError('resource-exhausted', sc.capReason, { reason: sc.capReason, cap: sc.cap });
 }
-// once a day, when the AI spend passes 80% of the daily cap: a line in the server log (red dot for the app admins, and the alert email)
+/* The day's AI spend against the daily cap (18.12, the owner: hear of it BEFORE parents are stopped): at 50% and 80% of the cap,
+   and when the cap stops a call (100% – new builds wait for tomorrow), each once a day (meta/ai_day_<date>.alert50 / alert80 /
+   alertCap): a line in the server log (the red dot and the banner for the app admins, the hourly alert email once it is on) and a
+   push to the app admins' own phones (push.js toAdmins – only where they turned notifications on). Never to a parent. */
+const SPEND_STEPS = [[0.8, 'alert80', '80%'], [0.5, 'alert50', '50%']];
+async function spendNotify(code, usd, cap) {
+  const pct = Math.min(100, Math.round(usd / cap * 100));
+  await serverLog({ fn: 'ask', kind: 'budget', code, msg: code === '100%' ? `AI daily cap reached: $${usd.toFixed(2)} of $${cap} – new builds wait for tomorrow`
+    : `AI spend today: $${usd.toFixed(2)} of the $${cap} daily cap (${pct}%)`, ms: 0 });
+  try { const uids = await adminUids(), n = await PUSH().toAdmins(uids, { code, usd, cap, pct }); console.log(`spendNotify ${code}: ${n} phone(s) of ${uids.length} admin(s)`); }
+  catch (e) { console.error('spendNotify', e.message); }
+}
 async function spendAlert() {
+  const ref = db.doc(`meta/ai_day_${dayKey()}`), cap = await dailyCap();
+  const hit = await db.runTransaction(async t => { const d = (await t.get(ref)).data() || {}, u = d.usd || 0;
+    // the highest step passed today and not told yet (one message; a lower one passed with it is marked told too)
+    const st = SPEND_STEPS.find(([f, k]) => u >= cap * f && !d[k]); if (!st) return null;
+    const mark = {}; SPEND_STEPS.forEach(([f, k]) => { if (f <= st[0] && !d[k]) mark[k] = Date.now(); });
+    t.set(ref, mark, { merge: true }); return { code: st[2], usd: u }; });
+  if (hit) await spendNotify(hit.code, hit.usd, cap);
+}
+// a call refused by the daily cap: told once a day
+async function capHit(cap) {
   const ref = db.doc(`meta/ai_day_${dayKey()}`);
-  const hit = await db.runTransaction(async t => { const d = (await t.get(ref)).data() || {};
-    if ((d.usd || 0) < DAILY_CAP_USD * 0.8 || d.alert80) return 0; t.set(ref, { alert80: Date.now() }, { merge: true }); return d.usd; });
-  if (hit) await serverLog({ fn: 'ask', kind: 'budget', code: '80%', msg: `AI spend today: $${hit.toFixed(2)} of the $${DAILY_CAP_USD} daily cap`, ms: 0 });
+  const usd = await db.runTransaction(async t => { const d = (await t.get(ref)).data() || {};
+    if (d.alertCap) return null;
+    t.set(ref, { alertCap: Date.now(), alert80: d.alert80 || Date.now(), alert50: d.alert50 || Date.now() }, { merge: true }); return d.usd || 0; }).catch(() => null);
+  if (usd != null) await spendNotify('100%', usd, cap);
+}
+// the app admins' uids (ADMIN_EMAILS → their sign-in accounts), kept 10 minutes
+let ADM_ = { at: 0, uids: [] };
+async function adminUids() {
+  if (Date.now() - ADM_.at < 600e3) return ADM_.uids;
+  const mails = ADMIN_EMAILS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 10), uids = [];
+  for (const m of mails) { try { uids.push((await require('firebase-admin/auth').getAuth().getUserByEmail(m)).uid); } catch (e) { console.log('adminUids:', e.code || e.message); } }
+  ADM_ = { at: Date.now(), uids }; return uids;
 }
 function dayKey(d = new Date()) {             // Israel time, e.g. "2026-11-20"
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -187,18 +228,19 @@ function liveRes(d) { let sum = 0; const stale = [], now = Date.now();
   for (const [k, v] of Object.entries((d && d.res) || {})) { if (v && now - (+v.at || 0) < RES_TTL) sum += +v.usd || 0; else stale.push(k); }
   return { sum, stale }; }
 async function reserve(admin, famId, usd, id) {
-  const refs = [[db.doc(`meta/ai_spend_${monthKey()}`), MONTHLY_CAP_USD, 'budget'], [db.doc(`meta/ai_day_${dayKey()}`), DAILY_CAP_USD, 'budget']];
+  const cap = await dailyCap(), refs = [[db.doc(`meta/ai_spend_${monthKey()}`), MONTHLY_CAP_USD, 'budget'], [db.doc(`meta/ai_day_${dayKey()}`), cap, 'budget']];
   const sc = await scopeOf(famId);
   if (sc) refs.push([sc.usage(), admin ? Infinity : sc.cap, sc.capReason]);
-  await db.runTransaction(async t => {
+  let dayFull = false;
+  await db.runTransaction(async t => { dayFull = false;
     const snaps = await Promise.all(refs.map(([r]) => t.get(r)));
     const live = snaps.map((sn, k) => { const d = sn.data() || {}, L = liveRes(d);
-      if ((d.usd || 0) + L.sum + usd > refs[k][1]) throw new HttpsError('resource-exhausted', refs[k][2], { reason: refs[k][2], ...(k === 2 ? { cap: sc.cap } : {}) });
+      if ((d.usd || 0) + L.sum + usd > refs[k][1]) { dayFull = k === 1; throw new HttpsError('resource-exhausted', refs[k][2], { reason: refs[k][2], ...(k === 2 ? { cap: sc.cap } : {}) }); }
       return L; });
     snaps.forEach((sn, k) => { const r = refs[k][0], mine = { usd, at: Date.now() };
       if (sn.exists) t.update(r, { [`res.${id}`]: mine, ...Object.fromEntries(live[k].stale.filter(x => /^[A-Za-z0-9]+$/.test(x)).map(x => [`res.${x}`, FieldValue.delete()])) });
       else t.set(r, { res: { [id]: mine }, ...(k === 2 ? { month: monthKey() } : {}) }, { merge: true }); });
-  });
+  }).catch(async e => { if (dayFull) await capHit(cap); throw e; });
 }
 // the real cost: the month (total, calls, per step), the day, the family, the build (total and per step)
 async function settle(famId, id, step, buildId, usd, ran = true, tag = '') {   // ran = false: the call never happened – only the reservation goes
@@ -930,7 +972,7 @@ exports.adminAiUsage = onCall({ region: 'europe-west1', invoker: 'public', maxIn
     steps: Object.fromEntries(Object.entries(q.bsteps).map(([k, v]) => [k, { usd: num(v.usd), calls: v.calls }])),
     list: q.list.sort((a, b) => b.at - a.at).slice(0, 40) })).sort((a, b) => b.usd - a.usd || b.runs.n - a.runs.n).slice(0, 300);
   return { month, months, now: month === now,
-    caps: { day: DAILY_CAP_USD, alert: 0.8, family: FAMILY_CAP_USD, teacher: TEACHER_CAP_USD, month: Number.isFinite(MONTHLY_CAP_USD) ? MONTHLY_CAP_USD : null, refunds: REFUNDS_PER_MONTH, free: FREE_BUILDS },
+    caps: { day: await dailyCap(), dayDefault: DAILY_CAP_USD, alert: 0.8, alert50: 0.5, family: FAMILY_CAP_USD, teacher: TEACHER_CAP_USD, month: Number.isFinite(MONTHLY_CAP_USD) ? MONTHLY_CAP_USD : null, refunds: REFUNDS_PER_MONTH, free: FREE_BUILDS },
     total: { usd: num(m.usd), calls: cnt(m.calls), fallbacks: cnt(m.fallbacks), held: num(liveRes(m).sum) },
     steps: steps(m.steps), app, upd, today, days, fams };
 });
@@ -1650,7 +1692,7 @@ async function affordUnit(famId, ref, admin, u, ctxN) {
   const b = bd.data() || {}, per = b.calls >= 3 && b.usd > 0 ? b.usd / b.calls : UPD_CALL_USD;
   const need = unitCalls(u.n, ctxN) * per * UPD_MARGIN + stepMaxUsd('fix', 40000);
   const left = (d, cap) => cap - ((d && d.usd) || 0) - liveRes(d).sum;
-  return left(day.data(), DAILY_CAP_USD) >= need && (admin || left(us.data(), sc.cap) >= need);
+  return left(day.data(), await dailyCap()) >= need && (admin || left(us.data(), sc.cap) >= need);
 }
 
 // open an update: the checks, the month's count (unless it continues a kept request), the build doc, its form and the set's copy

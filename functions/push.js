@@ -105,5 +105,44 @@ module.exports = function makePush({ db, core, fake, site, log }) {
     for (const d of mine.docs) await d.ref.delete().catch(() => {});
     for (const f of famIds) { const q = await db.collection('pushQueue').where('famId', '==', f).get().catch(() => ({ docs: [] })); for (const d of q.docs) await d.ref.delete().catch(() => {}); }
   }
-  return { text, afterBuild, flush, clean, forget, send, PUSH_DAYS };
+  /* the day's AI spend near the daily cap (index.js spendNotify: 50% / 80% / the cap reached) – to the app admins' own phones only
+     (their push docs by uid, in whatever family they were made); sent at once, quiet hours or not: it is for a decision now.
+     Only numbers – no family, no name. */
+  function adminText(m, lang) {
+    const en = lang === 'en', iso = x => en ? x : `\u2066${x}\u2069`, cap = iso(`$${m.cap}`), usd = iso(`$${Number(m.usd).toFixed(2)}`);
+    if (m.code === '100%') return en
+      ? { title: '⛔ AI daily cap reached', body: `${usd} of ${cap} – new builds wait for tomorrow. You can raise the cap in ☰ → Admin settings.` }
+      : { title: '⛔ הגענו לתקרה היומית של ה-AI', body: `${usd} מתוך ${cap} – בניות חדשות ממתינות למחר. אפשר להעלות את התקרה ב-☰ ← הגדרות מנהל.` };
+    return en
+      ? { title: `💰 AI spend today: ${m.pct}% of the cap`, body: `${usd} of ${cap}. To avoid stopping builds, raise the cap in ☰ → Admin settings.` }
+      : { title: `💰 הוצאות AI היום: ${m.pct}% מהתקרה`, body: `${usd} מתוך ${cap}. כדי שהבניות לא ייעצרו, אפשר להעלות את התקרה ב-☰ ← הגדרות מנהל.` };
+  }
+  async function toAdmins(uids, m) {
+    uids = (uids || []).filter(u => typeof u === 'string' && u).slice(0, 10);
+    if (!uids.length) return 0;
+    const docs = (await db.collectionGroup('push').where('uid', 'in', uids).get()).docs
+      .filter(d => d.data().kind === 'adult' && typeof d.data().token === 'string' && d.ref.parent.parent && d.ref.parent.parent.parent.id === 'families');
+    let n = 0;
+    for (const d of docs) {
+      const t = d.data(), T = adminText(m, t.lang === 'en' ? 'en' : 'he'), link = '/?go=admincap', famId = d.ref.parent.parent.id;
+      try {
+        if (fake) {
+          if (/^fake-dead/.test(t.token)) throw Object.assign(new Error('gone'), { code: 'messaging/registration-token-not-registered' });
+          await db.collection(`families/${famId}/pushTest`).add({ to: d.id, kind: 'spend', code: m.code, lang: t.lang || 'he', title: T.title, body: T.body, link, at: Date.now() });
+        } else {
+          await require('firebase-admin/messaging').getMessaging().send({
+            token: t.token, notification: T, data: { link, kind: 'spend' },
+            android: { priority: 'high', notification: { channelId: 'builds', icon: 'ic_notification', color: '#2F6BFF' } },
+            webpush: { notification: { icon: site + '/icons/icon-192.png', lang: t.lang === 'en' ? 'en' : 'he', dir: t.lang === 'en' ? 'ltr' : 'rtl' }, fcmOptions: { link: site + link } },
+            apns: { payload: { aps: { sound: 'default' } } } });
+        }
+        n++;
+      } catch (e) {
+        const code = (e && (e.code || (e.errorInfo && e.errorInfo.code))) || '';
+        if (DEAD.has(code)) await d.ref.delete().catch(() => {});
+      }
+    }
+    return n;
+  }
+  return { text, afterBuild, flush, clean, forget, send, toAdmins, adminText, PUSH_DAYS };
 };

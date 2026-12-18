@@ -41,4 +41,17 @@ ok(/knownRegions = \([^)]*\bhe,/.test(pbx), 'project: he in knownRegions');
 ok(/<key>CFBundleLocalizations<\/key>\s*<array>[\s\S]*?<string>he<\/string>[\s\S]*?<\/array>/.test(plist), 'Info.plist: he in CFBundleLocalizations');
 for (const k of new Set([...plist.matchAll(/<key>(\w+)<\/key>/g)].map(m => m[1]))) if (plist.split(`<key>${k}</key>`).length > 2) ok(false, `Info.plist: ${k} twice (a merge – keep one, the two-use camera sentence)`);
 ok(pbx.split('{').length === pbx.split('}').length && pbx.split('(').length === pbx.split(')').length, 'project: braces balanced');
+// push (@capacitor-firebase/messaging, launch 12.26): the plugin, the APNs entitlement for TestFlight / the store, a background
+// notification, the APNs token handed to the plugin, a notification shown while the app is open – and the app's own code
+const ent = fs.readFileSync(path.join(APP, 'App.entitlements'), 'utf8'), dlg = fs.readFileSync(path.join(APP, 'AppDelegate.swift'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(R, 'apple/package.json'), 'utf8')), cfg = JSON.parse(fs.readFileSync(path.join(R, 'apple/capacitor.config.json'), 'utf8'));
+const spm = fs.readFileSync(path.join(R, 'apple/ios/App/CapApp-SPM/Package.swift'), 'utf8');
+ok(/<key>aps-environment<\/key>\s*<string>production<\/string>/.test(ent), 'App.entitlements: aps-environment = production');
+ok(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/.test(pbx), 'project: the entitlements file is signed in');
+ok(/<key>UIBackgroundModes<\/key>\s*<array>[\s\S]*?<string>remote-notification<\/string>[\s\S]*?<\/array>/.test(plist), 'Info.plist: UIBackgroundModes → remote-notification');
+ok(/didRegisterForRemoteNotificationsWithDeviceToken[\s\S]*?capacitorDidRegisterForRemoteNotifications/.test(dlg) && /capacitorDidFailToRegisterForRemoteNotifications/.test(dlg), 'AppDelegate: the APNs token goes to the plugin');
+ok(pkg.dependencies['@capacitor-firebase/messaging'] === pkg.dependencies['@capacitor-firebase/authentication'], `package.json: messaging ${pkg.dependencies['@capacitor-firebase/messaging']} = authentication's version`);
+ok(/CapacitorFirebaseMessaging/.test(spm), 'CapApp-SPM/Package.swift: the plugin is in (npx cap sync ios)');
+ok(JSON.stringify((cfg.plugins.FirebaseMessaging || {}).presentationOptions || []) === '["alert","badge","sound"]', 'capacitor.config.json: a notification shows while the app is open');
+ok(/if\(C\.getPlatform\(\)!=='ios'\) try\{ await M\.createChannel/.test(html), 'index.html: no createChannel on an iPhone');
 console.log(JSON.stringify({ errs })); process.exit(errs.length ? 1 : 0);

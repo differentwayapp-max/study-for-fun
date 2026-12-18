@@ -26,6 +26,13 @@
     },
     "LocalNotifications": {
       "iconColor": "#1B2A4A"
+    },
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "alert",
+        "badge",
+        "sound"
+      ]
     }
   },
   "experimental": {
@@ -34,6 +41,9 @@
         "swiftToolsVersion": "6.1",
         "packageOptions": {
           "@capacitor-firebase/authentication": {
+            "symlink": true
+          },
+          "@capacitor-firebase/messaging": {
             "symlink": true
           }
         },

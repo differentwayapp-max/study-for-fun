@@ -452,9 +452,9 @@
    "x": "10 tens = 100"
   },
   {
-   "he": "איזה מספר: ⁦2⁩ עשרות ו-⁦5⁩ אחדות?",
+   "he": "איזה מספר יש בו ⁦2⁩ עשרות ו-⁦5⁩ אחדות?",
    "a": "⁦25⁩",
-   "h": "14a9880e",
+   "h": "dd9377cc",
    "q": "What number is 2 tens and 5 ones?",
    "o": [
     "⁦25⁩",
@@ -1348,10 +1348,10 @@
    "x": "17 is the biggest, so it is the farthest"
   },
   {
-   "he": "מ-⁦8⁩ קופצים ⁦2⁩ קדימה ועוד ⁦2⁩. לאן?",
+   "he": "מ-⁦8⁩ קופצים ⁦2⁩ קדימה ועוד ⁦2⁩. לאן מגיעים?",
    "a": "⁦12⁩",
-   "h": "ec75d539",
-   "q": "From 8, jump 2 forward and 2 more. Where now?",
+   "h": "c325e817",
+   "q": "From 8, jump 2 forward and 2 more. Where do you land?",
    "o": [
     "⁦12⁩",
     "⁦10⁩",
@@ -1902,10 +1902,10 @@
    "x": "8 + 2 = 10, so 8"
   },
   {
-   "he": "⁦10⁩ ילדים: ⁦7⁩ בנים. כמה בנות?",
+   "he": "בקבוצה ⁦10⁩ ילדים, ⁦7⁩ מהם בנים. כמה בנות?",
    "a": "⁦3⁩",
-   "h": "bd05dbcf",
-   "q": "10 kids: 7 are boys. How many are girls?",
+   "h": "034d1c8b",
+   "q": "A group has 10 kids. 7 of them are boys. How many are girls?",
    "o": [
     "⁦3⁩",
     "⁦17⁩",
@@ -2465,10 +2465,10 @@
    "x": "⁦80 − 30 = 50⁩"
   },
   {
-   "he": "לדני ⁦3⁩ כדורים ולרון ⁦4⁩. כמה יחד?",
+   "he": "לדני ⁦3⁩ כדורים ולרון ⁦4⁩. כמה כדורים יש להם יחד?",
    "a": "⁦7⁩",
-   "h": "22552c7a",
-   "q": "Dani has 3 balls and Ron has 4. How many together?",
+   "h": "c392f8bb",
+   "q": "Dani has 3 balls and Ron has 4. How many balls do they have together?",
    "o": [
     "⁦7⁩",
     "⁦1⁩",
@@ -2564,10 +2564,10 @@
    "x": "⁦7 + 5 = 12⁩"
   },
   {
-   "he": "בספרייה ⁦12⁩ ספרים, הביאו עוד ⁦3⁩. כמה?",
+   "he": "בספרייה ⁦12⁩ ספרים, הביאו עוד ⁦3⁩. כמה ספרים יש עכשיו?",
    "a": "⁦15⁩",
-   "h": "8a8c2d9e",
-   "q": "The library has 12 books. They bring 3 more. How many now?",
+   "h": "f04d883a",
+   "q": "The library has 12 books. They bring 3 more. How many books are there now?",
    "o": [
     "⁦15⁩",
     "⁦9⁩",
@@ -2594,10 +2594,10 @@
    "x": "⁦4 + 4 = 8⁩"
   },
   {
-   "he": "בגינה ⁦9⁩ פרחים. שתלו עוד ⁦9⁩. כמה?",
+   "he": "בגינה ⁦9⁩ פרחים. שתלו עוד ⁦9⁩. כמה פרחים יש עכשיו?",
    "a": "⁦18⁩",
-   "h": "72464a10",
-   "q": "A garden has 9 flowers. We plant 9 more. How many now?",
+   "h": "46df22d1",
+   "q": "A garden has 9 flowers. We plant 9 more. How many flowers are there now?",
    "o": [
     "⁦18⁩",
     "⁦0⁩",
@@ -2966,10 +2966,10 @@
    "x": "⁦2 + 2 + 2 + 2 = 8⁩"
   },
   {
-   "he": "⁦10⁩ אצבעות. כמה ידיים?",
+   "he": "ספרנו ⁦10⁩ אצבעות. כמה ידיים יש?",
    "a": "⁦2⁩",
-   "h": "932570e4",
-   "q": "10 fingers. How many hands?",
+   "h": "2029bf6b",
+   "q": "We counted 10 fingers. How many hands are there?",
    "o": [
     "⁦2⁩",
     "⁦5⁩",
@@ -2979,10 +2979,10 @@
    "x": "Each hand has 5 fingers: 5 + 5 = 10"
   },
   {
-   "he": "⁦8⁩ גלגלים. כמה מכוניות?",
+   "he": "ספרנו ⁦8⁩ גלגלים. כמה מכוניות יש?",
    "a": "⁦2⁩",
-   "h": "19581b7d",
-   "q": "8 wheels. How many cars?",
+   "h": "1ee38872",
+   "q": "We counted 8 wheels. How many cars are there?",
    "o": [
     "⁦2⁩",
     "⁦4⁩",
@@ -3265,10 +3265,10 @@
    "x": "5 apples, 3 pears: 3 + 2 = 5"
   },
   {
-   "he": "בדיאגרמה: מה יש הכי הרבה?",
+   "he": "מאיזה פרי יש הכי הרבה?",
    "a": "ענבים",
-   "h": "2d4b00f5",
-   "q": "In the graph, which fruit is there the most of?",
+   "h": "ef6363bc",
+   "q": "Which fruit is there the most of?",
    "o": [
     "Grapes",
     "Apples",
@@ -3278,10 +3278,10 @@
    "x": "The grape row is the longest: 5"
   },
   {
-   "he": "בדיאגרמה: כמה תפוחים יש?",
+   "he": "כמה תפוחים יש בדיאגרמה?",
    "a": "⁦4⁩",
-   "h": "2c164fb8",
-   "q": "In the graph, how many apples are there?",
+   "h": "a5a26ab2",
+   "q": "How many apples are there in the graph?",
    "o": [
     "⁦4⁩",
     "⁦5⁩",
@@ -3291,10 +3291,10 @@
    "x": "Count the apple row: 4"
   },
   {
-   "he": "בדיאגרמה: מה יש הכי מעט?",
+   "he": "מאיזה פרי יש הכי מעט?",
    "a": "בננות",
-   "h": "36bada2c",
-   "q": "In the graph, what is there the least of?",
+   "h": "798ae16d",
+   "q": "Which fruit is there the least of?",
    "o": [
     "Bananas",
     "Grapes",
@@ -3304,10 +3304,10 @@
    "x": "The banana row has only 2"
   },
   {
-   "he": "בכמה ענבים יותר מבננות?",
+   "he": "בכמה יש יותר ענבים מבננות?",
    "a": "⁦3⁩",
-   "h": "c564f94c",
-   "q": "How many more grapes than bananas?",
+   "h": "991ce9aa",
+   "q": "How many more grapes are there than bananas?",
    "o": [
     "⁦3⁩",
     "⁦7⁩",
@@ -3317,9 +3317,9 @@
    "x": "⁦5 − 2 = 3⁩"
   },
   {
-   "he": "כמה פירות בסך הכול?",
+   "he": "כמה פירות יש בסך הכול?",
    "a": "⁦11⁩",
-   "h": "4f2aa5c8",
+   "h": "580e898f",
    "q": "How many fruits are there in all?",
    "o": [
     "⁦11⁩",
@@ -3330,10 +3330,10 @@
    "x": "⁦4 + 2 + 5 = 11⁩"
   },
   {
-   "he": "לאילו חיות אותה כמות?",
+   "he": "מאילו שתי חיות יש אותה כמות?",
    "a": "כלבים וחתולים",
-   "h": "02deb5af",
-   "q": "Which animals have the same number?",
+   "h": "1b89de5a",
+   "q": "Which two animals have the same number?",
    "o": [
     "Dogs and cats",
     "Dogs and fish",
@@ -3343,9 +3343,9 @@
    "x": "3 dogs and 3 cats – the same"
   },
   {
-   "he": "כמה חיות בסך הכול?",
+   "he": "כמה חיות יש בסך הכול?",
    "a": "⁦7⁩",
-   "h": "adbd2736",
+   "h": "28525f0d",
    "q": "How many animals are there in all?",
    "o": [
     "⁦7⁩",
@@ -3356,10 +3356,10 @@
    "x": "⁦3 + 3 + 1 = 7⁩"
   },
   {
-   "he": "מזג האוויר: כמה ימים היו גשומים?",
+   "he": "בכמה ימים ירד גשם?",
    "a": "⁦2⁩",
-   "h": "d2e29c2a",
-   "q": "Weather: how many days were rainy?",
+   "h": "61901b2c",
+   "q": "On how many days did it rain?",
    "o": [
     "⁦2⁩",
     "⁦3⁩",
@@ -3369,10 +3369,10 @@
    "x": "The rain row has 2 pictures"
   },
   {
-   "he": "איזה מזג אוויר היה הכי הרבה?",
+   "he": "איזה מזג אוויר היה בהכי הרבה ימים?",
    "a": "שמש",
-   "h": "2c3548f6",
-   "q": "What weather did we have most often?",
+   "h": "292bb3d1",
+   "q": "Which weather was there on the most days?",
    "o": [
     "Sun",
     "Rain",
@@ -3382,10 +3382,10 @@
    "x": "The sun row is the longest: 5"
   },
   {
-   "he": "בכמה ימי שמש יותר מימי עננים?",
+   "he": "כמה ימי שמש היו יותר מימי עננים?",
    "a": "⁦2⁩",
-   "h": "8c7a31dd",
-   "q": "How many more sunny days than cloudy days?",
+   "h": "cc69502b",
+   "q": "How many more sunny days were there than cloudy days?",
    "o": [
     "⁦2⁩",
     "⁦8⁩",
@@ -3395,10 +3395,10 @@
    "x": "⁦5 − 3 = 2⁩"
   },
   {
-   "he": "ילדים בחרו צבע. מה בחרו הכי הרבה?",
+   "he": "כל ילד בחר צבע. איזה צבע בחרו הכי הרבה ילדים?",
    "a": "כחול",
-   "h": "0edadf95",
-   "q": "Kids picked a color. Which color got the most?",
+   "h": "fc1e261e",
+   "q": "Each kid picked a color. Which color did the most kids pick?",
    "o": [
     "Blue",
     "Red",
@@ -3416,10 +3416,10 @@
    }
   },
   {
-   "he": "כמה ילדים בחרו צבע בסך הכול?",
+   "he": "כמה ילדים בחרו צבע? ספרו את כולם.",
    "a": "⁦12⁩",
-   "h": "2b484733",
-   "q": "How many kids picked a color in all?",
+   "h": "ff4a0a56",
+   "q": "How many kids picked a color? Count them all.",
    "o": [
     "⁦12⁩",
     "⁦11⁩",
@@ -3437,9 +3437,9 @@
    }
   },
   {
-   "he": "בכמה ילדים בחרו כחול יותר מאדום?",
+   "he": "בכמה ילדים יותר בחרו בכחול מאשר באדום?",
    "a": "⁦2⁩",
-   "h": "2327ef00",
+   "h": "1580d01b",
    "q": "How many more kids chose blue than red?",
    "o": [
     "⁦2⁩",
@@ -3458,10 +3458,10 @@
    }
   },
   {
-   "he": "ממיינים לטבלה: כמה תפוחים?",
+   "he": "כמה תפוחים יש בתמונה?",
    "a": "⁦3⁩",
-   "h": "48652651",
-   "q": "Sort into a table: how many apples?",
+   "h": "2e83b631",
+   "q": "How many apples are in the picture?",
    "o": [
     "⁦3⁩",
     "⁦2⁩",
@@ -3471,10 +3471,10 @@
    "x": "Count only the apples: 3"
   },
   {
-   "he": "ממיינים לטבלה: כמה בננות?",
+   "he": "כמה בננות יש בתמונה?",
    "a": "⁦2⁩",
-   "h": "682a065f",
-   "q": "Sort into a table: how many bananas?",
+   "h": "b524ff2e",
+   "q": "How many bananas are in the picture?",
    "o": [
     "⁦2⁩",
     "⁦3⁩",
@@ -3497,10 +3497,10 @@
    "x": "3 dogs, 2 cats, 1 fish"
   },
   {
-   "he": "לפי הטבלה: מה היה הכי מעט?",
+   "he": "לפי הטבלה, איזה מזג אוויר היה בהכי מעט ימים?",
    "a": "גשם",
-   "h": "1ffc2881",
-   "q": "In the table, which weather came up the least?",
+   "h": "0c98fe77",
+   "q": "In the table, which weather was there on the fewest days?",
    "o": [
     "Rain",
     "Sun",
@@ -3518,9 +3518,9 @@
    }
   },
   {
-   "he": "לפי הטבלה: כמה ימים בסך הכול?",
+   "he": "לפי הטבלה, כמה ימים יש בסך הכול?",
    "a": "⁦7⁩",
-   "h": "290863d9",
+   "h": "b871ca0b",
    "q": "In the table, how many days are there in all?",
    "o": [
     "⁦7⁩",
@@ -3539,10 +3539,10 @@
    }
   },
   {
-   "he": "מאילו כדורים יש אותה כמות?",
+   "he": "מאילו שני סוגי כדורים יש אותה כמות?",
    "a": "כדורסל וטניס",
-   "h": "daee788a",
-   "q": "Which balls have the same number?",
+   "h": "6acc0110",
+   "q": "Which two kinds of balls have the same number?",
    "o": [
     "Basketball and tennis",
     "Soccer and tennis",
@@ -4433,10 +4433,10 @@
    "x": "Dani is tall, so Ron is short"
   },
   {
-   "he": "סרגל: מ-⁦0⁩ עד ⁦6⁩. כמה ס\"מ?",
+   "he": "הקו מגיע מ-⁦0⁩ עד ⁦6⁩ בסרגל. כמה ס\"מ אורכו?",
    "a": "6 ס\"מ",
-   "h": "dbaba9f4",
-   "q": "A ruler: from 0 to 6. How many cm?",
+   "h": "d0e5feab",
+   "q": "From 0 to 6 on a ruler. How many cm long is the line?",
    "o": [
     "6 cm",
     "5 cm",
@@ -4446,10 +4446,10 @@
    "x": "From 0 to 6 – 6 centimeters"
   },
   {
-   "he": "מודדים בצעדים: ⁦3⁩ צעדים ועוד ⁦4⁩. כמה?",
+   "he": "הלכנו ⁦3⁩ צעדים ועוד ⁦4⁩ צעדים. כמה צעדים בסך הכול?",
    "a": "⁦7⁩",
-   "h": "4e770966",
-   "q": "We measure in steps: 3 steps and 4 more. How many?",
+   "h": "cbb747a2",
+   "q": "We walked 3 steps and 4 more steps. How many steps in all?",
    "o": [
     "⁦7⁩",
     "⁦1⁩",
@@ -4476,10 +4476,10 @@
    }
   },
   {
-   "he": "עיפרון מ-⁦0⁩ עד ⁦7⁩ בסרגל. אורכו?",
+   "he": "עיפרון מגיע מ-⁦0⁩ עד ⁦7⁩ בסרגל. מה אורכו?",
    "a": "7 ס\"מ",
-   "h": "7e5e73ab",
-   "q": "A pencil goes from 0 to 7 on a ruler. How long?",
+   "h": "cae8f0ee",
+   "q": "A pencil goes from 0 to 7 on a ruler. How long is it?",
    "o": [
     "7 cm",
     "8 cm",
@@ -4489,10 +4489,10 @@
    "x": "From 0 to 7 – 7 centimeters"
   },
   {
-   "he": "מקל מ-⁦2⁩ עד ⁦9⁩ בסרגל. אורכו?",
+   "he": "מקל מגיע מ-⁦2⁩ עד ⁦9⁩ בסרגל. מה אורכו?",
    "a": "7 ס\"מ",
-   "h": "b50f5f16",
-   "q": "A stick goes from 2 to 9 on a ruler. How long?",
+   "h": "71de0da0",
+   "q": "A stick goes from 2 to 9 on a ruler. How long is it?",
    "o": [
     "7 cm",
     "9 cm",
@@ -4502,10 +4502,10 @@
    "x": "⁦9 − 2 = 7⁩"
   },
   {
-   "he": "מסמר מ-⁦1⁩ עד ⁦5⁩ בסרגל. אורכו?",
+   "he": "מסמר מגיע מ-⁦1⁩ עד ⁦5⁩ בסרגל. מה אורכו?",
    "a": "4 ס\"מ",
-   "h": "7dd50ccb",
-   "q": "A nail goes from 1 to 5 on a ruler. How long?",
+   "h": "6b8e5e4c",
+   "q": "A nail goes from 1 to 5 on a ruler. How long is it?",
    "o": [
     "4 cm",
     "5 cm",
@@ -4515,10 +4515,10 @@
    "x": "⁦5 − 1 = 4⁩"
   },
   {
-   "he": "⁦2⁩ עפרונות של ⁦5⁩ ס\"מ. כמה יחד?",
+   "he": "⁦2⁩ עפרונות, כל אחד ⁦5⁩ ס\"מ. מה אורכם יחד?",
    "a": "10 ס\"מ",
-   "h": "928b8209",
-   "q": "2 pencils, each 5 cm long. How long together?",
+   "h": "83659ac3",
+   "q": "2 pencils, each 5 cm long. How long are they together?",
    "o": [
     "10 cm",
     "7 cm",
@@ -4528,10 +4528,10 @@
    "x": "⁦5 + 5 = 10⁩"
   },
   {
-   "he": "חבל ⁦9⁩ ס\"מ ועוד ⁦6⁩ ס\"מ. כמה יחד?",
+   "he": "לחבל אחד ⁦9⁩ ס\"מ, ולשני ⁦6⁩ ס\"מ. מה אורכם יחד?",
    "a": "15 ס\"מ",
-   "h": "ad2b3346",
-   "q": "A rope of 9 cm and another 6 cm. How long together?",
+   "h": "ede2ca0a",
+   "q": "One rope is 9 cm, the other 6 cm. How long are they together?",
    "o": [
     "15 cm",
     "14 cm",
@@ -4597,9 +4597,9 @@
    "x": "15 is the biggest"
   },
   {
-   "he": "תולעת ⁦3⁩ ס\"מ גדלה עוד ⁦2⁩. כמה עכשיו?",
+   "he": "תולעת באורך ⁦3⁩ ס\"מ גדלה עוד ⁦2⁩. מה אורכה עכשיו?",
    "a": "5 ס\"מ",
-   "h": "c9bca7c2",
+   "h": "a13846ee",
    "q": "A 3 cm worm grew 2 cm. How long is it now?",
    "o": [
     "5 cm",
@@ -4822,10 +4822,10 @@
    "x": "⁦10:00⁩, ⁦11:00⁩, ⁦12:00⁩"
   },
   {
-   "he": "מחוגים: קטן על ⁦7⁩, גדול על ⁦12⁩. השעה?",
+   "he": "המחוג הקטן על ⁦7⁩, הגדול על ⁦12⁩. מה השעה?",
    "a": "⁦7:00⁩",
-   "h": "b1a355d9",
-   "q": "Hands: short on 7, long on 12. What time?",
+   "h": "725ff953",
+   "q": "The short hand is on 7, the long hand on 12. What time is it?",
    "o": [
     "⁦7:00⁩",
     "⁦12:00⁩",
@@ -5034,10 +5034,10 @@
    "x": "⁦9 + 9 = 18⁩"
   },
   {
-   "he": "חתכו פיצה ל-⁦2⁩ חלקים שווים. כל חלק?",
+   "he": "חתכו פיצה ל-⁦2⁩ חלקים שווים. כמה מהפיצה בכל חלק?",
    "a": "חצי",
-   "h": "32e54837",
-   "q": "A pizza is cut into 2 equal parts. Each part is…",
+   "h": "b015be33",
+   "q": "A pizza is cut into 2 equal parts. How much of it is each part?",
    "o": [
     "A half",
     "A whole",
@@ -5086,10 +5086,10 @@
    "x": "In a mirror, right and left swap"
   },
   {
-   "he": "מקל מ-⁦3⁩ עד ⁦9⁩ בסרגל. אורכו?",
+   "he": "מקל מגיע מ-⁦3⁩ עד ⁦9⁩ בסרגל. מה אורכו?",
    "a": "6 ס\"מ",
-   "h": "d5c6aebc",
-   "q": "A stick goes from 3 to 9 on a ruler. How long?",
+   "h": "6d1d0681",
+   "q": "A stick goes from 3 to 9 on a ruler. How long is it?",
    "o": [
     "6 cm",
     "9 cm",

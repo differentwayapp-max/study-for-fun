@@ -1168,10 +1168,10 @@
    "x": "Air takes up space and fills the balloon"
   },
   {
-   "he": "על מאזניים: בלון מלא ובלון ריק. איזה צד יירד?",
+   "he": "על מאזניים יש בלון מלא ובלון ריק. איזה צד יירד?",
    "a": "הצד של המלא",
-   "h": "e5e2bcb7",
-   "q": "On a balance: a full balloon and an empty one. Which side goes down?",
+   "h": "e3b0b058",
+   "q": "A full balloon and an empty one are on a balance. Which side goes down?",
    "o": [
     "The full balloon's side",
     "The empty balloon's side",
@@ -3244,9 +3244,9 @@
    "x": "A flashlight turns electricity into light"
   },
   {
-   "he": "במכונת שתייה: מכניסים מטבע ולוחצים. מה זה?",
+   "he": "במכונת שתייה מכניסים מטבע ולוחצים. מה זה במערכת?",
    "a": "קלט",
-   "h": "a5da7a3d",
+   "h": "f267bda7",
    "q": "A drink machine: you drop a coin and press a button. Which part is this?",
    "o": [
     "Input",
@@ -3257,9 +3257,9 @@
    "x": "What the user puts in is the input"
   },
   {
-   "he": "בבלנדר: פירות וחשמל נכנסים. מה התהליך?",
+   "he": "לבלנדר נכנסים פירות וחשמל. מה התהליך?",
    "a": "ריסוק וערבוב",
-   "h": "d694104b",
+   "h": "165ed8d3",
    "q": "Fruit and electricity go into a blender. What is the process?",
    "o": [
     "Crushing and mixing",

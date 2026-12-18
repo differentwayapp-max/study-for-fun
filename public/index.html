@@ -6404,6 +6404,17 @@ function unlockAudio(){
 const AUDIO_EV=['pointerdown','touchend','keydown'];
 function audioOnce(){ unlockAudio(); if(AC&&AC.state==='running'&&window.__sffSpoke) AUDIO_EV.forEach(x=>document.removeEventListener(x,audioOnce,true)); }
 AUDIO_EV.forEach(t=>document.addEventListener(t,audioOnce,true));
+// iPhone (18.12): with "playback" audio and a running audio engine, iOS lists the app as a media player on the lock screen,
+// long after the last sound. In the background the engine is paused and the session goes back to 'auto'; back in front the
+// session is 'playback' again, and the next sound (sfx) starts the engine as it always did.
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    try{ if(AC&&AC.state==='running') AC.suspend(); }catch(e){}
+    try{ if(navigator.audioSession&&navigator.audioSession.type==='playback') navigator.audioSession.type='auto'; }catch(e){}
+  } else {
+    try{ if(navigator.audioSession&&AC&&navigator.audioSession.type!=='playback') navigator.audioSession.type='playback'; }catch(e){}
+  }
+});
 // a sound check a parent can run on any phone: plays a tone and an English word, and lists what this phone supports
 async function openSoundCheck(){
   const box=$('moreDlg').querySelector('.moresheet'); box.dataset.keep=box.dataset.keep||box.innerHTML;

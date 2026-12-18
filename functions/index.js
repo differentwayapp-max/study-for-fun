@@ -1232,7 +1232,11 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
 
   let msg;
   try {
-    if (fake && FAKE_OK()) msg = { model, stop_reason: 'end_turn', usage: { input_tokens: 2000, output_tokens: 800 }, content: [{ type: 'text', text: JSON.stringify(fakeAnswer(name, data)) }] };
+    if (fake && FAKE_OK()) {
+      // tests only: test.flaky – every step's first try is refused as overloaded (529), the short retry answers it
+      const ans = () => ({ model, stop_reason: 'end_turn', usage: { input_tokens: 2000, output_tokens: 800 }, content: [{ type: 'text', text: JSON.stringify(fakeAnswer(name, data)) }] });
+      msg = fake === 'flaky' ? await require('./ai-retry').aiCall(async i => { if (i === 0) { await db.doc('meta/fake_flaky').set({ n: FieldValue.increment(1) }, { merge: true }); throw Object.assign(new Error('overloaded'), { status: 529, headers: { 'retry-after': '0' } }); } return ans(); }) : ans();
+    }
     else {
       // the SDK's own limit (10 minutes, 2 retries by default) is longer than the 9-minute callable – then a slow call was
       // killed with no error and no log. AI_TIMEOUT_MS, no retry: a slow call ends here as an error, logged.
@@ -1248,8 +1252,10 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
       // fallbacks: if the model declines a request, the API re-runs it on a fallback model in the same call (Haiku has none)
       if (FALLBACK_TO[model]) { params.betas = ['server-side-fallback-2026-07-01']; params.fallbacks = 'default'; }
       // the whole answer, streamed, within AI_TIMEOUT_MS (the SDK's timeout alone may cover only the start of a stream)
+      // one timer for every try (ai-retry.js: a 429 / 529 / 5xx is tried again at once, inside the call's own time)
       const ac = new AbortController(), tm = setTimeout(() => ac.abort(), AI_TIMEOUT_MS);
-      try { msg = await client.beta.messages.stream(params, { signal: ac.signal }).finalMessage(); }
+      try { msg = await require('./ai-retry').aiCall(() => client.beta.messages.stream(params, { signal: ac.signal }).finalMessage(),
+        { onRetry: (e, w, k) => console.warn(`Anthropic ${e.status || e.name} on ${name}, try ${k + 1} in ${w} ms`) }); }
       catch (e) { if (ac.signal.aborted) { const t = new Error('ai_slow'); t.aiSlow = true; throw t; } throw e; }
       finally { clearTimeout(tm); }
     }
@@ -2083,7 +2089,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         if (test.stopAt === step && !b.testStopped) { b.testStopped = true; await ref.update({ testStopped: true }); throw new HttpsError('failed-precondition', 'refusal', { reason: 'refusal' }); }
         // tests only: the family's month reaches its cap in the middle of a unit of an update (test.spendAt {unit, step})
         if (b.upd && test.spendAt && test.spendAt.step === step && test.spendAt.unit === curUnit && !b.testSpent) await testSpend();
-        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: !!b.fake, tag: b.upd ? 'update' : '' });
+        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: b.fake ? (test.flaky ? 'flaky' : true) : false, tag: b.upd ? 'update' : '' });
       });
       let curUnit = -1;
       const testSpend = async () => { b.testSpent = true; await ref.update({ testSpent: true }); const sc = await scopeOf(famId); await sc.usage().set({ usd: sc.cap }, { merge: true }); };

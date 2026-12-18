@@ -81,6 +81,44 @@ git checkout main
 - **התראות שכבר נשלחו** / מיילים – נשלחו.
 - **עלויות AI** שנצברו – נשארות במכסות (`meta/ai_spend_*`, `usage`); החזר בנייה – לפי הכללים הרגילים.
 
+## 6. שחזור כל המסד (מצב חירום)
+
+כשבאג או טעות פגעו בהרבה משפחות – לא רק באחת (לאחת: ☰ ← 🗄️ גיבויים). עושים את זה **מחשב שמחובר ל-gcloud כבעלים** (או Cloud Shell בקונסולה), עם מפתח, אחרי שעצרו את מה שגרם לנזק (סעיפים 1–3).
+
+**לבדוק קודם שהגיבויים קיימים** (רק קריאה; ב-Cloud Shell):
+```bash
+P=study-for-fun-7b03c
+gcloud firestore databases describe --database='(default)' --project=$P --format="yaml(locationId,pointInTimeRecoveryEnablement,earliestVersionTime,deleteProtectionState)"
+gcloud firestore backups schedules list --database='(default)' --project=$P
+LOC=$(gcloud firestore databases describe --database='(default)' --project=$P --format='value(locationId)')
+gcloud firestore backups list --location=$LOC --project=$P
+gcloud storage ls gs://$P-backups/firestore/ | tail -3
+```
+צריך לראות: `POINT_IN_TIME_RECOVERY_ENABLED`, `DELETE_PROTECTION_ENABLED`, שני לוחות זמנים (יומי 14 ימים, שבועי 12 שבועות), גיבויים במצב `READY`, ותיקיית ייצוא מהשבוע האחרון. אותו מידע מופיע במסך ☰ ← 🗄️ גיבויים (נקרא מ-Google בזמן אמת).
+
+**עיקרון:** משחזרים **למסד חדש**, בודקים אותו, ורק אז מעתיקים ממנו אל `(default)`. אף פעם לא דורסים את `(default)` בעיוורון.
+
+**א. לנקודת זמן ב-7 הימים האחרונים** (שחזור לנקודת זמן, הכי מדויק – לדקה):
+```bash
+T=2026-12-18T08:00:00Z                       # הזמן שלפני הנזק, ב-UTC (שעון ישראל פחות 2 בחורף)
+gcloud firestore export gs://$P-backups/pitr/$(date +%s) --snapshot-time=$T --database='(default)' --project=$P
+```
+**ב. מגיבוי מנוהל** (יומי – 14 ימים, שבועי – 12 שבועות):
+```bash
+gcloud firestore databases restore --source-backup=projects/$P/locations/$LOC/backups/<BACKUP_ID> --destination-database=restore-$(date +%m%d) --project=$P
+gcloud firestore export gs://$P-backups/fromrestore/$(date +%s) --database=restore-$(date +%m%d) --project=$P
+```
+**ג. מהייצוא השבועי** (עד 90 יום): התיקייה `gs://$P-backups/firestore/<id>` – מוכנה לייבוא כמו שהיא.
+
+**הייבוא אל המסד החי:**
+```bash
+gcloud firestore import gs://$P-backups/<התיקייה מא / ב / ג> --database='(default)' --project=$P
+```
+- ייבוא **דורס** מסמכים עם אותו מזהה ו**לא מוחק** מסמכים שנוצרו אחרי זמן הגיבוי – הורה שהוסיף ילד אחרי הזמן הזה ישמור אותו, ומה שהוא שינה באותם מסמכים יחזור לאחור. אפשר לייבא רק חלק: `--collection-ids=sets,progress` (קבוצות אוסף לפי שם).
+- אחרי ייבוא, טלפונים פתוחים עלולים לכתוב בחזרה את העותק שלהם. לשחזור של משפחה אחת יש לזה `fam/restore`; בשחזור מלא – לשחזר בשעה שקטה, ואם צריך לסמן `fam/restore` לכל משפחה שנפגעה (`restoreFamily` ב-functions/index.js עושה את זה).
+- **חשבונות הכניסה** לא נמצאים בגיבויי Firestore: הייצוא השבועי שומר אותם ב-`gs://$P-backups/auth/<id>.json.gz` (בלי סיסמאות – הכניסה היא Google / מייל). שחזור חשבון שנמחק בטעות – `firebase auth:import` אחרי המרה לפורמט שלו; חשבון שנמחק בבקשת המשתמש לא משחזרים (מדיניות הפרטיות).
+- המסד הזמני (`restore-…`) – למחוק אחרי הבדיקה: `gcloud firestore databases delete --database=restore-MMDD --project=$P`.
+
 ## תרגול (סטייג'ינג)
 
 לתרגל פעם אחת על `study-for-fun-staging` (לא בזמן שבעלים בודקים שם משהו אחר): לפרוס גרסה (`tools/staging.sh`), ואז Rollback של Hosting ב-console של סביבת הבדיקות + `firebase deploy --project staging --only functions --force` מהתגית הקודמת, ולמדוד כמה זמן לקח כל שלב. לרשום כאן את הזמנים:

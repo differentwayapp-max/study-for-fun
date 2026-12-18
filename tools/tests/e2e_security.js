@@ -375,6 +375,25 @@ const upd = (path, obj, mask) => ({ update: { name: `${ROOT}/${path}`, fields: e
     ok(await write(Tu, `${F}/push/b`, tok(Tu)) === 403 && await write(Kd, `${F}/push/c`, tok(Kd)) === 403, 'a tutor and a kid\'s phone cannot');
     ok(await write(O, `${F}/push/d`, { ...tok(O), uid: Tu.uid }) === 403 && await write(O, 'pushQueue/x', { famId: O.uid }) === 403, 'not in another\'s name; the queue is the server\'s'); }
 
+  console.log('15. server-only state: the AI quota (with its update counters), an update\'s leftovers, the league, the server\'s marks');
+  { const O = await user('sv-owner@t.local'), H2 = await user('sv-helper@t.local'), Tu = await user('sv-tutor@t.local'), Kd = await user(null), X = await user('sv-out@t.local'), F = `families/${O.uid}`;
+    await admin(F, { ownerUid: O.uid, name: 'x' }); await admin(`${F}/members/${H2.uid}`, { role: 'helper' }); await admin(`${F}/members/${Tu.uid}`, { role: 'tutor', kids: ['k1'] });
+    await admin(`${F}/devices/${Kd.uid}`, { kid: 'k1', at: Date.now(), ua: 'x', by: O.uid, v: 2 });
+    await admin(`${F}/usage/2026-12`, { usd: 1, builds: 1, month: '2026-12', updates: { s1: 1 } });
+    await admin(`${F}/setPend/s1`, { topics: ['a'], saved: false, scan: { detected_topics: ['a'] } });
+    await admin(`${F}/fam/league`, { on: true, goal: 100, prize: 'x' });
+    for (const m of ['appcheck_2026-12-18', 'alertpush', 'ai_spend_2026-12', 'ai_day_2026-12-18', 'fake_flaky']) await admin(`meta/${m}`, { n: 1 });
+    const rd = (u, path) => fetch(`${DOCS}/${path}`, { headers: u.H }).then(r => r.status);
+    ok(await write(O, `${F}/usage/2026-12`, { updates: { s1: 0 } }, '?updateMask.fieldPaths=updates') === 403 && await write(O, `${F}/usage/2027-01`, { builds: 0 }) === 403, 'the owner cannot reset the month\'s builds or update counters');
+    ok(await rd(Kd, `${F}/usage/2026-12`) === 403 && await rd(X, `${F}/usage/2026-12`) === 403, 'a kid\'s phone and a stranger cannot read the quota');
+    ok(await rd(O, `${F}/setPend/s1`) === 200 && await rd(H2, `${F}/setPend/s1`) === 200, 'the full adults read an update\'s leftovers');
+    ok(await rd(Tu, `${F}/setPend/s1`) === 403 && await rd(Kd, `${F}/setPend/s1`) === 403 && await rd(X, `${F}/setPend/s1`) === 403, '…a tutor, a kid\'s phone and a stranger cannot (what was read from the pages)');
+    ok(await write(O, `${F}/setPend/s1`, { saved: true }, '?updateMask.fieldPaths=saved') === 403 && await write(O, `${F}/setPend/s2`, { topics: ['b'] }) === 403, 'nobody writes them but the server (savePend / cancelPend)');
+    ok(await write(Kd, `${F}/fam/league`, { on: false }, '?updateMask.fieldPaths=on') === 403 && await write(Tu, `${F}/fam/league`, { on: false }, '?updateMask.fieldPaths=on') === 403 && await write(X, `${F}/fam/league`, { on: false }, '?updateMask.fieldPaths=on') === 403, 'the league: a kid\'s phone, a tutor and a stranger cannot change it');
+    ok(await rd(X, `${F}/fam/league`) === 403, '…nor does a stranger read it');
+    let metaOk = true; for (const m of ['appcheck_2026-12-18', 'alertpush', 'ai_spend_2026-12', 'ai_day_2026-12-18']) for (const u of [O, Kd]) if (await rd(u, `meta/${m}`) !== 403 || await write(u, `meta/${m}`, { n: 0 }) !== 403) metaOk = false;
+    ok(metaOk, 'meta (App Check counts, the alert marks, the AI spend and its reservations): no phone reads or writes it'); }
+
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

@@ -2284,6 +2284,24 @@ exports.testPush = onCall({ region: 'europe-west1', invoker: 'public' }, async f
   return { sent: await PUSH().flush(now) };
 });
 
+// the app admins' phones hear about the server log (functions/push.js adminAlerts): every hour, apart from the mail – also
+// while the mail is off. AI spend and a family restore at once, the rest at most once an hour from 07:30 to 22:00 Israel time.
+const adminList = () => ADMIN_EMAILS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+exports.adminAlerts = require('firebase-functions/v2/scheduler').onSchedule({ schedule: 'every 60 minutes', region: 'europe-west1', retryCount: 0, timeoutSeconds: 300 },
+  async () => { const r = await PUSH().adminAlerts(Date.now(), adminList()); console.log('adminAlerts', JSON.stringify(r)); });
+// ☰ → יומן שרת: which admin phones get the alerts (app admins only)
+exports.adminAlertStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 3 }, async function adminAlertStatus(request) {
+  if (!request.auth || !isAdminUser(request.auth)) throw new HttpsError('permission-denied', 'admins only');
+  return PUSH().adminStatus(adminList(), request.auth.uid);
+});
+// the tests only (the emulator): the same hour with a made-up time and admin list
+exports.testAdminAlerts = onCall({ region: 'europe-west1', invoker: 'public' }, async function testAdminAlerts(request) {
+  if (!FAKE_OK()) throw new HttpsError('permission-denied', 'emulator only');
+  const d = request.data || {};
+  if (d.log) { await db.collection('serverLog').add({ at: Number(d.log.at) || Date.now(), fn: String(d.log.fn || 'test'), kind: String(d.log.kind || 'error'), code: String(d.log.code || 'x'), msg: String(d.log.msg || '') }); return { ok: true }; }
+  return PUSH().adminAlerts(Number.isFinite(d.now) ? d.now : Date.now(), Array.isArray(d.admins) ? d.admins : adminList());
+});
+
 /* ---------- a user's bug report / idea → an email to the D-WAY team ----------
    The addresses live in adminConfig/main (only the app admins can read or write it, from the admin screen in the app);
    the Gmail app password is a secret (GMAIL_APP_PASSWORD in Secret Manager) – never in the code or in Firestore.
@@ -2293,6 +2311,11 @@ const MAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 // Off until the mailbox and the GMAIL_APP_PASSWORD secret exist: then add ENABLE_BUG_MAIL=1 to functions/.env and deploy.
 // the secret is declared only when on – otherwise deploys would ask for a password that does not exist yet
 const GMAIL_APP_PASSWORD = process.env.ENABLE_BUG_MAIL === '1' ? defineSecret('GMAIL_APP_PASSWORD') : null;
+// Gmail / Google Workspace by default; another provider: SMTP_HOST (+ SMTP_PORT, 465 = TLS) in functions/.env – the password is the same secret
+function mailTransport(from) {
+  const pass = GMAIL_APP_PASSWORD.value().replace(/\s+/g, ''), host = String(process.env.SMTP_HOST || '').trim(), port = Number(process.env.SMTP_PORT) || 465;
+  return require('nodemailer').createTransport(host ? { host, port, secure: port === 465, auth: { user: from, pass } } : { service: 'gmail', auth: { user: from, pass } });
+}
 if (GMAIL_APP_PASSWORD) exports.mailBugReport = onDocumentCreated({ document: 'bugReports/{id}', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], maxInstances: 2, retry: false },
   async (event) => {
     const snap = event.data; if (!snap) return;
@@ -2305,8 +2328,7 @@ if (GMAIL_APP_PASSWORD) exports.mailBugReport = onDocumentCreated({ document: 'b
     if (!ok) { console.log('mailBugReport: daily limit'); return; }
     const clean = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
     const kind = { bug: 'תקלה', idea: 'רעיון', q: 'שאלה' }[r.kind] || 'דיווח';
-    const nodemailer = require('nodemailer');
-    const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: from, pass: GMAIL_APP_PASSWORD.value().replace(/\s+/g, '') } });
+    const tr = mailTransport(from);
     await tr.sendMail({ from: `Study for fun <${from}>`, to,
       subject: `Study for fun – ${kind}`,                                       // (no name in the subject line)
       text: `${String(r.text || '').slice(0, 3000)}\n\n—\nסוג: ${kind}\nמסך: ${clean(r.where, 120)}\nגרסה: ${clean(r.ver, 20)}\nתפקיד: ${clean(r.role, 20)}\nמכשיר: ${clean(r.ua, 160)}\nזמן: ${new Date(r.at || Date.now()).toISOString()}` });
@@ -2322,18 +2344,15 @@ if (GMAIL_APP_PASSWORD) exports.mailServerAlerts = require('firebase-functions/v
   { schedule: 'every 60 minutes', region: 'europe-west1', secrets: [GMAIL_APP_PASSWORD], retryCount: 0 },
   async () => {
     const mark = db.doc('meta/alertmail'), since = ((await mark.get()).data() || {}).last || (Date.now() - 3600e3);
-    const q = await db.collection('serverLog').where('at', '>', since).orderBy('at').limit(200).get();
-    if (q.empty) return;
-    const rows = q.docs.map(d => d.data()), last = rows[rows.length - 1].at;
+    const { rows, count, last } = await PUSH().readAlerts(since);     // shared with adminAlerts: the kinds worth telling (not 'info' / 'admin')
+    if (!rows.length) { if (last > since) await mark.set({ last }, { merge: true }); return; }
     const cfg = (await db.doc('adminConfig/main').get()).data() || {};
     const to = String(cfg.reportMail || '').trim(), from = String(cfg.senderMail || to).trim();
     if (!MAIL_RE.test(to) || !MAIL_RE.test(from)) { console.log('mailServerAlerts: no address set'); return; }
     const clean = (v, n) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, n);
     const name = { error: 'תקלות', slow: 'קריאות איטיות', fallback: 'מודל חלופי', budget: 'הוצאות AI', restore: 'שחזור משפחה' };
-    const count = {}; rows.forEach(r => { count[r.kind] = (count[r.kind] || 0) + 1; });
     const lines = rows.slice(-60).map(r => `${new Date(r.at).toISOString().slice(0, 16).replace('T', ' ')}  ${clean(r.kind, 10)}  ${clean(r.fn, 20)}  ${clean(r.code, 40)}  ${clean(r.msg, 200)}`);
-    const nodemailer = require('nodemailer');
-    const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: from, pass: GMAIL_APP_PASSWORD.value().replace(/\s+/g, '') } });
+    const tr = mailTransport(from);
     await tr.sendMail({ from: `Study for fun <${from}>`, to,
       subject: `Study for fun – ${rows.length} אירועים ביומן השרת`,
       text: Object.entries(count).map(([k, n]) => `${name[k] || k}: ${n}`).join('\n')

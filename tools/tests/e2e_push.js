@@ -61,7 +61,7 @@ const MON10 = IL(7, 10), SAT12 = IL(5, 12), SUN0730 = IL(6, 7, 30), SUN08 = IL(6
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await ctx.addInitScript(() => { window.SFF_TEACH_LINKS = true; window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; window.SFF_FAKE_AI = true;
-    window.SFF_AI_ENABLED = true; window.SFF_FAKE_PUSH = 'fake-token-parent-phone-1'; window.SFF_TEST_GOOGLE = { sub: 'push1', email: 'push1@t.local', email_verified: true, name: 'הורה' };
+    window.SFF_AI_ENABLED = true; window.SFF_FAKE_PUSH = 'fake-token-parent-phone-1'; window.SFF_PUSH_PARENTS = true; window.SFF_TEST_GOOGLE = { sub: 'push1', email: 'push1@t.local', email_verified: true, name: 'הורה' };
     if (!localStorage.getItem('sff_lang')) localStorage.setItem('sff_lang', 'he'); });
   await p.goto('http://localhost:8765/', { waitUntil: 'load' }); await p.waitForTimeout(2500); if (await p.$('#fbGo')) await p.click('#fbGo');
   await p.waitForFunction(() => window.SFF_ROLE && window.__sffAI && window.__sffPush && typeof sample !== 'undefined' && sample, null, { timeout: 25000 }); await p.waitForTimeout(1000);

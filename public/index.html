@@ -2242,6 +2242,7 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     W.__sffAdminUsers = async () => (await callUsers({})).data;
     const callAiUse = httpsCallable(fns, 'adminAiUsage');
     W.__sffAiUsage = async month => (await callAiUse(month ? { month } : {})).data;   // app admins only (the server checks)
+    W.__sffAlertStatus = async () => (await httpsCallable(fns, 'adminAlertStatus')({})).data;   // ☰ → יומן שרת: the admins' alert phones (the server checks)
     const callBackup = httpsCallable(fns, 'adminBackup', { timeout: 540000 });
     W.__sffBackup = async d => { try { return (await callBackup(d)).data; } catch (e) { const x = e.details || {}; throw { code: x.reason || String(e.code || 'error'), message: e.message }; } };   // app admins only (the server checks)
     if (W.SFF_REST_EMU) W.__sffAskRaw = d => callAsk(d).then(r => r.data);   // tests only (local emulators): a raw call, to see the server refuse it
@@ -7040,12 +7041,33 @@ async function openServerLog(){
   const n=k=>list.filter(r=>r.kind===k).length, ico={error:'⚠️',slow:'🐢',fallback:'🔀',budget:'💰',info:'✅',restore:'♻️'}, fnName={dailyClean:'ניקוי לילי'};
   const box=$('moreDlg').querySelector('.moresheet'); box.dataset.keep=box.dataset.keep||box.innerHTML;
   box.innerHTML=`<div class="dlghead"><b>🖥️ יומן שרת · ${list.length}</b><button class="btn ghost small" onclick="closeMore()" aria-label="סגירה">✕</button></div>
-    <p class="hint" style="margin:0 0 8px">⚠️ תקלות ${n('error')} · 🐢 קריאות איטיות ${n('slow')} · 🔀 מודל חלופי ${n('fallback')}${n('budget')?` · 💰 הוצאות AI ${n('budget')}`:''}</p>`+
+    <p class="hint" style="margin:0 0 8px">⚠️ תקלות ${n('error')} · 🐢 קריאות איטיות ${n('slow')} · 🔀 מודל חלופי ${n('fallback')}${n('budget')?` · 💰 הוצאות AI ${n('budget')}`:''}</p>
+    <div id="slPush" class="hint" style="margin:0 0 10px">🔔 …</div>`+
     (list.length?list.slice(0,100).map(r=>`<div class="errrow"><div><b>${esc(new Date(Number(r.at)||0).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))}</b> · ${ico[r.kind]||'•'} <span>${esc(fnName[r.fn]||r.fn||'')}</span>${r.ms?` · ${Math.round((Number(r.ms)||0)/1000)} שנ'`:''}</div>
       <div class="hint" dir="ltr" translate="no">${esc(r.code||'')} ${esc(r.msg||'')}</div></div>`).join('')
       +`<button class="btn ghost small" style="margin-top:10px" id="slClear">🗑 לנקות את היומן</button>`:'<p class="hint center">אין רשומות 🎉</p>');
   const c=$('slClear'); if(c) c.addEventListener('click',async()=>{ for(const r of list){ try{ await window.__sffRoot.del('serverLog',r.id); }catch(e){} } openServerLog(); });
   $('moreDlg').classList.remove('hidden');
+  slPushFill();
+}
+// the admins' alerts by push (functions/push.js adminAlerts): how many admin phones get them, when the last went, and – when
+// this phone is not one of them – a button that registers it (the same flow as pushYes, without the build screen)
+const SL_PLAT={ios:'אייפון',android:'אנדרואיד',web:'דפדפן'};
+async function slPushFill(){ const el=$('slPush'); if(!el) return;
+  let st=null; try{ st=window.__sffAlertStatus&&await window.__sffAlertStatus(); }catch(e){}
+  if(!st){ el.textContent=PT('לא הצלחנו לבדוק את מצב ההתראות'); return; }
+  const k=pushKind(), mine=window.__sffPush&&window.__sffPush.kept(), here=!!(mine&&(st.mine||[]).includes(mine.h));
+  const n=(st.phones||[]).length, kinds=[...new Set((st.phones||[]).map(p=>PT(SL_PLAT[p]||p)))].join(', ');
+  const when=st.sentAt?` · ${PT('נשלחה לאחרונה')} <span dir="ltr">${esc(new Date(st.sentAt).toLocaleString(window.SFF_LANG&&SFF_LANG()==='en'?'en-GB':'he-IL',{dateStyle:'short',timeStyle:'short'}))}</span>`:'';
+  let h=n?`🔔 ${PT('התראות בדחיפה')}: ${n===1?PT('טלפון אחד'):n+' '+PT('טלפונים')} (${esc(kinds)})${when}`:`🔕 ${PT('אין טלפון רשום – להפעיל התראות')}`;
+  if(here) h+=` · ${PT('הטלפון הזה רשום ✓')}`;
+  else if(k==='ios-home') h+=`<br>${PT('באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.')}`;
+  else if(k) h+=`<br><button class="btn small" id="slPushGo" style="margin-top:6px">🔔 ${PT('להפעיל התראות בטלפון הזה')}</button>`;
+  else h+=`<br>${PT('הטלפון הזה לא יכול לקבל התראות')}`;
+  el.innerHTML=h;
+  const b=$('slPushGo'); if(b) b.addEventListener('click',async()=>{ b.disabled=true; let ok=false;
+    try{ ok=await pushAskPhone(k)&&await pushRegister(k); }catch(e){ ok=false; }
+    toast(ok?'🔔 '+PT('הטלפון הזה יקבל התראות מיומן השרת'):PT('ההתראות כבויות בטלפון הזה – אפשר להדליק אותן בהגדרות הטלפון')); slPushFill(); });
 }
 /* ---------- 🗄️ backups (app admins only – the server checks: adminBackup in functions/index.js) ----------
    The setup as Google reports it, the weekly exports, "back up now", and restoring one family's content to a minute of the
@@ -8690,7 +8712,7 @@ function classMode(){ if(!isClassMode()) return; document.body.classList.add('cl
 // /?go=track – the parent's tracking screen. Taken once, after the sign-in and the family's sets are here; no sign-in → nothing.
 // In the packed app the shortcut comes from Android: the address the app was opened with (once – window.name remembers it over a
 // reload) or, while it is open, appUrlOpen.
-const GO_V=['continue','track','set','builds'];   // the icon's shortcuts + a tapped notification (functions/push.js: set = ready, builds = stopped)
+const GO_V=['continue','track','set','builds','serverlog'];   // the icon's shortcuts + a tapped notification (functions/push.js: set = ready, builds = stopped, serverlog = an admin alert)
 function goShortcut(v,id){ if(!GO_V.includes(v)) return;
   let n=0; const t=setInterval(()=>{ if(++n>40){ clearInterval(t); return; }
     if(!window.SFF_ROLE||$('intro')||$('fbLogin')&&!$('fbLogin').classList.contains('hidden')) return;
@@ -8698,6 +8720,7 @@ function goShortcut(v,id){ if(!GO_V.includes(v)) return;
     if(v==='set'&&id&&!getSet(id)&&n<30) return;            // the new set is still on its way from the cloud
     clearInterval(t);
     if(v==='track'){ if(!(typeof locked==='function'&&locked())) go('stats'); return; }
+    if(v==='serverlog'){ if(window.SFF_KID_DEVICE) return; aiTester().then(t=>{ if(t) openServerLog(); }); return; }   // an app admin only – anyone else stays on the home screen
     if(v==='set'||v==='builds'){ if(window.SFF_KID_DEVICE) return; const s=id&&getSet(id);
       if(s){ curSet=s; go('kids'); renderReview(s); show('vReview'); } else go('kids'); return; }
     const h=history.find(x=>mine.some(s=>s.id===x.setId)), s=h?getSet(h.setId):mine.slice().sort((a,b)=>(b.created||0)-(a.created||0))[0];
@@ -8729,6 +8752,10 @@ function goLink(u){ const [v,id]=goOf(u); goShortcut(v,id); }
    site with Web Push (sw.js, a VAPID key in firebase-config.js); an iPhone's Safari cannot – a card once: add it to the home
    screen. A test: window.SFF_FAKE_PUSH (a made-up token; the emulator writes each message to families/{f}/pushTest). */
 const PUSH_NO_DAYS=30, PT=x=>window.sffT?window.sffT(x):x;
+// The owner's decision (launch, 12.26): build notifications for every parent are OFF until turned on here – meanwhile only the
+// app's admins are offered them (and register from ☰ → יומן שרת for the server-log alerts). A phone that said yes before keeps them.
+const PUSH_PARENTS_ON=false||window.SFF_PUSH_PARENTS===true;   // (a test turns it on with window.SFF_PUSH_PARENTS)
+const pushAllowed=()=>PUSH_PARENTS_ON||document.body.classList.contains('aiadmin');
 function pushKind(){
   if(window.SFF_KID_DEVICE||window.SFF_APP==='teach'||!['owner','admin','helper'].includes(window.SFF_ROLE)) return '';
   if(window.SFF_FAKE_PUSH) return 'fake';
@@ -8744,7 +8771,7 @@ const pushMine=()=>{ const k=window.__sffPush&&window.__sffPush.kept(); return !
 async function pushToken(k){
   if(k==='fake'){ let t=lsGet('sff_push_fake'); if(!t){ t=typeof window.SFF_FAKE_PUSH==='string'?window.SFF_FAKE_PUSH:'fake-'+Math.random().toString(36).slice(2)+Date.now().toString(36); lsSet('sff_push_fake',t); } return [t,'web']; }
   if(k==='native'){ const C=window.Capacitor, M=C.Plugins.FirebaseMessaging;
-    try{ await M.createChannel({id:'builds',name:PT('תרגולים מוכנים'),description:PT('כשתרגול שנבנה מוכן, או כשהבנייה נעצרה'),importance:4,visibility:1}); }catch(e){}
+    if(C.getPlatform()!=='ios') try{ await M.createChannel({id:'builds',name:PT('תרגולים מוכנים'),description:PT('כשתרגול שנבנה מוכן, או כשהבנייה נעצרה'),importance:4,visibility:1}); }catch(e){}
     return [(await M.getToken()).token, C.getPlatform()==='ios'?'ios':'android']; }
   if(k==='web'){ const reg=await navigator.serviceWorker.ready; return [await window.__sffPush.webToken(reg, window.SFF_VAPID),'web']; }
   return [null,''];
@@ -8764,7 +8791,7 @@ async function pushAskPhone(k){
 async function pushRegister(k){ const [t,pl]=await pushToken(k); return !!(t&&await window.__sffPush.save(t,pl)); }
 // the build screen, right after the material was sent
 async function pushOffer(){
-  const k=pushKind(); if(!k||!window.__sffPush||!$('vBuild')) return;
+  const k=pushKind(); if(!k||!window.__sffPush||!$('vBuild')||!pushAllowed()) return;
   if(k==='ios-home'){ if(lsGet('sff_push_ios')) return; return pushCard('ios'); }
   if(pushMine()) return;
   const p=await pushPerm(k); if(p==='denied') return;

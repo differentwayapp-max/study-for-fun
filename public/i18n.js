@@ -172,6 +172,11 @@
     // notifications (stage 1 – the build screen's card, the phone's channel, the toasts)
     'כדי לקבל התראות': 'To get notifications', 'באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.': 'On an iPhone: Share → Add to Home Screen, then open the app from there.',
     'להודיע לך כשהתרגול מוכן?': 'Let you know when the practice is ready?', 'הודעה אחת לטלפון הזה – גם כשהאפליקציה סגורה.': 'One message to this phone – even when the app is closed.',
+    // the admins' alerts (☰ → יומן שרת)
+    'לא הצלחנו לבדוק את מצב ההתראות': "Couldn't check the alerts", 'התראות בדחיפה': 'Push alerts', 'טלפון אחד': 'one phone', 'טלפונים': 'phones',
+    'אייפון': 'iPhone', 'אנדרואיד': 'Android', 'דפדפן': 'browser', 'נשלחה לאחרונה': 'last sent', 'אין טלפון רשום – להפעיל התראות': 'No phone registered – turn on alerts',
+    'הטלפון הזה רשום ✓': 'this phone is registered ✓', 'להפעיל התראות בטלפון הזה': 'Turn on alerts on this phone', 'הטלפון הזה לא יכול לקבל התראות': "This phone can't get notifications",
+    'הטלפון הזה יקבל התראות מיומן השרת': 'This phone will get the server-log alerts',
     'כן, להודיע לי': 'Yes, let me know', 'לא': 'No', 'נודיע לך כשהתרגול מוכן': "We'll let you know when the practice is ready",
     'ההתראות כבויות בטלפון הזה – אפשר להדליק אותן בהגדרות הטלפון': "Notifications are off on this phone – you can turn them on in the phone's settings",
     'תרגולים מוכנים': 'Practice ready', 'כשתרגול שנבנה מוכן, או כשהבנייה נעצרה': 'When a practice you built is ready, or its build stopped',

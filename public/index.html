@@ -1496,14 +1496,14 @@ button.lgflash{width:100%;display:flex;align-items:center;justify-content:center
 .lgchalp{margin-top:14px}
 .lgcrows{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
 .lgcrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 10px;background:#fff;border:1.5px solid #D9D0FA;border-radius:14px;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
-.lgcmid{display:flex;flex-direction:column;min-width:0}.lgcmid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgcmid small{color:var(--ink2);font-size:.8em;margin-top:1px;line-height:1.25;overflow-wrap:anywhere}
+.lgcmid{display:flex;flex-direction:column;min-width:0}.lgcmid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgcmid small{color:var(--ink2);font-size:.8em;margin-top:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgcend{display:flex;align-items:center;gap:4px;white-space:nowrap}.lgchev{color:var(--ink2);font-size:1.2em;line-height:1}
 .lgcgo{background:#6B5BD6;color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85em;white-space:nowrap}
 .lgcst{border-radius:999px;padding:3px 10px;font-weight:700;font-size:.8em;white-space:nowrap}.lgcst.on{background:#DDF6EC;color:#13784F}.lgcst.turn{background:#FFE8CC;color:#9A4A00}
-@media(max-width:359px){.lgchalp{padding:10px}.lgcrow{gap:8px;padding:8px}.lgcgo{padding:7px 11px}}
+@media(max-width:359px){.lgchalp{padding:10px}.lgcrow{gap:2px 8px;padding:8px}.lgcgo{padding:7px 11px}.lgcrow>.lgava{grid-row:1/3}.lgcmid{display:contents}.lgcmid b{grid-column:2;grid-row:1;align-self:center}.lgcmid small{grid-column:2/4;grid-row:2}.lgcend{grid-column:3;grid-row:1}}
 .lghowl{display:flex;align-items:center;min-height:40px;font-size:.85em;margin:0}
 .lgkbig{font-family:var(--display);font-size:2.6em;font-weight:800;text-align:center;line-height:1;margin:4px 0 0}
-.lgkwho,.lgkwhat{margin:0;text-align:center;font-size:.92em;line-height:1.4}.lgkwho{color:var(--ink2)}.lgkdel{align-self:center;min-height:44px}
+.lgkwho,.lgkwhat{margin:0;text-align:center;font-size:.92em;line-height:1.4}.lgkwho{color:var(--ink2)}.lgkwhat{margin-bottom:15px}.lgkdel{align-self:center;min-height:44px}
 .lghowol{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px;line-height:1.4}
 .btn.lgalt{background:#6B5BD6;color:#fff;width:100%;justify-content:center;min-height:44px}
 .lgend{margin:-4px 0 14px;text-align:start}
@@ -6659,7 +6659,7 @@ function lgChalDays(c){ const d=Math.round((Date.parse(lgDay(c.exp)+'T00:00:00Z'
 function lgChalState(k){ const c=lgChalFor(k.id); if(!c) return {st:'none', line:'אין אתגר'};
   const r=lgChalRes(c), won=gw(k,'ניצח/ה','ניצחה','ניצח');
   if(lgBackFor(k)) return {st:'turn', c, r, line:r.st==='tie'?`תיקו ${r.r}/${r.n}`:`${won} אותך ${r.r}/${r.n}`};
-  if(r.st==='win'||r.st==='tie'){ const by=c.by||'ההורה'; return {st:'on', c, r, line:r.st==='tie'?`תיקו עם ${by} ${r.r}/${r.n}`:`${won} את ${by} ${r.r}/${r.n}`}; }
+  if(r.st==='win'||r.st==='tie'){ const by=c.by||'ההורה'; return {st:'on', c, r, line:r.st==='tie'?`תיקו עם ${by} ${r.r}/${r.n}`:kidG(k)?`${won} את ${by} ${r.r}/${r.n}`:`ניצחון על ${by} ${r.r}/${r.n}`} }   // no gender: "ניצחון על", never "ניצח/ה" (one line at 320)
   return {st:'on', c, r, line:lgChalDays(c)}; }
 function lgChalBoxHtml(){ const K=lgChalKids();
   const rows=K.map(k=>{ const S=lgChalState(k), id=esc(k.id);

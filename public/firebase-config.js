@@ -32,6 +32,13 @@
   // Web Push (notifications on the site – functions/push.js): the project's public VAPID key (not secret). Firebase console →
   // Project settings → Cloud Messaging → Web Push certificates → Generate key pair. Empty → the site offers no notifications.
   window.SFF_VAPID = stg ? '' : '';
+  // App Check (only a real copy of the app may call the server – functions/index.js APP_CHECK): the reCAPTCHA Enterprise SITE key
+  // of the project's web app (Firebase console → App Check → Apps → the web app → reCAPTCHA Enterprise; not secret).
+  // Empty → the app sends no App Check token (as before). The packed Android app needs Play Integrity instead – not here.
+  window.SFF_APPCHECK_KEY = stg ? '' : '';
+  // Sign-in with an email link (a parent with no Google account): true once the project has Authentication → Sign-in method →
+  // Email/Password → "Email link (passwordless sign-in)" on – each project apart, so staging can open first.
+  window.SFF_EMAIL_LINK = stg ? false : false;
   if (stg) {
     // never confuse the two: a ribbon on every screen (takes no taps), "בדיקות" in the tab's title, not for search engines
     var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);

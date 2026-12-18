@@ -4,9 +4,12 @@
 # (tools/deploy.sh checks the staging site's version.json). Plan and setup: docs/staging.md
 # Usage: tools/staging.sh                 (any branch; the working tree must be clean and the commit on GitHub)
 #        tools/staging.sh --hosting-only  (only the app's files – quicker while trying things; a release needs a full one)
+#        tools/staging.sh --csp-enforce   (with either: the CSP ENFORCED on staging for this upload – to try the phones before the
+#                                          site's header is renamed; the repository's firebase.json stays Report-Only)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ONLY=""; [ "${1:-}" = "--hosting-only" ] && ONLY=1
+ONLY=""; CSPX=""
+for a in "$@"; do case "$a" in --hosting-only) ONLY=1;; --csp-enforce) CSPX=1;; *) echo "✗ unknown option $a"; exit 1;; esac; done
 PID=$(python3 -I -c "import json;print(json.load(open('.firebaserc'))['projects']['staging'])")
 # 0. the staging project is really set up (docs/staging.md, step 1)
 grep -q '"FILL_ME"' public/firebase-config.js && { echo "✗ public/firebase-config.js: STAGING still has FILL_ME – copy the staging web app's settings (docs/staging.md)"; exit 1; }
@@ -20,7 +23,7 @@ COMMIT=$(git rev-parse HEAD); TREE=$(git rev-parse 'HEAD^{tree}'); BRANCH=$(git 
 # 2. a version of its own (next production number + rc + time) – phones on staging reload to it like on production
 cur=$(grep -o "const VERSION = 'sff-v[0-9]*'" public/sw.js | grep -o '[0-9]*')
 new="sff-v$((cur+1))-rc$(date -u +%m%d%H%M)"
-restore() { git checkout -q -- public/sw.js public/index.html public/version.json public/.well-known/assetlinks.json; }
+restore() { git checkout -q -- public/sw.js public/index.html public/version.json public/.well-known/assetlinks.json firebase.json; }
 trap restore EXIT          # the stamp is only for the upload – the repository never keeps an rc version
 sed -i "s/const VERSION = 'sff-v$cur'/const VERSION = '$new'/" public/sw.js
 sed -i "s/<meta name=\"sff-ver\" content=\"[^\"]*\">/<meta name=\"sff-ver\" content=\"$new\">/" public/index.html
@@ -36,6 +39,12 @@ p='public/.well-known/assetlinks.json'; a=json.load(open(p)); e=json.load(open('
 a=[x for x in a if x['target'].get('package_name')!=e['target']['package_name']]+[e]
 json.dump(a,open(p,'w'),indent=2)
 PY
+# --csp-enforce: the same policy, enforced – for this upload only (production keeps Report-Only until the owner renames it)
+if [ -n "$CSPX" ]; then
+  sed -i 's/"Content-Security-Policy-Report-Only"/"Content-Security-Policy"/' firebase.json
+  grep -q '"Content-Security-Policy"' firebase.json || { echo "✗ --csp-enforce: no CSP header in firebase.json"; exit 1; }
+  echo "→ the CSP is ENFORCED on staging for this upload"
+fi
 clean() { sed 's/\x1b\[[0-9;?]*[A-Za-z]//g'; }
 if [ -z "$ONLY" ]; then
   echo "→ rules + indexes";  firebase deploy --project staging --only firestore --non-interactive 2>&1 | clean | tail -2

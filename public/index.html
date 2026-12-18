@@ -2176,7 +2176,7 @@ async function nativeCred(A, which) {
   return A.GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken);
 }
 function appleProvider(A) { const p = new A.OAuthProvider('apple.com'); p.addScope('email'); p.addScope('name'); return p; }
-const EMAIL_LINK=false;   // true once Authentication → Sign-in method → Email/Password → Email link is enabled
+const EMAIL_LINK=window.SFF_EMAIL_LINK===true;   // per environment in firebase-config.js – true once that project's Email link sign-in is on
 // the family app's ways into the teachers' app (sign-in ad, ☰ link, "to the teachers' app" for an adult with no family, a private
 // tutor's invitation): off while the store version is for families only (the owner's decision, 28.11); a test turns them on
 window.SFF_TEACH_ON=window.SFF_TEACH_LINKS===true; const TEACH_LINKS=window.SFF_TEACH_ON;
@@ -2205,6 +2205,13 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
     const { getFunctions, httpsCallable } = await import(base + 'firebase-functions.js');
 
     const app = initializeApp(cfg);
+    // App Check (launch prep, 12.26): with a site key in firebase-config.js the SDK attaches a reCAPTCHA Enterprise token to every
+    // call to the server, so the server can tell the real app from a script (watched first – functions/index.js appCheckSeen –,
+    // enforced only when the owner decides: APP_CHECK). No key, the local emulators or the packed app (https://localhost is not the
+    // site's domain – it would need Play Integrity) → nothing loads and nothing changes. Never blocks the start.
+    if (W.SFF_APPCHECK_KEY && !W.SFF_REST_EMU && !W.SFF_PACKED) import(base + 'firebase-app-check.js').then(AC => {
+      AC.initializeAppCheck(app, { provider: new AC.ReCaptchaEnterpriseProvider(W.SFF_APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); W.SFF_APPCHECK_ON = true;
+    }).catch(() => {});
     // iPhone Lockdown Mode (and some private modes) switch IndexedDB off – then everything runs from memory + localStorage
     // "הטעינה נתקעה" → לנסות שוב: this one start runs without IndexedDB (Firestore from memory, the sign-in from localStorage)
     let memc = false; try { memc = sessionStorage.getItem('sff_memcache') === '1'; sessionStorage.removeItem('sff_memcache'); } catch (e) {}
@@ -2829,7 +2836,14 @@ window.SFF_TERMS_V = TERMS_VERSION;   // for the admin's accounts list (an appro
           await sendSignInLinkToEmail(getAuth(), mail, { url: pubUrl(W.SFF_HOME + '?mail=1'), handleCodeInApp: true });
           el.querySelector('#fbEmail').innerHTML = `<div class="notice ok"><b>📬 שלחנו קישור ל-<span dir="ltr">${mail.replace(/[<>&"]/g, '')}</span></b><div>פותחים את המייל <b>בטלפון הזה</b> ולוחצים על הקישור. לא הגיע? בודקים בספאם.</div></div>`;
           err.textContent = '';
-        } catch (e) { err.textContent = '⚠️ ' + (e.code || e.message); }
+        } catch (e) {   // a word the parent understands, never Firebase's code
+          const c = String(e.code || ''), T = x => W.sffT ? W.sffT(x) : x;
+          err.textContent = '⚠️ ' + (c === 'auth/operation-not-allowed' ? T('כניסה עם מייל עוד לא פתוחה – אפשר להיכנס עם Google')
+            : c === 'auth/too-many-requests' || c === 'auth/quota-exceeded' ? T('נשלחו יותר מדי קישורים – נסו שוב מאוחר יותר')
+            : c === 'auth/invalid-email' || c === 'auth/missing-email' ? T('צריך כתובת מייל תקינה')
+            : c === 'auth/network-request-failed' || !navigator.onLine ? T('צריך אינטרנט בשביל זה')
+            : T('לא הצלחנו לשלוח את הקישור – נסו שוב'));
+        }
       };
       el.querySelector('#fbGo').onclick = () => { pick('parent'); signIn(); };
       el.querySelector('#fbTeach').onclick = () => { location.href = '/teach'; };   /* teachers sign in in their own app */
@@ -7064,6 +7078,9 @@ async function slPushFill(){ const el=$('slPush'); if(!el) return;
   else if(k==='ios-home') h+=`<br>${PT('באייפון: שיתוף ← הוספה למסך הבית, ופותחים את האפליקציה משם.')}`;
   else if(k) h+=`<br><button class="btn small" id="slPushGo" style="margin-top:6px">🔔 ${PT('להפעיל התראות בטלפון הזה')}</button>`;
   else h+=`<br>${PT('הטלפון הזה לא יכול לקבל התראות')}`;
+  // App Check, watched (functions/index.js appCheckSeen): how many of the last 7 days' calls carried a token
+  const ac=st.appCheck||{}, tot=Object.values(ac).reduce((m,v)=>({ok:m.ok+(+v.ok||0),none:m.none+(+v.none||0)}),{ok:0,none:0}), all=tot.ok+tot.none;
+  h+=`<br>🛡️ App Check · ${PT('7 ימים')}: `+(!window.SFF_APPCHECK_KEY?PT('עוד לא הוגדר (אין מפתח אתר)'):'')+(all?`${window.SFF_APPCHECK_KEY?'':' · '}${Math.round(tot.ok*100/all)}% ${PT('מהקריאות עם אסימון')} <span dir="ltr" translate="no">(${Object.entries(ac).map(([f,v])=>`${esc(f)} ${+v.ok||0}/${(+v.ok||0)+(+v.none||0)}`).join(' · ')})</span>`:(window.SFF_APPCHECK_KEY?PT('אין קריאות עדיין'):''));
   el.innerHTML=h;
   const b=$('slPushGo'); if(b) b.addEventListener('click',async()=>{ b.disabled=true; let ok=false;
     try{ ok=await pushAskPhone(k)&&await pushRegister(k); }catch(e){ ok=false; }

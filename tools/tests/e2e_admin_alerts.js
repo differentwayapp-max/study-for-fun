@@ -110,6 +110,12 @@ const clearMsgs = async fam => { for (const m of await msgs(fam)) await del(`fam
   console.log('6. the status');
   const st = await call('adminAlertStatus', {}, adm.H);
   ok(Array.isArray(st.phones) && st.phones.length === 1 && st.phones[0] === 'android' && st.mine.includes('hA1') && st.sentAt === IL(9, 13), `the admin sees 1 phone, its last send (${JSON.stringify(st)})`);
+  // App Check, watched: calls with no token are counted per function (never refused while APP_CHECK is off)
+  await call('joinInfo', { g: 'x' }); await call('joinInfo', { g: 'y' }); await call('resumeBuild', { famId: 'nope', buildId: 'b' }, par.H);
+  await new Promise(r => setTimeout(r, 1500));
+  const st2 = await call('adminAlertStatus', {}, adm.H);
+  ok(st2.appCheck && st2.appCheck.joinInfo && st2.appCheck.joinInfo.none >= 2 && st2.appCheck.resumeBuild && st2.appCheck.resumeBuild.none >= 1 && !st2.appCheck.adminAlertStatus,
+    `App Check watched: calls without a token counted, only the watched functions (${JSON.stringify(st2.appCheck)})`);
   const no = await call('adminAlertStatus', {}, par.H);
   ok(no && no.error && /PERMISSION_DENIED/.test(no.error.status || ''), 'a parent is refused');
 
@@ -136,6 +142,7 @@ const clearMsgs = async fam => { for (const m of await msgs(fam)) await del(`fam
     await pa.click('#slPushGo');
     await pa.waitForFunction(() => /רשום|registered/.test($('slPush')?.textContent || ''), null, { timeout: 15000 });
     const t1 = await pa.evaluate(() => $('slPush').textContent);
+    ok(lang === 'he' ? /App Check · 7 ימים: עוד לא הוגדר \(אין מפתח אתר\) · \d+% מהקריאות עם אסימון/.test(t1) : /App Check · 7 days: not set up yet \(no site key\) · \d+% of the calls with a token/.test(t1), `${lang}: the App Check line`);
     ok(lang === 'he' ? /2 טלפונים/.test(t1) && /הטלפון הזה רשום ✓/.test(t1) : /2 phones/.test(t1) && /this phone is registered ✓/.test(t1), `${lang}: this phone registered – ${t1.replace(/\s+/g, ' ').slice(0, 120)}`);
     const fam = await pa.evaluate(() => window.__sffFamily.famId), h = await pa.evaluate(() => window.__sffPush.kept().h);
     const doc = await get(`families/${fam}/push/${h}`);

@@ -22,8 +22,17 @@ async function serverLog(entry) {
 }
 const SLOW_MS = 5 * 60 * 1000;                // a call this slow is noted in the server log
 const AI_TIMEOUT_MS = 7 * 60 * 1000;          // one AI request at most (the function itself is killed at 9 minutes)
+// App Check, watched before it is enforced (launch prep, 12.26): every call of the functions that cost money or open the app to a
+// stranger counts – with a valid App Check token or without – in meta/appcheck_<day> (Israel's date in UTC is close enough).
+// ☰ → יומן שרת shows the last 7 days (adminAlertStatus); when nearly all calls carry one, the owner turns APP_CHECK on.
+const AC_WATCH = new Set(['ask', 'submitBuild', 'submitUpdate', 'resumeBuild', 'joinInfo', 'requestJoin', 'joinStatus', 'pairOpen']);
+function appCheckSeen(req, name) {
+  if (!AC_WATCH.has(name)) return;
+  getFirestore().doc(`meta/appcheck_${new Date().toISOString().slice(0, 10)}`).set({ [name]: { [req.app ? 'ok' : 'none']: FieldValue.increment(1) } }, { merge: true }).catch(() => {});
+}
 const onCall = (opts, fn) => onCallRaw(opts, async (req) => {
   const t = Date.now(), name = (fn.name || 'call');
+  appCheckSeen(req, name);
   try { const r = await fn(req); const ms = Date.now() - t; console.log(`${name} ok ${ms}ms`);
     if (ms > SLOW_MS) await serverLog({ fn: name, kind: 'slow', code: 'ok', msg: 'slow call – over 5 minutes (an AI request stops at 7)', ms });
     return r; }
@@ -441,6 +450,9 @@ async function groupLimit(classId, kind, max) {
 }
 // App Check (only a real copy of the app may call these): ready, off until it is set up in the Firebase console (see CLAUDE.md)
 const APP_CHECK = false;
+// pairOpen apart: a kid's phone on kid-rest.js (iPhone Lockdown mode, no IndexedDB) calls it by REST with no SDK – it has no App Check
+// token. Enforcing it would lock those phones out until kid-rest.js can get one (reCAPTCHA Enterprise's REST exchange) – the owner decides.
+const APP_CHECK_PAIR = false;
 const KID_COLORS = ['#2F6BFF', '#FF5C8A', '#24C78E', '#F2A63B', '#B9A7FF', '#14A774', '#E5484D'];
 const hex = n => require('crypto').randomBytes(n).toString('hex');
 const sha = s => require('crypto').createHash('sha256').update(String(s)).digest('hex');
@@ -667,7 +679,7 @@ function phoneLabel(ua) {
   return [os, br].filter(Boolean).join(' · ').slice(0, 40);
 }
 // the kid's phone asks for a code (a new one replaces the one before)
-exports.pairOpen = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function pairOpen(request) {
+exports.pairOpen = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK_PAIR }, async function pairOpen(request) {
   const auth = signedIn(request);
   if (auth.token.firebase?.sign_in_provider !== 'anonymous') throw new HttpsError('permission-denied', 'not_a_kid_phone', { reason: 'not_a_kid_phone' });   // an adult's account never becomes a kid's phone
   // a phone that was disconnected lost its account, but its sign-in lives on for up to an hour: it gets a new one first
@@ -1269,7 +1281,8 @@ exports.ask = onCall(
     secrets: [ANTHROPIC_API_KEY],
     timeoutSeconds: 540,
     memory: '512MiB',
-    maxInstances: 10
+    maxInstances: 10,
+    enforceAppCheck: APP_CHECK
   },
   async function ask(request) {
     // Only signed-in parents (Google or a verified email link) may spend AI credit; kid devices are anonymous.
@@ -1468,7 +1481,7 @@ exports.endBuild = onCall({ region: 'europe-west1', invoker: 'public', maxInstan
 });
 
 // The phone sends a new build: the form and the files. The files are read now (the scan step) – the rest runs in runBuild.
-exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: '512MiB', maxInstances: 10 },
+exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 540, memory: '512MiB', maxInstances: 10, enforceAppCheck: APP_CHECK },
   async function submitBuild(request) {
     const auth = parentOnly(request);
     const { famId, input, images = [], fake, test } = request.data || {};
@@ -1509,7 +1522,7 @@ exports.submitBuild = onCall({ region: 'europe-west1', invoker: 'public', secret
   });
 
 // A build that stopped goes on from its log (the parent: "▶ להמשיך"), on the same build – within its 3 hours.
-exports.resumeBuild = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function resumeBuild(request) {
+exports.resumeBuild = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function resumeBuild(request) {
   const auth = parentOnly(request);
   const { famId, buildId } = request.data || {};
   await checkFamily(auth.uid, famId);
@@ -1686,7 +1699,7 @@ const leftNames = (U, base) => ({ topics: U.topics.slice(), more: U.more.map(m =
 const scanKeep = s => s ? { detected_topics: s.detected_topics || [], styles: s.styles || '', difficulty: s.difficulty || '', scope: core.cleanScope(s.scope) } : null;
 
 // The phone sends an update of a set (or continues a kept request: cont)
-exports.submitUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10 }, async function submitUpdate(request) {
+exports.submitUpdate = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 10, enforceAppCheck: APP_CHECK }, async function submitUpdate(request) {
   const auth = parentOnly(request);
   const { famId, setId, input, cont, fake, test } = request.data || {};
   await fullAdult(auth, famId);
@@ -2292,7 +2305,12 @@ exports.adminAlerts = require('firebase-functions/v2/scheduler').onSchedule({ sc
 // ☰ → יומן שרת: which admin phones get the alerts (app admins only)
 exports.adminAlertStatus = onCall({ region: 'europe-west1', invoker: 'public', maxInstances: 3 }, async function adminAlertStatus(request) {
   if (!request.auth || !isAdminUser(request.auth)) throw new HttpsError('permission-denied', 'admins only');
-  return PUSH().adminStatus(adminList(), request.auth.uid);
+  const st = await PUSH().adminStatus(adminList(), request.auth.uid);
+  // App Check, watched (appCheckSeen): the last 7 days' calls with / without a token, per function
+  const days = [...Array(7)].map((_, i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+  const docs = await db.getAll(...days.map(d => db.doc(`meta/appcheck_${d}`)));
+  const ac = {}; for (const d of docs) for (const [fn, v] of Object.entries(d.data() || {})) { const a = ac[fn] || (ac[fn] = { ok: 0, none: 0 }); a.ok += Number(v && v.ok) || 0; a.none += Number(v && v.none) || 0; }
+  return { ...st, appCheck: ac };
 });
 // the tests only (the emulator): the same hour with a made-up time and admin list
 exports.testAdminAlerts = onCall({ region: 'europe-west1', invoker: 'public' }, async function testAdminAlerts(request) {

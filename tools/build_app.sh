@@ -47,7 +47,7 @@ for d in [x.strip() for x in csp.split(';') if x.strip()]:
     if name == 'frame-ancestors': continue                       # not allowed in a <meta> policy
     # only this environment's project; the SDK is local (no gstatic), the sign-in is the phone's own (no Google pages)
     vals = [v for v in vals if not re.search(r'study-for-fun-', v) or pid in v]
-    vals = [v for v in vals if 'gstatic.com' not in v and 'apis.google.com' not in v and 'accounts.google.com' not in v]
+    vals = [v for v in vals if 'gstatic.com' not in v and 'apis.google.com' not in v and 'accounts.google.com' not in v and 'www.google.com' not in v and 'firebaseappcheck' not in v]   # (App Check – reCAPTCHA – is the site's only)
     if name == 'connect-src': vals.append(public)
     out.append(' '.join([name] + vals))
 csp = '; '.join(out)

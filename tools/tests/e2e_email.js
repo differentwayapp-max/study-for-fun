@@ -38,5 +38,21 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) proce
     headers: { Authorization: 'Bearer ' + su.idToken, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { x: { integerValue: '1' } } }) });
   ok(r.status === 403, 'an unverified email+password account is refused (' + r.status + ')');
   ok(!errs.length, 'no page errors ' + JSON.stringify(errs));
+  // English (launch prep, 12.26): the same screen in English; a bad address and a Firebase refusal in words, never a code
+  const ce = await b.newContext({ viewport: { width: 390, height: 844 } }); const pe = await ce.newPage(); const errE = []; pe.on('pageerror', e => errE.push(e.message));
+  await ce.addInitScript(() => { window.SFF_REST_EMU = { fs: 'http://127.0.0.1:8080', auth: 'http://127.0.0.1:9099' }; localStorage.setItem('sff_lang', 'en'); });
+  await pe.goto('http://localhost:8765/', { waitUntil: 'load' }); await pe.waitForSelector('#fbGo', { timeout: 15000 });
+  ok(/No Google\? Sign in with email/.test(await pe.textContent('#fbEmailBtn')), 'en: the email button');
+  await pe.click('#fbEmailBtn'); await pe.fill('#fbEmailIn', 'not-an-address'); await pe.click('#fbEmailGo'); await pe.waitForTimeout(400);
+  ok(/A valid email address is needed/.test(await pe.textContent('#fbErr')), 'en: a bad address – in words');
+  await pe.fill('#fbEmailIn', 'dad.mail@t.local'); await pe.click('#fbEmailGo'); await pe.waitForTimeout(2500);
+  ok(/We sent a link to/.test(await pe.textContent('#fbEmail')), 'en: the link was sent');
+  // the provider off in a project → Firebase refuses with auth/operation-not-allowed: a sentence, not the code
+  await pe.reload({ waitUntil: 'load' }); await pe.waitForSelector('#fbGo', { timeout: 15000 });
+  await pe.route(/accounts:sendOobCode/, r => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: { code: 400, message: 'OPERATION_NOT_ALLOWED', errors: [] } }) }));
+  await pe.click('#fbEmailBtn'); await pe.fill('#fbEmailIn', 'dad.mail@t.local'); await pe.click('#fbEmailGo'); await pe.waitForTimeout(1500);
+  const refused = await pe.textContent('#fbErr');
+  ok(/Email sign-in isn't open yet/.test(refused) && !/auth\//.test(refused), `en: the provider off → a sentence (${refused})`);
+  ok(!errE.length, 'en: no page errors ' + JSON.stringify(errE));
   await b.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

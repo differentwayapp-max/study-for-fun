@@ -142,7 +142,8 @@ const clearMsgs = async fam => { for (const m of await msgs(fam)) await del(`fam
     ok(doc && doc.uid === adm.uid && doc.lang === lang, `${lang}: its push doc is the admin's, in its language`);
     await del(`families/${fam}/push/${h}`);
     await pa.evaluate(() => { closeMore(); go('kids'); });
-    ok(await pa.evaluate(async () => { await pushOffer(); return !!$('bPush'); }), `${lang}: an admin is offered the build notifications`);
+    // a phone that never said yes (no local mark, no permission yet): the build screen's offer
+    ok(await pa.evaluate(async () => { localStorage.removeItem('sff_push_h'); localStorage.removeItem('sff_push_fakeperm'); await pushOffer(); return !!$('bPush'); }), `${lang}: an admin is offered the build notifications`);
     ok(!pa.errs.length, `${lang}: no page errors (${pa.errs.slice(0, 2).join(' | ')})`);
     await pa.context().close();
   }

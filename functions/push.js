@@ -85,12 +85,12 @@ module.exports = function makePush({ db, core, fake, site, log }) {
   const ALERT_KINDS = ['error', 'slow', 'fallback', 'budget', 'restore'], URGENT = ['budget', 'restore'];
   const ADMIN_WIN = [7 * 60 + 30, 22 * 60];
   const AK = { he: { error: n => n === 1 ? 'תקלה אחת' : `${n} תקלות`, slow: n => n === 1 ? 'קריאה איטית אחת' : `${n} קריאות איטיות`, fallback: n => n === 1 ? 'מודל חלופי פעם אחת' : `מודל חלופי ${n} פעמים`,
-      budget: () => 'הוצאות AI 80%', restore: n => n === 1 ? 'שחזור משפחה' : `${n} שחזורי משפחה` },
+      budget: () => 'הוצאות AI 80%', credit: () => 'נגמר הקרדיט ב-Anthropic', restore: n => n === 1 ? 'שחזור משפחה' : `${n} שחזורי משפחה` },
     en: { error: n => n === 1 ? '1 error' : `${n} errors`, slow: n => n === 1 ? '1 slow call' : `${n} slow calls`, fallback: n => n === 1 ? '1 model fallback' : `${n} model fallbacks`,
-      budget: () => 'AI spend 80%', restore: n => n === 1 ? 'a family restore' : `${n} family restores` } };
+      budget: () => 'AI spend 80%', credit: () => 'Anthropic credit ran out', restore: n => n === 1 ? 'a family restore' : `${n} family restores` } };
   // the line of one message: a count per kind, nothing else from the log
   function adminText(count, lang) {
-    const L = lang === 'en' ? 'en' : 'he', parts = ALERT_KINDS.filter(k => count[k]).map(k => AK[L][k](count[k]));
+    const L = lang === 'en' ? 'en' : 'he', parts = ['credit', ...ALERT_KINDS].filter(k => count[k]).map(k => AK[L][k](count[k]));
     return { title: L === 'en' ? 'Server log' : 'יומן שרת', body: (L === 'en' ? 'Server log: ' : 'יומן שרת: ') + parts.join(' · ') };
   }
   // the server log's lines after `since` (oldest first; at most 200 a time) – shared with the hourly mail (mailServerAlerts)
@@ -125,7 +125,8 @@ module.exports = function makePush({ db, core, fake, site, log }) {
     const a = core.ilAt(now), day = a.min >= ADMIN_WIN[0] && a.min < ADMIN_WIN[1];
     const fresh = r => !(URGENT.includes(r.kind) && r.at <= urgentMark);          // an urgent line already told is not told again
     const pick = day ? rows.filter(fresh) : rows.filter(r => URGENT.includes(r.kind) && r.at > urgentMark);
-    const count = {}; pick.forEach(r => { count[r.kind] = (count[r.kind] || 0) + 1; });
+    // the Anthropic account out of credit (index.js noCreditLog) is told apart from the spend steps
+    const count = {}; pick.forEach(r => { const k = r.kind === 'budget' && r.code === 'credit' ? 'credit' : r.kind; count[k] = (count[k] || 0) + 1; });
     const nextMark = day ? { last: readTo, urgent: Math.max(urgentMark, readTo) }
       : { urgent: pick.length ? pick[pick.length - 1].at : urgentMark };       // the night: only the urgent mark moves
     if (!pick.length) { if (day) await mark.set(nextMark, { merge: true }); return { sent: 0, why: 'nothing' }; }

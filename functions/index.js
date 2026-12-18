@@ -1235,6 +1235,8 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
     if (fake && FAKE_OK()) {
       // tests only: test.flaky – every step's first try is refused as overloaded (529), the short retry answers it
       const ans = () => ({ model, stop_reason: 'end_turn', usage: { input_tokens: 2000, output_tokens: 800 }, content: [{ type: 'text', text: JSON.stringify(fakeAnswer(name, data)) }] });
+      // tests only: test.nocredit – Anthropic answers as when the account's credit (or its monthly spend limit) ran out
+      if (fake === 'nocredit') throw Object.assign(new Error('400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}'), { status: 400 });
       msg = fake === 'flaky' ? await require('./ai-retry').aiCall(async i => { if (i === 0) { await db.doc('meta/fake_flaky').set({ n: FieldValue.increment(1) }, { merge: true }); throw Object.assign(new Error('overloaded'), { status: 529, headers: { 'retry-after': '0' } }); } return ans(); }) : ans();
     }
     else {
@@ -1263,6 +1265,7 @@ async function runStep({ admin, uid, famId, buildId, name, data = {}, images = [
     // an API error before an answer is not billed; a request stopped for slowness may have been – counted at its most
     if (e && e.aiSlow) await settle(famId, callId, name, buildId, maxUsd, true, tag); else await settle(famId, callId, name, buildId, 0, false, tag);
     if (e && e.aiSlow || e instanceof Anthropic.APIConnectionTimeoutError) { console.error('Anthropic timeout', name); throw new HttpsError('deadline-exceeded', 'ai_slow', { reason: 'ai_slow', step: name }); }
+    if (aiNoCredit(e)) { await noCreditLog(e); throw new HttpsError('resource-exhausted', 'budget', { reason: 'budget' }); }
     if (e instanceof Anthropic.RateLimitError) throw new HttpsError('resource-exhausted', 'rate_limited');
     if (e instanceof Anthropic.AuthenticationError) { console.error('Anthropic key rejected'); throw new HttpsError('internal', 'AI request failed (401).'); }
     if (e instanceof Anthropic.APIError) { console.error('Anthropic API error', e.status, String(e.message).slice(0, 300)); throw new HttpsError('internal', `AI request failed (${e.status}).`); }
@@ -1317,6 +1320,19 @@ const { onTaskDispatched } = require('firebase-functions/v2/tasks');
 let PUSH_ = null;
 const PUSH = () => PUSH_ || (PUSH_ = require('./push')({ db, core, fake: FAKE_OK(), site: SITE_URL.value().replace(/\/$/, ''), log: serverLog }));
 const SITE_URL = defineString('SITE_URL', { default: 'https://study-for-fun-7b03c.web.app' });   // the catalog (ready practice sets)
+// Anthropic refuses every call once the account's prepaid credit is used up, or its own monthly spend limit (Claude Console →
+// Spend limits) is reached – a 400 with that sentence. The parent sees the daily cap's calm words (`budget`: the build stops and
+// can go on later), and the server log gets ONE line an hour (kind 'budget', code 'credit' – urgent: adminAlerts pushes it to the
+// admins at once, at any hour, as "נגמר הקרדיט ב-Anthropic").
+const aiNoCredit = e => !!e && e.status === 400 && /credit balance is too low|reached your specified api usage limits/i.test(String(e.message || ''));
+async function noCreditLog(e) {
+  try {
+    const ref = db.doc(`meta/ai_day_${dayKey()}`), now = Date.now();
+    const go = await db.runTransaction(async t => { const d = (await t.get(ref)).data() || {}; if (now - (Number(d.creditAt) || 0) < 3600e3) return false; t.set(ref, { creditAt: now }, { merge: true }); return true; });
+    if (go) await serverLog({ fn: 'ask', kind: 'budget', code: 'credit', msg: /usage limits/i.test(String(e.message)) ? 'Anthropic: the account\'s monthly spend limit was reached – AI builds stop until it is raised' : 'Anthropic: the account\'s credit ran out – AI builds stop until credit is added', ms: 0 });
+  } catch (x) { console.error('noCreditLog', x.message); }
+  console.error('Anthropic: no credit');
+}
 const RUN_QUEUE = 'locations/europe-west1/functions/runBuild';
 const RUN_ATTEMPTS = 4;                 // a task that fails is tried this many times (backoff 30 s → 5 min), then the build stops
 const YIELD_MS = 17 * 60 * 1000;
@@ -2089,7 +2105,7 @@ exports.runBuild = onTaskDispatched({ region: 'europe-west1', secrets: [ANTHROPI
         if (test.stopAt === step && !b.testStopped) { b.testStopped = true; await ref.update({ testStopped: true }); throw new HttpsError('failed-precondition', 'refusal', { reason: 'refusal' }); }
         // tests only: the family's month reaches its cap in the middle of a unit of an update (test.spendAt {unit, step})
         if (b.upd && test.spendAt && test.spendAt.step === step && test.spendAt.unit === curUnit && !b.testSpent) await testSpend();
-        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: b.fake ? (test.flaky ? 'flaky' : true) : false, tag: b.upd ? 'update' : '' });
+        return runStep({ admin: b.kind === 'admin', uid: null, famId, buildId, name: step, data, fake: b.fake ? (test.nocredit ? 'nocredit' : test.flaky ? 'flaky' : true) : false, tag: b.upd ? 'update' : '' });
       });
       let curUnit = -1;
       const testSpend = async () => { b.testSpent = true; await ref.update({ testSpent: true }); const sc = await scopeOf(famId); await sc.usage().set({ usd: sc.cap }, { merge: true }); };
